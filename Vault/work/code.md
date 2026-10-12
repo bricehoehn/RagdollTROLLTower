@@ -1,4 +1,4 @@
-# Code: roadmap steps 1-9 done (map, lobby, HUD, ragdoll, grab, throw), step 10 (items) next (2026-10-12)
+# Code: roadmap steps 1-15 done (map to animations; store + saves wired), outfits / admin / sounds next (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
@@ -15,11 +15,18 @@ Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
   throw (Q, THROW button) with all the funny extras, escape button, throw counts. Decisions made overnight while
   Brice slept: docs/GAME_DESIGN.md "Decided by the agent overnight".
 
+- Steps 10-15: items (slaps, hammer, coils, grapple, carpets, balloons), saves (Data), store (pedestal prompts,
+  HUD buy buttons, receipts, Ragdoll Everyone, Escape), playtime rewards board, timed / pass carry poses.
+
 ## Next
 - Brice's overnight ask: finish the whole roadmap to launch quality (Vault/memory/overnight-finish-standard.md).
-  Step 10: Slap, Fire Slap, Ban Hammer.
+  Outfits shop, admin panel, sounds + music, badges, polish.
 
 ## Waiting on Brice
+- Create the passes and products in Creator Hub and paste each Id into src/ReplicatedStorage/Shared/Store.luau
+  (until then: free test buys in Studio, "coming soon" live). Rewarded ads: enable them for the universe.
+- Optional: Game Settings > Security > Enable Studio Access to API Services (to test saves in Studio).
+- Group for the like & join reward: Store.GroupId (0 = anyone can claim).
 - Click-test the HUD windows (Starter Pack, Admin, Animations, Music): I couldn't click kit buttons via MCP.
 - His look check of step 2; Ctrl+S in Studio (template Baseplate + SpawnLocation deleted there with his OK).
 

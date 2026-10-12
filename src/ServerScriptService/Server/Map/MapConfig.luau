@@ -34,11 +34,19 @@ MapConfig.SkyRoom = {
 	Prize = "Rainbow Carpet", -- the reference's top prize; Brice can swap it
 }
 
--- The lobby's store pedestals (south wall, either side of the door) and playtime rewards (north wall). Looks only
--- until roadmap steps 13-14. Names, prices and unlock times are the reference's: Brice sets ours.
+-- The lobby's store pedestals (south wall, either side of the door; walk up and press E to buy) and playtime
+-- rewards (north wall). Store = which pass / product (Shared/Store) a pedestal sells; Price is the label until the
+-- real price is read from Roblox. Names, prices and unlock times are the reference's: Brice sets ours.
 MapConfig.LobbyShop = {
-	{ Name = "RAGDOLL EVERYONE", Price = 99, Model = "Bomb", Colors = { Color3.fromRGB(255, 80, 80) } },
 	{
+		Name = "RAGDOLL EVERYONE",
+		Price = 99,
+		Model = "Bomb",
+		Colors = { Color3.fromRGB(255, 80, 80) },
+		Store = { "Product", "RagdollEveryone" },
+	},
+	{
+		Store = { "Pass", "RainbowCarpet" },
 		Name = "Rainbow Carpet",
 		Price = 399,
 		Model = "Carpet",
@@ -49,10 +57,42 @@ MapConfig.LobbyShop = {
 			Color3.fromRGB(180, 120, 255),
 		},
 	},
-	{ Name = "BAN HAMMER", Price = 199, Model = "Hammer", Colors = { Color3.fromRGB(110, 150, 255) } },
-	{ Name = "Grapple Hook", Price = 299, Model = "Hook", Colors = { Color3.fromRGB(235, 235, 245) } },
-	{ Name = "Speed Coil", Price = 8, Model = "SpeedCoil", Colors = { Color3.fromRGB(255, 80, 80) } },
-	{ Name = "Jump Coil", Price = 99, Model = "JumpCoil", Colors = { Color3.fromRGB(90, 160, 255) } },
+	{
+		Name = "BAN HAMMER",
+		Price = 199,
+		Model = "Hammer",
+		Colors = { Color3.fromRGB(110, 150, 255) },
+		Store = { "Pass", "BanHammer" },
+	},
+	{
+		Name = "Grapple Hook",
+		Price = 299,
+		Model = "Hook",
+		Colors = { Color3.fromRGB(235, 235, 245) },
+		Store = { "Pass", "GrappleHook" },
+	},
+	{
+		Name = "Speed Coil",
+		Price = 8,
+		Model = "SpeedCoil",
+		Colors = { Color3.fromRGB(255, 80, 80) },
+		Store = { "Pass", "SpeedCoil" },
+	},
+	{
+		Name = "2x Golden Carpet",
+		Price = 39,
+		Model = "GoldCarpet",
+		Colors = { Color3.fromRGB(255, 215, 70), Color3.fromRGB(255, 160, 40) },
+		Store = { "Pass", "GoldenCarpet" },
+	},
+}
+-- outside, on the lava run's porch (like the reference's Jump Coil by the tower)
+MapConfig.PorchShop = {
+	Name = "JUMP COIL",
+	Price = 99,
+	Model = "JumpCoil",
+	Colors = { Color3.fromRGB(90, 160, 255) },
+	Store = { "Pass", "JumpCoil" },
 }
 MapConfig.PlaytimeRewards = {
 	{ Name = "Slap", Minutes = 3, Model = "Glove" },

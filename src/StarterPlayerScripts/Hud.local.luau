@@ -1,17 +1,64 @@
 -- The HUD, built with Brice's RBLX_UI kit (ReplicatedStorage/RBLX_UI, light theme): Starter Pack on the left;
--- Admin, Animations and Music on the right; each opens a kit window. Looks only: nothing here buys, grants or
--- saves anything yet (roadmap steps 13-15 connect them to the server).
+-- Admin, Animations and Music on the right; each opens a kit window. Buying goes through the server (remote Buy:
+-- Server/Store); carry poses are equipped with EquipPose (Server/Rewards). Prices come from ReplicatedStorage.Prices
+-- (live) or Shared/Store (fallback).
 -- PC layout keeps clear of Roblox's chat (left, y 62-424 at 1080p) and player list (right, y 62-390); phones put
 -- the right column at the top, clear of the jump button.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UI = require(ReplicatedStorage:WaitForChild("RBLX_UI"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local StoreConfig = require(Shared:WaitForChild("Store"))
+local CarryPoses = require(Shared:WaitForChild("CarryPoses"))
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local buyRemote = remotes:WaitForChild("Buy") :: RemoteEvent
+local equipRemote = remotes:WaitForChild("EquipPose") :: RemoteEvent
+local watchAdRemote = remotes:WaitForChild("WatchAd") :: RemoteEvent
+local prices = ReplicatedStorage:WaitForChild("Prices")
+
+local player = Players.LocalPlayer
 
 local app = UI.new({ Name = "Hud", Theme = "light", DisplayOrder = 10 })
 
-local function comingSoon()
-	app:Notify({ Text = "Buying opens in a later update!", Icon = UI.Icons.ui.lock })
+local function price(kind: string, key: string): number
+	local live = prices:GetAttribute(kind .. "_" .. key)
+	if typeof(live) == "number" then
+		return live
+	end
+	local list = if kind == "Pass" then StoreConfig.Passes else StoreConfig.Products
+	return list[key] and list[key].Price or 0
+end
+
+local function ownsPass(key: string): boolean
+	return player:GetAttribute("OwnsPass" .. key) == true
+end
+
+local function buy(kind: string, key: string)
+	buyRemote:FireServer(kind, key)
+end
+
+-- a kit button that shows a price, or "Owned" once bought
+local refreshers: { () -> () } = {}
+local function passButton(parent: Instance, key: string, color: string, props: { [string]: any })
+	props.Text = "R$ " .. price("Pass", key)
+	props.Color = color
+	props.OnActivated = function()
+		if not ownsPass(key) then
+			buy("Pass", key)
+		end
+	end
+	local button = app:Button(parent, props)
+	table.insert(refreshers, function()
+		if ownsPass(key) then
+			UI.Style.setText(button, "Owned")
+			UI.Style.setColor(button, "equip")
+		else
+			UI.Style.setText(button, "R$ " .. price("Pass", key))
+			UI.Style.setColor(button, color)
+		end
+	end)
+	return button
 end
 
 -- windows -------------------------------------------------------------------------------------------------------
@@ -21,7 +68,7 @@ do
 	local rows = app:List(starterWindow.Content, { Spacing = 12 })
 	for i, line in {
 		{ UI.Icons.ui.unlock, "x3 Escapes", Color3.fromRGB(242, 148, 22) },
-		{ UI.Icons.ui.sparkle, "Exclusive Animation", Color3.fromRGB(120, 100, 200) },
+		{ UI.Icons.ui.sparkle, "Exclusive Piggyback Animation", Color3.fromRGB(120, 100, 200) },
 	} do
 		local card = app:Card(rows, { LayoutOrder = i, Size = UDim2.new(1, -12, 0, 84), Accent = line[3] })
 		UI.Icons.image("gift", {
@@ -32,15 +79,18 @@ do
 		})
 		app:Label(card, {
 			Text = line[2],
-			TextSize = 30,
+			TextSize = 28,
 			Position = UDim2.fromOffset(90, 22),
 			Size = UDim2.new(1, -104, 0, 40),
 		})
 	end
-	app:Button(rows, { Text = "R$ 48", Color = "equip", LayoutOrder = 3, Size = UDim2.fromOffset(200, 56), OnActivated = comingSoon })
+	passButton(rows, "StarterPack", "equip", { LayoutOrder = 3, Size = UDim2.fromOffset(200, 56) })
 end
 
-local adminWindow = app:Window({ Title = "Admin", Icon = UI.Icons.ui.bolt, Size = Vector2.new(560, 360) })
+local adminWindow = app:Window({ Title = "Admin", Icon = UI.Icons.ui.bolt, Size = Vector2.new(560, 420) })
+local openAdminPanel = Instance.new("BindableEvent")
+openAdminPanel.Name = "OpenAdminPanel"
+openAdminPanel.Parent = script
 do
 	local rows = app:List(adminWindow.Content, { Spacing = 12 })
 	app:Label(rows, {
@@ -49,60 +99,141 @@ do
 		LayoutOrder = 1,
 		Size = UDim2.new(1, -12, 0, 64),
 	})
-	for i, pass in { { "Admin", "R$ 1499", "gold" }, { "Mini Admin", "R$ 599", "sky" } } do
-		local card = app:Card(rows, { LayoutOrder = i + 1, Size = UDim2.new(1, -12, 0, 72) })
-		app:Label(card, { Text = pass[1], TextSize = 30, Position = UDim2.fromOffset(16, 16), Size = UDim2.new(1, -200, 0, 40) })
-		app:Button(card, {
-			Text = pass[2],
-			Color = pass[3],
+	for i, pass in { { "Admin", "Admin", "gold", "Everyone + 12 commands" }, { "Mini Admin", "MiniAdmin", "sky", "One player + 6 commands" } } do
+		local card = app:Card(rows, { LayoutOrder = i + 1, Size = UDim2.new(1, -12, 0, 84) })
+		app:Label(card, { Text = pass[1], TextSize = 30, Position = UDim2.fromOffset(16, 8), Size = UDim2.new(1, -200, 0, 38) })
+		app:Label(card, {
+			Text = pass[4],
+			TextSize = 20,
+			Color = "subText",
+			Position = UDim2.fromOffset(16, 44),
+			Size = UDim2.new(1, -200, 0, 28),
+		})
+		passButton(card, pass[2], pass[3], {
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -12, 0.5, -2),
 			Size = UDim2.fromOffset(160, 50),
-			OnActivated = comingSoon,
 		})
 	end
+	local panelButton = app:Button(rows, {
+		Text = "Open Admin Panel",
+		Color = "purple",
+		LayoutOrder = 9,
+		Size = UDim2.fromOffset(260, 56),
+		OnActivated = function()
+			adminWindow:Close()
+			openAdminPanel:Fire()
+		end,
+	})
+	table.insert(refreshers, function()
+		panelButton.Visible = player:GetAttribute("Admin") == true or player:GetAttribute("MiniAdmin") == true
+	end)
 end
 
--- carry poses: equipped / bought with R$ / unlocked by playing (names and prices are the reference's for now)
-local ANIMATIONS = {
-	{ "Classic", "Equipped", "equip" },
-	{ "Drag", "R$ 99", "gold" },
-	{ "Barrel", "R$ 99", "gold" },
-	{ "Overhead", "R$ 99", "gold" },
-	{ "Hoverboard", "25:00", "purple" },
-	{ "Pizza", "2:25:00", "purple" },
-}
-local animationsWindow = app:Window({ Title = "Animations", Icon = UI.Icons.ui.sparkle, Size = Vector2.new(620, 460) })
+-- carry poses: Equipped / Equip / R$ (pass) / Starter Pack / playtime timer + SKIP
+local animationsWindow = app:Window({ Title = "Animations", Icon = UI.Icons.ui.sparkle, Size = Vector2.new(640, 520) })
 do
+	local rows = app:List(animationsWindow.Content, { Spacing = 12 })
 	local grid = Instance.new("Frame")
 	grid.Name = "Grid"
 	grid.BackgroundTransparency = 1
 	grid.Size = UDim2.new(1, -12, 0, 0)
 	grid.AutomaticSize = Enum.AutomaticSize.Y
-	grid.Parent = animationsWindow.Content
+	grid.LayoutOrder = 1
+	grid.Parent = rows
 	local layout = Instance.new("UIGridLayout")
-	layout.CellSize = UDim2.fromOffset(180, 150)
+	layout.CellSize = UDim2.fromOffset(186, 160)
 	layout.CellPadding = UDim2.fromOffset(12, 12)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
-	for i, anim in ANIMATIONS do
+	for i, name in CarryPoses.Order do
+		local unlock = CarryPoses.Unlock[name]
 		local card = app:Card(grid, { LayoutOrder = i })
 		app:Label(card, {
-			Text = anim[1],
+			Text = name,
 			TextSize = 26,
 			Alignment = Enum.TextXAlignment.Center,
-			Position = UDim2.fromOffset(8, 24),
-			Size = UDim2.new(1, -16, 0, 40),
+			Position = UDim2.fromOffset(8, 14),
+			Size = UDim2.new(1, -16, 0, 36),
 		})
-		app:Button(card, {
-			Text = anim[2],
-			Color = anim[3],
+		local timer = app:Label(card, {
+			Text = "",
+			TextSize = 24,
+			Color = Color3.fromRGB(150, 110, 230),
+			Alignment = Enum.TextXAlignment.Center,
+			Position = UDim2.fromOffset(8, 54),
+			Size = UDim2.new(1, -16, 0, 30),
+		})
+		local passKey = StoreConfig.passForPose(name)
+		local button
+		button = app:Button(card, {
+			Text = "",
+			Color = "blue",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -14),
-			Size = UDim2.new(1, -24, 0, 46),
-			OnActivated = if anim[2] == "Equipped" then nil else comingSoon,
+			Position = UDim2.new(0.5, 0, 1, -12),
+			Size = UDim2.new(1, -24, 0, 48),
+			OnActivated = function()
+				local owned = unlock.Kind == "Free" or player:GetAttribute("OwnsPose" .. name) == true
+				if owned then
+					equipRemote:FireServer(name)
+				elseif passKey == "StarterPack" then
+					animationsWindow:Close()
+					starterWindow:Open()
+				elseif passKey then
+					buy("Pass", passKey)
+				elseif unlock.Kind == "Playtime" then
+					buy("Product", "SkipAnimation")
+				end
+			end,
 		})
+		table.insert(refreshers, function()
+			local owned = unlock.Kind == "Free" or player:GetAttribute("OwnsPose" .. name) == true
+			local equipped = (player:GetAttribute("EquippedPose") or "Classic") == name
+			timer.Text = ""
+			if equipped then
+				UI.Style.setText(button, "Equipped")
+				UI.Style.setColor(button, "equip")
+			elseif owned then
+				UI.Style.setText(button, "Equip")
+				UI.Style.setColor(button, "blue")
+			elseif passKey == "StarterPack" then
+				UI.Style.setText(button, "Starter Pack")
+				UI.Style.setColor(button, "gold")
+			elseif passKey then
+				UI.Style.setText(button, "R$ " .. price("Pass", passKey))
+				UI.Style.setColor(button, "gold")
+			elseif unlock.Kind == "Playtime" then
+				local joined = player:GetAttribute("JoinedAt") or workspace:GetServerTimeNow()
+				local played = workspace:GetServerTimeNow() - joined + (player:GetAttribute("PoseBonus") or 0)
+				local left = math.max(0, math.ceil(unlock.Minutes * 60 - played))
+				timer.Text = string.format("%d:%02d:%02d", left // 3600, left // 60 % 60, left % 60)
+				if left < 3600 then
+					timer.Text = string.format("%d:%02d", left // 60, left % 60)
+				end
+				UI.Style.setText(button, "SKIP  R$ " .. price("Product", "SkipAnimation"))
+				UI.Style.setColor(button, "purple")
+			end
+		end)
 	end
+	local adRow = app:Button(rows, {
+		Text = "WATCH AD: skip a timer",
+		Color = "equip",
+		LayoutOrder = 2,
+		Size = UDim2.fromOffset(300, 50),
+		OnActivated = function()
+			watchAdRemote:FireServer("Pose")
+		end,
+	})
+	adRow.Visible = false
+	task.spawn(function()
+		local AdService = game:GetService("AdService")
+		while true do
+			local ok, result = pcall(AdService.GetAdAvailabilityNowAsync, AdService, Enum.AdFormat.RewardedVideo)
+			local usable = StoreConfig.Products.SkipAnimation.Id ~= 0 or game:GetService("RunService"):IsStudio()
+			adRow.Visible = usable and ok and result and result.AdAvailabilityResult == Enum.AdAvailabilityResult.IsAvailable or false
+			task.wait(30)
+		end
+	end)
 end
 
 -- HUD columns ---------------------------------------------------------------------------------------------------
@@ -146,7 +277,7 @@ local function hudButton(parent: Frame, order: number, text: string, icon: strin
 		Position = UDim2.fromOffset(-14, 98),
 		Size = UDim2.fromOffset(132, 32),
 	})
-	return button
+	return button, cell
 end
 
 local left, leftScale = column("Left")
@@ -159,8 +290,14 @@ local valueTag = app:Label(left, {
 	Size = UDim2.fromOffset(110, 30),
 })
 valueTag.Rotation = -6
-hudButton(left, 1, "Starter Pack", UI.Icons.ui.gift, "gold", function()
+local _, starterCell = hudButton(left, 1, "Starter Pack", UI.Icons.ui.gift, "gold", function()
 	starterWindow:Open()
+end)
+table.insert(refreshers, function()
+	-- bought: the Starter Pack button steps aside
+	local owned = ownsPass("StarterPack")
+	starterCell.Visible = not owned
+	valueTag.Visible = not owned
 end)
 
 local right, rightScale = column("Right")
@@ -170,12 +307,12 @@ end)
 hudButton(right, 2, "Animations", UI.Icons.ui.sparkle, "purple", function()
 	animationsWindow:Open()
 end)
-local musicOn = true
 local musicButton
 musicButton = hudButton(right, 3, "Music", UI.Icons.ui.play, "equip", function()
-	musicOn = not musicOn -- there is no music yet (roadmap step 18): this only remembers the choice
-	musicButton:SetAttribute("MusicOn", musicOn)
-	app:Notify({ Text = if musicOn then "Music on" else "Music off", Duration = 1.5 })
+	local on = not (player:GetAttribute("MusicOn") ~= false)
+	player:SetAttribute("MusicOn", on) -- local only: Music.local plays or stops
+	UI.Style.setColor(musicButton, if on then "equip" else "grey")
+	app:Notify({ Text = if on then "Music on" else "Music off", Duration = 1.5 })
 end)
 
 local function layout()
@@ -203,4 +340,13 @@ layout()
 
 Players.LocalPlayer.CharacterAdded:Connect(function()
 	layout()
+end)
+
+task.spawn(function()
+	while true do
+		for _, refresh in refreshers do
+			refresh()
+		end
+		task.wait(0.5)
+	end
 end)

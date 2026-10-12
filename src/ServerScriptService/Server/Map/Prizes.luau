@@ -131,13 +131,14 @@ function Prizes.label(core: BasePart, title: string, colors: { Color3 }, sub: st
 		return label
 	end
 	local titleLabel = line(title, 0, if sub then 0.6 else 1, if #colors == 1 then colors[1] else Color3.new(1, 1, 1))
+	titleLabel.Name = "Title"
 	if #colors > 1 then
 		local gradient = Instance.new("UIGradient")
 		gradient.Color = sequence(colors)
 		gradient.Parent = titleLabel
 	end
 	if sub then
-		line(sub, 0.6, 0.4, subColor or Color3.fromRGB(255, 230, 90))
+		line(sub, 0.6, 0.4, subColor or Color3.fromRGB(255, 230, 90)).Name = "Sub"
 	end
 	return board
 end

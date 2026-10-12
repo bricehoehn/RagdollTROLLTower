@@ -6,7 +6,8 @@
 ## Architecture
 - Server: `src/ServerScriptService/Server`
   - `Main.server.luau`: removes the place's template Baseplate/SpawnLocation for the run, builds the map, starts
-    Mechanisms, Ragdolls, Carry, Items, Progress, Playtime, DevTools (Studio only).
+    Data first (saved values become player attributes), then the map, Mechanisms, Ragdolls, Carry, Items, Store,
+    Progress, Playtime, Rewards, DevTools (Studio only).
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
     facings, rim, name sign, lava run door), `Lobby` (lobby floor, spawn + emblem, store pedestals, playtime wall,
@@ -17,7 +18,11 @@
     spinning carpet display, confetti, open-front room, furnish), `MapBuilder` (lava sea, lighting, Build()).
   - `Progress.luau`: floors, checkpoints, lava (see "Player attributes").
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
-  - `Playtime.luau`: leaderstats Playtime (time in this server, m:ss / h:mm:ss; lost on leave).
+  - `Playtime.luau`: leaderstats Playtime (time in this server, m:ss / h:mm:ss; lost on leave); attributes JoinedAt,
+    PlaytimeBonus (skipped seconds), PlaytimeTotal (+10 every 10 s, saved).
+  - `Data.luau`: saves (see "Save data"). `Store.luau`: passes / products (see "Store").
+  - `Rewards.luau`: playtime rewards (items on a timer, lost on leave; skip product or rewarded ad), timed carry
+    poses, the group reward (Balloons, prompt on the GroupReward pedestal), the EquipPose / WatchAd remotes.
   - `Remotes.luau`: makes every remote in `ReplicatedStorage.Remotes` (`Remotes.event/func`, `Remotes.notify`).
   - `Carry.luau`: grab and carry (server-owned; see "Grab, carry, throw"). `Throw.luau`: `Throw.fly` (any funny
     flying ragdoll: throws, slaps, products) and `Throw.launch` (a throw: aim, SUPER chance, counts).
@@ -38,8 +43,9 @@
   up: upright on the ground under the torso; players get their body back, NPCs get up while still server-owned
   (else Roblox hands them to a nearby client before the state change lands). Character attribute `Ragdolled`.
   Tested: player falls and lava, R6 and R15 dummies (2026-10-12).
+- Shared: `Store.luau` (every pass / product: Id, fallback price, what it gives; `GroupId`).
 - Shared: `src/ReplicatedStorage/Shared/GameConfig.luau` (gameplay numbers: falls, lava, flail; grab and throw).
-  `CarryPoses.luau`: the 6 carry poses in code (weld offset + per-joint angles over time for carrier and carried).
+  `CarryPoses.luau`: the 7 carry poses in code (+ `Unlock`: Free / Pass / Playtime minutes) (weld offset + per-joint angles over time for carrier and carried).
   `Items.luau`: every item's numbers and hotbar order. `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
   1.0.0, copied from Documents/RBLX_UI/src; docs there: docs/API.md, DESIGN.md). A folder with `init.luau`
   syncs as one ModuleScript with children. Fix kit bugs in Documents/RBLX_UI too. Its icons and sounds load in
@@ -123,6 +129,20 @@
 - Tested 2026-10-12: all 10 tools given and held; slap and hammer hits (pop-ups, bonk, knock-over); coil stats;
   carpet rise and forward flight; grapple pull 38 studs to a wall; balloons jump ~24 studs at Lift 0.7 (now 0.55).
 
+## Store
+- `Shared/Store.luau` lists passes (Admin, MiniAdmin, RainbowCarpet, GoldenCarpet, GrappleHook, BanHammer,
+  SpeedCoil, JumpCoil, StarterPack, Drag/Barrel/OverheadAnimation) and products (RagdollEveryone, Escape,
+  SkipPlaytime, SkipAnimation). Id 0 = not created: Studio grants it free (test), live says "coming soon".
+- Pedestals: `Lobby.exhibit` items with a `Store` entry get a BuyPrompt (E / X) and tag StorePedestal (attributes
+  StoreKind / StoreKey); Store updates their price label from `GetProductInfo`. Live prices for clients:
+  `ReplicatedStorage.Prices` attributes `Pass_<key>` / `Product_<key>`.
+- Pass perks (`grantPass`, once per session, on join via UserOwnsGamePassAsync or on purchase): item (Items.give
+  "Pass"), pose (OwnsPose<Name>), admin (Admin / MiniAdmin attribute), Starter Pack escapes once ever
+  (StarterGiven). Attribute OwnsPass<Key>.
+- Products: ProcessReceipt -> `Store.onProduct(key, fn)` handlers; the receipt id is stored in the profile (last
+  60) before PurchaseGranted. Rewarded ads reward the skip products (AdService.CreateAdRewardFromDevProductId).
+- Escape: out of escapes -> NeedEscape -> the client opens the Escape product; bought while carried = used at once.
+
 ## Remotes (name, direction, what the server checks)
 - `Grab` (client -> server, target Model): Carry refusal() checks above; 0.15 s throttle per player.
 - `Throw` (client -> server, aim Vector3?): must be carrying; aim used only if 0.5 < magnitude < 1.5 (normalized).
@@ -133,7 +153,13 @@
 - `Notify` (server -> client): toast text. `NeedEscape` (server -> client): out of escapes.
 
 ## Save data (DataStore name, key format, schema version, migrations)
-- None yet.
+- DataStore `Players_v1` (Studio: `Studio_Players_v1`), key `u<UserId>`, schema Version 1: Throws, Escapes, Wins,
+  RunWins, BestFloorEver, PlaytimeTotal, StarterGiven, Receipts (product purchase ids), Lock {Job, Time}.
+- Live values are player attributes (Data.KEYS); Data saves them every 90 s, on leave (releases the lock) and on
+  shutdown. Load = UpdateAsync that takes the lock (another server's lock younger than 600 s: wait and retry, the
+  5th try steals it). A save never overwrites a profile another server locked. Load failure = play on defaults
+  with NoSave (never overwrites the real save). Migrations: `migrate` fills missing keys.
+- Studio without API access ("Enable Studio Access to API Services" off): plays without saves, one warning.
 
 ## Config (tunable values and where they live)
 - Map, colors, obstacle tuning, lava rule: `src/ServerScriptService/Server/Map/MapConfig.luau`.

@@ -53,6 +53,9 @@ function LavaRun.build(root: Instance)
 	local porch = Vector3.new(0, MapConfig.LOBBY_TOP, OUTER + 8)
 	slab(folder, "Porch", porch, Vector3.zAxis, Vector3.new(16, 2, 16), light)
 	runPad(folder, porch, Vector3.zAxis, 0)
+	local Lobby = require(script.Parent.Lobby)
+	local shopItem = MapConfig.PorchShop
+	Lobby.exhibit(folder, porch + Vector3.new(-5.5, 0, -3), shopItem, "R$ " .. shopItem.Price)
 	local signPos = Vector3.new(0, MapConfig.LOBBY_TOP + 12, OUTER + 15)
 	Make.sign(folder, CFrame.lookAt(signPos, signPos - Vector3.zAxis), Vector2.new(20, 5), "LAVA RUN", { Board = false })
 

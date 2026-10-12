@@ -37,9 +37,17 @@ notifyRemote.OnClientEvent:Connect(function(text: string)
 	end
 end)
 
+-- out of escapes: offer the Escape product (used at once when bought)
 needEscapeRemote.OnClientEvent:Connect(function()
-	app:Notify({ Text = "No escapes left! Wait it out, or get more in the store.", Duration = 3 })
+	remotes:WaitForChild("Buy"):FireServer("Product", "Escape")
 end)
+
+local prices = ReplicatedStorage:WaitForChild("Prices")
+local StoreConfig = require(Shared:WaitForChild("Store"))
+local function escapePrice(): number
+	local live = prices:GetAttribute("Product_Escape")
+	return if typeof(live) == "number" then live else StoreConfig.Products.Escape.Price
+end
 
 local function serverNow(): number
 	return workspace:GetServerTimeNow()
@@ -372,7 +380,8 @@ local function refresh()
 		local left = player:GetAttribute("Escapes") or 0
 		UI.Style.setText(button, "ESCAPE")
 		local keys = keyText("E", "X")
-		hint.Text = if left > 0 then (keys .. (if keys ~= "" then "  " else "") .. "(" .. left .. " left)") else keys
+		local extra = if left > 0 then "(" .. left .. " left)" else "R$ " .. escapePrice()
+		hint.Text = keys .. (if keys ~= "" then "  " else "") .. extra
 	else
 		UI.Style.setText(button, "THROW")
 		hint.Text = keyText("Q", "R2")
@@ -614,7 +623,36 @@ local function shockwave(character: Instance)
 	end)
 end
 
+-- a white flash and a camera shake (Ragdoll Everyone)
+local flash = Instance.new("Frame")
+flash.Name = "Flash"
+flash.BackgroundColor3 = Color3.new(1, 1, 1)
+flash.BackgroundTransparency = 1
+flash.Size = UDim2.fromScale(1, 1)
+flash.ZIndex = 50
+flash.Parent = app.Gui
+local function boom()
+	flash.BackgroundTransparency = 0.15
+	TweenService:Create(flash, TweenInfo.new(0.6), { BackgroundTransparency = 1 }):Play()
+	local camera = workspace.CurrentCamera
+	local started = os.clock()
+	local name = "TrollShake"
+	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 1, function()
+		local age = os.clock() - started
+		if age > 0.6 then
+			RunService:UnbindFromRenderStep(name)
+			return
+		end
+		local power = (1 - age / 0.6) * 0.6
+		camera.CFrame *= CFrame.new(math.random() * power - power / 2, math.random() * power - power / 2, 0)
+	end)
+end
+
 fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance, text: string?)
+	if kind == "Boom" then
+		boom()
+		return
+	end
 	if typeof(character) ~= "Instance" then
 		return
 	end

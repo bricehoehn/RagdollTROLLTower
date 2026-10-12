@@ -36,9 +36,11 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
 - Climb bot: tools/studio/climb_bot.luau (Client): hops section pieces in order, reports where it falls. Run long
   batches in task.spawn and read a player attribute (one call times out at ~55 s). It walks into lava strips and
   can't climb trusses: those FAILs are the bot. Brice (2026-10-12): no need to bot-test the obby; spot checks only.
-- Kit (RBLX_UI) buttons: user_mouse_input clicks (x/y as-is, +58, or instance_path) and SelectedObject + Return
-  did not fire them (2026-10-12; Brice was also playing, so unconfirmed why). Have Brice click, or add a
-  Studio-gated probe that opens windows.
+- Kit (RBLX_UI) buttons: user_mouse_input x/y = the button's AbsolutePosition + AbsoluteSize/2 exactly as read
+  (the tool adds the 58 px top bar itself; GetMouseLocation then reads y + 58). Press with mouseButtonDown, wait
+  ~100 ms, mouseButtonUp. Works (2026-10-12): Animations window opened, window X closed it. Escape can't be sent.
+- Remotes: `RemoteEvent:FireServer` works from execute_luau on the Client (e.g. Remotes.Buy:FireServer("Pass",
+  "StarterPack") = a free Studio test buy while the Id is 0).
 - Headroom probe: for every block in Workspace.Map, `GetPartsInPart` with a 5.5-tall box on its top surface;
   expected hits only: checkpoint pads on landings, the crown, beams meeting their pads.
 - Grab / throw end to end: DevDummies, stand 4 studs from one, user_keyboard_input keyPress E (the prompt), then Q.

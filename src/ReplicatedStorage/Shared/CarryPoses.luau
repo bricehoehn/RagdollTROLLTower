@@ -8,7 +8,19 @@
 local CarryPoses = {}
 
 -- the order the Animations menu lists them in; Classic is everyone's free default
-CarryPoses.Order = { "Classic", "Drag", "Barrel", "Overhead", "Hoverboard", "Pizza" }
+CarryPoses.Order = { "Classic", "Piggyback", "Drag", "Barrel", "Overhead", "Hoverboard", "Pizza" }
+
+-- how each pose is unlocked: Free, Pass (Shared/Store passes with Pose = name; Piggyback comes with the Starter
+-- Pack) or Playtime (minutes played in this server; lost on leave; the SkipAnimation product unlocks the next one)
+CarryPoses.Unlock = {
+	Classic = { Kind = "Free" },
+	Piggyback = { Kind = "Pass" },
+	Drag = { Kind = "Pass" },
+	Barrel = { Kind = "Pass" },
+	Overhead = { Kind = "Pass" },
+	Hoverboard = { Kind = "Playtime", Minutes = 25 },
+	Pizza = { Kind = "Playtime", Minutes = 145 },
+}
 
 local rad = math.rad
 local sin = math.sin
@@ -64,6 +76,32 @@ CarryPoses.Poses = {
 		end,
 		Target = function(t: number)
 			return merge(armsFlail(t, 9), legsKick(t, 11, 30))
+		end,
+	},
+	-- riding on the carrier's back, arms around their neck (the Starter Pack's exclusive)
+	Piggyback = {
+		Offset = frame(Vector3.new(0, 0.95, 1.25), Vector3.yAxis, -Vector3.zAxis),
+		Carrier = function(_t: number)
+			return {
+				LeftShoulder = { -20, 0, -20 },
+				RightShoulder = { -20, 0, 20 },
+				LeftElbow = { 75, 0, 0 },
+				RightElbow = { 75, 0, 0 },
+			}
+		end,
+		Target = function(t: number)
+			local bounce = sin(t * 9) * 6
+			return {
+				LeftShoulder = { 95 + bounce, 30, 0 },
+				RightShoulder = { 95 - bounce, -30, 0 },
+				LeftElbow = { 70, 0, 0 },
+				RightElbow = { 70, 0, 0 },
+				LeftHip = { 70, 0, -35 },
+				RightHip = { 70, 0, 35 },
+				LeftKnee = { -80 + bounce, 0, 0 },
+				RightKnee = { -80 - bounce, 0, 0 },
+				Neck = { 10, sin(t * 2) * 20, 0 },
+			}
 		end,
 	},
 	-- dragged on their back behind the carrier by the arms

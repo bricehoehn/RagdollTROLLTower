@@ -55,8 +55,9 @@ local function display(kind: string, cf: CFrame, parent: Instance): Model
 	local model
 	if kind == "Bomb" then
 		model = ItemModels.bomb(cf, parent)
-	elseif kind == "Carpet" then
-		model = Prizes.carpet(parent, cf * CFrame.Angles(math.rad(15), 0, 0), Prizes.RAINBOW, "")
+	elseif kind == "Carpet" or kind == "GoldCarpet" then
+		local colors = if kind == "GoldCarpet" then Prizes.GOLD else Prizes.RAINBOW
+		model = Prizes.carpet(parent, cf * CFrame.Angles(math.rad(15), 0, 0), colors, "")
 		model.PrimaryPart:FindFirstChildOfClass("BillboardGui"):Destroy() -- the pedestal gets its own label
 	elseif kind == "Hammer" then
 		model = ItemModels.hammer(cf, Color3.fromRGB(60, 90, 200), parent)
@@ -79,12 +80,42 @@ local function display(kind: string, cf: CFrame, parent: Instance): Model
 	return model
 end
 
--- pedestal + spinning item + floating name and second line; `floor` is the floor point under the pedestal
-local function exhibit(parent: Instance, floor: Vector3, item, sub: string, subColor: Color3?)
+-- pedestal + spinning item + floating name and second line; `floor` is the floor point under the pedestal. Items
+-- with a Store entry get a Buy prompt (E) and the tag StorePedestal (Server/Store handles them and the price label).
+function Lobby.exhibit(parent: Instance, floor: Vector3, item, sub: string, subColor: Color3?): Model
 	Prizes.pedestal(parent, floor)
 	local model = display(item.Model, CFrame.new(floor + Vector3.new(0, 5, 0)), parent)
 	Prizes.label(model.PrimaryPart, item.Name, item.Colors or { Color3.new(1, 1, 1) }, sub, subColor)
+	if item.Store then
+		local anchor = Make.part({
+			Name = "BuyPoint",
+			Size = Vector3.new(1, 1, 1),
+			CFrame = CFrame.new(floor + Vector3.new(0, 3, 0)),
+			Transparency = 1,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+			Studs = false,
+			Parent = model,
+		})
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "BuyPrompt"
+		prompt.ActionText = "Buy"
+		prompt.ObjectText = item.Name
+		prompt.KeyboardKeyCode = Enum.KeyCode.E
+		prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 10
+		prompt.RequiresLineOfSight = false
+		prompt:SetAttribute("RBLX_UI", true)
+		prompt.Parent = anchor
+		model:SetAttribute("StoreKind", item.Store[1])
+		model:SetAttribute("StoreKey", item.Store[2])
+		model:AddTag("StorePedestal")
+	end
+	return model
 end
+local exhibit = Lobby.exhibit
 
 local function shop(folder: Instance)
 	local z = FACE - 13
@@ -110,7 +141,10 @@ local function playtime(folder: Instance)
 	local z = -FACE + 12
 	for i, item in rewards do
 		local x = (i - (#rewards + 1) / 2) * 18
-		exhibit(folder, Vector3.new(x, TOP, z), item, string.format("%d:00", item.Minutes), Color3.fromRGB(120, 255, 140))
+		local model = exhibit(folder, Vector3.new(x, TOP, z), item, string.format("%d:00", item.Minutes), Color3.fromRGB(120, 255, 140))
+		model:SetAttribute("RewardIndex", i) -- each client counts its own time down on the label
+		model:SetAttribute("Minutes", item.Minutes)
+		model:AddTag("PlaytimeExhibit")
 		if i < #rewards then
 			local arrow = Vector3.new(x + 9, TOP + 5, z)
 			Make.sign(folder, CFrame.lookAt(arrow, arrow + Vector3.zAxis), Vector2.new(4, 4), ">", { Board = false, Stroke = 4 })
@@ -124,6 +158,69 @@ local function groupReward(folder: Instance)
 	local model = ItemModels.balloons(CFrame.new(floor + Vector3.new(0, 5.5, 0)), folder)
 	model:AddTag("Spin")
 	Prizes.label(model.PrimaryPart, "LIKE THE GAME", { Color3.fromRGB(110, 255, 120) }, "& JOIN GROUP", Color3.fromRGB(255, 110, 200))
+	local anchor = Make.part({
+		Name = "ClaimPoint",
+		Size = Vector3.new(1, 1, 1),
+		CFrame = CFrame.new(floor + Vector3.new(0, 3, 0)),
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		Studs = false,
+		Parent = model,
+	})
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "ClaimPrompt"
+	prompt.ActionText = "Claim"
+	prompt.ObjectText = "Balloons"
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt:SetAttribute("RBLX_UI", true)
+	prompt.Parent = anchor
+	model:AddTag("GroupReward")
+end
+
+-- the board on the playtime wall: each client draws its own countdown and skip / ad buttons on it
+local function playtimeBoard(folder: Instance)
+	local wall = -FACE + 0.35
+	local board = Make.part({
+		Name = "PlaytimeBoard",
+		Size = Vector3.new(20, 9, 0.4),
+		CFrame = CFrame.lookAt(Vector3.new(-44, TOP + 12, wall), Vector3.new(-44, TOP + 12, wall + 1)),
+		Parent = folder,
+		Studs = false,
+		Material = Enum.Material.SmoothPlastic,
+		Paint = { C.LobbyHue, 0.18, 1 },
+	})
+	board:AddTag("PlaytimeBoard")
+	local anchor = Make.part({
+		Name = "BoardPromptPoint",
+		Size = Vector3.new(1, 1, 1),
+		CFrame = CFrame.new(-44, TOP + 3, wall + 6),
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		Studs = false,
+		Parent = folder,
+	})
+	for _, spec in { { "SkipPrompt", "Skip", Enum.KeyCode.E, Enum.KeyCode.ButtonX }, { "AdPrompt", "Watch Ad", Enum.KeyCode.F, Enum.KeyCode.ButtonY } } do
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = spec[1]
+		prompt.ActionText = spec[2]
+		prompt.ObjectText = "Playtime Reward"
+		prompt.KeyboardKeyCode = spec[3]
+		prompt.GamepadKeyCode = spec[4]
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 12
+		prompt.RequiresLineOfSight = false
+		prompt.UIOffset = if spec[1] == "AdPrompt" then Vector2.new(0, 80) else Vector2.zero
+		prompt:SetAttribute("RBLX_UI", true)
+		prompt.Parent = anchor
+	end
 end
 
 -- the outfits room: partition walls and a roof on the east side, mannequins along its walls
@@ -195,6 +292,7 @@ function Lobby.build(root: Instance)
 	spawn:AddTag("Checkpoint") -- where lava sends you while you have no other checkpoint
 	shop(folder)
 	playtime(folder)
+	playtimeBoard(folder)
 	groupReward(folder)
 	outfits(folder)
 end
