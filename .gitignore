@@ -1,0 +1,9 @@
+.DS_Store
+*.rbxl.lock
+*.rbxlx.lock
+*.autosave
+*.log
+.claude/settings.local.json
+__pycache__/
+*.blend1
+blender/live/
