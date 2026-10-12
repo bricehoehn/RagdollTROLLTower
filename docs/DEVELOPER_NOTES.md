@@ -14,6 +14,9 @@
   white / 7% to black (CLAUDE.md building rule). The south wall (+z) is see-through like the
   reference's: WallSouth is looks only (Transparency 0.5, CanCollide / CanQuery / CanTouch off, so the camera's
   zoom-in check ignores it) and WallSouthBlocker, a fully invisible part in the same spot, keeps players in (the
-  camera never zooms in for fully invisible parts). No SpawnLocation yet. Lighting keeps the values v1 set
+  camera never zooms in for fully invisible parts). Base.SpawnLocation: 16 x 16 at the center, Roblox's default
+  spawn star decal (rbxasset://textures/SpawnLocation.png) on top; the part is invisible and non-colliding with its
+  top 0.01 above the tiles, so players stand on the checker tiles under it (no lip). Neutral, default 10 s
+  ForceField. Lighting keeps the values v1 set
   (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
 - Saves: v1 never published, so no player data exists.
