@@ -30,6 +30,11 @@ local function mark(character: Model, effect: string): boolean
 	if not running then
 		running = {}
 		busy[character] = running
+		character.AncestryChanged:Connect(function(_, parent)
+			if parent == nil then
+				busy[character] = nil
+			end
+		end)
 	end
 	if running[effect] then
 		return false
@@ -341,9 +346,6 @@ function Admin.Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		lastUse[player] = nil
-		if player.Character then
-			busy[player.Character] = nil
-		end
 	end)
 
 	Remotes.event("AdminCommand").OnServerEvent:Connect(function(admin, name, targetId)

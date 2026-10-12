@@ -188,8 +188,8 @@ local function playtimeBoard(folder: Instance)
 	local wall = -FACE + 0.35
 	local board = Make.part({
 		Name = "PlaytimeBoard",
-		Size = Vector3.new(20, 9, 0.4),
-		CFrame = CFrame.lookAt(Vector3.new(-44, TOP + 12, wall), Vector3.new(-44, TOP + 12, wall + 1)),
+		Size = Vector3.new(23, 11, 0.4),
+		CFrame = CFrame.lookAt(Vector3.new(-44.5, TOP + 12.5, wall), Vector3.new(-44.5, TOP + 12.5, wall + 1)),
 		Parent = folder,
 		Studs = false,
 		Material = Enum.Material.SmoothPlastic,

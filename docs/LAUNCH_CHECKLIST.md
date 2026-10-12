@@ -60,10 +60,14 @@ For the "like the game & join group" Balloons: put your community's Id in `Store
 5. Throw Player 2 into a group of players: they get knocked over (OOF).
 6. Slap / Ban Hammer (Admin panel or DevGive in Studio) each other; Admin panel commands on the other player.
 
-## 8. Saves in Studio (optional)
+## 8. Avatar type
+Game Settings > Avatar > Avatar Type: R15. The carry poses and item swings are made for R15 bodies (R6 players
+still ragdoll and get carried, but in a stiff pose).
+
+## 9. Saves in Studio (optional)
 Game Settings > Security > Enable Studio Access to API Services, so saves and leaderboards can be tested in
 Studio (they use their own "Studio_" stores; real players' saves are never touched by Studio).
 
-## 9. Publish
+## 10. Publish
 File > Publish to Roblox, then in Creator Hub: fill in the experience questionnaire (maturity), set the icon,
 thumbnails and description (`marketing/STORE_TEXT.md`), make it Public.
