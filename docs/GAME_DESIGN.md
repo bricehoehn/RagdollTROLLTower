@@ -18,6 +18,11 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
   + side bar stay (Brice said "begin" to these recommended picks, 2026-10-12).
 - Falling: you ragdoll down and land on whatever lower floor you hit; you lose only the floors you fell (no reset to
   the start).
+- Map, third look (11 top-down reference screenshots): "obby should look similar to this. things are spaced out a
+  bit more to make it more challenging. look at the color ways, base yours off theirs, these pastel colors look
+  nicer than yours. [the tower] is smaller than yours." Done: the reference's pastel palette, a tower ~80 studs
+  across (84), small pieces with real gaps that grow with the floor (4 studs at floor 1, 6.2 at the top: about the
+  longest jump a player makes reliably).
 - Store: passes like the reference's, plus repeatable products like "kill the whole server" for 99 R$.
 - Devices: all (phone, PC, console).
 - Art: Roblox parts + Creator Store items; no Blender for now.
@@ -33,6 +38,8 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
 - Outside: obby paths over the lava (ramps, white stairs, balls, hanging platforms, truss, small rooms) with green
   checkpoint pads, to a side room with the Golden Carpet; a Jump Coil pedestal by the tower.
 - The first screenshots showed the same spots in blue, green, purple, orange: the map's colors change over time.
+- The sun stands straight overhead: the shaft is sunlit to the bottom (the sky room's square shadow sits around the
+  spawn), the outside of the tower is banded in the section colors too.
 - Lobby: items on glowing pedestals with name + price signs (Kill Everyone, Rainbow Carpet, Ban Hammer, Grapple Hook,
   Speed Coil): walk up, press E to buy. A reset button.
 - Outfits room: mannequins wearing avatar outfits on brown bases with green BUY signs.

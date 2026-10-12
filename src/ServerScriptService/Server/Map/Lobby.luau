@@ -1,6 +1,7 @@
--- The lobby: the tower's bottom floor, with the spawn and its star emblem in the middle; store pedestals along the
--- south wall (either side of the lava run door), the playtime rewards along the north wall, the group reward in the
--- north-east corner and the outfits room on the east side. Looks only: buying and rewards are roadmap steps 13-16.
+-- The lobby: the tower's bottom floor, with the spawn and its star emblem in the middle, the store pedestals in a
+-- ring around it, white chevrons on the floor to the warm-up stairs (west wall), the playtime rewards and their board
+-- on the north wall, the group reward in the north-east corner, the outfits row along the east wall and the lava run
+-- door + leaderboards (Server/Leaderboards) on the south wall.
 local MapConfig = require(script.Parent.MapConfig)
 local Make = require(script.Parent.Make)
 local ItemModels = require(script.Parent.ItemModels)
@@ -32,7 +33,7 @@ local function emblem(parent: Instance)
 		Parent = parent,
 		Studs = false,
 		CanCollide = false,
-		Paint = { C.LobbyHue, 0.22, 1 },
+		Paint = { C.Lobby, 0.55 },
 	})
 	for i = 0, 15 do
 		local long = i % 2 == 0
@@ -117,43 +118,68 @@ function Lobby.exhibit(parent: Instance, floor: Vector3, item, sub: string, subC
 end
 local exhibit = Lobby.exhibit
 
+-- the store pedestals in a ring around the spawn (MapConfig.LobbyShop angles)
 local function shop(folder: Instance)
-	local z = FACE - 13
-	for i, item in MapConfig.LobbyShop do
-		local x = ({ -42, -30, -18, 18, 30, 42 })[i]
-		if x then
-			exhibit(folder, Vector3.new(x, TOP, z), item, "R$ " .. item.Price)
+	local r = MapConfig.ShopRing
+	for _, item in MapConfig.LobbyShop do
+		local a = math.rad(item.Angle)
+		exhibit(folder, Vector3.new(math.sin(a) * r, TOP, math.cos(a) * r), item, "R$ " .. item.Price)
+	end
+end
+
+-- white chevrons on the floor from the spawn to the foot of the warm-up stairs (north-west)
+local function chevrons(folder: Instance)
+	local dir = Vector3.new(-1, 0, -1).Unit
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	for _, r in { 16, 21, 26, 31 } do
+		local tip = dir * (r + 1.5) + Vector3.new(0, TOP + 0.06, 0)
+		for _, sign in { -1, 1 } do
+			local back = (-dir + side * sign).Unit
+			local center = tip + back * 1.9
+			Make.part({
+				Name = "Chevron",
+				Size = Vector3.new(1.3, 0.1, 4),
+				CFrame = CFrame.lookAt(center, center + back),
+				Parent = folder,
+				Color = Color3.fromRGB(255, 255, 255),
+				Material = Enum.Material.SmoothPlastic,
+				Transparency = 0.25,
+				Studs = false,
+				CanCollide = false,
+				CanQuery = false,
+				CanTouch = false,
+			})
 		end
 	end
 end
 
 local function playtime(folder: Instance)
 	local wall = -FACE + 0.3
-	local title = Vector3.new(0, TOP + 20, wall)
-	Make.sign(folder, CFrame.lookAt(title, title + Vector3.zAxis), Vector2.new(44, 7), "PLAYTIME REWARDS", { Board = false })
-	local note = Vector3.new(0, TOP + 25.5, wall)
-	Make.sign(folder, CFrame.lookAt(note, note + Vector3.zAxis), Vector2.new(18, 3), "(lost on leave)", {
+	local title = Vector3.new(0, TOP + 28.6, wall)
+	Make.sign(folder, CFrame.lookAt(title, title + Vector3.zAxis), Vector2.new(34, 5), "PLAYTIME REWARDS", { Board = false })
+	local note = Vector3.new(0, TOP + 24.4, wall)
+	Make.sign(folder, CFrame.lookAt(note, note + Vector3.zAxis), Vector2.new(16, 2.6), "(lost on leave)", {
 		Board = false,
 		TextColor = Color3.fromRGB(255, 160, 60),
 		Stroke = 3,
 	})
 	local rewards = MapConfig.PlaytimeRewards
-	local z = -FACE + 12
+	local z = -FACE + 7
 	for i, item in rewards do
-		local x = (i - (#rewards + 1) / 2) * 18
+		local x = (i - (#rewards + 1) / 2) * 12
 		local model = exhibit(folder, Vector3.new(x, TOP, z), item, string.format("%d:00", item.Minutes), Color3.fromRGB(120, 255, 140))
 		model:SetAttribute("RewardIndex", i) -- each client counts its own time down on the label
 		model:SetAttribute("Minutes", item.Minutes)
 		model:AddTag("PlaytimeExhibit")
 		if i < #rewards then
-			local arrow = Vector3.new(x + 9, TOP + 5, z)
+			local arrow = Vector3.new(x + 6, TOP + 5, z)
 			Make.sign(folder, CFrame.lookAt(arrow, arrow + Vector3.zAxis), Vector2.new(4, 4), ">", { Board = false, Stroke = 4 })
 		end
 	end
 end
 
 local function groupReward(folder: Instance)
-	local floor = Vector3.new(FACE - 13, TOP, -FACE + 13)
+	local floor = Vector3.new(FACE - 10, TOP, -FACE + 10)
 	Prizes.pedestal(folder, floor)
 	local model = ItemModels.balloons(CFrame.new(floor + Vector3.new(0, 5.5, 0)), folder)
 	model:AddTag("Spin")
@@ -183,23 +209,25 @@ local function groupReward(folder: Instance)
 	model:AddTag("GroupReward")
 end
 
--- the board on the playtime wall: each client draws its own countdown and skip / ad buttons on it
+-- the board on the playtime wall, above the reward chain: each client draws its own countdown and skip / ad
+-- buttons on it; the prompts are in front of the chain
 local function playtimeBoard(folder: Instance)
 	local wall = -FACE + 0.35
+	local y = TOP + 17.4
 	local board = Make.part({
 		Name = "PlaytimeBoard",
 		Size = Vector3.new(23, 11, 0.4),
-		CFrame = CFrame.lookAt(Vector3.new(-44.5, TOP + 12.5, wall), Vector3.new(-44.5, TOP + 12.5, wall + 1)),
+		CFrame = CFrame.lookAt(Vector3.new(0, y, wall), Vector3.new(0, y, wall + 1)),
 		Parent = folder,
 		Studs = false,
 		Material = Enum.Material.SmoothPlastic,
-		Paint = { C.LobbyHue, 0.18, 1 },
+		Paint = { C.Lobby, 0.6 },
 	})
 	board:AddTag("PlaytimeBoard")
 	local anchor = Make.part({
 		Name = "BoardPromptPoint",
 		Size = Vector3.new(1, 1, 1),
-		CFrame = CFrame.new(-44, TOP + 3, wall + 6),
+		CFrame = CFrame.new(0, TOP + 3, wall + 13),
 		Transparency = 1,
 		CanCollide = false,
 		CanQuery = false,
@@ -224,44 +252,21 @@ local function playtimeBoard(folder: Instance)
 end
 
 -- the outfits room: partition walls and a roof on the east side, mannequins along its walls
+-- the outfits row: mannequins on a low ledge along the east wall, facing the spawn, a sign above them
 local function outfits(folder: Instance)
-	local paint = { C.LobbyHue, C.WallSaturation, C.WallValue }
-	local x0, z1, h = 34, 30, 18 -- partition line, half-width, wall height
-	local door = 14
-	local function box(name, minV: Vector3, maxV: Vector3, props)
-		props = props or {}
-		props.Name, props.Size, props.CFrame, props.Parent = name, maxV - minV, CFrame.new((minV + maxV) / 2), folder
-		if props.Color == nil then
-			props.Paint = props.Paint or paint
-		end
-		return Make.part(props)
-	end
-	box("OutfitsWall", Vector3.new(x0, TOP, -z1), Vector3.new(x0 + 2, TOP + h, -door / 2))
-	box("OutfitsWall", Vector3.new(x0, TOP, door / 2), Vector3.new(x0 + 2, TOP + h, z1))
-	box("OutfitsWall", Vector3.new(x0, TOP + h - 4, -door / 2), Vector3.new(x0 + 2, TOP + h, door / 2))
-	box("OutfitsWall", Vector3.new(x0 + 2, TOP, -z1), Vector3.new(FACE, TOP + h, -z1 + 2))
-	box("OutfitsWall", Vector3.new(x0 + 2, TOP, z1 - 2), Vector3.new(FACE, TOP + h, z1))
-	box("OutfitsRoof", Vector3.new(x0, TOP + h, -z1), Vector3.new(FACE, TOP + h + 2, z1))
-	local lamp = box("Lamp", Vector3.new(x0 + 6, TOP + h - 0.4, -12), Vector3.new(FACE - 6, TOP + h, 12), {
-		Color = Color3.fromRGB(255, 252, 240),
-		Material = Enum.Material.Neon,
-		Studs = false,
-		CanCollide = false,
+	local depth, half, h = 7, 25, 1 -- ledge depth from the wall, half its length, height
+	Make.part({
+		Name = "OutfitsLedge",
+		Size = Vector3.new(depth, h, 2 * half),
+		CFrame = CFrame.new(FACE - depth / 2, TOP + h / 2, 0),
+		Parent = folder,
+		Paint = { C.Lobby, C.LandingTone },
 	})
-	local light = Instance.new("SurfaceLight")
-	light.Face = Enum.NormalId.Bottom
-	light.Range = 22
-	light.Brightness = 1.2
-	light.Parent = lamp
-	local sign = Vector3.new(x0 - 0.3, TOP + h - 2, 0)
-	Make.sign(folder, CFrame.lookAt(sign, sign - Vector3.xAxis), Vector2.new(16, 3.5), "OUTFITS", { Board = false, Stroke = 4 })
-	-- mannequins along the back wall (facing the door) and both side walls (facing each other)
-	for z = -24, 24, 8 do
-		ItemModels.mannequin(CFrame.lookAt(Vector3.new(FACE - 5, TOP, z), Vector3.new(0, TOP, z)), folder)
-	end
-	for _, x in { x0 + 7, x0 + 14 } do
-		ItemModels.mannequin(CFrame.lookAt(Vector3.new(x, TOP, -z1 + 5), Vector3.new(x, TOP, 0)), folder)
-		ItemModels.mannequin(CFrame.lookAt(Vector3.new(x, TOP, z1 - 5), Vector3.new(x, TOP, 0)), folder)
+	local sign = Vector3.new(FACE - 0.3, TOP + 13, 0)
+	Make.sign(folder, CFrame.lookAt(sign, sign - Vector3.xAxis), Vector2.new(18, 4), "OUTFITS", { Board = false, Stroke = 4 })
+	for z = -21, 21, 6 do
+		local x = FACE - depth / 2
+		ItemModels.mannequin(CFrame.lookAt(Vector3.new(x, TOP + h, z), Vector3.new(0, TOP + h, z)), folder)
 	end
 end
 
@@ -275,9 +280,10 @@ function Lobby.build(root: Instance)
 		Size = Vector3.new(2 * IN, 14, 2 * IN),
 		CFrame = CFrame.new(0, TOP - 7, 0),
 		Parent = folder,
-		Paint = { C.LobbyHue, 0.25, 1 },
+		Paint = { C.Lobby, C.FloorTone },
 	})
 	emblem(folder)
+	chevrons(folder)
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "LobbySpawn"
 	spawn.Anchored = true

@@ -4,10 +4,10 @@
 local SPOT = "Tower" -- "Tower", "Shaft", "Lobby", "Top", or nil to restore
 
 local SPOTS = {
-	Tower = { Vector3.new(230, 160, 260), Vector3.new(0, 300, 0) }, -- outside, lava sea + clouds
-	Shaft = { Vector3.new(-40, 260, 40), Vector3.new(10, 600, -10) }, -- inside, looking up the sections
-	Lobby = { Vector3.new(0, 18, 40), Vector3.new(0, 10, -60) }, -- spawn, playtime wall, store
-	Top = { Vector3.new(0, 712, 40), Vector3.new(0, 702, 0) }, -- the sky room and its prize
+	Tower = { Vector3.new(200, 140, 230), Vector3.new(0, 230, 0) }, -- outside, lava sea + clouds
+	Shaft = { Vector3.new(8, 300, 22), Vector3.new(0, 120, -10) }, -- above the lobby, looking down the colored bands
+	Lobby = { Vector3.new(0, 18, 38), Vector3.new(0, 10, -40) }, -- spawn, shop ring, playtime wall
+	Top = { Vector3.new(0, 548, 26), Vector3.new(0, 538, -12) }, -- the sky room and its prize
 }
 
 local RunService = game:GetService("RunService")

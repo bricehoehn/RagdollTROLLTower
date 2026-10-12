@@ -1,26 +1,25 @@
--- Part helpers for the map builder: anchored, studded plastic parts. Painted parts (tag "Paint") are
--- re-colored over time by the client (StarterPlayerScripts/MapClient); their hue offset is an attribute.
+-- Part helpers for the map builder: anchored, studded plastic parts. Painted parts (tag "Paint") get a palette
+-- color (Shared/Palette) and are re-colored over time by the client (StarterPlayerScripts/MapClient); their palette
+-- index and tone are attributes.
 local CollectionService = game:GetService("CollectionService")
 
 local MapConfig = require(script.Parent.MapConfig)
+local Palette = require(game:GetService("ReplicatedStorage").Shared.Palette)
 
 local Make = {}
 
 local FACES = { "TopSurface", "BottomSurface", "FrontSurface", "BackSurface", "LeftSurface", "RightSurface" }
 local SKIP = { ClassName = true, Parent = true, Studs = true, Paint = true, Tags = true, Attributes = true }
 
-function Make.paint(part: BasePart, hue: number, sat: number?, val: number?)
-	local s = sat or MapConfig.Colors.Saturation
-	local v = val or MapConfig.Colors.Value
-	part:SetAttribute("PaintHue", hue)
-	part:SetAttribute("PaintSat", s)
-	part:SetAttribute("PaintVal", v)
-	part.Color = Color3.fromHSV(hue % 1, s, v)
+function Make.paint(part: BasePart, index: number, tone: number?)
+	part:SetAttribute("PaintIndex", index)
+	part:SetAttribute("PaintTone", tone or 0)
+	part.Color = Palette.color(index, tone)
 	CollectionService:AddTag(part, "Paint")
 end
 
 -- props: Size, CFrame and any BasePart property, plus
---   ClassName (default "Part"), Parent, Studs = false (smooth faces), Paint = {hue, sat?, val?},
+--   ClassName (default "Part"), Parent, Studs = false (smooth faces), Paint = {palette index, tone?},
 --   Tags = {..}, Attributes = {..}
 function Make.part(props): BasePart
 	local p = Instance.new(props.ClassName or "Part")
@@ -40,7 +39,7 @@ function Make.part(props): BasePart
 		end
 	end
 	if props.Paint then
-		Make.paint(p, props.Paint[1], props.Paint[2], props.Paint[3])
+		Make.paint(p, props.Paint[1], props.Paint[2])
 	end
 	if props.Tags then
 		for _, tag in props.Tags do

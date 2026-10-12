@@ -48,7 +48,7 @@ function LavaRun.build(root: Instance)
 	folder.Name = "LavaRun"
 	folder:SetAttribute("Floor", MapConfig.OUTSIDE_FLOOR)
 	folder.Parent = root
-	local light = { LR.Hue, 0.3, 1 }
+	local light = { LR.Color, C.LandingTone }
 	-- porch outside the door, and the run's start spot on it
 	local porch = Vector3.new(0, MapConfig.LOBBY_TOP, OUTER + 8)
 	slab(folder, "Porch", porch, Vector3.zAxis, Vector3.new(16, 2, 16), light)
@@ -65,12 +65,12 @@ function LavaRun.build(root: Instance)
 	local platform = porch
 	for legIndex, leg in LR.Legs do
 		fwd = leg.Dir
-		local hue = LR.Hue + legIndex * 0.06
+		local color = leg.Color
 		for i, kind in leg.Kinds do
 			local inward = Vector3.yAxis:Cross(fwd)
 			local L = Sections.lane(p - inward * 5, fwd, inward, {
 				Parent = folder,
-				Hue = hue,
+				Color = color,
 				Difficulty = 0.15 * legIndex,
 				Rng = rng,
 				Length = LR.Length,
@@ -79,13 +79,13 @@ function LavaRun.build(root: Instance)
 			Sections.Kinds[kind](L)
 			p += fwd * LR.Length + Vector3.new(0, LR.Rise, 0)
 			if i < #leg.Kinds then
-				slab(folder, "Rest", p + fwd * 3, fwd, Vector3.new(10, 2, 6), { hue, 0.3, 1 })
+				slab(folder, "Rest", p + fwd * 3, fwd, Vector3.new(10, 2, 6), { color, C.LandingTone })
 				p += fwd * 6
 			end
 		end
 		-- checkpoint platform at the end of the leg; the next leg leaves from its edge in its own direction
 		platform = p + fwd * 7
-		slab(folder, "Platform", platform, fwd, Vector3.new(14, 2, 14), { hue, 0.3, 1 })
+		slab(folder, "Platform", platform, fwd, Vector3.new(14, 2, 14), { color, C.LandingTone })
 		local nextLeg = LR.Legs[legIndex + 1]
 		runPad(folder, platform, if nextLeg then nextLeg.Dir else fwd, legIndex)
 		if nextLeg then
@@ -95,8 +95,8 @@ function LavaRun.build(root: Instance)
 	-- the prize room right after the last platform, open toward it
 	local size = LR.Room
 	local center = platform + fwd * (7 + size.Z / 2)
-	local frame = Prizes.room(folder, center, size, -fwd, { LR.Hue, C.WallSaturation, C.WallValue }, {
-		Paint = { LR.Hue, 0.25, 1 },
+	local frame = Prizes.room(folder, center, size, -fwd, { LR.Color, C.WallTone }, {
+		Paint = { LR.Color, C.FloorTone },
 		Tags = { "RunEnd" },
 	})
 	Prizes.furnish(folder, frame, size, Prizes.GOLD, LR.Prize, "NICE RUN!")

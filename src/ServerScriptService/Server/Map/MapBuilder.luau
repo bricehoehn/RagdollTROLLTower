@@ -43,19 +43,21 @@ local function lavaSea(root: Instance)
 	})
 end
 
--- runtime-settable lighting (Lighting.Technology is set in the place: docs/STUDIO_TESTING.md)
+-- runtime-settable lighting (Lighting.Technology is set in the place: docs/STUDIO_TESTING.md). The sun stands
+-- straight overhead like in the reference, so the shaft's floors are sunlit all the way down to the lobby.
 function MapBuilder.lighting()
-	Lighting.ClockTime = 14
-	Lighting.Brightness = 2
-	Lighting.ExposureCompensation = 0.1
-	-- high ambient: the inside of the shaft is mostly in shadow and should still read as clean pastel
-	Lighting.Ambient = Color3.fromRGB(170, 168, 180)
-	Lighting.OutdoorAmbient = Color3.fromRGB(175, 175, 185)
+	Lighting.ClockTime = 12
+	Lighting.GeographicLatitude = 23.5 -- with ClockTime 12: the sun at the zenith
+	Lighting.Brightness = 1 -- sunlit tops render close to their palette color (brighter washes them white)
+	Lighting.ExposureCompensation = 0
+	Lighting.Ambient = Color3.fromRGB(125, 125, 135)
+	Lighting.OutdoorAmbient = Color3.fromRGB(165, 165, 175)
 	Lighting.EnvironmentDiffuseScale = 1
 	Lighting.EnvironmentSpecularScale = 0.3
 	Lighting.GlobalShadows = true
+	-- one effect of each kind: reuse the place's own (its template Atmosphere and Bloom), never stack a second one
 	local function ensure(className: string, name: string)
-		local existing = Lighting:FindFirstChild(name)
+		local existing = Lighting:FindFirstChildOfClass(className)
 		if existing then
 			return existing
 		end
@@ -65,20 +67,21 @@ function MapBuilder.lighting()
 		return inst
 	end
 	local cc = ensure("ColorCorrectionEffect", "MapColor")
-	cc.Saturation = 0.15
+	cc.Saturation = 0.08
 	cc.Contrast = 0.04
 	cc.Brightness = 0
+	cc.TintColor = Color3.new(1, 1, 1)
 	local bloom = ensure("BloomEffect", "MapBloom") -- low: the lava sea is neon and fills the screen
 	bloom.Intensity = 0.12
 	bloom.Size = 18
 	bloom.Threshold = 3
 	local air = ensure("Atmosphere", "MapAtmosphere")
-	air.Density = 0.07 -- more haze (or a bluer one) turns the orange lava pink from a distance
+	air.Density = 0.05 -- light: the lobby stays clear from the top; a bluer haze turns the orange lava pink
 	air.Offset = 0.1
 	air.Color = Color3.fromRGB(235, 238, 250)
 	air.Decay = Color3.fromRGB(170, 180, 215)
-	air.Glare = 0.25
-	air.Haze = 0.25
+	air.Glare = 0.2
+	air.Haze = 0.15
 	-- big white clouds in a bright sky, like the reference
 	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
 	clouds.Cover = 0.6
@@ -96,8 +99,6 @@ function MapBuilder.Build(opts: { Lighting: boolean? }?): Folder
 	root.Name = "Map"
 	-- what the client needs (StarterPlayerScripts/MapClient)
 	root:SetAttribute("Floors", MapConfig.FLOORS)
-	root:SetAttribute("PaintCycle", C.CycleSeconds)
-	root:SetAttribute("PaintRate", C.UpdateSeconds)
 	lavaSea(root)
 	Tower.build(root)
 	Lobby.build(root)

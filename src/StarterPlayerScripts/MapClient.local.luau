@@ -2,23 +2,42 @@
 -- bounce pads, and shows the floor counter + the side bar with every player's floor.
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local Palette = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Palette"))
 
 local player = Players.LocalPlayer
 local map = workspace:WaitForChild("Map")
 local FLOORS = map:GetAttribute("Floors") or 20
 
 -- color cycling ---------------------------------------------------------------------------------
--- each painted part keeps its hue offset (PaintHue); the whole map's hue turns slowly over time
+-- each painted part keeps its palette index and tone (PaintIndex, PaintTone); every Palette.STEP_SECONDS the whole
+-- map moves one color along the palette, blending over Palette.BLEND_SECONDS. Same colors on every client (server
+-- time); no work between blends.
 local painted: { [BasePart]: { number } } = {}
+
+local function paintNow(): (number, number)
+	local t = workspace:GetServerTimeNow() / Palette.STEP_SECONDS
+	local step = math.floor(t)
+	local blendFrom = 1 - Palette.BLEND_SECONDS / Palette.STEP_SECONDS
+	local alpha = math.clamp((t - step - blendFrom) / (1 - blendFrom), 0, 1)
+	return step, alpha * alpha * (3 - 2 * alpha) -- smoothstep
+end
+
+local function colorOf(paint: { number }, step: number, alpha: number): Color3
+	local from = Palette.color(paint[1], paint[2], step)
+	if alpha <= 0 then
+		return from
+	end
+	return from:Lerp(Palette.color(paint[1], paint[2], step + 1), alpha)
+end
 
 local function addPaint(part: Instance)
 	if part:IsA("BasePart") then
-		painted[part] = {
-			part:GetAttribute("PaintHue") or 0,
-			part:GetAttribute("PaintSat") or 0.7,
-			part:GetAttribute("PaintVal") or 1,
-		}
+		local paint = { part:GetAttribute("PaintIndex") or 1, part:GetAttribute("PaintTone") or 0 }
+		painted[part] = paint
+		part.Color = colorOf(paint, paintNow())
 	end
 end
 CollectionService:GetInstanceAddedSignal("Paint"):Connect(addPaint)
@@ -30,14 +49,16 @@ for _, part in CollectionService:GetTagged("Paint") do
 end
 
 task.spawn(function()
-	local cycle = map:GetAttribute("PaintCycle") or 150
-	local rate = map:GetAttribute("PaintRate") or 0.15
+	local shownStep, shownAlpha = paintNow()
 	while true do
-		local shift = (workspace:GetServerTimeNow() / cycle) % 1 -- same colors on every client
-		for part, paint in painted do
-			part.Color = Color3.fromHSV((paint[1] + shift) % 1, paint[2], paint[3])
+		local step, alpha = paintNow()
+		if step ~= shownStep or alpha ~= shownAlpha then
+			shownStep, shownAlpha = step, alpha
+			for part, paint in painted do
+				part.Color = colorOf(paint, step, alpha)
+			end
 		end
-		task.wait(rate)
+		task.wait(if alpha > 0 then 0.05 else 0.5)
 	end
 end)
 

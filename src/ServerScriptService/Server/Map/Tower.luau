@@ -1,5 +1,5 @@
--- The tower shell: one-color outer walls standing in the lava, inner wall facings colored per band (the lobby band,
--- then one band per section), a white rim on top, and the game's name outside. The lobby floor and spawn: Lobby.
+-- The tower shell: walls standing in the lava, banded in the palette inside and out (the lobby band, then one band per
+-- section, like the reference), a white rim on top, and the game's name outside. The lobby floor and spawn: Lobby.
 -- The climb: Sections.
 local MapConfig = require(script.Parent.MapConfig)
 local Make = require(script.Parent.Make)
@@ -7,7 +7,6 @@ local Make = require(script.Parent.Make)
 local C = MapConfig.Colors
 local IN = MapConfig.INNER_HALF
 local WALL = MapConfig.WALL
-local SKIN = MapConfig.SKIN
 local FLOORS = MapConfig.FLOORS
 local OUTER = IN + WALL
 
@@ -51,19 +50,17 @@ function Tower.build(root: Instance)
 	folder.Name = "Walls"
 	folder.Parent = root
 	local top = MapConfig.towerTop()
-	local outside = { C.LobbyHue, C.OutsideSaturation, C.OutsideValue }
 	for i, d in MapConfig.SIDES do
 		local wall = if i == 1 then slabWithDoor else slab -- the south wall has the door out to the lava run
-		wall(folder, d, MapConfig.LAVA_Y - 10, top, 0, WALL, { Name = "Wall", Paint = outside })
-		-- inner facings: the lobby band, then one band per section
-		wall(folder, d, MapConfig.LOBBY_TOP, MapConfig.sectionBottom(1), WALL, SKIN, {
+		wall(folder, d, MapConfig.LAVA_Y - 10, MapConfig.sectionBottom(1), 0, WALL, {
 			Name = "LobbyWall",
-			Paint = { C.LobbyHue, C.WallSaturation, C.WallValue },
+			Paint = { C.Lobby, C.WallTone },
 		})
 		for n = 1, FLOORS do
-			slab(folder, d, MapConfig.sectionBottom(n), MapConfig.sectionBottom(n + 1), WALL, SKIN, {
+			local y1 = if n == FLOORS then top else MapConfig.sectionBottom(n + 1)
+			slab(folder, d, MapConfig.sectionBottom(n), y1, 0, WALL, {
 				Name = "SectionWall",
-				Paint = { MapConfig.floorHue(n), C.WallSaturation, C.WallValue },
+				Paint = { MapConfig.floorColor(n), C.WallTone },
 			})
 		end
 		-- white rim along the top, overhanging both faces a little
@@ -85,11 +82,11 @@ function Tower.build(root: Instance)
 		Make.part({ Name = "DoorFrame", Size = frame[1], CFrame = CFrame.new(frame[2]), Parent = folder, Color = white })
 	end
 	-- sign over the door on the lobby side
-	local inside = south * (OUTER - WALL - SKIN - 0.3) + Vector3.new(0, y0 + dh + 4, 0)
-	Make.sign(folder, CFrame.lookAt(inside, inside - south), Vector2.new(22, 5), "LAVA RUN", { Board = false })
+	local inside = south * (IN - 0.3) + Vector3.new(0, y0 + dh + 2.5, 0)
+	Make.sign(folder, CFrame.lookAt(inside, inside - south), Vector2.new(dw, 3.5), "LAVA RUN", { Board = false })
 	-- the game's name on the outside of the south wall
-	local pos = south * (OUTER + 0.3) + Vector3.new(0, 46, 0)
-	Make.sign(folder, CFrame.lookAt(pos, pos + south), Vector2.new(110, 34), "TROLL RAGDOLL TOWER", {
+	local pos = south * (OUTER + 0.3) + Vector3.new(0, 44, 0)
+	Make.sign(folder, CFrame.lookAt(pos, pos + south), Vector2.new(2 * OUTER - 6, 26), "TROLL RAGDOLL TOWER", {
 		Board = false,
 		Stroke = 10,
 	})

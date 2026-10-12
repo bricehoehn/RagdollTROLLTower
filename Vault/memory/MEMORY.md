@@ -1,1 +1,2 @@
 - [Overnight finish standard](overnight-finish-standard.md) — finish the whole game to AAA polish without asking; list the calls made for him
+- [No obby bot tests](no-obby-bot-tests.md) — map changes: screenshots + spot checks only, no bots, no new test tools (preset ones exist)

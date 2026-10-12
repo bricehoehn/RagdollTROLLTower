@@ -35,7 +35,10 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
   (floor 3 leg A: start (7, 76, -67), walk to (7, 84, -30), land at y ~87).
 - Climb bot: tools/studio/climb_bot.luau (Client): hops section pieces in order, reports where it falls. Run long
   batches in task.spawn and read a player attribute (one call times out at ~55 s). It walks into lava strips and
-  can't climb trusses: those FAILs are the bot. Brice (2026-10-12): no need to bot-test the obby; spot checks only.
+  can't climb trusses: those FAILs are the bot. Brice (2026-10-12, said twice): no need to bot-test the obby; spot
+  checks only, and use the tools here instead of writing new ones. Moving the character from the Client: MoveTo
+  works; setting Humanoid.Jump doesn't (the controls overwrite it every frame): ChangeState(Jumping) does; requiring
+  PlayerModule from execute_luau hangs.
 - Kit (RBLX_UI) buttons: user_mouse_input x/y = the button's AbsolutePosition + AbsoluteSize/2 exactly as read
   (the tool adds the 58 px top bar itself; GetMouseLocation then reads y + 58). Press with mouseButtonDown, wait
   ~100 ms, mouseButtonUp. Works (2026-10-12): Animations window opened, window X closed it. Escape can't be sent.

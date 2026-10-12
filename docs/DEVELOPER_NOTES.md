@@ -83,35 +83,48 @@
   1080p, measured); phones: right column at the top right.
 
 ## Map layout
-- Hollow square tower (shaft 120 wide, walls 4, top at y = 680) standing in a lava sea (top y = 0). Outer walls are
-  one light-blue color; inner facings (0.6 thick) are colored per band: the lobby band (y 4-36), then one pastel
-  band per section (`MapConfig.sectionBottom(n)`, 32 tall, hue = floorHue(n)). White rim on top; open top.
-- The lobby is the bottom floor (top y = 4) with the spawn and a dark sunburst emblem in the middle. Looks only
-  (roadmap steps 13-16 make them work): 6 store pedestals along the south wall either side of the door
-  (`MapConfig.LobbyShop`: spinning item, name + R$ price), the playtime rewards along the north wall
-  (`MapConfig.PlaytimeRewards`: Slap > Rainbow Coil > Fire Slap > Ban Hammer with unlock times), the like & join
-  group balloons in the north-east corner, and the outfits room on the east side (x 34-59, z +-30, roofed) with
-  15 blank mannequins on brown bases with BUY signs. Item labels: `Prizes.label` (sized in studs). A solid
-  staircase up the west wall leads to landing 1 (corner (-1, 1), y = 36).
-- Sections climb the inside walls counter-clockwise (seen from above) around an open middle: section n runs along
-  the wall from corner landing n to corner landing n + 1 (18x18, top = sectionBottom), 82.8 studs: segment A
-  (38.4 long, +16), a rest ledge (10 deep, 6 long), segment B (+16). Pieces stick out of the wall at most 18.
-  Kit (`Sections.Kinds`): Blocks, Pegs, Balls, WhiteStairs (tag Vanish), Truss (5-wide truss wall + lava strip),
-  Hanging (rope platforms under wall brackets, 14 above), LavaLedge, Ice (friction 0), Beams, Conveyor. Order:
-  `Sections.plan(40, SEED)`, never the same kind twice in a row. Landing 21 (folder Top, Floor 21) is the top.
-- The top: 5 floating steps from landing 21 over the open shaft to a sky room above the middle (floor top y = 700,
-  open toward +z); the prize (`MapConfig.SkyRoom.Prize`, a rainbow carpet Model tagged Spin, turned by the client)
-  on a pedestal; the room floor is tagged Summit (sets ReachedTop).
+- Size and look from Brice's reference screenshots (2026-10-12, docs/archive/TOWER_REDO_PROMPT.md): hollow square
+  tower (84 wide inside, walls 4, top at y = 520) standing in a lava sea (top y = 0). Walls are banded inside and
+  out: the lobby band (y up to 36), then one band per section (`MapConfig.sectionBottom(n)`, 24 tall). White rim on
+  top; open top.
+- Colors: `Shared/Palette.luau` (11 pastel colors sampled from the reference; the lobby baby blue, then
+  `Palette.section(n)`). Painted parts (tag `Paint`) store PaintIndex + PaintTone (walls -0.12, landings +0.3); the
+  client (MapClient) moves the whole map one palette color every 90 s with a 4 s blend.
+- Lighting (`MapBuilder.lighting`, runtime only): sun straight overhead (ClockTime 12, latitude 23.5) so the shaft is
+  sunlit to the bottom, Brightness 1 (sunlit tops render close to their palette color); reuses the place's own
+  Atmosphere and Bloom (one of each; two Atmospheres stacked a grey haze before).
+- The lobby is the bottom floor (top y = 4), 84 x 84: the spawn and a dark sunburst emblem in the middle; the 6 store
+  pedestals in a ring (radius 22) around it (`MapConfig.LobbyShop`: Angle on the ring, spinning item, name + R$
+  price), leaving the door (south) and the way to the stairs (north-west) open, with 4 white chevrons on the floor
+  pointing to the stairs; the playtime rewards (`MapConfig.PlaytimeRewards` chain, z = -35) under their board and
+  title on the north wall; the like & join group balloons in the north-east corner; the outfits row on the east
+  wall (8 mannequins on a low ledge, OUTFITS sign); the lava run door + both leaderboards (x +-20) on the south wall.
+  Item labels: `Prizes.label` (sized in studs). A solid staircase up the west wall leads to landing 1 (south-west,
+  top y 36).
+- The climb (`Sections`): a 10x10 landing at every corner (landing k at `CORNERS[k]`, top = `runBottom(k)`), wall run
+  k along one wall from landing k to landing k + 1: 64 long, +12, one kind of pieces. Section n = runs 2n - 1 and 2n
+  (half a lap, counter-clockwise from above); the same wall is climbed again 48 higher. Pieces are spread with equal
+  gaps from landing edge to landing edge (`L.spread` / `L.row`), the gap growing from `MapConfig.Gap.Easy` (4) at
+  floor 1 to `Hard` (6.2, the most the jump test passes) at the top (round / tiny / zig-zag pieces x0.75-0.85), and
+  stick out of the wall at most ~12. Kit
+  (`Sections.Kinds`): Blocks, Tiny (small cubes), Pegs, Balls (zig-zag), Pads (floating squares, zig-zag),
+  WhiteStairs (slats with gaps, tag Vanish), Truss (plank, truss climb, plank with lava strip, blocks), Hanging
+  (rope platforms under wall brackets, 14 above), LavaLedge, Ice (separate slippery slabs), Beams (zig-zag),
+  Conveyor (two push-back ramps, a jump between). Order: `Sections.plan(40, SEED)`, never the same kind twice in a
+  row. Landing 41 (folder Top, Floor 21) is the top.
+- The top: 5 floating steps (5x5, gaps) from landing 41 over the open shaft to a sky room above the middle (floor
+  top y = 536, center z = -12, open toward +z); the prize (`MapConfig.SkyRoom.Prize`, a rainbow carpet Model tagged
+  Spin, turned by the client) on a pedestal; the room floor is tagged Summit (sets ReachedTop).
 - Lava run (`MapConfig.LavaRun`, folder LavaRun, Floor = OUTSIDE_FLOOR = -1): a 14x16 door in the south wall
   (lobby side sign "LAVA RUN", white frame outside), a porch with the invisible stage-0 spot, then legs of
-  piece-kit segments (34 long, +5 each) going +z, +x, +z, each leg ending on a platform with a green pad
+  piece-kit segments (40 long, +6 each) going +z, +x, +z, each leg ending on a platform with a green pad
   (tag RunCheckpoint, attribute Stage 1-3), then the Golden Carpet room (floor tagged RunEnd).
 - No checkpoints inside the tower (Brice, 2026-10-12): falls land wherever they land. The lobby spawn is the floor-0
   checkpoint, so lava (outside) sends you to the lobby.
-- Tags: `Paint` (client re-colors; attributes PaintHue/PaintSat/PaintVal), `Lava`, `Checkpoint` (attribute Floor;
+- Tags: `Paint` (client re-colors; attributes PaintIndex/PaintTone), `Lava`, `Checkpoint` (attribute Floor;
   the lobby spawn is floor 0), `RunCheckpoint` (attribute Stage), `Summit`, `RunEnd`, `Spin` (Model), `Vanish`, `Bounce` (attribute BounceSpeed), `Shuttle` (attribute
   ShuttleRange), `ServerOwned`. Section folders and the lobby carry a `Floor` attribute.
-- `Workspace.Map` attributes for the client: Floors, PaintCycle, PaintRate.
+- `Workspace.Map` attributes for the client: Floors.
 
 ## Player attributes (server-set, replicated)
 - `Floor`: floor last stood on (raycast every 0.2 s while grounded; 0 = lobby, -1 = lava run). `Checkpoint`: raised

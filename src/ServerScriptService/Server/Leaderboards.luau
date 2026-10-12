@@ -14,8 +14,8 @@ local Leaderboards = {}
 local REFRESH = 90
 local PREFIX = if RunService:IsStudio() then "Studio_" else ""
 local BOARDS = {
-	{ Title = "TOP THROWERS", Attribute = "Throws", Store = "Throws_v1", X = -30, Color = Color3.fromRGB(255, 120, 200) },
-	{ Title = "MOST WINS", Attribute = "Wins", Store = "Wins_v1", X = 30, Color = Color3.fromRGB(255, 210, 70) },
+	{ Title = "TOP THROWERS", Attribute = "Throws", Store = "Throws_v1", X = -20, Color = Color3.fromRGB(255, 120, 200) },
+	{ Title = "MOST WINS", Attribute = "Wins", Store = "Wins_v1", X = 20, Color = Color3.fromRGB(255, 210, 70) },
 }
 
 local names: { [number]: string } = {}
