@@ -15,7 +15,11 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 - One-off scripts: write elsewhere, then move into `tools/blender/cmd/` (runs once, output in `out/<name>.log`).
 - Export: `blender -b --factory-startup --python tools/blender/export.py [-- model ...]` -> `tools/blender/export/`
   (FBX + OBJ + manifest of each piece's centre / size / pivot / colour in Roblox studs). Brice imports in Studio
-  (3D Importer, units = studs); uploading needs his OK.
+  (File > Import 3D, units Studs, Merge Meshes off, Anchored on, into Workspace; importing uploads the meshes, so
+  it's his step). Then `python tools/blender/studio_setup.py` writes export/studio_setup.luau: run it with
+  execute_luau (Edit): it fits each import to its manifest (any quarter turn the importer added), sets colours /
+  materials (pieces named *Glow* = Neon), and parks it as ServerStorage.Art.<Name> (Nuke, MagicCarpet, Balloons,
+  Pedestal).
 - Units and axes: 1 Blender unit = 1 stud; Blender Z = Roblox up, Blender Y = -Roblox Z.
 
 ## Rules
@@ -33,7 +37,8 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 | carpet.py | Magic carpet from Brice's picture: purple, gold edge, diamonds, gems, swirls, curled front, tassels like his photo (knob, head, strand skirt) streaming back as if in the wind | Brice: "only large enough for a player to sit fitting on it": flat 3.6 x 4.4, curl 0.9 high; a character sitting with straight legs (2.5 x 4 footprint with the arms) fits with ~0.3 spare at the sides, 0.55 front and back | Body purple, Trim gold (edge, lines, rims, tassels), Swirls, Gems blue, DiamondsRed, DiamondsTeal; 14.7k tris |
 | balloons.py | Bunch of 4 balloons (blue, red, yellow, green) on wavy white strings, like his photo; held in the hand, the player slowly rises (code later) | balloons ~1.4 across, 2.3 to 4.9 above the grip; loose string ends 0.6 below | Balloons_Blue/Red/Yellow/Green, Balloons_Strings white; origin = the grip (Tool handle); 9.9k tris |
 | pedestal.py | Item display stand from his picture: low round two tiers, dark grey, glowing white bottom band + top disc | 4.4 across, 0.69 high; item floats ~3 above the centre | Pedestal_Base dark, Pedestal_Glow white Neon; 1.8k tris (sparkles / light rays = particles in the game) |
-Not exported or imported yet. Carpet in the game: a Roblox Seat sits with bent knees; straight legs need a custom
-sit animation.
+Exported 2026-10-12 (tools/blender/export/, re-import check: every piece exact). Carpet in the game: a Roblox Seat
+sits with bent knees; Brice's sit reference (2026-10-12 photo): upright, legs straight out forward along the
+carpet, arms down at the sides, facing the tassel / curl end: a custom sit animation.
 - Brice (2026-10-12): "leave ... all models we make viewable in blender for me to look at": the live link shows
   every model side by side along X (name order, 3 apart, each with its stand-in); see `_layout` in live_link.py.

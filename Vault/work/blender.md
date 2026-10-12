@@ -8,7 +8,7 @@ How-to, style, model list: docs/BLENDER.md.
   exported.
 
 ## Waiting on Brice
-- His look at all four; then export (FBX) for him to import in Studio.
+- Exported; Brice imports the 4 FBX files in Studio (steps in docs/BLENDER.md), then run studio_setup.luau.
 - Boulder trap (button + rolling boulder on a ramp out the west cutout, plan in this chat: step-on pad, ball
   almost ramp-wide, kills on touch): paused after "dont make a step on in blender"; nothing built. Ask whether to
   build it in Studio.

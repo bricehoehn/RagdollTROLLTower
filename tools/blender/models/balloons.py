@@ -3,7 +3,8 @@ holdable item: the player holds the strings and slowly rises (code later).
 Origin = the grip: where the strings meet in the hand (the Tool handle goes here); +Z up. The balloons float
 2.4 to 3.2 above it (each about 1.4 across, 1.75 tall), the loose string ends hang ~0.5 below.
 Pieces: Balloons_Blue, Balloons_Red, Balloons_Yellow, Balloons_Green (one balloon each, with its tied knot),
-Balloons_Strings (white: the four strings, the tie at the grip, the loose ends).
+Balloons_Strings (white: the four strings meeting at the grip, the loose ends; no tie bead: the hand covers the
+grip, and a thin line ending in a ball is a shape Roblox moderation flags).
 """
 import math
 
@@ -49,7 +50,6 @@ def build(kit, coll, ghosts):
             t = k / 20
             pts.append(grip + (top - grip) * t + side * (math.sin(math.pi * t * 1.5 + i) * 0.05 * math.sin(math.pi * t)))
         kit.tube(strings, pts, STRING_R, seg=6, bend=0)
-    kit.sphere(strings, grip, 0.055, seg=12, rings=6)  # the tie
     kit.finish("Balloons_Strings", strings, coll, kit.material("Balloons_String", kit.rgb(*STRING), 0.7), smooth=True)
 
     kit.robloxian("Scale_Robloxian", ghosts, at=(-2.6, 0, -2.0))  # hand height = the grip
