@@ -427,6 +427,79 @@ layout()
 
 RunService.Heartbeat:Connect(refresh)
 
+-- aim arc: while you carry someone, dots show where a (normal) throw would fly, the same math as Server/Throw
+local T = GameConfig.Throw
+local DOTS = 18
+local dots: { BasePart } = {}
+local arcFolder = Instance.new("Folder")
+arcFolder.Name = "ThrowArc"
+arcFolder.Parent = workspace
+for i = 1, DOTS do
+	local dot = Instance.new("Part")
+	dot.Name = "Dot"
+	dot.Shape = Enum.PartType.Ball
+	dot.Anchored = true
+	dot.CanCollide = false
+	dot.CanQuery = false
+	dot.CanTouch = false
+	dot.CastShadow = false
+	dot.Material = Enum.Material.Neon
+	dot.Size = Vector3.one * (1.6 - i * 0.04)
+	dot.Transparency = 1
+	dot.Parent = arcFolder
+	dots[i] = dot
+end
+local arcParams = RaycastParams.new()
+arcParams.FilterType = Enum.RaycastFilterType.Exclude
+
+RunService.RenderStepped:Connect(function()
+	local me = myCharacter()
+	local root = me and me:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not me or not root or not me:GetAttribute("Carrying") then
+		for _, dot in dots do
+			dot.Transparency = 1
+		end
+		return
+	end
+	local look = workspace.CurrentCamera.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	flat = if flat.Magnitude > 0.05 then flat.Unit else root.CFrame.LookVector
+	local lift = math.clamp(look.Y, -0.2, 0.8)
+	local velocity = flat * T.Speed + Vector3.new(0, T.Up + lift * 35, 0) + root.AssemblyLinearVelocity * 0.5
+	local gravity = Vector3.new(0, -workspace.Gravity, 0)
+	local start = root.Position + Vector3.new(0, 2, 0)
+	local ignore: { Instance } = { me, arcFolder }
+	for _, other in CollectionService:GetTagged("TrollCharacter") do
+		if other:GetAttribute("Carried") then
+			table.insert(ignore, other) -- the body in your arms
+		end
+	end
+	arcParams.FilterDescendantsInstances = ignore
+	local hidden = false
+	local last = start
+	local hue = (os.clock() * 0.4) % 1
+	for i, dot in dots do
+		local t = i * 0.07
+		local point = start + velocity * t + 0.5 * gravity * t * t
+		if not hidden then
+			local hit = workspace:Raycast(last, point - last, arcParams)
+			if hit then
+				point = hit.Position
+				hidden = true -- dots stop where the throw would land
+				dot.Position = point
+				dot.Transparency = 0.1
+				dot.Color = Color3.fromRGB(255, 255, 255)
+				last = point
+				continue
+			end
+		end
+		dot.Position = point
+		dot.Transparency = if hidden then 1 else 0.25
+		dot.Color = Color3.fromHSV((hue + i * 0.04) % 1, 0.55, 1)
+		last = point
+	end
+end)
+
 -- throw counts above heads -------------------------------------------------------------------------------------
 local counters: { [Model]: BillboardGui } = {}
 

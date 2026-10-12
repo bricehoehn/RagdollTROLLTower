@@ -65,7 +65,8 @@
 - Client: `src/StarterPlayerScripts/Troll.local.luau`: Grab prompts (client-made ProximityPrompts on other
   characters, styled by the kit's `EnablePrompts`), the THROW / ESCAPE button with key hint and carry timer, carry
   poses (writes joint `Transform` on PreSimulation, after Roblox's animations, for every tagged character), throw
-  counts above heads (BillboardGuis in PlayerGui), pop-ups (YEET, SUPER THROW, BONK + stars, OOF, GOTCHA, ESCAPED),
+  counts above heads (BillboardGuis in PlayerGui), the aim arc while carrying (18 local neon dots on the throw's
+  ballistic path, stopping where it would land), pop-ups (YEET, SUPER THROW, BONK + stars, OOF, GOTCHA, ESCAPED),
   ragdoll get-up, and code animations on top (item swings via `SwingAt`/`SwingKind`, sitting on a carpet, the
   grapple arm). `Items.local.luau`: tool use (Activated -> UseItem; grapple aims at the mouse / last touch / screen
   middle on gamepad), carpet flight (PlatformStand + LinearVelocity + AlignOrientation: move where the camera
