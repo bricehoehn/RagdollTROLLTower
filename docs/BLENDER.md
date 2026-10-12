@@ -31,5 +31,9 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 |---|---|---|---|
 | nuke.py | Round-bellied cartoon bomb from Brice's desk-model photo | 5.8 long, 2.7 high (a character is 5.2) | Nuke_Body yellow, Nuke_Trim black, Nuke_Metal silver, Nuke_Lights_Glow red Neon; 11.9k tris |
 | carpet.py | Magic carpet from Brice's picture: purple, gold edge, diamonds, gems, swirls, curled front, tassels like his photo (knob, head, strand skirt) streaming back as if in the wind | Brice: "only large enough for a player to sit fitting on it": flat 3.6 x 4.4, curl 0.9 high; a character sitting with straight legs (2.5 x 4 footprint with the arms) fits with ~0.3 spare at the sides, 0.55 front and back | Body purple, Trim gold (edge, lines, rims, tassels), Swirls, Gems blue, DiamondsRed, DiamondsTeal; 14.7k tris |
+| balloons.py | Bunch of 4 balloons (blue, red, yellow, green) on wavy white strings, like his photo; held in the hand, the player slowly rises (code later) | balloons ~1.4 across, 2.3 to 4.9 above the grip; loose string ends 0.6 below | Balloons_Blue/Red/Yellow/Green, Balloons_Strings white; origin = the grip (Tool handle); 9.9k tris |
+| pedestal.py | Item display stand from his picture: low round two tiers, dark grey, glowing white bottom band + top disc | 4.4 across, 0.69 high; item floats ~3 above the centre | Pedestal_Base dark, Pedestal_Glow white Neon; 1.8k tris (sparkles / light rays = particles in the game) |
 Not exported or imported yet. Carpet in the game: a Roblox Seat sits with bent knees; straight legs need a custom
 sit animation.
+- Brice (2026-10-12): "leave ... all models we make viewable in blender for me to look at": the live link shows
+  every model side by side along X (name order, 3 apart, each with its stand-in); see `_layout` in live_link.py.

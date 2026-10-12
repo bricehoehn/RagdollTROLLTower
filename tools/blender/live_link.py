@@ -229,6 +229,35 @@ def _main_scene():
     return main
 
 
+LAYOUT_GAP = 3.0
+
+
+def _layout(main):
+    """Every model side by side along +X in the main scene, in name order, LAYOUT_GAP apart (stand-ins included).
+    A model's objects are moved by its collection's `trt_offset`; reports, spin tests and preview pictures are made
+    before that (at the model's own origin) and export.py builds from the scripts, so none of them see the offset.
+    One-off cmd scripts reading the window's objects do: subtract the offset."""
+    main.view_layers[0].update()
+    names = set(_model_files())
+    cursor = 0.0
+    for c in sorted(main.collection.children, key=lambda c: c.name):
+        if not c.name.startswith("TRT_") or c.name == "TRT_Scale":
+            continue
+        if c.name[4:] not in names:  # its script was deleted
+            c.hide_viewport = True
+            continue
+        c.hide_viewport = False
+        old = Vector(c.get("trt_offset", (0.0, 0.0, 0.0)))
+        xs = [(ob.matrix_world @ Vector(corner)).x - old.x for ob in c.all_objects for corner in ob.bound_box]
+        if not xs:
+            continue
+        new = Vector((cursor - min(xs), 0.0, 0.0))
+        for ob in c.all_objects:
+            ob.location += new - old
+        c["trt_offset"] = tuple(new)
+        cursor = new.x + max(xs) + LAYOUT_GAP
+
+
 def build(name):
     main = _main_scene()
     coll = _collection(f"TRT_{name}", main.collection)
@@ -236,6 +265,7 @@ def build(name):
     coll.hide_viewport = False  # hidden collections aren't evaluated (no modifiers in the report / spin test)
     _clear(coll)
     _clear(ghosts)
+    coll["trt_offset"] = (0.0, 0.0, 0.0)  # built at its own origin; _layout moves it into its slot afterwards
     error, preview, moving = None, {}, {}
     try:
         import _kit
@@ -269,15 +299,19 @@ def build(name):
                 json.dump(rep, f, indent=1)
             log(rep["error"])
     if not bpy.app.background:
-        # the window shows only the model being worked on (the others stay in the file, hidden)
-        for c in main.collection.children:
-            if c.name.startswith("TRT_"):
-                c.hide_viewport = c.name != coll.name
+        # the window shows every model side by side (Brice looks at all of them); the view goes to the one built
+        scale = main.collection.children.get("TRT_Scale")
+        if scale:
+            scale.hide_viewport = True
+        try:
+            _layout(main)
+        except Exception:
+            log("layout: " + traceback.format_exc())
         if STATE.get("shown") != name:
             STATE["framed"] = False
             STATE["shown"] = name
         try:
-            _show_in_viewport(Vector(preview.get("target", (0, 0, 0))))
+            _show_in_viewport(Vector(preview.get("target", (0, 0, 0))) + Vector(coll["trt_offset"]))
         except Exception:
             log(traceback.format_exc())
     STATE["last"] = name
