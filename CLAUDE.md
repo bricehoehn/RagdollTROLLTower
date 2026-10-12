@@ -28,7 +28,7 @@ TROLL Ragdoll Tower only.
 - The real game is the published place: placeId 100576538975404, universe 10770502464. Local `.rbxl` files are backups.
 - Code: `src/` <-> Studio via Script Sync (roots + setting in docs/STUDIO_TESTING.md).
 - Validate: no validator; Play-test changes.
-- Art: Roblox parts + Creator Store items; no Blender for now.
+- Art: Roblox parts + Creator Store items, and Blender models built by script (tools/blender, docs/BLENDER.md).
 
 ## Read before...
 | Task | Read first |
@@ -36,6 +36,7 @@ TROLL Ragdoll Tower only.
 | Any code change | docs/DEVELOPER_NOTES.md: the living code map. Update it in place (replace stale lines) when code changes |
 | Testing in Studio | studio-testing skill + docs/STUDIO_TESTING.md |
 | Gameplay (tower, grab and throw, falling, ragdoll) | docs/GAME_DESIGN.md |
+| Blender models | docs/BLENDER.md |
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
 | Ideas for later | docs/TODO.md |
