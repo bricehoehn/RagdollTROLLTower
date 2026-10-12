@@ -159,12 +159,8 @@ function K.Truss(L, s0, s1, y0, y1, dif)
 		part({ Class = "TrussPart", Name = "Truss", Size = (b - a):Abs(), CFrame = CFrame.new((a + b) / 2) })
 	end
 	L.slab(s0 + 8, 8, 0, 12, y0 + rise, 2, "Plank")
-	local rest = s1 - (s0 + 16)
-	if rest >= 10 then
+	if s1 - (s0 + 16) >= 10 then
 		K.Pads(L, s0 + 16, s1, y0 + rise, y1, dif)
-	elseif rest >= 6 then
-		-- one step in the leftover, so the next kind's first piece is never 10 away (Brice: "one more here")
-		L.slab(s0 + 16 + 2 * math.floor((rest - 4) / 4 + 0.5), 4, 0, 8, y0 + rise, 2, "Pad")
 	end
 end
 -- 8 x 8 ledges attached to the wall (Brice: no bars or ropes, connected to the wall)
