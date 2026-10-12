@@ -9,16 +9,17 @@
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
 - The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:
-  a box 80 x 80 outside, walls 32 high and 1 thick (78 x 78 inside), no roof, pastel green (155, 228, 170), studs on
-  every face, anchored. The north wall (opposite the see-through side) has two doorways, 20 high, measured from the
-  outer corners: from the east corner, 4 studs of wall, the exit (x 20..36, 16 wide), 4 studs of wall, the outfit
-  opening (x -16..16, 32 wide, centered), then 24 studs of wall (5 parts named WallNorth). Base.OutfitRoom: a box
-  outside the outfit opening, x -17..17, 46 deep (z -40 to -86), walls 1 thick and 20 high (inside height = the
-  opening), checker floor (top y = 0) and checker roof (top y = 21). Base.ExitPath: a checker ground strip out of the
-  exit, x 20..36, as long as the room. Checker tiles everywhere sit on the base floor's 4-stud world grid (edge tiles
-  cut to fit), so the pattern runs on through the doorways. Floor (folder): 400 tiles
-  4 x 1 x 4, top at y = 0, checkerboard of the green lerped 8% to
-  white / 7% to black (CLAUDE.md building rule). The south wall (+z) is see-through like the
+  a box 80 x 80 outside, walls 1 thick (78 x 78 inside) from y = -1 to 32 (they reach down past the floor's edge:
+  CLAUDE.md building rule), no roof, studs on every face, anchored; colors: see Level02 below. Base.Floor: checker
+  tiles (4 x 1 x 4, top y = 0) inside the walls plus a strip under each north doorway, the two shades = the wall
+  green lerped 8% to white / 7% to black. Checker tiles everywhere sit on the 4-stud world grid starting at x / z =
+  -40 (edge tiles cut to fit), so the pattern runs on through the doorways. The north wall (opposite the see-through
+  side) has two doorways, 20 high, measured from the outer corners: from the east corner, 4 studs of wall, the exit
+  (x 20..36, 16 wide), 4 studs of wall, the outfit opening (x -16..16, 32 wide, centered), then 24 studs of wall (5
+  parts named WallNorth). Base.OutfitRoom: a box outside the outfit opening, x -17..17, 46 deep (z -40 to -86),
+  walls 1 thick from y = -1 to 21, checker floor (top y = 0) and checker roof (top y = 21) inside them (inside
+  height 20 = the opening). Base.ExitPath: checker ground out of the exit, x 17..36 (it meets the room's side wall),
+  as long as the room. The south wall (+z) is see-through like the
   reference's: WallSouth is looks only (Transparency 0.5, CanCollide / CanQuery / CanTouch off, so the camera's
   zoom-in check ignores it) and WallSouthBlocker, a fully invisible part in the same spot, keeps players in (the
   camera never zooms in for fully invisible parts). Base.SpawnLocation: 16 x 16 at the center, Roblox's default

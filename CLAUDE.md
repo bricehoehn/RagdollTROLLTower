@@ -11,7 +11,9 @@ TROLL Ragdoll Tower only.
 - Grab, throw and ragdoll are server-owned: clients only request; the server checks range, cooldown and the target's
   state, so exploiters can't grab or fling people.
 - Every action works on touch, keyboard/mouse and gamepad.
-- Building (Brice, 2026-10-12): walls and floors are 1 stud thick. Every ground and everything you walk on is a
+- Building (Brice, 2026-10-12): walls and floors are 1 stud thick. Walls stand outside floors, never on top: a floor
+  ends at the walls' inner faces and the walls reach down past its thickness (same for roofs: walls reach up to the
+  roof's top), so outside faces are one clean surface. Every ground and everything you walk on is a
   checkerboard of 4x4-stud tiles in two shades of its color (slightly lighter / slightly darker, like his reference
   photo: v1 base uses the color lerped 8% to white / 7% to black); walls stay one plain color.
 - Code only when Brice asks in the current request. Changes go on `master`, reach Studio through Script Sync, get
