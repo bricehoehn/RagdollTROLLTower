@@ -9,7 +9,9 @@
     Mechanisms and Progress.
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
-    facings, rim, name sign), `Lobby` (lobby floor, spawn + emblem), `Sections` (corner landings, the 10-piece wall
+    facings, rim, name sign, lava run door), `Lobby` (lobby floor, spawn + emblem, store pedestals, playtime wall,
+    group reward, outfits room), `ItemModels` (part-built display models: bomb, hammer, hook, coils, gloves,
+    balloons, mannequins), `Sections` (corner landings, the 10-piece wall
     kit, the section plan, the lobby warm-up stairs; `Sections.lane` / `Sections.Kinds` are reused outside),
     `SkyRoom` (floating steps + sky room), `LavaRun` (porch, legs, green pads, prize room), `Prizes` (pedestal,
     spinning carpet display, confetti, open-front room, furnish), `MapBuilder` (lava sea, lighting, Build()).
@@ -23,7 +25,12 @@
 - Hollow square tower (shaft 120 wide, walls 4, top at y = 680) standing in a lava sea (top y = 0). Outer walls are
   one light-blue color; inner facings (0.6 thick) are colored per band: the lobby band (y 4-36), then one pastel
   band per section (`MapConfig.sectionBottom(n)`, 32 tall, hue = floorHue(n)). White rim on top; open top.
-- The lobby is the bottom floor (top y = 4) with the spawn and a dark sunburst emblem in the middle. A solid
+- The lobby is the bottom floor (top y = 4) with the spawn and a dark sunburst emblem in the middle. Looks only
+  (roadmap steps 13-16 make them work): 6 store pedestals along the south wall either side of the door
+  (`MapConfig.LobbyShop`: spinning item, name + R$ price), the playtime rewards along the north wall
+  (`MapConfig.PlaytimeRewards`: Slap > Rainbow Coil > Fire Slap > Ban Hammer with unlock times), the like & join
+  group balloons in the north-east corner, and the outfits room on the east side (x 34-59, z +-30, roofed) with
+  15 blank mannequins on brown bases with BUY signs. Item labels: `Prizes.label` (sized in studs). A solid
   staircase up the west wall leads to landing 1 (corner (-1, 1), y = 36).
 - Sections climb the inside walls counter-clockwise (seen from above) around an open middle: section n runs along
   the wall from corner landing n to corner landing n + 1 (18x18, top = sectionBottom), 82.8 studs: segment A

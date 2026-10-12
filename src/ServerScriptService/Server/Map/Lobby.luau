@@ -1,7 +1,10 @@
--- The lobby: the tower's bottom floor, with the spawn and its star emblem in the middle. Its rooms (shop pedestals,
--- outfits, playtime rewards) come in roadmap step 5.
+-- The lobby: the tower's bottom floor, with the spawn and its star emblem in the middle; store pedestals along the
+-- south wall (either side of the lava run door), the playtime rewards along the north wall, the group reward in the
+-- north-east corner and the outfits room on the east side. Looks only: buying and rewards are roadmap steps 13-16.
 local MapConfig = require(script.Parent.MapConfig)
 local Make = require(script.Parent.Make)
+local ItemModels = require(script.Parent.ItemModels)
+local Prizes = require(script.Parent.Prizes)
 
 local C = MapConfig.Colors
 local IN = MapConfig.INNER_HALF
@@ -45,6 +48,126 @@ local function emblem(parent: Instance)
 	end
 end
 
+local FACE = IN - MapConfig.SKIN -- inner wall surface
+
+-- the display model for a lobby item
+local function display(kind: string, cf: CFrame, parent: Instance): Model
+	local model
+	if kind == "Bomb" then
+		model = ItemModels.bomb(cf, parent)
+	elseif kind == "Carpet" then
+		model = Prizes.carpet(parent, cf * CFrame.Angles(math.rad(15), 0, 0), Prizes.RAINBOW, "")
+		model.PrimaryPart:FindFirstChildOfClass("BillboardGui"):Destroy() -- the pedestal gets its own label
+	elseif kind == "Hammer" then
+		model = ItemModels.hammer(cf, Color3.fromRGB(60, 90, 200), parent)
+	elseif kind == "Hook" then
+		model = ItemModels.hook(cf, parent)
+	elseif kind == "SpeedCoil" then
+		model = ItemModels.coil(cf, { Color3.fromRGB(235, 50, 60) }, parent)
+	elseif kind == "JumpCoil" then
+		model = ItemModels.coil(cf, { Color3.fromRGB(60, 140, 255) }, parent)
+	elseif kind == "RainbowCoil" then
+		model = ItemModels.coil(cf, Prizes.RAINBOW, parent)
+	elseif kind == "Glove" then
+		model = ItemModels.glove(cf, Color3.fromRGB(250, 250, 255), false, parent)
+	elseif kind == "FireGlove" then
+		model = ItemModels.glove(cf, Color3.fromRGB(255, 120, 40), true, parent)
+	else
+		error("unknown lobby display: " .. kind)
+	end
+	model:AddTag("Spin")
+	return model
+end
+
+-- pedestal + spinning item + floating name and second line; `floor` is the floor point under the pedestal
+local function exhibit(parent: Instance, floor: Vector3, item, sub: string, subColor: Color3?)
+	Prizes.pedestal(parent, floor)
+	local model = display(item.Model, CFrame.new(floor + Vector3.new(0, 5, 0)), parent)
+	Prizes.label(model.PrimaryPart, item.Name, item.Colors or { Color3.new(1, 1, 1) }, sub, subColor)
+end
+
+local function shop(folder: Instance)
+	local z = FACE - 13
+	for i, item in MapConfig.LobbyShop do
+		local x = ({ -42, -30, -18, 18, 30, 42 })[i]
+		if x then
+			exhibit(folder, Vector3.new(x, TOP, z), item, "R$ " .. item.Price)
+		end
+	end
+end
+
+local function playtime(folder: Instance)
+	local wall = -FACE + 0.3
+	local title = Vector3.new(0, TOP + 20, wall)
+	Make.sign(folder, CFrame.lookAt(title, title + Vector3.zAxis), Vector2.new(44, 7), "PLAYTIME REWARDS", { Board = false })
+	local note = Vector3.new(0, TOP + 25.5, wall)
+	Make.sign(folder, CFrame.lookAt(note, note + Vector3.zAxis), Vector2.new(18, 3), "(lost on leave)", {
+		Board = false,
+		TextColor = Color3.fromRGB(255, 160, 60),
+		Stroke = 3,
+	})
+	local rewards = MapConfig.PlaytimeRewards
+	local z = -FACE + 12
+	for i, item in rewards do
+		local x = (i - (#rewards + 1) / 2) * 18
+		exhibit(folder, Vector3.new(x, TOP, z), item, string.format("%d:00", item.Minutes), Color3.fromRGB(120, 255, 140))
+		if i < #rewards then
+			local arrow = Vector3.new(x + 9, TOP + 5, z)
+			Make.sign(folder, CFrame.lookAt(arrow, arrow + Vector3.zAxis), Vector2.new(4, 4), ">", { Board = false, Stroke = 4 })
+		end
+	end
+end
+
+local function groupReward(folder: Instance)
+	local floor = Vector3.new(FACE - 13, TOP, -FACE + 13)
+	Prizes.pedestal(folder, floor)
+	local model = ItemModels.balloons(CFrame.new(floor + Vector3.new(0, 5.5, 0)), folder)
+	model:AddTag("Spin")
+	Prizes.label(model.PrimaryPart, "LIKE THE GAME", { Color3.fromRGB(110, 255, 120) }, "& JOIN GROUP", Color3.fromRGB(255, 110, 200))
+end
+
+-- the outfits room: partition walls and a roof on the east side, mannequins along its walls
+local function outfits(folder: Instance)
+	local paint = { C.LobbyHue, C.WallSaturation, C.WallValue }
+	local x0, z1, h = 34, 30, 18 -- partition line, half-width, wall height
+	local door = 14
+	local function box(name, minV: Vector3, maxV: Vector3, props)
+		props = props or {}
+		props.Name, props.Size, props.CFrame, props.Parent = name, maxV - minV, CFrame.new((minV + maxV) / 2), folder
+		if props.Color == nil then
+			props.Paint = props.Paint or paint
+		end
+		return Make.part(props)
+	end
+	box("OutfitsWall", Vector3.new(x0, TOP, -z1), Vector3.new(x0 + 2, TOP + h, -door / 2))
+	box("OutfitsWall", Vector3.new(x0, TOP, door / 2), Vector3.new(x0 + 2, TOP + h, z1))
+	box("OutfitsWall", Vector3.new(x0, TOP + h - 4, -door / 2), Vector3.new(x0 + 2, TOP + h, door / 2))
+	box("OutfitsWall", Vector3.new(x0 + 2, TOP, -z1), Vector3.new(FACE, TOP + h, -z1 + 2))
+	box("OutfitsWall", Vector3.new(x0 + 2, TOP, z1 - 2), Vector3.new(FACE, TOP + h, z1))
+	box("OutfitsRoof", Vector3.new(x0, TOP + h, -z1), Vector3.new(FACE, TOP + h + 2, z1))
+	local lamp = box("Lamp", Vector3.new(x0 + 6, TOP + h - 0.4, -12), Vector3.new(FACE - 6, TOP + h, 12), {
+		Color = Color3.fromRGB(255, 252, 240),
+		Material = Enum.Material.Neon,
+		Studs = false,
+		CanCollide = false,
+	})
+	local light = Instance.new("SurfaceLight")
+	light.Face = Enum.NormalId.Bottom
+	light.Range = 22
+	light.Brightness = 1.2
+	light.Parent = lamp
+	local sign = Vector3.new(x0 - 0.3, TOP + h - 2, 0)
+	Make.sign(folder, CFrame.lookAt(sign, sign - Vector3.xAxis), Vector2.new(16, 3.5), "OUTFITS", { Board = false, Stroke = 4 })
+	-- mannequins along the back wall (facing the door) and both side walls (facing each other)
+	for z = -24, 24, 8 do
+		ItemModels.mannequin(CFrame.lookAt(Vector3.new(FACE - 5, TOP, z), Vector3.new(0, TOP, z)), folder)
+	end
+	for _, x in { x0 + 7, x0 + 14 } do
+		ItemModels.mannequin(CFrame.lookAt(Vector3.new(x, TOP, -z1 + 5), Vector3.new(x, TOP, 0)), folder)
+		ItemModels.mannequin(CFrame.lookAt(Vector3.new(x, TOP, z1 - 5), Vector3.new(x, TOP, 0)), folder)
+	end
+end
+
 function Lobby.build(root: Instance)
 	local folder = Instance.new("Folder")
 	folder.Name = "Lobby"
@@ -70,6 +193,10 @@ function Lobby.build(root: Instance)
 	spawn.Parent = folder
 	spawn:SetAttribute("Floor", 0)
 	spawn:AddTag("Checkpoint") -- where lava sends you while you have no other checkpoint
+	shop(folder)
+	playtime(folder)
+	groupReward(folder)
+	outfits(folder)
 end
 
 return Lobby

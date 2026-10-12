@@ -1,4 +1,4 @@
-# Code: roadmap steps 1-4 (the map) done, step 5 (lobby rooms) next (2026-10-12)
+# Code: roadmap steps 1-5 done (map + lobby looks), step 6 (HUD, Brice's UI) next (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
@@ -6,11 +6,14 @@ Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
   (10-piece kit incl. white vanishing stairs), corner landings, floating steps to the sky room with a spinning
   Rainbow Carpet display, the lava run out of a south lobby door (3 green-pad stages) to a Golden Carpet room.
   Prizes are the reference's; Brice didn't pick (swappable in MapConfig.SkyRoom / LavaRun .Prize).
+- Step 5: lobby store pedestals, playtime rewards wall, group reward, outfits room with mannequins (looks only;
+  names, prices, unlock times are the reference's until Brice sets ours: MapConfig.LobbyShop / PlaytimeRewards).
 
 ## Next
-- Step 5: lobby rooms, looks only: item pedestals, outfits room, playtime rewards wall, like & join group pedestal.
+- Step 6: HUD + popups built around Brice's own UI: ask him for it first.
 
 ## Waiting on Brice
+- Step 6: his own UI to import (he offered it, 2026-10-12): ask for it at the start of step 6.
 - His look check of step 2; Ctrl+S in Studio (template Baseplate + SpawnLocation deleted there with his OK).
 
 ## Watch out

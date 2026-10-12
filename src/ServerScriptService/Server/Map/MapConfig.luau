@@ -34,6 +34,33 @@ MapConfig.SkyRoom = {
 	Prize = "Rainbow Carpet", -- the reference's top prize; Brice can swap it
 }
 
+-- The lobby's store pedestals (south wall, either side of the door) and playtime rewards (north wall). Looks only
+-- until roadmap steps 13-14. Names, prices and unlock times are the reference's: Brice sets ours.
+MapConfig.LobbyShop = {
+	{ Name = "RAGDOLL EVERYONE", Price = 99, Model = "Bomb", Colors = { Color3.fromRGB(255, 80, 80) } },
+	{
+		Name = "Rainbow Carpet",
+		Price = 399,
+		Model = "Carpet",
+		Colors = {
+			Color3.fromRGB(255, 90, 90),
+			Color3.fromRGB(255, 235, 90),
+			Color3.fromRGB(90, 170, 255),
+			Color3.fromRGB(180, 120, 255),
+		},
+	},
+	{ Name = "BAN HAMMER", Price = 199, Model = "Hammer", Colors = { Color3.fromRGB(110, 150, 255) } },
+	{ Name = "Grapple Hook", Price = 299, Model = "Hook", Colors = { Color3.fromRGB(235, 235, 245) } },
+	{ Name = "Speed Coil", Price = 8, Model = "SpeedCoil", Colors = { Color3.fromRGB(255, 80, 80) } },
+	{ Name = "Jump Coil", Price = 99, Model = "JumpCoil", Colors = { Color3.fromRGB(90, 160, 255) } },
+}
+MapConfig.PlaytimeRewards = {
+	{ Name = "Slap", Minutes = 3, Model = "Glove" },
+	{ Name = "Rainbow Coil", Minutes = 9, Model = "RainbowCoil" },
+	{ Name = "Fire Slap", Minutes = 15, Model = "FireGlove", Colors = { Color3.fromRGB(255, 150, 60) } },
+	{ Name = "Ban Hammer", Minutes = 21, Model = "Hammer", Colors = { Color3.fromRGB(110, 150, 255) } },
+}
+
 -- The lava run (LavaRun): out of the lobby's south door, legs of two piece-kit segments over the lava, each leg
 -- ending on a checkpoint platform (green pad), then a prize room.
 MapConfig.LavaRun = {

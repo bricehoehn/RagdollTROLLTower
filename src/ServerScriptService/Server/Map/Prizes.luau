@@ -101,27 +101,45 @@ function Prizes.carpet(parent: Instance, center: CFrame, colors: { Color3 }, nam
 	end
 	model.PrimaryPart = core
 	model:AddTag("Spin")
+	Prizes.label(core, name, colors)
+	model.Parent = parent
+	return model
+end
+
+-- a floating name above `core` in chunky outlined letters (a gradient when given several colors), with an
+-- optional smaller second line (a price, a timer)
+function Prizes.label(core: BasePart, title: string, colors: { Color3 }, sub: string?, subColor: Color3?)
 	local board = Instance.new("BillboardGui")
-	board.Size = UDim2.fromOffset(240, 50)
+	-- sized in studs (scale), so neighbouring labels never grow into each other from far away
+	board.Size = UDim2.fromScale(11, if sub then 3.6 else 2.3)
 	board.StudsOffset = Vector3.new(0, 4.5, 0)
 	board.MaxDistance = 120
 	board.Parent = core
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.FredokaOne
-	label.TextScaled = true
-	label.Text = name
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.Parent = board
-	local gradient = Instance.new("UIGradient")
-	gradient.Color = sequence(colors)
-	gradient.Parent = label
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 3
-	stroke.Parent = label
-	model.Parent = parent
-	return model
+	local function line(text: string, y: number, h: number, color: Color3)
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.fromScale(0, y)
+		label.Size = UDim2.fromScale(1, h)
+		label.Font = Enum.Font.FredokaOne
+		label.TextScaled = true
+		label.Text = text
+		label.TextColor3 = color
+		label.Parent = board
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 3
+		stroke.Parent = label
+		return label
+	end
+	local titleLabel = line(title, 0, if sub then 0.6 else 1, if #colors == 1 then colors[1] else Color3.new(1, 1, 1))
+	if #colors > 1 then
+		local gradient = Instance.new("UIGradient")
+		gradient.Color = sequence(colors)
+		gradient.Parent = titleLabel
+	end
+	if sub then
+		line(sub, 0.6, 0.4, subColor or Color3.fromRGB(255, 230, 90))
+	end
+	return board
 end
 
 -- confetti drifting down from an invisible sheet of the given size at `pos`

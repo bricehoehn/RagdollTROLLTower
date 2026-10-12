@@ -26,6 +26,7 @@ art, names and code.
 ## B. Screens
 6. HUD and popup style: Starter Pack button (left), Admin + Animations (right), music toggle, pastel studded popup
    panels (thick outline, chunky font), Playtime column in the player list. Buttons open empty panels for now.
+   Brice has UI of his own to import for this step (2026-10-12): ask him for it first and build around it.
 
 ## C. Core troll gameplay (the hard part)
 7. Ragdoll system, reusable in other games: one self-contained folder; R6 + R15; server-owned so everyone sees the
