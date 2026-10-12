@@ -4,6 +4,14 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
 2026-10-12 evening: Brice scrapped game v1 to start over (archive/game-v1/); the decisions below were made for v1:
 re-check each with him as its part comes back.
 
+## v2 map (Brice, 2026-10-12): approved
+- Built step by step with Brice (sizes and rules: docs/DEVELOPER_NOTES.md "State", CLAUDE.md building rules): an
+  80 x 80 lobby box with a see-through camera side, 10 rainbow pastel levels 32 high, rooms off the lobby, the
+  cutout, and the tower obby (one lap per level: checker-topped pieces in each level's color, vanishing white
+  stairs, glowing white kill strips, trusses, hanging platforms on a bar). Brice: "the obby is good, I like the
+  tower". Open: stronger colors / brighter walls and a lava sea outside (offered, his call), the top, the outside
+  obby past the cutout.
+
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.
 - Reference: TROLL Hug Tower (roblox.com/games/103037106396302): Brice likes every part of it. Match its features and
