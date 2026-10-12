@@ -79,3 +79,6 @@
   0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5, Terrain Clouds cover 0.68 / density 0.45. Lighting keeps the values v1 set
   (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
 - Saves: v1 never published, so no player data exists.
+- ServerStorage.Coils (imported 2026-10-12, not used yet): Roblox's own gear, loaded with InsertService:LoadAsset.
+  SpeedCoil = Speed Coil (gear 99119158, red, 2 scripts); JumpCoil = Gravity Coil (gear 16688968, low gravity jumps,
+  1 script). Scripts checked: no require / loadstring / HttpService.
