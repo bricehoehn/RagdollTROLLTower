@@ -37,7 +37,12 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 | carpet.py | Magic carpet from Brice's picture: purple, gold edge, diamonds, gems, swirls, curled front, tassels like his photo (knob, head, strand skirt) streaming back as if in the wind | Brice: "only large enough for a player to sit fitting on it": flat 3.6 x 4.4, curl 0.9 high; a character sitting with straight legs (2.5 x 4 footprint with the arms) fits with ~0.3 spare at the sides, 0.55 front and back | Body purple, Trim gold (edge, lines, rims, tassels), Swirls, Gems blue, DiamondsRed, DiamondsTeal; 14.7k tris |
 | balloons.py | Bunch of 4 balloons (blue, red, yellow, green) on wavy white strings, like his photo; held in the hand, the player slowly rises (code later) | balloons ~1.4 across, 2.3 to 4.9 above the grip; loose string ends 0.6 below | Balloons_Blue/Red/Yellow/Green, Balloons_Strings white; origin = the grip (Tool handle); 9.9k tris |
 | pedestal.py | Item display stand from his picture: low round two tiers, dark grey, glowing white bottom band + top disc | 4.4 across, 0.69 high; item floats ~3 above the centre | Pedestal_Base dark, Pedestal_Glow white Neon; 1.8k tris (sparkles / light rays = particles in the game) |
-Exported 2026-10-12 (tools/blender/export/, re-import check: every piece exact). Carpet in the game: a Roblox Seat
+Exported and imported 2026-10-12: masters in ServerStorage.Art (Nuke, MagicCarpet, Balloons, Pedestal; the
+importer turned nuke, carpet and balloons 180 degrees, studio_setup put them back: every piece on its manifest
+centre, 0.0001 error). Looks: carpet body + swirls Fabric, a little Reflectance on the balloons / gold / gems /
+silver, Neon on the nuke lights and the pedestal glow (+ a soft PointLight). Display copies in Workspace.Showcase
+north of the spawn (Brice asked to see them there): pedestal at (0, 0, -17) with the carpet floating over it at
+y 2.4, nuke at (10, 0, -17), balloons at (-10, 2.4, -17). Carpet in the game: a Roblox Seat
 sits with bent knees; Brice's sit reference (2026-10-12 photo): upright, legs straight out forward along the
 carpet, arms down at the sides, facing the tassel / curl end: a custom sit animation.
 - Brice (2026-10-12): "leave ... all models we make viewable in blender for me to look at": the live link shows

@@ -6,7 +6,8 @@ Writes tools/blender/export/studio_setup.luau (git-ignored). Brice imports each 
 (Edit). For each model it: finds the import in Workspace (name = file name), works out how the importer placed and
 turned it (tries the four quarter turns about Y: the importer sometimes turns imports 180), moves the whole model
 rigidly so every piece sits on its manifest centre with the model's origin at (0, 0, 0) (= the Blender origin,
-Blender Z = Roblox Y, Blender -Y = Roblox Z), sets colour / material from the manifest, Anchored, and parks it as
+Blender Z = Roblox Y, Blender -Y = Roblox Z), sets colour / material from the manifest (+ STYLE / LIGHTS below),
+Anchored, and parks it as
 ServerStorage.Art.<Name> (publish-safe; an older one is kept as <Name>_old). Collisions: off for item art (the game
 code decides), on for ground props listed in SOLID. It reports the fit error and the turn found (expect ~0.000).
 """
@@ -18,6 +19,12 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 EXPORT = os.path.join(ROOT, "export")
 NAMES = {"nuke": "Nuke", "carpet": "MagicCarpet", "balloons": "Balloons", "pedestal": "Pedestal"}
 SOLID = {"Pedestal_Base"}  # pieces players stand on / bump into
+# looks beyond the manifest's colour + SmoothPlastic / Neon: piece -> (Material, Reflectance)
+STYLE = {"Carpet_Body": ("Fabric", 0), "Carpet_Swirls": ("Fabric", 0), "Carpet_Trim": ("SmoothPlastic", 0.12),
+         "Carpet_Gems": ("SmoothPlastic", 0.3), "Nuke_Metal": ("SmoothPlastic", 0.25), "Nuke_Body": ("SmoothPlastic", 0.04),
+         "Balloons_Blue": ("SmoothPlastic", 0.12), "Balloons_Red": ("SmoothPlastic", 0.12),
+         "Balloons_Yellow": ("SmoothPlastic", 0.12), "Balloons_Green": ("SmoothPlastic", 0.12)}
+LIGHTS = {"Pedestal_Glow": "Brightness = 1.2, Range = 10, Color = Color3.fromRGB(255, 250, 240)"}  # PointLight
 
 LUAU = r'''
 local ServerStorage = game:GetService("ServerStorage")
@@ -62,8 +69,16 @@ for name, spec in M do
 		worstSize = math.max(worstSize, math.abs(ds.X), math.abs(ds.Y), math.abs(ds.Z))
 		local _, ang = p.CFrame:ToAxisAngle()
 		worstAngle = math.max(worstAngle, math.deg(math.abs(ang)))
-		p.Color, p.Material = v.col, v.mat
+		p.Color, p.Material, p.Reflectance = v.col, v.mat, v.refl
 		p.Anchored, p.CastShadow = true, true
+		local oldLight = p:FindFirstChild("ArtLight")
+		if oldLight then oldLight:Destroy() end
+		if v.light then
+			local l = Instance.new("PointLight")
+			l.Name = "ArtLight"
+			for k, val in v.light do (l :: any)[k] = val end
+			l.Parent = p
+		end
 		p.CanCollide, p.CanTouch, p.CanQuery = v.solid, v.solid, v.solid
 		if not v.solid then pcall(function() (p :: any).CollisionFidelity = Enum.CollisionFidelity.Box end) end
 	end
@@ -92,9 +107,11 @@ def main(models):
         lines.append(f"\t{NAMES.get(f, f.title())} = {{ file = '{f}', pieces = {{")
         for p, v in d.items():
             c, s, col = v["centre"], v["size"], v["color"] or [163, 162, 165]
+            mat, refl = STYLE.get(p, (v["material"], 0))
+            light = f"{{ {LIGHTS[p]} }}" if p in LIGHTS else "nil"
             lines.append(f"\t\t{p} = {{ c = Vector3.new({c[0]}, {c[1]}, {c[2]}), s = Vector3.new({s[0]}, {s[1]}, {s[2]}), "
-                         f"col = Color3.fromRGB({col[0]}, {col[1]}, {col[2]}), mat = Enum.Material.{v['material']}, "
-                         f"solid = {'true' if p in SOLID else 'false'} }},")
+                         f"col = Color3.fromRGB({col[0]}, {col[1]}, {col[2]}), mat = Enum.Material.{mat}, refl = {refl}, "
+                         f"solid = {'true' if p in SOLID else 'false'}, light = {light} }},")
         lines.append("\t} },")
     lines.append("}")
     path = os.path.join(EXPORT, "studio_setup.luau")
