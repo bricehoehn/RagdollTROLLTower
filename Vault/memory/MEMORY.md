@@ -1,2 +1,3 @@
 - [Overnight finish standard](overnight-finish-standard.md) — finish the whole game to AAA polish without asking; list the calls made for him
 - [No obby bot tests](no-obby-bot-tests.md) — map changes: screenshots + spot checks only, no bots, no new test tools (preset ones exist)
+- [Emulator off after tests](emulator-off-after-tests.md) — StopSimulationAsync right after any device-emulator test; never leave it on his screen
