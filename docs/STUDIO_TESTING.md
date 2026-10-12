@@ -46,6 +46,9 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
 - Grab / throw end to end: DevDummies, stand 4 studs from one, user_keyboard_input keyPress E (the prompt), then Q.
   Log `Remotes.Fx` on the Client to see Throw / Bonk / Knock. Side-view shots: a client RenderStep binding that
   reads Workspace attributes `ShotOffset` (Vector3 in the player's flat frame) / `ShotLookY`.
+- Phones: StudioDeviceSimulatorService in Edit (SetDeviceAsync by name, e.g. "iPhone 17 Pro"), then Play and
+  screen_capture; StopSimulationAsync afterwards (setters fail during Play). Checked 2026-10-12: HUD, THROW and
+  touch controls clear of each other on iPhone 17 Pro.
 - 2-player checks (grab, throw, how ragdolls look to others): Studio MCP is single-client; give Brice exact steps for
   Test tab > Clients and Servers > 2 Players > Start.
 - (add each reusable test recipe here; scripts in tools/studio/)

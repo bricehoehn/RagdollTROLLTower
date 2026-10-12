@@ -72,6 +72,9 @@
   looks, Space / A up, Shift / L2 down), the grapple pull (LinearVelocity to `GrappleTo`), balloon float
   (VectorForce), everyone's grapple ropes (Beams). `Audio.local.luau`: effect sounds for Fx events and swings, the
   unlock chime, the shuffled music (player attribute MusicOn, set locally by the HUD's Music button).
+  `Moments.local.luau`: how-to-play tips in the first minute (keys for the player's input type), a rainbow banner +
+  confetti + camera kick when you reach the top or finish the lava run, a toast when someone else does.
+  `Hud.local.luau` also locks phones / tablets to landscape (PlayerGui.ScreenOrientation).
   `MapClient.local.luau`: color cycling, prize spin (tag Spin), bounce pads,
   floor counter + side bar. `Hud.local.luau`: the kit app (light theme): Starter Pack (left), Admin, Animations,
   Music (right), each opening a kit window; looks only (buying shows a 'later update' toast). PC: left column

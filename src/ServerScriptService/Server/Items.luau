@@ -277,8 +277,7 @@ function Items.Start()
 		for attribute, item in PRIZES do
 			player:GetAttributeChangedSignal(attribute):Connect(function()
 				if player:GetAttribute(attribute) and not Items.has(player, item) then
-					Items.give(player, item, "Prize")
-					Remotes.notify(player, "You won the " .. item .. "! Hold it to fly.")
+					Items.give(player, item, "Prize") -- the client celebrates (Moments.local)
 				end
 			end)
 		end

@@ -19,6 +19,8 @@ local adminRemote = remotes:WaitForChild("AdminCommand") :: RemoteEvent
 local prices = ReplicatedStorage:WaitForChild("Prices")
 
 local player = Players.LocalPlayer
+-- phones and tablets stay in landscape (the HUD and the tower are laid out for it)
+player:WaitForChild("PlayerGui").ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor
 
 local app = UI.new({ Name = "Hud", Theme = "light", DisplayOrder = 10 })
 
