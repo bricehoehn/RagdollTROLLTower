@@ -1,18 +1,17 @@
-# Code: phase 1 tower + lobby first draft working (2026-10-12)
+# Code: map redo planned (roadmap step 1 next), waiting on Brice (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
-- Phase 1 first draft committed and Play-tested solo: map builds (497 parts), checkpoints, lava respawn,
-  landing-lowers-checkpoint, summit, spinners, hanging and sliding platforms. Screenshots sent to Brice.
+- First map draft (committed) is being replaced to match the reference: lobby at the tower's bottom, sections up
+  the inside walls, pastel colors, vanishing white stairs. Roadmap rewritten as one step per prompt.
 
 ## Next
-- Brice's feedback on the look, then one polish pass. Not walked by hand yet: every obstacle's difficulty.
+- Step 1 (tower shell + lobby floor + pastel palette) after Brice's OK and his two picks below.
 
 ## Waiting on Brice
-- His look/feel feedback. Template Baseplate + SpawnLocation deleted from the place in Studio (his OK,
-  2026-10-12): needs his Ctrl+S to stick.
+- OK on the new roadmap; checkpoints inside the tower or not; keep the floor counter + side bar or not.
+- Ctrl+S in Studio (template Baseplate + SpawnLocation deleted there with his OK).
 
 ## Watch out
-- Known draft flaws: lava looks pinkish from far away (haze), plain outer walls, simple crown, the tower name
-  wraps to 2 lines, lobby rooms empty (phase 4).
+- Test by walking (Humanoid:MoveTo), not teleporting: teleports hid a blocked door in the first draft.
 - Stray empty folders from the first sync attempt: OneDrive\Documents\ServerScriptService and \ServerStorage.

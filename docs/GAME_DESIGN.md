@@ -7,6 +7,9 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
 - Reference: TROLL Hug Tower (roblox.com/games/103037106396302): Brice likes every part of it. Match its features and
   feel; floors, art, names and code are our own.
 - Map: one huge tower, bright fun colors like the reference. The map comes first.
+- Map, second look (after the first draft): "it needs to be like this map": spawn in the middle (the lobby is the
+  bottom of the tower), the route goes up the inside, pastel colors, white stairs that vanish after you step on
+  them so you fall through. Build it step by step, one prompt each (docs/ROADMAP.md).
 - Main troll move: grab and throw (grab a player, carry them, throw them off).
 - A grab lasts 1 minute max.
 - Throws: the ragdoll has to be super funny and interesting.
@@ -18,13 +21,21 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
 - Art: Roblox parts + Creator Store items; no Blender for now.
 
 ## In the reference (Brice's in-game screenshots, 2026-10-12): we want all of it
-- Map: a giant hollow tower over a lava sea, studded walls; inside, platforms stacked up a tall shaft (falls land on
-  lower ones); outside, obby paths over the lava (ramps, stairs, hanging platforms, balls, truss climbs, conveyors).
-  Green pads that look like checkpoints. Dark sky. The whole map slowly changes color (the same spots show blue,
-  green, purple, orange).
+- Map: a giant hollow square tower standing in a lava sea, studs on everything, bright sky with clouds, open top.
+  The lobby is the tower's bottom floor with the spawn (a dark star emblem) in the middle. The route climbs the
+  inside walls in sections around an open middle, each section its own pastel color (mint, salmon, lavender, butter
+  yellow, baby blue...), walls colored to match. Section pieces: blocks and pegs (cylinders) sticking out of the
+  walls, balls, white stairs (vanish after you step on them), truss climbs, hanging platforms on ropes, lava strips,
+  shiny slippery ice/water-look parts, chevron floor arrows. No checkpoint pads seen inside the tower.
+- The top: floating platforms above the tower to a sky room with the Rainbow Carpet on a pedestal, confetti.
+- Outside: obby paths over the lava (ramps, white stairs, balls, hanging platforms, truss, small rooms) with green
+  checkpoint pads, to a side room with the Golden Carpet; a Jump Coil pedestal by the tower.
+- The first screenshots showed the same spots in blue, green, purple, orange: the map's colors change over time.
 - Lobby: items on glowing pedestals with name + price signs (Kill Everyone, Rainbow Carpet, Ban Hammer, Grapple Hook,
   Speed Coil): walk up, press E to buy. A reset button.
-- Outfits room: mannequins wearing avatar outfits with BUY signs.
+- Outfits room: mannequins wearing avatar outfits on brown bases with green BUY signs.
+- Starter Pack popup: 3 escapes + an exclusive animation, 48 R$. Animations menu: carry poses, equipped / R$ / timer
+  unlocks with SKIP buttons. Popups: pastel panels with a stud pattern, thick outlines, chunky font, red X / CLOSE.
 - Playtime rewards room ("lost on leave"): a chain of items (slap, rainbow coil, fire slap, ban hammer) unlocking on
   a timer; skip for 16 R$ or by watching an ad. A "like the game & join group" reward.
 - HUD: big THROW button ("Press Q") that changes color, Starter Pack ("x3 value"), Admin, Animations, music toggle;
@@ -32,6 +43,9 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
 - A throw count above your head.
 
 ## Open
-- Floor count; where lava sends you (last checkpoint or ground floor); the prize at the top.
+- Checkpoints: none inside the tower (fall = land wherever, down to the lobby) and green pads on the outside lava
+  obby, as in the reference? (Earlier pick: lava -> checkpoint, "if Hug Tower has checkpoints".)
+- Keep our floor counter + side bar (the reference has none)?
+- The prizes at the top and in the outside room.
 - Which funny-throw extras (ROADMAP phase 2).
 - Escape details (mash to escape? paid escape), throw strength, prices.

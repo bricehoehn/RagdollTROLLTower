@@ -1,64 +1,70 @@
 # Roadmap: TROLL Ragdoll Tower
 
-Build order, one phase at a time; each phase is play-tested before the next starts. Code for a phase starts after
-Brice's OK. Gameplay choices are his (docs/GAME_DESIGN.md). Status of the current phase: Vault/work/code.md.
+One step per prompt, in this order: the map first, then the screens, then the hard gameplay (ragdoll, grab, throw),
+then items and money. Each step is play-tested (walking, not teleporting) before the next starts; code starts after
+Brice's OK. Gameplay choices are his (docs/GAME_DESIGN.md). Current step: Vault/work/code.md.
 
 Reference: TROLL Hug Tower (placeId 103037106396302): 13.2K playing, 222M visits since 2026-07-07, 86% likes,
-20-player servers (2026-10-12). Match its features and feel; floors, art, names and code are our own.
+20-player servers (2026-10-12). Match its layout and feel (docs/GAME_DESIGN.md "In the reference"); our own sections,
+art, names and code.
 
-## 1. The tower (start here)
-- One huge hollow tower over a lava sea, bright colors, the whole map slowly cycling colors. Inside: platforms up a
-  tall shaft, so falls land on lower ones. Outside: obby paths over the lava. Checkpoints.
-- Each floor is one obstacle idea: jump stairs, spinning bars, disappearing tiles, conveyors, trampolines, swinging
-  axes, ice slides, wind fans, moving platforms, hanging platforms, balls, truss climbs, narrow beams over holes.
-- A lobby at the bottom with room for the store pedestals, an outfits room and a playtime-rewards room (filled in
-  phase 4).
-- Built by a builder script in Studio, so floors can be resized, re-colored and re-ordered fast; Brice saves the
-  place (Ctrl+S). Our own floor designs.
-- Floor counter + a side bar showing which floor everyone is on. A prize at the top.
-- Done when: climbable on phone, PC and controller; falls land on lower floors; smooth on a phone.
+## A. The map (redo of the first draft to match the reference)
+1. Tower shell: the lobby is the floor at the bottom of the tower, spawn in the middle (emblem on the floor). Lava
+   outside around the tower, bright sky with clouds, open top. Pastel colors, a different one per section, studs on
+   everything. The separate lobby building and the lava run go away. Kept from the draft: map built from code,
+   Progress, Mechanisms, the client color cycling.
+2. Sections up the inside walls, spiraling around an open middle (falling = landing on a lower section or back in
+   the lobby). Section kit: blocks and pegs sticking out of the walls, balls, white stairs that vanish after you step
+   on them (you fall through), truss climbs, hanging platforms, lava strips, slippery ice, narrow beams, conveyors.
+   20 sections, easy at the bottom.
+3. The top: floating platforms above the tower to a sky room with the top prize on a pedestal, confetti.
+4. Outside lava obby: paths over the lava from the tower base with green checkpoint pads, leading to a side room
+   with its own prize; a Jump Coil pedestal nearby.
+5. Lobby rooms, looks only: item pedestals (floating item, name + price sign, glowing base), outfits room
+   (mannequins + BUY signs), playtime rewards wall (item chain + timer board), like & join group pedestal.
 
-## 2. Ragdoll system (reusable in other games)
-- One self-contained folder with no game code inside, so another game can copy it (or it becomes a Roblox package).
-- R6 + R15 avatars, server-owned, looks right to every player, stands back up afterwards.
-- Funny throws (Brice picks): spin and flail, bouncy landings, bonk sounds + stars, thrown players bowl others over,
-  an airtime counter, slow-motion camera on huge throws.
-- Tower traps switch to ragdoll.
-- Read Blocky Wheels' ragdoll notes first (its rider is a ragdoll): lessons, not its 2D code.
+## B. Screens
+6. HUD and popup style: Starter Pack button (left), Admin + Animations (right), music toggle, pastel studded popup
+   panels (thick outline, chunky font), Playtime column in the player list. Buttons open empty panels for now.
 
-## 3. Grab and throw
-- Grab, carry, throw: E / a tap button / a controller button; a big THROW button (Q). The server checks range,
-  cooldown and target state.
-- A throw count above every player's head.
-- A grab lasts 1 minute max, then lets go. Escape button (paid). Grab cooldown and spawn protection.
-- Grab animations: a free default + paid ones (drag, barrel, overhead).
-- Brice runs a 2-player test.
+## C. Core troll gameplay (the hard part)
+7. Ragdoll system, reusable in other games: one self-contained folder; R6 + R15; server-owned so everyone sees the
+   same; stands back up. Lava and traps use it. Read Blocky Wheels' ragdoll notes first.
+8. Grab and carry: E / tap button / controller button; carry poses made in code (no animation uploads); 1 minute
+   max, then you're let go; escape button; grab cooldown and spawn protection. Server checks range, cooldown, target.
+9. Throw: Q / big THROW button; funny ragdoll extras (Brice picks: spin and flail, bounces, bonk + stars, thrown
+   players knock others over, slow-mo on huge throws); throw count above every head. Brice runs a 2-player test.
 
-## 4. Store
+## D. Items
+10. Slap, Fire Slap, Ban Hammer: a hit ragdolls and knocks back.
+11. Speed Coil, Jump Coil, Grapple Hook.
+12. Flying carpets (Rainbow, Golden = 2x faster): the hardest item.
+
+## E. Money (Brice creates passes/products in Creator Hub and sets prices)
+13. Passes and products wired to the pedestals and buttons: Kill Everyone (ours: ragdoll everyone), Escape, Starter
+    Pack (3 escapes + exclusive animation), skips, gifts.
+14. Playtime rewards (lost on leave): items unlock on timers; skip for R$ or a rewarded ad (only players Roblox
+    allows); like & join group reward.
+15. Animations menu: carry poses unlocked with R$ or by playtime timers with SKIP.
+16. Outfits shop: real catalog outfits on the mannequins, BUY prompts (the game earns a commission).
+17. Admin / Mini Admin commands (Brice picks what each can do).
+
 | Reference item | Type | Reference price (R$) |
 |---|---|---|
 | Admin / Mini Admin | pass | 1499 / 599 |
-| Rainbow Carpet (flying) / 2x faster carpet | pass | 399 / 39 |
+| Rainbow Carpet / 2x Faster Golden Carpet | pass | 399 / 39 |
 | Grapple Hook / Hammer | pass | 299 / 199 |
-| Drag, Barrel, Overhead grab animations | pass | 99 each |
+| Drag, Barrel, Overhead animations | pass | 99 each |
 | Jump Coil / Speed Coil | pass | 99 / 8 |
 | Starter Pack | pass | 59 |
-| Kill Everyone (ours: ragdoll the whole server) | repeatable product | 99 |
-| Escape a grab | repeatable product | 19 |
-| Spins for a prize wheel (+1 / +5 / +10) | repeatable product | 19 / 92 / 169 |
+| Kill Everyone / Escape | repeatable product | 99 / 19 |
+| Spins (+1 / +5 / +10) | repeatable product | 19 / 92 / 169 |
 | Skip playtime, skip animation, gifts | repeatable product | 19-399 |
-- Lobby pedestals (walk up, press E to buy), HUD buttons (Starter Pack, Admin, Animations).
-- Outfits room: mannequins in avatar outfits with BUY signs (catalog items; the game earns a commission).
-- Playtime rewards (lost on leave): items unlock on a timer; skip for R$ or by watching an ad. Like + join group
-  reward. Rewarded ads only reach players Roblox allows (age and region).
-- Prices are Brice's call. Brice creates the passes and products in Creator Hub (or gives his OK).
-- Paid spins are paid random items: Roblox requires showing the odds before purchase, and some countries block them
-  (PolicyService).
+- Paid spins are paid random items: Roblox requires showing the odds before purchase; some countries block them.
 
-## 5. Polish and launch
-- Sounds, music, effects, menus; buttons laid out for phone, PC and controller (PC: clear of chat and player list).
-- Saves (owned items, best floor, throws), leaderboards (playtime column in the player list), badges.
-- Icon, thumbnails, store text. Phone test + 2-player test. Brice publishes.
+## F. Launch
+18. Saves (owned items; playtime unlocks reset on leave), badges, sounds and music (Brice picks by ear), effects.
+19. Icon, thumbnails, store text; phone test and 2-player test; Brice publishes.
 
 ## After launch
-- Prize wheel, events, new floors, more troll items.
+- Prize wheel, events, new sections, more troll items.
