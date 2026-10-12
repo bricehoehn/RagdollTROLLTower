@@ -10,6 +10,9 @@
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
 - The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:
   a box 80 x 80 outside, walls 32 high and 2 thick (76 x 76 inside), floor 2 thick with its top at y = 0, no roof,
-  pastel green (155, 228, 170), studs on every face, anchored. No SpawnLocation yet. Lighting keeps the values v1 set
+  pastel green (155, 228, 170), studs on every face, anchored. The south wall (+z) is see-through like the
+  reference's: WallSouth is looks only (Transparency 0.5, CanCollide / CanQuery / CanTouch off, so the camera's
+  zoom-in check ignores it) and WallSouthBlocker, a fully invisible part in the same spot, keeps players in (the
+  camera never zooms in for fully invisible parts). No SpawnLocation yet. Lighting keeps the values v1 set
   (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
 - Saves: v1 never published, so no player data exists.
