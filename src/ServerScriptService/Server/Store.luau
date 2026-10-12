@@ -9,7 +9,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Store)
-local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local Remotes = require(script.Parent.Remotes)
 local Data = require(script.Parent.Data)
 local Items = require(script.Parent.Items)
@@ -267,9 +266,6 @@ function Store.Start()
 	end)
 
 	task.spawn(refreshPrices)
-
-	-- (the ragdoll module is required so products can check it later)
-	local _ = Ragdoll
 end
 
 return Store

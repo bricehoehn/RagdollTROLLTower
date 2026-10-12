@@ -15,6 +15,7 @@ local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local buyRemote = remotes:WaitForChild("Buy") :: RemoteEvent
 local equipRemote = remotes:WaitForChild("EquipPose") :: RemoteEvent
 local watchAdRemote = remotes:WaitForChild("WatchAd") :: RemoteEvent
+local adminRemote = remotes:WaitForChild("AdminCommand") :: RemoteEvent
 local prices = ReplicatedStorage:WaitForChild("Prices")
 
 local player = Players.LocalPlayer
@@ -127,6 +128,100 @@ do
 	})
 	table.insert(refreshers, function()
 		panelButton.Visible = player:GetAttribute("Admin") == true or player:GetAttribute("MiniAdmin") == true
+	end)
+end
+
+-- the admin panel: pick a target (everyone, Admin only) and a command
+local ADMIN_COMMANDS = { "Ragdoll", "Fling", "Freeze", "Tiny", "Spin", "Disco", "Giant", "Rocket", "Jail", "Bring", "Explode", "Invisible" }
+local MINI_COMMANDS = { Ragdoll = true, Fling = true, Freeze = true, Tiny = true, Spin = true, Disco = true }
+local panelWindow = app:Window({ Title = "Admin Panel", Icon = UI.Icons.ui.bolt, Size = Vector2.new(640, 560) })
+do
+	local rows = app:List(panelWindow.Content, { Spacing = 12 })
+	local targetIndex = 1 -- 1 = everyone (Admin) or the first player
+	local function targets(): { Player? }
+		local list: { Player? } = {}
+		if player:GetAttribute("Admin") then
+			table.insert(list, false :: any) -- everyone
+		end
+		for _, other in Players:GetPlayers() do
+			table.insert(list, other)
+		end
+		return list
+	end
+	local function current(): Player?
+		local list = targets()
+		targetIndex = math.clamp(targetIndex, 1, math.max(#list, 1))
+		local t = list[targetIndex]
+		return if t then t else nil
+	end
+	local bar = Instance.new("Frame")
+	bar.Name = "TargetBar"
+	bar.BackgroundTransparency = 1
+	bar.Size = UDim2.new(1, -12, 0, 56)
+	bar.LayoutOrder = 1
+	bar.Parent = rows
+	local targetLabel = app:Label(bar, {
+		Text = "Everyone",
+		TextSize = 28,
+		Alignment = Enum.TextXAlignment.Center,
+		Position = UDim2.new(0, 70, 0, 8),
+		Size = UDim2.new(1, -140, 0, 40),
+	})
+	app:Button(bar, {
+		Text = "<",
+		Color = "sky",
+		Size = UDim2.fromOffset(60, 52),
+		OnActivated = function()
+			local list = targets()
+			targetIndex = (targetIndex - 2) % math.max(#list, 1) + 1
+		end,
+	})
+	app:Button(bar, {
+		Text = ">",
+		Color = "sky",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, 0, 0, 0),
+		Size = UDim2.fromOffset(60, 52),
+		OnActivated = function()
+			local list = targets()
+			targetIndex = targetIndex % math.max(#list, 1) + 1
+		end,
+	})
+	local grid = Instance.new("Frame")
+	grid.Name = "Commands"
+	grid.BackgroundTransparency = 1
+	grid.Size = UDim2.new(1, -12, 0, 0)
+	grid.AutomaticSize = Enum.AutomaticSize.Y
+	grid.LayoutOrder = 2
+	grid.Parent = rows
+	local gridLayout = Instance.new("UIGridLayout")
+	gridLayout.CellSize = UDim2.fromOffset(190, 56)
+	gridLayout.CellPadding = UDim2.fromOffset(10, 10)
+	gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	gridLayout.Parent = grid
+	local commandButtons = {}
+	for i, name in ADMIN_COMMANDS do
+		local button = app:Button(grid, {
+			Text = name,
+			Color = if MINI_COMMANDS[name] then "blue" else "purple",
+			LayoutOrder = i,
+			OnActivated = function()
+				local target = current()
+				adminRemote:FireServer(name, if target then target.UserId else 0)
+			end,
+		})
+		commandButtons[name] = button
+	end
+	table.insert(refreshers, function()
+		local target = current()
+		targetLabel.Text = if target then target.DisplayName else "EVERYONE"
+		local full = player:GetAttribute("Admin") == true
+		for name, button in commandButtons do
+			button.Visible = full or MINI_COMMANDS[name] == true
+		end
+	end)
+	openAdminPanel.Event:Connect(function()
+		panelWindow:Open()
 	end)
 end
 

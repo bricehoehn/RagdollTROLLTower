@@ -19,4 +19,6 @@ require(Server.Store).Start()
 require(Server.Progress).Start(root)
 require(Server.Playtime).Start()
 require(Server.Rewards).Start()
+require(Server.Admin).Start()
+require(Server.Outfits).Start()
 require(Server.DevTools).Start() -- Studio only

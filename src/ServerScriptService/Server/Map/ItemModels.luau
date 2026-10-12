@@ -140,18 +140,32 @@ function ItemModels.balloons(cf: CFrame, parent: Instance?): Model
 	return model
 end
 
--- a blank blocky mannequin on a brown base with a green BUY sign; `cf` = floor point, facing its look vector
+-- a blank blocky mannequin on a brown base with a green BUY sign; `cf` = floor point, facing its look vector.
+-- Tagged Mannequin: Server/Outfits dresses it in a real catalog outfit and enables its Buy prompt / sign click.
 function ItemModels.mannequin(cf: CFrame, parent: Instance?): Model
 	local model = newModel("Mannequin", cf * CFrame.new(0, 5, 0), parent)
 	local gray = Color3.fromRGB(205, 205, 212)
 	local base = cf * CFrame.new(0, 0.6, 0)
-	Make.part({
+	local basePart = Make.part({
 		Name = "Base",
 		Size = Vector3.new(4, 1.2, 4),
 		CFrame = base,
 		Color = Color3.fromRGB(125, 80, 55),
 		Parent = model,
 	})
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "BuyPrompt"
+	prompt.ActionText = "Buy Outfit"
+	prompt.ObjectText = ""
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 7
+	prompt.RequiresLineOfSight = false
+	prompt.Enabled = false
+	prompt:SetAttribute("RBLX_UI", true)
+	prompt.Parent = basePart
+	model:AddTag("Mannequin")
 	local sign = Make.part({
 		Name = "BuySign",
 		Size = Vector3.new(3, 0.9, 0.1),
@@ -162,6 +176,10 @@ function ItemModels.mannequin(cf: CFrame, parent: Instance?): Model
 		CanCollide = false,
 		Parent = model,
 	})
+	local click = Instance.new("ClickDetector")
+	click.Name = "BuyClick"
+	click.MaxActivationDistance = 40
+	click.Parent = sign
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud

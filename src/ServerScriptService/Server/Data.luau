@@ -72,7 +72,8 @@ local function retry<T>(fn: () -> T, tries: number): (boolean, T | string)
 			return true, result
 		end
 		lastErr = result
-		if string.find(tostring(result), "StudioAccessToApisNotAllowed") then
+		local message = tostring(result)
+		if string.find(message, "StudioAccessToApisNotAllowed") or string.find(message, "API access is not enabled") then
 			-- Studio without "Enable Studio Access to API Services": play on defaults, don't keep trying
 			store = nil
 			warn("[Data] Studio has no API access: playing without saves (Game Settings > Security to test saves)")

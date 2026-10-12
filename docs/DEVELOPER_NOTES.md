@@ -7,7 +7,7 @@
 - Server: `src/ServerScriptService/Server`
   - `Main.server.luau`: removes the place's template Baseplate/SpawnLocation for the run, builds the map, starts
     Data first (saved values become player attributes), then the map, Mechanisms, Ragdolls, Carry, Items, Store,
-    Progress, Playtime, Rewards, DevTools (Studio only).
+    Progress, Playtime, Rewards, Admin, Outfits, DevTools (Studio only).
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
     facings, rim, name sign, lava run door), `Lobby` (lobby floor, spawn + emblem, store pedestals, playtime wall,
@@ -21,6 +21,14 @@
   - `Playtime.luau`: leaderstats Playtime (time in this server, m:ss / h:mm:ss; lost on leave); attributes JoinedAt,
     PlaytimeBonus (skipped seconds), PlaytimeTotal (+10 every 10 s, saved).
   - `Data.luau`: saves (see "Save data"). `Store.luau`: passes / products (see "Store").
+  - `Admin.luau`: Admin / Mini Admin commands (Admin attribute: the Admin pass or the creator, user 24843474;
+    MiniAdmin: Mini Admin pass, commands marked Mini, one player at a time). 12 commands, each wears off by itself
+    (Ragdoll, Fling, Freeze 6 s, Tiny 20 s, Spin 6 s, Disco 10 s, Giant 20 s, Rocket, Jail 12 s, Bring, Explode,
+    Invisible 10 s). Cooldown 2 s (6 s on everyone). Remote AdminCommand(name, targetUserId or 0 = everyone).
+  - `Outfits.luau`: dresses every Mannequin (tag, from ItemModels.mannequin) in a real outfit from the catalog's
+    bestselling paid items each server start (AvatarEditorService:SearchCatalogAsync works on the server; only
+    items sellable in experiences): hair, shirt, pants, one accessory. Buy: E prompt on the base or a click on the
+    BUY sign -> MarketplaceService:PromptBulkPurchase (fallback: the shirt). No catalog = blank mannequins.
   - `Rewards.luau`: playtime rewards (items on a timer, lost on leave; skip product or rewarded ad), timed carry
     poses, the group reward (Balloons, prompt on the GroupReward pedestal), the EquipPose / WatchAd remotes.
   - `Remotes.luau`: makes every remote in `ReplicatedStorage.Remotes` (`Remotes.event/func`, `Remotes.notify`).

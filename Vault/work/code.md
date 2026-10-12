@@ -1,4 +1,4 @@
-# Code: roadmap steps 1-15 done (map to animations; store + saves wired), outfits / admin / sounds next (2026-10-12)
+# Code: roadmap steps 1-17 done (everything but sounds, badges, launch), sounds + polish next (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
@@ -20,7 +20,7 @@ Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Next
 - Brice's overnight ask: finish the whole roadmap to launch quality (Vault/memory/overnight-finish-standard.md).
-  Outfits shop, admin panel, sounds + music, badges, polish.
+  Sounds + music, badges, polish, phone check, marketing.
 
 ## Waiting on Brice
 - Create the passes and products in Creator Hub and paste each Id into src/ReplicatedStorage/Shared/Store.luau

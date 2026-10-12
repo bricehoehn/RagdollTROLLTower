@@ -42,6 +42,9 @@ local function setFloor(player: Player, floor: number)
 	if floor > (player:GetAttribute("BestFloor") or 0) then
 		player:SetAttribute("BestFloor", floor)
 	end
+	if player:GetAttribute("DataLoaded") and floor > (player:GetAttribute("BestFloorEver") or 0) then
+		player:SetAttribute("BestFloorEver", floor) -- saved (Data)
+	end
 	if floor < (player:GetAttribute("Checkpoint") or 0) then
 		player:SetAttribute("Checkpoint", floor)
 	end
@@ -124,14 +127,15 @@ local function onRunPadTouched(pad: BasePart, hit: BasePart)
 	setFloor(player, OUTSIDE)
 end
 
--- the first time a player touches a tagged part, set an attribute on them
-local function markOnTouch(tag: string, attribute: string)
+-- the first time (this session) a player touches a tagged part, set an attribute on them and count it (saved)
+local function markOnTouch(tag: string, attribute: string, counter: string)
 	for _, part in CollectionService:GetTagged(tag) do
 		if part:IsDescendantOf(root) then
 			part.Touched:Connect(function(hit)
 				local player = Players:GetPlayerFromCharacter(hit.Parent)
 				if player and not player:GetAttribute(attribute) then
 					player:SetAttribute(attribute, true)
+					player:SetAttribute(counter, (player:GetAttribute(counter) or 0) + 1)
 				end
 			end)
 		end
@@ -201,8 +205,8 @@ function Progress.Start(mapRoot: Folder)
 			end)
 		end
 	end
-	markOnTouch("Summit", "ReachedTop") -- what the prizes give: roadmap steps 12-14
-	markOnTouch("RunEnd", "ReachedRunEnd")
+	markOnTouch("Summit", "ReachedTop", "Wins") -- Items gives the prizes
+	markOnTouch("RunEnd", "ReachedRunEnd", "RunWins")
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do
 		onPlayer(player)
