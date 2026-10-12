@@ -15,9 +15,13 @@
   one lap per level counter-clockwise from the NW corner (level 1, the lobby band: from a start block in the SW
   corner over the doorways: S, E, N), 12 x 12 corner landings (tiles 2 thick), 56-stud wall runs of pieces up to 12
   out from the wall, each run climbing 8 (level 1: 2 -> 10 -> 24 -> 32); TopLanding at y = 320 (the walls' top).
+  Obby.Top: a spiral of 4 x 4 steps (2 thick, facing the axis) from the top landing: one step off its south edge,
+  then 9 steps 1.25 turns around (-26, -10), radius 8, +2.5 each (324 -> 344), ending 2 west of the TopRoom's open
+  side; TopRoom: 28 x 28 floor (x / z -14..14, top y = 346) and roof (top 367) of whole tiles, walls N / S / E outside
+  the floor from 345 to 367, open to the west, plain ceiling sheet; color = level 2's aqua (the one after green).
   Piece colors: the level's wall color (saturation x1.5, value x0.93), checker shades lerped 10% white / 6% black.
   Kinds: Blocks, Pads, Tiny, Pegs, Balls, WhiteStairs (Vanish), KillLane (Kill strips), Truss (plank, truss climb,
-  plank), Hanging (static platforms on a rope straight down from a bar out of the wall, bar 12.5 above), Zigzag; gaps grow with the level. Each level's
+  plank), Ledges (8 x 8 slabs against the wall; Brice: no bars or ropes), Zigzag; gaps grow with the level. Each level's
   runs and kinds: the PLAN table in the builder. Tested: built (1068 parts, every level ends at the next band),
   stair vanish and kill strip in Play; not walked through end to end.
 - The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:
@@ -41,8 +45,8 @@
   top (y = 8) to y = 28, under a 4-stud green band up to the base's top at 32 (Brice: "top needs 4 stud high green
   top"; WallWest is 4 parts: the wall under it stops at y = 7, under the walkway's tiles). Base.CutoutLanding: 12 x 20
   whole tiles outside it (x -52..-40, top y = 8), so the walkway runs straight on through the opening.
-  Base.Platforms: 3 platforms up the west wall to it, checker tops of whole tiles edge to edge (x -40..-28), their
-  side walls tucked under the tops' edges (x -29..-28 etc., y 0 to top - 1), standing on the lobby floor:
+  Base.Platforms: 3 platforms up the west wall to it (x -40..-28), solid 4 x 4 columns standing on the lobby floor in
+  level 1's obby piece colors (checker on top and sides, like the obby's blocks; the CutoutLanding tiles too):
   Platform1 12 x 12 top at y = 4 (z 4..16), Platform2 12 x 12 at y = 6 (z -12..0), Platform3 a 12 x 24 walkway at
   y = 8 (z -40..-16, level with the cutout's bottom); 4-stud gaps between them. Platform3.ChevronPath (invisible, tag ChevronPath,
   attributes Speed 5 / Spacing 6): moving arrows along the walkway, made by StarterPlayerScripts/Chevrons.local.luau

@@ -163,27 +163,10 @@ function K.Truss(L, s0, s1, y0, y1, dif)
 		K.Pads(L, s0 + 16, s1, y0 + rise, y1, dif)
 	end
 end
--- platforms hanging from a bar sticking straight out of the wall, the rope straight down from the bar's end to the
--- platform's middle; the bar sits 12.5 above the platform (a jump's head height is ~12.2: no bonking)
-function K.Hanging(L, s0, s1, y0, y1, dif)
+-- 8 x 8 ledges attached to the wall (Brice: no bars or ropes, connected to the wall)
+function K.Ledges(L, s0, s1, y0, y1, dif)
 	for _, p in L.spread(s0, s1, y0, y1, 8, 3.5 + 1.5 * dif) do
-		local plat = L.slab(p.s, 8, 3, 8, p.top, 2, "Hanging")
-		local by = p.top + 12.5
-		local a, b = L.pos(p.s + 3, 0, by), L.pos(p.s + 5, 8, by + 2)
-		local bracket = part({ Name = "Bar", Size = (b - a):Abs(), CFrame = CFrame.new((a + b) / 2), Color = dark })
-		local a0 = Instance.new("Attachment")
-		a0.Parent = bracket
-		a0.WorldPosition = L.pos(p.s + 4, 7, by)
-		local a1 = Instance.new("Attachment")
-		a1.Parent = plat
-		a1.WorldPosition = L.pos(p.s + 4, 7, p.top)
-		local rope = Instance.new("RopeConstraint")
-		rope.Attachment0, rope.Attachment1 = a0, a1
-		rope.Length = (a0.WorldPosition - a1.WorldPosition).Magnitude
-		rope.Visible = true
-		rope.Thickness = 0.12
-		rope.Color = BrickColor.new(Color3.fromRGB(40, 40, 45))
-		rope.Parent = bracket
+		L.slab(p.s, 8, 0, 8, p.top, 2, "Ledge")
 	end
 end
 -- a 4-wide tile path snaking across the 12-stud depth
@@ -220,16 +203,16 @@ local AFTER = { W = "SW", S = "SE", E = "NE", N = "NW" }
 
 -- each level: per run, segments {kind, length, rise}; lengths sum to 56, rises to 8 (level 1: S 8, E 14, N 8)
 local PLAN = {
-	{ S = { { "Blocks", 28, 4 }, { "Pads", 28, 4 } }, E = { { "Truss", 16, 12 }, { "Hanging", 40, 2 } }, N = { { "WhiteStairs", 28, 4 }, { "KillLane", 28, 4 } } },
+	{ S = { { "Blocks", 28, 4 }, { "Pads", 28, 4 } }, E = { { "Truss", 16, 12 }, { "Ledges", 40, 2 } }, N = { { "WhiteStairs", 28, 4 }, { "KillLane", 28, 4 } } },
 	{ W = { { "Pads", 28, 4 }, { "Tiny", 28, 4 } }, S = { { "Balls", 28, 2 }, { "Truss", 28, 6 } }, E = { { "WhiteStairs", 56, 8 } }, N = { { "Pegs", 28, 4 }, { "KillLane", 28, 4 } } },
-	{ W = { { "Zigzag", 28, 4 }, { "WhiteStairs", 28, 4 } }, S = { { "Hanging", 56, 8 } }, E = { { "KillLane", 28, 4 }, { "Balls", 28, 4 } }, N = { { "Truss", 24, 6 }, { "Tiny", 32, 2 } } },
-	{ W = { { "Pegs", 28, 4 }, { "Pads", 28, 4 } }, S = { { "WhiteStairs", 28, 4 }, { "Zigzag", 28, 4 } }, E = { { "Truss", 28, 6 }, { "Balls", 28, 2 } }, N = { { "Hanging", 28, 4 }, { "KillLane", 28, 4 } } },
-	{ W = { { "Tiny", 28, 4 }, { "WhiteStairs", 28, 4 } }, S = { { "KillLane", 56, 8 } }, E = { { "Pegs", 28, 4 }, { "Hanging", 28, 4 } }, N = { { "Balls", 28, 2 }, { "Truss", 28, 6 } } },
+	{ W = { { "Zigzag", 28, 4 }, { "WhiteStairs", 28, 4 } }, S = { { "Ledges", 56, 8 } }, E = { { "KillLane", 28, 4 }, { "Balls", 28, 4 } }, N = { { "Truss", 24, 6 }, { "Tiny", 32, 2 } } },
+	{ W = { { "Pegs", 28, 4 }, { "Pads", 28, 4 } }, S = { { "WhiteStairs", 28, 4 }, { "Zigzag", 28, 4 } }, E = { { "Truss", 28, 6 }, { "Balls", 28, 2 } }, N = { { "Ledges", 28, 4 }, { "KillLane", 28, 4 } } },
+	{ W = { { "Tiny", 28, 4 }, { "WhiteStairs", 28, 4 } }, S = { { "KillLane", 56, 8 } }, E = { { "Pegs", 28, 4 }, { "Ledges", 28, 4 } }, N = { { "Balls", 28, 2 }, { "Truss", 28, 6 } } },
 	{ W = { { "Truss", 24, 6 }, { "Zigzag", 32, 2 } }, S = { { "Balls", 28, 4 }, { "WhiteStairs", 28, 4 } }, E = { { "Tiny", 28, 4 }, { "KillLane", 28, 4 } }, N = { { "Pegs", 28, 4 }, { "Pads", 28, 4 } } },
-	{ W = { { "Hanging", 28, 4 }, { "Pegs", 28, 4 } }, S = { { "Truss", 28, 6 }, { "Tiny", 28, 2 } }, E = { { "WhiteStairs", 28, 4 }, { "Balls", 28, 4 } }, N = { { "KillLane", 28, 4 }, { "Zigzag", 28, 4 } } },
-	{ W = { { "WhiteStairs", 56, 8 } }, S = { { "Pegs", 28, 4 }, { "Hanging", 28, 4 } }, E = { { "Zigzag", 28, 2 }, { "Truss", 28, 6 } }, N = { { "Balls", 28, 4 }, { "KillLane", 28, 4 } } },
-	{ W = { { "Tiny", 28, 4 }, { "Balls", 28, 4 } }, S = { { "KillLane", 28, 4 }, { "Pegs", 28, 4 } }, E = { { "Hanging", 28, 4 }, { "WhiteStairs", 28, 4 } }, N = { { "Truss", 24, 6 }, { "Tiny", 32, 2 } } },
-	{ W = { { "Pegs", 28, 4 }, { "WhiteStairs", 28, 4 } }, S = { { "Balls", 28, 4 }, { "KillLane", 28, 4 } }, E = { { "Tiny", 28, 4 }, { "Hanging", 28, 4 } }, N = { { "WhiteStairs", 28, 4 }, { "Pegs", 28, 4 } } },
+	{ W = { { "Ledges", 28, 4 }, { "Pegs", 28, 4 } }, S = { { "Truss", 28, 6 }, { "Tiny", 28, 2 } }, E = { { "WhiteStairs", 28, 4 }, { "Balls", 28, 4 } }, N = { { "KillLane", 28, 4 }, { "Zigzag", 28, 4 } } },
+	{ W = { { "WhiteStairs", 56, 8 } }, S = { { "Pegs", 28, 4 }, { "Ledges", 28, 4 } }, E = { { "Zigzag", 28, 2 }, { "Truss", 28, 6 } }, N = { { "Balls", 28, 4 }, { "KillLane", 28, 4 } } },
+	{ W = { { "Tiny", 28, 4 }, { "Balls", 28, 4 } }, S = { { "KillLane", 28, 4 }, { "Pegs", 28, 4 } }, E = { { "Ledges", 28, 4 }, { "WhiteStairs", 28, 4 } }, N = { { "Truss", 24, 6 }, { "Tiny", 32, 2 } } },
+	{ W = { { "Pegs", 28, 4 }, { "WhiteStairs", 28, 4 } }, S = { { "Balls", 28, 4 }, { "KillLane", 28, 4 } }, E = { { "Tiny", 28, 4 }, { "Ledges", 28, 4 } }, N = { { "WhiteStairs", 28, 4 }, { "Pegs", 28, 4 } } },
 }
 
 local function landing(corner: Vector3, top: number, name: string)
@@ -278,6 +261,53 @@ end
 -- the top: the last north-west landing, level with the walls' top
 parent = root.Level10
 landing(LANDINGS.NW, LEVEL_H * 10, "TopLanding")
+
+-- above the top: a spiral of 4 x 4 steps from the top landing, one and a quarter turns up around a column of air at
+-- (-26, -10) (clear of the wall bands' last pieces and the room), to a 28 x 28 room centered over the tower, open
+-- toward the spiral (west), in the color after green (level 2's aqua). Floor and roof: whole tiles, three walls
+-- outside the floor reaching from beside it to the roof's top, a plain ceiling sheet inside.
+do
+	local topModel = Instance.new("Model")
+	topModel.Name = "Top"
+	topModel.Parent = root
+	parent = topModel
+	local wallColor = levelColor(2)
+	color = pieceColor(wallColor)
+	light, dark = color:Lerp(Color3.new(1, 1, 1), 0.1), color:Lerp(Color3.new(0, 0, 0), 0.06)
+	local Y0 = LEVEL_H * 10 -- the top landing's top
+	local FLOOR = Y0 + 26 -- the room's floor top
+	local function step(pos: Vector3, look: Vector3, top: number, i: number)
+		local c = pos + V(0, top - 1, 0)
+		part({ Name = "SpiralStep", Size = V(4, 2, 4), CFrame = CFrame.lookAt(c, c + look), Color = if i % 2 == 0 then light else dark })
+	end
+	step(V(-30, 0, -24), V(0, 0, 1), Y0 + 2, 0) -- off the landing's south edge
+	local axis, R, N = V(-26, 0, -10), 8, 9
+	for i = 1, N do
+		local a = math.rad(270 + 450 * (i - 1) / (N - 1)) -- from north of the axis round to west of the room
+		local pos = axis + V(math.cos(a), 0, math.sin(a)) * R
+		step(pos, axis - pos, Y0 + 4 + 2.5 * (i - 1), i) -- the last one 2 below the floor, 2 from its edge
+	end
+	local room = Instance.new("Model")
+	room.Name = "TopRoom"
+	room.Parent = topModel
+	parent = room
+	local fl, fd = wallColor:Lerp(Color3.new(1, 1, 1), 0.08), wallColor:Lerp(Color3.new(0, 0, 0), 0.07)
+	local function box(name, a: Vector3, b: Vector3, c: Color3)
+		return part({ Name = name, Size = b - a, CFrame = CFrame.new((a + b) / 2), Color = c })
+	end
+	for x = -14, 10, 4 do
+		for z = -14, 10, 4 do
+			local c = if ((x + 14) / 4 + (z + 14) / 4) % 2 == 0 then fl else fd
+			box("Floor", V(x, FLOOR - 1, z), V(x + 4, FLOOR, z + 4), c)
+			box("Roof", V(x, FLOOR + 20, z), V(x + 4, FLOOR + 21, z + 4), c)
+		end
+	end
+	box("WallNorth", V(-15, FLOOR - 1, -15), V(15, FLOOR + 21, -14), wallColor)
+	box("WallSouth", V(-15, FLOOR - 1, 14), V(15, FLOOR + 21, 15), wallColor)
+	box("WallEast", V(14, FLOOR - 1, -14), V(15, FLOOR + 21, 14), wallColor)
+	local ceiling = box("Ceiling", V(-14, FLOOR + 19.95, -14), V(14, FLOOR + 20, 14), wallColor)
+	ceiling.CanCollide, ceiling.CanQuery, ceiling.CanTouch, ceiling.CastShadow = false, false, false, false
+end
 root.Parent = workspace
 local n = 0
 for _, d in root:GetDescendants() do
