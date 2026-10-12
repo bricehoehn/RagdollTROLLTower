@@ -17,7 +17,7 @@
   out from the wall, each run climbing 8 (level 1: 2 -> 10 -> 24 -> 32); TopLanding at y = 320 (the walls' top).
   Piece colors: the level's wall color (saturation x1.5, value x0.93), checker shades lerped 10% white / 6% black.
   Kinds: Blocks, Pads, Tiny, Pegs, Balls, WhiteStairs (Vanish), KillLane (Kill strips), Truss (plank, truss climb,
-  plank), Hanging (static platforms on a rope from a wall bracket), Zigzag; gaps grow with the level. Each level's
+  plank), Hanging (static platforms on a rope straight down from a bar out of the wall, bar 12.5 above), Zigzag; gaps grow with the level. Each level's
   runs and kinds: the PLAN table in the builder. Tested: built (1068 parts, every level ends at the next band),
   stair vanish and kill strip in Play; not walked through end to end.
 - The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:

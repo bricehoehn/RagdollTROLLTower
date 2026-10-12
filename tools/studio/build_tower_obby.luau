@@ -163,18 +163,20 @@ function K.Truss(L, s0, s1, y0, y1, dif)
 		K.Pads(L, s0 + 16, s1, y0 + rise, y1, dif)
 	end
 end
-function K.Hanging(L, s0, s1, y0, y1, dif, bandTop)
+-- platforms hanging from a bar sticking straight out of the wall, the rope straight down from the bar's end to the
+-- platform's middle; the bar sits 12.5 above the platform (a jump's head height is ~12.2: no bonking)
+function K.Hanging(L, s0, s1, y0, y1, dif)
 	for _, p in L.spread(s0, s1, y0, y1, 8, 3.5 + 1.5 * dif) do
 		local plat = L.slab(p.s, 8, 3, 8, p.top, 2, "Hanging")
-		local by = math.min(p.top + 9, bandTop - 2)
-		local a, b = L.pos(p.s + 3, 0, by), L.pos(p.s + 5, 2, by + 2)
-		local bracket = part({ Name = "Bracket", Size = (b - a):Abs(), CFrame = CFrame.new((a + b) / 2), Color = dark })
+		local by = p.top + 12.5
+		local a, b = L.pos(p.s + 3, 0, by), L.pos(p.s + 5, 8, by + 2)
+		local bracket = part({ Name = "Bar", Size = (b - a):Abs(), CFrame = CFrame.new((a + b) / 2), Color = dark })
 		local a0 = Instance.new("Attachment")
-		a0.WorldPosition = L.pos(p.s + 4, 1, by)
 		a0.Parent = bracket
+		a0.WorldPosition = L.pos(p.s + 4, 7, by)
 		local a1 = Instance.new("Attachment")
-		a1.WorldPosition = L.pos(p.s + 4, 7, p.top)
 		a1.Parent = plat
+		a1.WorldPosition = L.pos(p.s + 4, 7, p.top)
 		local rope = Instance.new("RopeConstraint")
 		rope.Attachment0, rope.Attachment1 = a0, a1
 		rope.Length = (a0.WorldPosition - a1.WorldPosition).Magnitude
