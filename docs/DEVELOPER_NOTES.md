@@ -8,7 +8,18 @@
   Everything is in `archive/game-v1/` (README: each part, its files, what it needs; v1's full code map:
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
-- `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below). The only game code.
+- `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
+- `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) kills players who touch it; tag
+  Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
+- Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,
+  one lap per level counter-clockwise from the NW corner (level 1, the lobby band: from a start block in the SW
+  corner over the doorways: S, E, N), 12 x 12 corner landings (tiles 2 thick), 56-stud wall runs of pieces up to 12
+  out from the wall, each run climbing 8 (level 1: 2 -> 10 -> 24 -> 32); TopLanding at y = 320 (the walls' top).
+  Piece colors: the level's wall color (saturation x1.5, value x0.93), checker shades lerped 10% white / 6% black.
+  Kinds: Blocks, Pads, Tiny, Pegs, Balls, WhiteStairs (Vanish), KillLane (Kill strips), Truss (plank, truss climb,
+  plank), Hanging (static platforms on a rope from a wall bracket), Zigzag; gaps grow with the level. Each level's
+  runs and kinds: the PLAN table in the builder. Tested: built (1068 parts, every level ends at the next band),
+  stair vanish and kill strip in Play; not walked through end to end.
 - The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:
   floor 80 x 80 (x / z -40..40), walls 1 thick alongside it (x / z +-40..41: 82 x 82 outside) from y = -1 (beside
   the floor) to 32, no roof, studs on every face, anchored; colors: see Level02 below. Base.Floor: 400 whole checker
