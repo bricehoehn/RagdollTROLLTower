@@ -17,7 +17,21 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
 - Devices: all (phone, PC, console).
 - Art: Roblox parts + Creator Store items; no Blender for now.
 
+## In the reference (Brice's in-game screenshots, 2026-10-12): we want all of it
+- Map: a giant hollow tower over a lava sea, studded walls; inside, platforms stacked up a tall shaft (falls land on
+  lower ones); outside, obby paths over the lava (ramps, stairs, hanging platforms, balls, truss climbs, conveyors).
+  Green pads that look like checkpoints. Dark sky. The whole map slowly changes color (the same spots show blue,
+  green, purple, orange).
+- Lobby: items on glowing pedestals with name + price signs (Kill Everyone, Rainbow Carpet, Ban Hammer, Grapple Hook,
+  Speed Coil): walk up, press E to buy. A reset button.
+- Outfits room: mannequins wearing avatar outfits with BUY signs.
+- Playtime rewards room ("lost on leave"): a chain of items (slap, rainbow coil, fire slap, ban hammer) unlocking on
+  a timer; skip for 16 R$ or by watching an ad. A "like the game & join group" reward.
+- HUD: big THROW button ("Press Q") that changes color, Starter Pack ("x3 value"), Admin, Animations, music toggle;
+  a Playtime column in the player list.
+- A throw count above your head.
+
 ## Open
-- Floor count; lava at the bottom; the prize at the top.
+- Floor count; where lava sends you (last checkpoint or ground floor); the prize at the top.
 - Which funny-throw extras (ROADMAP phase 2).
 - Escape details (mash to escape? paid escape), throw strength, prices.

@@ -7,9 +7,12 @@ Reference: TROLL Hug Tower (placeId 103037106396302): 13.2K playing, 222M visits
 20-player servers (2026-10-12). Match its features and feel; floors, art, names and code are our own.
 
 ## 1. The tower (start here)
-- One huge tower, bright fun colors (each floor its own color), a lava sea at the bottom, open sky.
+- One huge hollow tower over a lava sea, bright colors, the whole map slowly cycling colors. Inside: platforms up a
+  tall shaft, so falls land on lower ones. Outside: obby paths over the lava. Checkpoints.
 - Each floor is one obstacle idea: jump stairs, spinning bars, disappearing tiles, conveyors, trampolines, swinging
-  axes, ice slides, wind fans, moving platforms, narrow beams over holes.
+  axes, ice slides, wind fans, moving platforms, hanging platforms, balls, truss climbs, narrow beams over holes.
+- A lobby at the bottom with room for the store pedestals, an outfits room and a playtime-rewards room (filled in
+  phase 4).
 - Built by a builder script in Studio, so floors can be resized, re-colored and re-ordered fast; Brice saves the
   place (Ctrl+S). Our own floor designs.
 - Floor counter + a side bar showing which floor everyone is on. A prize at the top.
@@ -24,7 +27,9 @@ Reference: TROLL Hug Tower (placeId 103037106396302): 13.2K playing, 222M visits
 - Read Blocky Wheels' ragdoll notes first (its rider is a ragdoll): lessons, not its 2D code.
 
 ## 3. Grab and throw
-- Grab, carry, throw: E / a tap button / a controller button. The server checks range, cooldown and target state.
+- Grab, carry, throw: E / a tap button / a controller button; a big THROW button (Q). The server checks range,
+  cooldown and target state.
+- A throw count above every player's head.
 - A grab lasts 1 minute max, then lets go. Escape button (paid). Grab cooldown and spawn protection.
 - Grab animations: a free default + paid ones (drag, barrel, overhead).
 - Brice runs a 2-player test.
@@ -42,13 +47,17 @@ Reference: TROLL Hug Tower (placeId 103037106396302): 13.2K playing, 222M visits
 | Escape a grab | repeatable product | 19 |
 | Spins for a prize wheel (+1 / +5 / +10) | repeatable product | 19 / 92 / 169 |
 | Skip playtime, skip animation, gifts | repeatable product | 19-399 |
+- Lobby pedestals (walk up, press E to buy), HUD buttons (Starter Pack, Admin, Animations).
+- Outfits room: mannequins in avatar outfits with BUY signs (catalog items; the game earns a commission).
+- Playtime rewards (lost on leave): items unlock on a timer; skip for R$ or by watching an ad. Like + join group
+  reward. Rewarded ads only reach players Roblox allows (age and region).
 - Prices are Brice's call. Brice creates the passes and products in Creator Hub (or gives his OK).
 - Paid spins are paid random items: Roblox requires showing the odds before purchase, and some countries block them
   (PolicyService).
 
 ## 5. Polish and launch
 - Sounds, music, effects, menus; buttons laid out for phone, PC and controller (PC: clear of chat and player list).
-- Saves (owned items, best floor, playtime), leaderboards, badges, playtime rewards.
+- Saves (owned items, best floor, throws), leaderboards (playtime column in the player list), badges.
 - Icon, thumbnails, store text. Phone test + 2-player test. Brice publishes.
 
 ## After launch
