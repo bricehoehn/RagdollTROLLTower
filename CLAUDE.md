@@ -27,7 +27,8 @@ TROLL Ragdoll Tower only.
 | Testing in Studio | studio-testing skill + docs/STUDIO_TESTING.md |
 | Gameplay (tower, grab and throw, falling, ragdoll) | docs/GAME_DESIGN.md |
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
-| Release plan / ideas | docs/TODO.md |
+| Roadmap (build order, store plan) | docs/ROADMAP.md |
+| Ideas for later | docs/TODO.md |
 
 docs/archive/ holds old handoffs and one-off prompts: frozen history. Open one only when pointed there.
 

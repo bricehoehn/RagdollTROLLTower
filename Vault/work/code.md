@@ -1,16 +1,14 @@
-# Code: project set up, no game code yet (2026-10-12)
-Detail: docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
+# Code: roadmap written, waiting on Brice's OK (2026-10-12)
+Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
-- Nothing in progress.
+- Nothing in progress. No game code yet.
 
 ## Next
-- Short plan for the first playable tower obby (floors, traps, ragdoll falls), then grab and throw. Code after
-  Brice's OK.
+- Phase 1 (the tower) after Brice's OK on the roadmap and his picks: floor count, lava at the bottom.
 
 ## Waiting on Brice
-- Script Sync linking in Studio (new-game step 3).
-- Reference games for the tower, if he wants to share them.
+- OK on docs/ROADMAP.md; floor count; lava yes/no; funny-throw extras (phase 2).
 
 ## Watch out
 - (none)
