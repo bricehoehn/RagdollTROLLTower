@@ -6,7 +6,7 @@
 ## Architecture
 - Server: `src/ServerScriptService/Server`
   - `Main.server.luau`: removes the place's template Baseplate/SpawnLocation for the run, builds the map, starts
-    Mechanisms, Ragdolls, Carry, Progress, Playtime, DevTools (Studio only).
+    Mechanisms, Ragdolls, Carry, Items, Progress, Playtime, DevTools (Studio only).
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
     facings, rim, name sign, lava run door), `Lobby` (lobby floor, spawn + emblem, store pedestals, playtime wall,
@@ -19,7 +19,13 @@
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
   - `Playtime.luau`: leaderstats Playtime (time in this server, m:ss / h:mm:ss; lost on leave).
   - `Remotes.luau`: makes every remote in `ReplicatedStorage.Remotes` (`Remotes.event/func`, `Remotes.notify`).
-  - `Carry.luau`: grab and carry (server-owned; see "Grab, carry, throw"). `Throw.luau`: the throw and its extras.
+  - `Carry.luau`: grab and carry (server-owned; see "Grab, carry, throw"). `Throw.luau`: `Throw.fly` (any funny
+    flying ragdoll: throws, slaps, products) and `Throw.launch` (a throw: aim, SUPER chance, counts).
+  - `Items.luau`: item ownership (`Items.give(player, name, source)`: Pass / Prize / Playtime / Group / Admin /
+    Studio; attributes `Owns<Name>` on the player), tools in the Backpack after every spawn, equip effects, the
+    `UseItem` remote, the obby prizes (ReachedTop -> Rainbow Carpet, ReachedRunEnd -> Golden Carpet).
+    `ItemTools.luau`: builds each Tool from the lobby's part models (Map/ItemModels) at hand size; `HandFrame`
+    attribute -> tool.Grip per character; the flying carpet model.
   - `DevTools.luau`: Studio-only Workspace attribute switches (dummies, dummy grabs you, ...); header lists them.
   - `Ragdolls.luau`: this game's ragdoll uses: big falls (falling faster than `GameConfig.Falls.RagdollSpeed` goes
     limp mid-air, up once at rest), lava (`Ragdolls.burn`: launched up limp with fire, then Progress puts you on
@@ -33,7 +39,8 @@
   (else Roblox hands them to a nearby client before the state change lands). Character attribute `Ragdolled`.
   Tested: player falls and lava, R6 and R15 dummies (2026-10-12).
 - Shared: `src/ReplicatedStorage/Shared/GameConfig.luau` (gameplay numbers: falls, lava, flail; grab and throw).
-  `CarryPoses.luau`: the 6 carry poses in code (weld offset + per-joint angles over time for carrier and carried). `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
+  `CarryPoses.luau`: the 6 carry poses in code (weld offset + per-joint angles over time for carrier and carried).
+  `Items.luau`: every item's numbers and hotbar order. `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
   1.0.0, copied from Documents/RBLX_UI/src; docs there: docs/API.md, DESIGN.md). A folder with `init.luau`
   syncs as one ModuleScript with children. Fix kit bugs in Documents/RBLX_UI too. Its icons and sounds load in
   this game (checked 2026-10-12).
@@ -41,7 +48,11 @@
   characters, styled by the kit's `EnablePrompts`), the THROW / ESCAPE button with key hint and carry timer, carry
   poses (writes joint `Transform` on PreSimulation, after Roblox's animations, for every tagged character), throw
   counts above heads (BillboardGuis in PlayerGui), pop-ups (YEET, SUPER THROW, BONK + stars, OOF, GOTCHA, ESCAPED),
-  ragdoll get-up.
+  ragdoll get-up, and code animations on top (item swings via `SwingAt`/`SwingKind`, sitting on a carpet, the
+  grapple arm). `Items.local.luau`: tool use (Activated -> UseItem; grapple aims at the mouse / last touch / screen
+  middle on gamepad), carpet flight (PlatformStand + LinearVelocity + AlignOrientation: move where the camera
+  looks, Space / A up, Shift / L2 down), the grapple pull (LinearVelocity to `GrappleTo`), balloon float
+  (VectorForce), everyone's grapple ropes (Beams).
   `MapClient.local.luau`: color cycling, prize spin (tag Spin), bounce pads,
   floor counter + side bar. `Hud.local.luau`: the kit app (light theme): Starter Pack (left), Admin, Animations,
   Music (right), each opening a kit window; looks only (buying shows a 'later update' toast). PC: left column
@@ -104,10 +115,20 @@
   Heartbeat checks: BONK when speed drops by `BonkDrop` in a step (max 3), knocks over characters within
   `KnockRadius` while faster than `KnockSpeed`. Player attribute `Throws` += 1.
 
+## Items
+- Hit items (Slap, Fire Slap, Ban Hammer): the nearest character in front (dot > 0.15) within Range, not carried
+  or spawn-protected, gets `Throw.fly` (Power forward + Up); Fire burns 2.5 s; the hammer has a shockwave + stars.
+  Coils set WalkSpeed / JumpHeight while held. Carpets: character attribute `Flying` + a carpet welded under the
+  HRP; the fall ragdoll ignores flyers. Balloons: `Floating`. Being ragdolled or grabbed unequips tools.
+- Tested 2026-10-12: all 10 tools given and held; slap and hammer hits (pop-ups, bonk, knock-over); coil stats;
+  carpet rise and forward flight; grapple pull 38 studs to a wall; balloons jump ~24 studs at Lift 0.7 (now 0.55).
+
 ## Remotes (name, direction, what the server checks)
 - `Grab` (client -> server, target Model): Carry refusal() checks above; 0.15 s throttle per player.
 - `Throw` (client -> server, aim Vector3?): must be carrying; aim used only if 0.5 < magnitude < 1.5 (normalized).
 - `Escape` (client -> server): must be carried; spends an `Escapes`, else fires `NeedEscape` back.
+- `UseItem` (client -> server, name, data?): the tool must be held and owned, not ragdolled / carried / carrying,
+  per-item cooldown; Grapple data = a Vector3 within Range + 8 with line of sight.
 - `Fx` (server -> all): kind ("Grab", "Throw", "SuperThrow", "Bonk", "Knock", "Escape"), character.
 - `Notify` (server -> client): toast text. `NeedEscape` (server -> client): out of escapes.
 

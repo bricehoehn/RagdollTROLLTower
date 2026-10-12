@@ -16,7 +16,7 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
 - `Server/DevTools.luau` (runs only in Studio; each switch clears itself): Workspace attributes `DevDummies` = n
   (R15 dummies around the spawn, grabbable), `DevDummyGrab` / `DevDummyThrow` = "Dummy1" (a dummy grabs / throws
   you), `DevPlayerGrab` = "Dummy1" (you grab it, in your `EquippedPose`), `DevPlayerLetGo` = "Throw" / "Drop" /
-  "Timeout", `DevEscapes` = n. Dummies carry in their `DevPose` attribute.
+  "Timeout", `DevEscapes` = n, `DevGive` = item name or "All". Dummies carry in their `DevPose` attribute.
 
 ## Test profiles and Brice's test data
 - Disposable profiles: none yet (no save data).

@@ -6,10 +6,13 @@
 --   DevEscapes = n          sets your Escapes
 --   DevPlayerGrab = "Dummy1" you grab that dummy (in your EquippedPose), wherever it is
 --   DevPlayerLetGo = how     you let go ("Throw", "Drop", "Timeout")
+--   DevGive = "Slap" / "All"  gives you that item (or every item) for this session
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local Carry = require(script.Parent.Carry)
+local Items = require(script.Parent.Items)
+local ItemsConfig = require(game:GetService("ReplicatedStorage").Shared.Items)
 
 local DevTools = {}
 
@@ -110,6 +113,22 @@ function DevTools.Start()
 		local player = Players:GetPlayers()[1]
 		if player and player.Character then
 			Carry.letGo(player.Character, how)
+		end
+	end)
+	workspace:GetAttributeChangedSignal("DevGive"):Connect(function()
+		local name = workspace:GetAttribute("DevGive")
+		if typeof(name) ~= "string" then
+			return
+		end
+		workspace:SetAttribute("DevGive", nil)
+		for _, player in Players:GetPlayers() do
+			if name == "All" then
+				for _, item in ItemsConfig.Order do
+					Items.give(player, item, "Studio")
+				end
+			else
+				Items.give(player, name, "Studio")
+			end
 		end
 	end)
 	workspace:GetAttributeChangedSignal("DevEscapes"):Connect(function()

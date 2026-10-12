@@ -39,7 +39,7 @@ function Remotes.notify(player: Player, text: string, kind: string?)
 end
 
 -- made up front: clients wait for these at start
-for _, name in { "Notify", "Fx", "Grab", "Throw", "Escape", "NeedEscape" } do
+for _, name in { "Notify", "Fx", "Grab", "Throw", "Escape", "NeedEscape", "UseItem" } do
 	Remotes.event(name)
 end
 

@@ -90,35 +90,42 @@ local function knockNear(target: Model, thrower: Model?, velocity: Vector3, sinc
 	end
 end
 
--- launch `target` (already let go of) from `thrower` toward `aim` (a unit vector, or the thrower's facing)
-function Throw.launch(target: Model, thrower: Model?, aim: Vector3?)
+-- send `target` flying as a funny ragdoll (throws, slaps, the hammer, products): tumbling, flailing, bouncy, a
+-- rainbow trail, BONK on hard hits, knocking over whoever it hits. `by` (the thrower / hitter) can't be knocked over
+-- in the first moment. opts: Fx (pop-up kind for the clients, default "Throw"), Text (pop-up text), Fire (burn for a
+-- bit), Spin (rad/s, default T.Spin). Already flying: just pushed again.
+function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string]: any }?)
+	local o = opts or {}
 	local torso = torsoOf(target)
-	local throwerRoot = thrower and thrower:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not torso then
 		return
 	end
-	local dir = aim or (throwerRoot and throwerRoot.CFrame.LookVector) or Vector3.zAxis
-	local flat = Vector3.new(dir.X, 0, dir.Z)
-	flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.zAxis
-	local lift = math.clamp(dir.Y, -0.2, 0.8)
-	local super = rng:NextNumber() < T.SuperChance
-	local scale = if super then T.SuperScale else 1
-	local velocity = (flat * T.Speed + Vector3.new(0, T.Up + lift * 35, 0)) * scale
-	if throwerRoot then
-		velocity += throwerRoot.AssemblyLinearVelocity * 0.5
-	end
-
+	local spin = rng:NextUnitVector() * (o.Spin or T.Spin)
+	local already = target:GetAttribute("Thrown") == true
 	Ragdoll.start(target, { Settle = true, MinTime = T.MinTime, MaxTime = T.MaxTime, Floppiness = 0.85 })
-	local spin = rng:NextUnitVector() * T.Spin
 	Ragdoll.fling(target, velocity, spin)
 	task.spawn(function()
-		-- the carry weld just went away: the body is the server's again only from the next frame
+		-- a weld may just have gone away: the body is the server's again only from the next frame
 		RunService.Heartbeat:Wait()
 		if Ragdoll.isRagdolled(target) then
 			Ragdoll.claim(target)
 			Ragdoll.fling(target, velocity, spin)
 		end
 	end)
+	fx:FireAllClients(o.Fx or "Throw", target, o.Text)
+	if o.Fire then
+		local fire = Instance.new("Fire")
+		fire.Name = "SlapFire"
+		fire.Size = 5
+		fire.Heat = 10
+		fire.Parent = torso
+		task.delay(2.5, function()
+			fire:Destroy()
+		end)
+	end
+	if already then
+		return
+	end
 	target:SetAttribute("Thrown", true)
 
 	-- bouncy until they get up
@@ -129,12 +136,6 @@ function Throw.launch(target: Model, thrower: Model?, aim: Vector3?)
 		part.CustomPhysicalProperties = PhysicalProperties.new(current.Density, 0.3, T.Bounce, 1, 60)
 	end
 	local trail = trailOn(torso)
-
-	local player = thrower and Players:GetPlayerFromCharacter(thrower)
-	if player then
-		player:SetAttribute("Throws", (player:GetAttribute("Throws") or 0) + 1)
-	end
-	fx:FireAllClients(if super then "SuperThrow" else "Throw", target)
 
 	local started = os.clock()
 	local lastSpeed = velocity.Magnitude
@@ -173,7 +174,7 @@ function Throw.launch(target: Model, thrower: Model?, aim: Vector3?)
 		end
 		lastSpeed = speed
 		if speed > T.KnockSpeed then
-			knockNear(target, thrower, v, now - started)
+			knockNear(target, by, v, now - started)
 		end
 	end)
 	changed = Ragdoll.Changed:Connect(function(character, on)
@@ -186,6 +187,32 @@ function Throw.launch(target: Model, thrower: Model?, aim: Vector3?)
 			finish()
 		end
 	end)
+end
+
+-- throw `target` (already let go of) from `thrower` toward `aim` (a unit vector, or the thrower's facing); counts
+-- toward the thrower's Throws
+function Throw.launch(target: Model, thrower: Model?, aim: Vector3?)
+	local throwerRoot = thrower and thrower:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local dir = aim or (throwerRoot and throwerRoot.CFrame.LookVector) or Vector3.zAxis
+	local flat = Vector3.new(dir.X, 0, dir.Z)
+	flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.zAxis
+	local lift = math.clamp(dir.Y, -0.2, 0.8)
+	local super = rng:NextNumber() < T.SuperChance
+	local scale = if super then T.SuperScale else 1
+	local velocity = (flat * T.Speed + Vector3.new(0, T.Up + lift * 35, 0)) * scale
+	if throwerRoot then
+		velocity += throwerRoot.AssemblyLinearVelocity * 0.5
+	end
+	local player = thrower and Players:GetPlayerFromCharacter(thrower)
+	if player then
+		Throw.counted(player)
+	end
+	Throw.fly(target, velocity, thrower, { Fx = if super then "SuperThrow" else "Throw" })
+end
+
+-- one more throw for `player` (Data saves it; the count shows above their head)
+function Throw.counted(player: Player)
+	player:SetAttribute("Throws", (player:GetAttribute("Throws") or 0) + 1)
 end
 
 return Throw

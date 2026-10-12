@@ -36,6 +36,8 @@ local lastRequest: { [Player]: number } = {}
 local token = 0
 
 local fx = Remotes.event("Fx")
+local grabbedEvent = Instance.new("BindableEvent")
+Carry.Grabbed = grabbedEvent.Event -- (carrier, target)
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -169,6 +171,7 @@ function Carry.grab(carrier: Model, target: Model): boolean
 	target:SetAttribute("CarriedPose", poseName)
 	target:SetAttribute("CarriedUntil", now() + G.MaxSeconds)
 	fx:FireAllClients("Grab", target)
+	grabbedEvent:Fire(carrier, target)
 
 	local mine = token
 	task.delay(G.MaxSeconds, function()

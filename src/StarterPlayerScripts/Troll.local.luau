@@ -83,6 +83,47 @@ local function unpose(character: Model)
 	end
 end
 
+-- short code animations on top of everything: item swings, sitting on a flying carpet, aiming the grapple
+local SWING_TIME = 0.4
+local function overlay(character: Model, angles: { [string]: { number } }?): { [string]: { number } }?
+	local out = angles
+	local swingAt = character:GetAttribute("SwingAt")
+	if typeof(swingAt) == "number" then
+		local age = serverNow() - swingAt
+		if age >= -0.05 and age < SWING_TIME then
+			out = out or {}
+			local p = math.clamp(age / SWING_TIME, 0, 1)
+			if character:GetAttribute("SwingKind") == "Hammer" then
+				-- raise the hammer high, then smash it down
+				local a = if p < 0.35 then 90 + (p / 0.35) * 85 else 175 - ((p - 0.35) / 0.65) * 145
+				out.RightShoulder = { a, 0, 8 }
+				out.RightElbow = { 8, 0, 0 }
+			else
+				-- a big sideways swipe across the body
+				local sweep = if p < 0.3 then 55 + (p / 0.3) * 20 else 75 - ((p - 0.3) / 0.7) * 140
+				out.RightShoulder = { 88, sweep, 0 }
+				out.RightElbow = { 12, 0, 0 }
+			end
+		end
+	end
+	if character:GetAttribute("Flying") then
+		out = out or {}
+		out.LeftHip = { 88, 0, -28 }
+		out.RightHip = { 88, 0, 28 }
+		out.LeftKnee = { -105, 0, 0 }
+		out.RightKnee = { -105, 0, 0 }
+		out.LeftShoulder = out.LeftShoulder or { 25, 0, -30 }
+		out.RightShoulder = out.RightShoulder or { 25, 0, 30 }
+	end
+	local grappleAt = character:GetAttribute("GrappleAt")
+	if typeof(grappleAt) == "number" and serverNow() - grappleAt < 1.2 then
+		out = out or {}
+		out.RightShoulder = { 160, 0, 10 }
+		out.RightElbow = { 0, 0, 0 }
+	end
+	return out
+end
+
 RunService.PreSimulation:Connect(function()
 	local t = os.clock()
 	for _, character in CollectionService:GetTagged("TrollCharacter") do
@@ -95,11 +136,17 @@ RunService.PreSimulation:Connect(function()
 			poseName = character:GetAttribute("CarriedPose")
 			role = "Target"
 		end
-		if poseName and not Ragdoll.isRagdolled(character) then
-			local pose = CarryPoses.get(poseName)
+		local angles = nil
+		if not Ragdoll.isRagdolled(character) then
+			if poseName then
+				angles = CarryPoses.get(poseName)[role](t)
+			end
+			angles = overlay(character, angles)
+		end
+		if angles then
 			local joints = jointsOf(character)
 			local now = {}
-			for name, cf in CarryPoses.transforms(pose[role](t)) do
+			for name, cf in CarryPoses.transforms(angles) do
 				local joint = joints[name]
 				if joint and joint.Parent then
 					joint.Transform = cf
@@ -539,11 +586,45 @@ end)
 
 local YEETS = { "YEET!", "BYE!", "WHEEE!", "SEE YA!", "YEET!" }
 
-fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance)
+-- a ring that grows and fades where the hammer lands
+local function shockwave(character: Instance)
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	if not torso or not torso:IsA("BasePart") then
+		return
+	end
+	local ring = Instance.new("Part")
+	ring.Name = "Shockwave"
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.Material = Enum.Material.Neon
+	ring.Color = Color3.fromRGB(140, 180, 255)
+	ring.Transparency = 0.25
+	ring.Size = Vector3.new(0.3, 2, 2)
+	ring.CFrame = CFrame.new(torso.Position) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Parent = workspace
+	TweenService:Create(ring, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.new(0.3, 22, 22),
+		Transparency = 1,
+	}):Play()
+	task.delay(0.5, function()
+		ring:Destroy()
+	end)
+end
+
+fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance, text: string?)
 	if typeof(character) ~= "Instance" then
 		return
 	end
-	if kind == "Throw" then
+	if kind == "Hit" then
+		popText(character, if typeof(text) == "string" then text else "SLAP!", Color3.fromRGB(255, 235, 120), 5)
+	elseif kind == "Hammer" then
+		popText(character, if typeof(text) == "string" then text else "BANNED!", Color3.fromRGB(255, 80, 80), 8)
+		shockwave(character)
+		addStars(character)
+	elseif kind == "Throw" then
 		popText(character, YEETS[math.random(#YEETS)], Color3.fromRGB(255, 255, 255), 5)
 	elseif kind == "SuperThrow" then
 		popText(character, "SUPER THROW!", Color3.fromRGB(255, 210, 60), 8)
