@@ -12,7 +12,11 @@
   a box 80 x 80 outside, walls 32 high and 1 thick (78 x 78 inside), no roof, pastel green (155, 228, 170), studs on
   every face, anchored. The north wall (opposite the see-through side) has two doorways, 20 high, measured from the
   outer corners: from the east corner, 4 studs of wall, the exit (x 20..36, 16 wide), 4 studs of wall, the outfit
-  opening (x -16..16, 32 wide, centered), then 24 studs of wall (5 parts named WallNorth). Floor (folder): 400 tiles
+  opening (x -16..16, 32 wide, centered), then 24 studs of wall (5 parts named WallNorth). Base.OutfitRoom: a box
+  outside the outfit opening, x -17..17, 46 deep (z -40 to -86), walls 1 thick and 20 high (inside height = the
+  opening), checker floor (top y = 0) and checker roof (top y = 21). Base.ExitPath: a checker ground strip out of the
+  exit, x 20..36, as long as the room. Checker tiles everywhere sit on the base floor's 4-stud world grid (edge tiles
+  cut to fit), so the pattern runs on through the doorways. Floor (folder): 400 tiles
   4 x 1 x 4, top at y = 0, checkerboard of the green lerped 8% to
   white / 7% to black (CLAUDE.md building rule). The south wall (+z) is see-through like the
   reference's: WallSouth is looks only (Transparency 0.5, CanCollide / CanQuery / CanTouch off, so the camera's
