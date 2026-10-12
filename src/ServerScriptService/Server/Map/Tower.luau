@@ -25,16 +25,38 @@ local function slab(parent: Instance, d: Vector3, y0: number, y1: number, inset:
 	return Make.part(props)
 end
 
+-- the same slab with a door hole (centered, DOOR wide, from the lobby floor up DOOR tall); south/north walls only
+local function slabWithDoor(parent: Instance, d: Vector3, y0: number, y1: number, inset: number, depth: number, props)
+	local half = OUTER - inset
+	local z = d.Z * (OUTER - inset - depth / 2)
+	local w, holeBottom = MapConfig.DOOR.X, MapConfig.LOBBY_TOP
+	local holeTop = holeBottom + MapConfig.DOOR.Y
+	local function piece(xa: number, xb: number, ya: number, yb: number)
+		if xb > xa and yb > ya then
+			local p = table.clone(props)
+			p.Size = Vector3.new(xb - xa, yb - ya, depth)
+			p.CFrame = CFrame.new((xa + xb) / 2, (ya + yb) / 2, z)
+			p.Parent = parent
+			Make.part(p)
+		end
+	end
+	piece(-half, -w / 2, y0, y1)
+	piece(w / 2, half, y0, y1)
+	piece(-w / 2, w / 2, y0, holeBottom)
+	piece(-w / 2, w / 2, holeTop, y1)
+end
+
 function Tower.build(root: Instance)
 	local folder = Instance.new("Folder")
 	folder.Name = "Walls"
 	folder.Parent = root
 	local top = MapConfig.towerTop()
 	local outside = { C.LobbyHue, C.OutsideSaturation, C.OutsideValue }
-	for _, d in MapConfig.SIDES do
-		slab(folder, d, MapConfig.LAVA_Y - 10, top, 0, WALL, { Name = "Wall", Paint = outside })
+	for i, d in MapConfig.SIDES do
+		local wall = if i == 1 then slabWithDoor else slab -- the south wall has the door out to the lava run
+		wall(folder, d, MapConfig.LAVA_Y - 10, top, 0, WALL, { Name = "Wall", Paint = outside })
 		-- inner facings: the lobby band, then one band per section
-		slab(folder, d, MapConfig.LOBBY_TOP, MapConfig.sectionBottom(1), WALL, SKIN, {
+		wall(folder, d, MapConfig.LOBBY_TOP, MapConfig.sectionBottom(1), WALL, SKIN, {
 			Name = "LobbyWall",
 			Paint = { C.LobbyHue, C.WallSaturation, C.WallValue },
 		})
@@ -50,8 +72,22 @@ function Tower.build(root: Instance)
 			Color = Color3.fromRGB(250, 250, 255),
 		})
 	end
-	-- the game's name on the outside of the south wall
 	local south = MapConfig.SIDES[1]
+	-- white frame around the door, outside
+	local face = OUTER + 0.4
+	local dw, dh, y0 = MapConfig.DOOR.X, MapConfig.DOOR.Y, MapConfig.LOBBY_TOP
+	local white = Color3.fromRGB(250, 250, 255)
+	for _, frame in {
+		{ Vector3.new(1.2, dh + 1.2, 0.8), Vector3.new(-dw / 2 - 0.6, y0 + (dh + 1.2) / 2, face) },
+		{ Vector3.new(1.2, dh + 1.2, 0.8), Vector3.new(dw / 2 + 0.6, y0 + (dh + 1.2) / 2, face) },
+		{ Vector3.new(dw + 2.4, 1.2, 0.8), Vector3.new(0, y0 + dh + 0.6, face) },
+	} do
+		Make.part({ Name = "DoorFrame", Size = frame[1], CFrame = CFrame.new(frame[2]), Parent = folder, Color = white })
+	end
+	-- sign over the door on the lobby side
+	local inside = south * (OUTER - WALL - SKIN - 0.3) + Vector3.new(0, y0 + dh + 4, 0)
+	Make.sign(folder, CFrame.lookAt(inside, inside - south), Vector2.new(22, 5), "LAVA RUN", { Board = false })
+	-- the game's name on the outside of the south wall
 	local pos = south * (OUTER + 0.3) + Vector3.new(0, 46, 0)
 	Make.sign(folder, CFrame.lookAt(pos, pos + south), Vector2.new(110, 34), "TROLL RAGDOLL TOWER", {
 		Board = false,

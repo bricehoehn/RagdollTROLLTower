@@ -15,6 +15,8 @@ MapConfig.LOBBY_TOP = 4 -- top of the lobby floor
 MapConfig.LOBBY_HEIGHT = 32 -- the lobby's wall band, below section 1
 MapConfig.SECTION_HEIGHT = 32
 MapConfig.PARAPET = 4 -- wall height above the last section's band
+MapConfig.DOOR = Vector2.new(14, 16) -- the lobby's door out to the lava run, in the south wall (width, height)
+MapConfig.OUTSIDE_FLOOR = -1 -- the Floor value of the lava run (it isn't a tower floor)
 
 -- The climb (Sections): corner landings at every section boundary, the route running along one wall per section
 -- (S, E, N, W, repeating), counter-clockwise seen from above. Between two landings: segment A, a small rest ledge,
@@ -30,6 +32,21 @@ MapConfig.SkyRoom = {
 	FloorTop = 700, -- 20 above the walls' top
 	Size = Vector3.new(36, 18, 28), -- inside width, wall height, depth; open toward +z (the platforms)
 	Prize = "Rainbow Carpet", -- the reference's top prize; Brice can swap it
+}
+
+-- The lava run (LavaRun): out of the lobby's south door, legs of two piece-kit segments over the lava, each leg
+-- ending on a checkpoint platform (green pad), then a prize room.
+MapConfig.LavaRun = {
+	Prize = "Golden Carpet", -- the reference's side prize; Brice can swap it
+	Hue = 0.57, -- baby-blue paths over the orange lava, like the reference
+	Length = 34, -- per segment
+	Rise = 5, -- per segment
+	Legs = {
+		{ Dir = Vector3.new(0, 0, 1), Kinds = { "WhiteStairs", "Balls" } },
+		{ Dir = Vector3.new(1, 0, 0), Kinds = { "Blocks", "Beams" } },
+		{ Dir = Vector3.new(0, 0, 1), Kinds = { "Pegs", "WhiteStairs" } },
+	},
+	Room = Vector3.new(28, 16, 24), -- width, wall height, depth
 }
 
 -- Where lava sends you: "Checkpoint" (your checkpoint pad; standing on a lower floor lowers it) or "Ground" (the

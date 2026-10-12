@@ -182,7 +182,9 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 local function floorText(floor: number): string
-	if floor <= 0 then
+	if floor < 0 then
+		return "LAVA RUN"
+	elseif floor == 0 then
 		return "LOBBY"
 	elseif floor > FLOORS then
 		return "THE TOP!"

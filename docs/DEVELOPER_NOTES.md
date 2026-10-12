@@ -10,8 +10,9 @@
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
     facings, rim, name sign), `Lobby` (lobby floor, spawn + emblem), `Sections` (corner landings, the 10-piece wall
-    kit, the section plan, the lobby warm-up stairs), `SkyRoom` (floating steps, sky room, prize display, confetti),
-    `MapBuilder` (lava sea, lighting, Build()).
+    kit, the section plan, the lobby warm-up stairs; `Sections.lane` / `Sections.Kinds` are reused outside),
+    `SkyRoom` (floating steps + sky room), `LavaRun` (porch, legs, green pads, prize room), `Prizes` (pedestal,
+    spinning carpet display, confetti, open-front room, furnish), `MapBuilder` (lava sea, lighting, Build()).
   - `Progress.luau`: floors, checkpoints, lava (see "Player attributes").
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
 - Shared: `src/ReplicatedStorage/Shared` (empty).
@@ -33,17 +34,22 @@
 - The top: 5 floating steps from landing 21 over the open shaft to a sky room above the middle (floor top y = 700,
   open toward +z); the prize (`MapConfig.SkyRoom.Prize`, a rainbow carpet Model tagged Spin, turned by the client)
   on a pedestal; the room floor is tagged Summit (sets ReachedTop).
+- Lava run (`MapConfig.LavaRun`, folder LavaRun, Floor = OUTSIDE_FLOOR = -1): a 14x16 door in the south wall
+  (lobby side sign "LAVA RUN", white frame outside), a porch with the invisible stage-0 spot, then legs of
+  piece-kit segments (34 long, +5 each) going +z, +x, +z, each leg ending on a platform with a green pad
+  (tag RunCheckpoint, attribute Stage 1-3), then the Golden Carpet room (floor tagged RunEnd).
 - No checkpoints inside the tower (Brice, 2026-10-12): falls land wherever they land. The lobby spawn is the floor-0
   checkpoint, so lava (outside) sends you to the lobby.
 - Tags: `Paint` (client re-colors; attributes PaintHue/PaintSat/PaintVal), `Lava`, `Checkpoint` (attribute Floor;
-  the lobby spawn is floor 0), `Summit`, `Vanish`, `Bounce` (attribute BounceSpeed), `Shuttle` (attribute
+  the lobby spawn is floor 0), `RunCheckpoint` (attribute Stage), `Summit`, `RunEnd`, `Spin` (Model), `Vanish`, `Bounce` (attribute BounceSpeed), `Shuttle` (attribute
   ShuttleRange), `ServerOwned`. Section folders and the lobby carry a `Floor` attribute.
 - `Workspace.Map` attributes for the client: Floors, PaintCycle, PaintRate.
 
 ## Player attributes (server-set, replicated)
-- `Floor`: floor last stood on (raycast every 0.2 s while grounded; 0 = lobby). `Checkpoint`: raised by pads,
-  lowered to the floor you stand on; lava (touch, or falling below y = 1) sends you to its pad (the lobby spawn for
-  floor 0). `BestFloor`, `ReachedTop`. Respawning (reset) puts you on your checkpoint. Nothing is saved yet.
+- `Floor`: floor last stood on (raycast every 0.2 s while grounded; 0 = lobby, -1 = lava run). `Checkpoint`: raised
+  by pads, lowered to the floor you stand on; lava (touch, or falling below y = 1) sends you to its pad (the lobby
+  spawn for floor 0). On the lava run, lava sends you to `RunCheckpoint` (highest green pad touched) instead.
+  `BestFloor`, `ReachedTop`, `ReachedRunEnd`. Respawning (reset) puts you on your checkpoint. Nothing is saved yet.
 
 ## Remotes (name, direction, what the server checks)
 - None yet.

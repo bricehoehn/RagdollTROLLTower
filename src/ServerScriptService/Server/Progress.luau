@@ -1,7 +1,9 @@
 -- Floors, checkpoints and lava. Player attributes (replicated, read by the client HUD):
---   Floor      the floor the player last stood on (0 = lava run, FLOORS + 1 = summit)
---   Checkpoint where lava sends them: raised by checkpoint pads, lowered when they stand on a lower floor
---   BestFloor  highest floor reached this session
+--   Floor          the floor the player last stood on (0 = lobby, FLOORS + 1 = the top, OUTSIDE_FLOOR = lava run)
+--   Checkpoint     tower floor lava sends them to: raised by checkpoint pads, lowered when they stand on a lower
+--                  floor (there are no pads inside the tower: the lobby spawn is floor 0's)
+--   RunCheckpoint  lava run stage lava sends them to while they're out there (raised by its green pads)
+--   BestFloor      highest floor reached this session; ReachedTop / ReachedRunEnd once they get there
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 
@@ -10,7 +12,9 @@ local MapConfig = require(script.Parent.Map.MapConfig)
 local Progress = {}
 
 local root: Folder
-local pads: { [number]: BasePart } = {} -- floor -> checkpoint pad (0 = lava run start)
+local pads: { [number]: BasePart } = {} -- floor -> checkpoint pad (0 = the lobby spawn)
+local runPads: { [number]: BasePart } = {} -- lava run stage -> pad (0 = the start spot on the porch)
+local OUTSIDE = MapConfig.OUTSIDE_FLOOR
 local lastSent: { [Player]: number } = {}
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
@@ -29,6 +33,9 @@ end
 
 local function setFloor(player: Player, floor: number)
 	player:SetAttribute("Floor", floor)
+	if floor == OUTSIDE then
+		return -- the lava run has its own checkpoints and doesn't count as a floor
+	end
 	if floor > (player:GetAttribute("BestFloor") or 0) then
 		player:SetAttribute("BestFloor", floor)
 	end
@@ -49,6 +56,15 @@ function Progress.sendToCheckpoint(player: Player)
 		return
 	end
 	lastSent[player] = now
+	if player:GetAttribute("Floor") == OUTSIDE then
+		local pad = runPads[player:GetAttribute("RunCheckpoint") or 0] or runPads[0]
+		if pad then
+			char:PivotTo(pad.CFrame + Vector3.new(0, 4, 0))
+			hrp.AssemblyLinearVelocity = Vector3.zero
+			hrp.AssemblyAngularVelocity = Vector3.zero
+			return
+		end
+	end
 	local floor = player:GetAttribute("Checkpoint") or 0
 	if MapConfig.LAVA_SENDS_TO == "Ground" then
 		floor = 0
@@ -83,9 +99,36 @@ local function onPadTouched(pad: BasePart, hit: BasePart)
 	setFloor(player, floor)
 end
 
+local function onRunPadTouched(pad: BasePart, hit: BasePart)
+	local player = Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then
+		return
+	end
+	local stage = pad:GetAttribute("Stage") or 0
+	if stage > (player:GetAttribute("RunCheckpoint") or 0) then
+		player:SetAttribute("RunCheckpoint", stage)
+	end
+	setFloor(player, OUTSIDE)
+end
+
+-- the first time a player touches a tagged part, set an attribute on them
+local function markOnTouch(tag: string, attribute: string)
+	for _, part in CollectionService:GetTagged(tag) do
+		if part:IsDescendantOf(root) then
+			part.Touched:Connect(function(hit)
+				local player = Players:GetPlayerFromCharacter(hit.Parent)
+				if player and not player:GetAttribute(attribute) then
+					player:SetAttribute(attribute, true)
+				end
+			end)
+		end
+	end
+end
+
 local function onPlayer(player: Player)
 	player:SetAttribute("Floor", 0)
 	player:SetAttribute("Checkpoint", 0)
+	player:SetAttribute("RunCheckpoint", 0)
 	player:SetAttribute("BestFloor", 0)
 	player.CharacterAdded:Connect(function(char)
 		char:WaitForChild("HumanoidRootPart", 10)
@@ -137,16 +180,16 @@ function Progress.Start(mapRoot: Folder)
 			lava.Touched:Connect(onLavaTouched)
 		end
 	end
-	for _, summit in CollectionService:GetTagged("Summit") do
-		if summit:IsDescendantOf(root) then
-			summit.Touched:Connect(function(hit)
-				local player = Players:GetPlayerFromCharacter(hit.Parent)
-				if player and not player:GetAttribute("ReachedTop") then
-					player:SetAttribute("ReachedTop", true) -- the prize at the top is still to be decided
-				end
+	for _, pad in CollectionService:GetTagged("RunCheckpoint") do
+		if pad:IsDescendantOf(root) then
+			runPads[pad:GetAttribute("Stage") or 0] = pad
+			pad.Touched:Connect(function(hit)
+				onRunPadTouched(pad, hit)
 			end)
 		end
 	end
+	markOnTouch("Summit", "ReachedTop") -- what the prizes give: roadmap steps 12-14
+	markOnTouch("RunEnd", "ReachedRunEnd")
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do
 		onPlayer(player)

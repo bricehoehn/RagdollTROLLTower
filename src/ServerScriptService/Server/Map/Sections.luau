@@ -19,11 +19,12 @@ local Sections = {}
 local WHITE = Color3.fromRGB(246, 248, 255)
 
 -- A wall lane: s along the wall, x out from the wall face, y up from the segment's start.
--- Parts built here have X pointing out of the wall, Y up, Z along the wall.
+-- Parts built here have X pointing out of the wall, Y up, Z along the wall. A free-standing lane (the lava run)
+-- passes inward = up x fwd, and puts x = 0 at its left edge. info.Length / info.Rise default to a segment's.
 local function lane(origin: Vector3, fwd: Vector3, inward: Vector3, info)
 	local L = {
-		length = SEG,
-		rise = RISE,
+		length = info.Length or SEG,
+		rise = info.Rise or RISE,
 		parent = info.Parent,
 		hue = info.Hue,
 		d = info.Difficulty,
@@ -345,6 +346,7 @@ function Sections.build(root: Instance)
 end
 
 Sections.Kinds = Kinds
+Sections.lane = lane
 Sections.plan = plan
 
 return Sections
