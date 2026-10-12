@@ -1,12 +1,13 @@
-# Code: roadmap step 2 (sections) done, step 3 (sky room) next (2026-10-12)
+# Code: roadmap step 3 (sky room) done, step 4 (outside lava obby) next (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
-- Steps 1-2 committed: pastel tower shell, lobby at the bottom, warm-up stairs, 20 sections up the inside walls
-  (10-piece kit incl. white vanishing stairs), corner landings, the top landing.
+- Steps 1-3 committed: pastel tower shell, lobby at the bottom, warm-up stairs, 20 sections up the inside walls
+  (10-piece kit incl. white vanishing stairs), corner landings, floating steps to the sky room with a spinning
+  Rainbow Carpet display (Brice didn't pick a prize; the reference's, swappable in MapConfig.SkyRoom.Prize).
 
 ## Next
-- Step 3: floating platforms above the tower to a sky room with the top prize (prize itself: Brice's call).
+- Step 4: outside lava obby with green checkpoint pads to a side prize room; a door out of the lobby.
 
 ## Waiting on Brice
 - His look check of step 2; Ctrl+S in Studio (template Baseplate + SpawnLocation deleted there with his OK).

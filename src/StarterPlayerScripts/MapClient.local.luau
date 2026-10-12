@@ -1,7 +1,8 @@
--- Client side of the map: slowly cycles every painted part's color, launches you off bounce pads,
--- and shows the floor counter + the side bar with every player's floor.
+-- Client side of the map: slowly cycles every painted part's color, spins prize displays, launches you off
+-- bounce pads, and shows the floor counter + the side bar with every player's floor.
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local map = workspace:WaitForChild("Map")
@@ -37,6 +38,17 @@ task.spawn(function()
 			part.Color = Color3.fromHSV((paint[1] + shift) % 1, paint[2], paint[3])
 		end
 		task.wait(rate)
+	end
+end)
+
+-- prize displays (tag Spin on a Model): turn slowly around the world's up axis, keeping their tilt ----------
+local SPIN_SPEED = math.rad(45) -- degrees per second
+RunService.RenderStepped:Connect(function(dt)
+	for _, model in CollectionService:GetTagged("Spin") do
+		if model:IsA("Model") and model.PrimaryPart then
+			local pivot = model:GetPivot()
+			model:PivotTo(CFrame.new(pivot.Position) * CFrame.Angles(0, SPIN_SPEED * dt, 0) * pivot.Rotation)
+		end
 	end
 end)
 

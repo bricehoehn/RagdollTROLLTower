@@ -10,11 +10,13 @@
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
     facings, rim, name sign), `Lobby` (lobby floor, spawn + emblem), `Sections` (corner landings, the 10-piece wall
-    kit, the section plan, the lobby warm-up stairs), `MapBuilder` (lava sea, lighting, Build()).
+    kit, the section plan, the lobby warm-up stairs), `SkyRoom` (floating steps, sky room, prize display, confetti),
+    `MapBuilder` (lava sea, lighting, Build()).
   - `Progress.luau`: floors, checkpoints, lava (see "Player attributes").
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
 - Shared: `src/ReplicatedStorage/Shared` (empty).
-- Client: `src/StarterPlayerScripts/MapClient.local.luau`: color cycling, bounce pads, floor counter + side bar.
+- Client: `src/StarterPlayerScripts/MapClient.local.luau`: color cycling, prize spin (tag Spin), bounce pads,
+  floor counter + side bar.
 
 ## Map layout
 - Hollow square tower (shaft 120 wide, walls 4, top at y = 680) standing in a lava sea (top y = 0). Outer walls are
@@ -28,6 +30,9 @@
   Kit (`Sections.Kinds`): Blocks, Pegs, Balls, WhiteStairs (tag Vanish), Truss (5-wide truss wall + lava strip),
   Hanging (rope platforms under wall brackets, 14 above), LavaLedge, Ice (friction 0), Beams, Conveyor. Order:
   `Sections.plan(40, SEED)`, never the same kind twice in a row. Landing 21 (folder Top, Floor 21) is the top.
+- The top: 5 floating steps from landing 21 over the open shaft to a sky room above the middle (floor top y = 700,
+  open toward +z); the prize (`MapConfig.SkyRoom.Prize`, a rainbow carpet Model tagged Spin, turned by the client)
+  on a pedestal; the room floor is tagged Summit (sets ReachedTop).
 - No checkpoints inside the tower (Brice, 2026-10-12): falls land wherever they land. The lobby spawn is the floor-0
   checkpoint, so lava (outside) sends you to the lobby.
 - Tags: `Paint` (client re-colors; attributes PaintHue/PaintSat/PaintVal), `Lava`, `Checkpoint` (attribute Floor;

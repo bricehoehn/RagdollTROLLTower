@@ -7,6 +7,7 @@ local Make = require(script.Parent.Make)
 local Tower = require(script.Parent.Tower)
 local Lobby = require(script.Parent.Lobby)
 local Sections = require(script.Parent.Sections)
+local SkyRoom = require(script.Parent.SkyRoom)
 
 local C = MapConfig.Colors
 
@@ -94,6 +95,7 @@ function MapBuilder.Build(opts: { Lighting: boolean? }?): Folder
 	Tower.build(root)
 	Lobby.build(root)
 	Sections.build(root) -- after Lobby: the warm-up stairs go in the lobby
+	SkyRoom.build(root.Top)
 	root.Parent = workspace
 	if opts and opts.Lighting then
 		MapBuilder.lighting()

@@ -25,6 +25,13 @@ MapConfig.LEDGE = Vector2.new(10, 6) -- rest ledge between the two segments (dep
 -- corners in climbing order, as (x, z) signs; section n runs along the wall from CORNERS[n] to CORNERS[n + 1]
 MapConfig.CORNERS = { Vector2.new(-1, 1), Vector2.new(1, 1), Vector2.new(1, -1), Vector2.new(-1, -1) }
 
+-- The top (SkyRoom): floating platforms from the last landing to a room floating above the tower's middle.
+MapConfig.SkyRoom = {
+	FloorTop = 700, -- 20 above the walls' top
+	Size = Vector3.new(36, 18, 28), -- inside width, wall height, depth; open toward +z (the platforms)
+	Prize = "Rainbow Carpet", -- the reference's top prize; Brice can swap it
+}
+
 -- Where lava sends you: "Checkpoint" (your checkpoint pad; standing on a lower floor lowers it) or "Ground" (the
 -- lobby). Brice (2026-10-12): no checkpoints inside the tower, like the reference, so falls inside the tower land
 -- wherever they land; lava (outside) sends you to the lobby until the outside obby's pads exist.
