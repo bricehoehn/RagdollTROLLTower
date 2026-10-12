@@ -191,7 +191,7 @@ function Kinds.Bounce(L)
 		Tags = { "Bounce" },
 		Attributes = { BounceSpeed = OB.BounceSpeed },
 	})
-	L.block(12, 2, 22, 27, 0, 12)
+	L.block(12, 2, 22, 24, 0, 12) -- starts 2 studs past the pad: a bounce while walking lands here
 	L.block(8, 2, 6, 45, 0, 14)
 end
 
@@ -256,7 +256,7 @@ end
 
 -- a ramp that pushes you back down
 function Kinds.Conveyor(L)
-	local speed = 6 + 8 * L.d
+	local speed = 5 + 6 * L.d -- walking is 16: at most 11 against you
 	local ramp = L.span({ 0, 0, 0 }, { L.length, 0, L.rise }, 10, 2, { Name = "Conveyor" })
 	ramp.AssemblyLinearVelocity = (L.pos(0, 0, 0) - L.pos(L.length, 0, L.rise)).Unit * speed
 	for i = 1, 6 do

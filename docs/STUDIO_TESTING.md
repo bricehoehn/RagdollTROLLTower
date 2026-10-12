@@ -27,6 +27,11 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
 - Play screenshots: bind a RenderStep at `Enum.RenderPriority.Last.Value + 100` that sets the camera CFrame, capture,
   unbind. Server probes: teleport with `char:PivotTo(workspace.Map.FloorNN.Checkpoint.CFrame + Vector3.new(0, 3, 0))`,
   read the player's Floor / Checkpoint attributes.
+- Walk tests, not just teleports (teleports hid a blocked door, 2026-10-12): teleport just before a spot, then
+  `Humanoid:MoveTo` on the Server and read HumanoidRootPart positions every 0.15 s. Bounce pads work this way
+  (floor 3 leg A: start (7, 76, -67), walk to (7, 84, -30), land at y ~87).
+- Headroom probe: for every block in Workspace.Map, `GetPartsInPart` with a 5.5-tall box on its top surface;
+  expected hits only: checkpoint pads on landings, the crown, beams meeting their pads.
 - 2-player checks (grab, throw, how ragdolls look to others): Studio MCP is single-client; give Brice exact steps for
   Test tab > Clients and Servers > 2 Players > Start.
 - (add each reusable test recipe here; scripts in tools/studio/)

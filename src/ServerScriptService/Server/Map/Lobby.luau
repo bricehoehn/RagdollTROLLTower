@@ -27,7 +27,7 @@ local function lavaRun(root: Instance)
 		Difficulty = 0,
 		Rng = Random.new(MapConfig.SEED),
 	})
-	local base = LB.FloorTop
+	local base = 0 -- lane heights are relative to the lobby floor (the lane origin)
 	L.block(14, 2, 8, 4, 0, base) -- porch
 	L.block(8, 2, 6, 15, -2, base + 1)
 	L.block(5, 5, 5, 23, 1.5, base + 1.5, { Shape = Enum.PartType.Ball })
@@ -37,7 +37,7 @@ local function lavaRun(root: Instance)
 	L.block(8, 2, 6, 62, -2, base + 3.5)
 	-- threshold through the tower door, up to floor 1's landing
 	local thresholdEnd = length + MapConfig.WALL
-	L.block(MapConfig.DOOR.X, 2, thresholdEnd - 66, (66 + thresholdEnd) / 2, 0, MapConfig.floorY(1))
+	L.block(MapConfig.DOOR.X, 2, thresholdEnd - 66, (66 + thresholdEnd) / 2, 0, L.rise)
 	local start = Make.part({
 		Name = "RunStart", -- floor 0's respawn point
 		Size = Vector3.new(4, 0.4, 4),

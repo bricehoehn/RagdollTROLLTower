@@ -19,7 +19,7 @@ MapConfig.HUB = 20 -- center rest platform (square)
 MapConfig.LANE_OFFSET = 7 -- each leg runs this far to the side of its arm's middle line
 MapConfig.LANE_HALF = 6 -- obstacles stay within this distance of their lane line
 MapConfig.PARAPET = 4 -- wall height above the summit
-MapConfig.DOOR = Vector3.new(14, 14, 0) -- entrance hole in the south wall (width, height)
+MapConfig.DOOR = Vector3.new(16, 16, 0) -- entrance hole in the south wall (width, height)
 
 -- Where lava sends you: "Checkpoint" (your checkpoint; standing on a lower floor lowers it) or
 -- "Ground" (the start of the lava run). Brice: checkpoints, like the reference game (2026-10-12).

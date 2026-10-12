@@ -67,7 +67,7 @@ function Make.sign(parent: Instance, cf: CFrame, size: Vector2, text: string, op
 		Studs = false,
 		Material = Enum.Material.SmoothPlastic,
 		Transparency = if o.Board == false then 1 else 0,
-		CanCollide = o.Board ~= false,
+		CanCollide = false, -- flat on walls; never something to bump your head on
 		CanQuery = o.Board ~= false,
 		Paint = o.Paint,
 		Color = o.Color,

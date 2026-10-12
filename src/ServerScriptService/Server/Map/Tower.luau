@@ -106,7 +106,9 @@ local function landing(folder: Instance, n: number, label: string)
 		Tags = { "Checkpoint" },
 		Attributes = { Floor = n },
 	})
-	local signPos = d * (IN - 0.3) + Vector3.new(0, y + 11, 0)
+	-- floor 1's sign goes above the entrance door, which opens onto its landing
+	local signY = if n == 1 then MapConfig.DOOR.Y + 6 else 11
+	local signPos = d * (IN - 0.3) + Vector3.new(0, y + signY, 0)
 	Make.sign(folder, CFrame.lookAt(signPos, signPos - d), Vector2.new(22, 8), label, { Paint = { hue, 0.85, 0.5 } })
 	return pad
 end
