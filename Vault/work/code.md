@@ -1,4 +1,4 @@
-# Code: roadmap steps 1-17 done (everything but sounds, badges, launch), sounds + polish next (2026-10-12)
+# Code: roadmap steps 1-18 built + tested; launch steps are Brice's (docs/LAUNCH_CHECKLIST.md) (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
@@ -18,9 +18,11 @@ Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 - Steps 10-15: items (slaps, hammer, coils, grapple, carpets, balloons), saves (Data), store (pedestal prompts,
   HUD buy buttons, receipts, Ragdoll Everyone, Escape), playtime rewards board, timed / pass carry poses.
 
+- Step 18 + polish: sounds and music, leaderboards, badges, tips, celebrations, aim arc, clouds, lava texture,
+  landscape lock, marketing/STORE_TEXT.md, tools/studio/photo_spots.luau.
+
 ## Next
-- Brice's overnight ask: finish the whole roadmap to launch quality (Vault/memory/overnight-finish-standard.md).
-  Sounds + music, badges, polish, phone check, marketing.
+- After Brice's launch steps: his 2-player test results, then the TODO ideas he picks.
 
 ## Waiting on Brice
 - Create the passes and products in Creator Hub and paste each Id into src/ReplicatedStorage/Shared/Store.luau

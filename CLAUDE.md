@@ -29,6 +29,7 @@ TROLL Ragdoll Tower only.
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
 | Ideas for later | docs/TODO.md |
+| Launching (Brice's steps: passes, products, badges, publish) | docs/LAUNCH_CHECKLIST.md |
 
 docs/archive/ holds old handoffs and one-off prompts: frozen history. Open one only when pointed there.
 
