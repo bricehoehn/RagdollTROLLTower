@@ -2,9 +2,10 @@
 What's live + game-wide warnings only (under ~20 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = no game code. Brice published the blank baseplate place on 2026-10-12, before any code existed.
+- LIVE = no game code. Brice published the blank baseplate place on 2026-10-12, before any code existed. The full
+  game (master 1c1aca1) is ready in Studio; it goes live when Brice publishes after docs/LAUNCH_CHECKLIST.md.
 
 ## Watch out
-- Every pass / product / badge Id is 0 until Brice creates them (docs/LAUNCH_CHECKLIST.md): live buttons then say
-  "coming soon"; Studio gives them free as tests. Never publish with test values other than 0 Ids.
-- Saves (DataStore Players_v1) start with the first publish that has game code: no migration yet, schema v1.
+- Every pass / product / badge Id is 0 until Brice creates them: live buttons then say "coming soon"; Studio
+  gives them free as tests (Studio-gated, harmless if published).
+- Saves (DataStore Players_v1, schema v1) start with the first publish that has game code; no migrations yet.
