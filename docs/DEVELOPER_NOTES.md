@@ -6,7 +6,7 @@
 ## Architecture
 - Server: `src/ServerScriptService/Server`
   - `Main.server.luau`: removes the place's template Baseplate/SpawnLocation for the run, builds the map, starts
-    Mechanisms and Progress.
+    Mechanisms, Ragdolls, Progress, Playtime.
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
     facings, rim, name sign, lava run door), `Lobby` (lobby floor, spawn + emblem, store pedestals, playtime wall,
@@ -18,11 +18,23 @@
   - `Progress.luau`: floors, checkpoints, lava (see "Player attributes").
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
   - `Playtime.luau`: leaderstats Playtime (time in this server, m:ss / h:mm:ss; lost on leave).
-- Shared: `src/ReplicatedStorage/Shared` (empty). `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
+  - `Ragdolls.luau`: this game's ragdoll uses: big falls (falling faster than `GameConfig.Falls.RagdollSpeed` goes
+    limp mid-air, up once at rest), lava (`Ragdolls.burn`: launched up limp with fire, then Progress puts you on
+    your checkpoint), flail (flying ragdolls kick their limbs).
+- Ragdoll (reusable in any game): `src/ReplicatedStorage/Ragdoll/init.luau` (API in its header). Server-owned
+  while limp (every body part's network owner = server, Humanoid state Physics), so all players see the same
+  fall and clients can't wriggle out. Joint-upgrade R15 rigs (this game: AnimationConstraint + BallSocket joints):
+  disables every AnimationConstraint but Root and loosens the sockets' friction (Floppiness). Motor6D rigs (R15 /
+  R6): makes a ball socket + no-collide per Motor6D on first use. Limbs collide while limp; HRP doesn't. Getting
+  up: upright on the ground under the torso; players get their body back, NPCs get up while still server-owned
+  (else Roblox hands them to a nearby client before the state change lands). Character attribute `Ragdolled`.
+  Tested: player falls and lava, R6 and R15 dummies (2026-10-12).
+- Shared: `src/ReplicatedStorage/Shared/GameConfig.luau` (gameplay numbers: falls, lava, flail; grab and throw). `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
   1.0.0, copied from Documents/RBLX_UI/src; docs there: docs/API.md, DESIGN.md). A folder with `init.luau`
   syncs as one ModuleScript with children. Fix kit bugs in Documents/RBLX_UI too. Its icons and sounds load in
   this game (checked 2026-10-12).
-- Client: `src/StarterPlayerScripts/MapClient.local.luau`: color cycling, prize spin (tag Spin), bounce pads,
+- Client: `src/StarterPlayerScripts/Troll.local.luau`: troll gameplay on the client (ragdoll get-up).
+  `MapClient.local.luau`: color cycling, prize spin (tag Spin), bounce pads,
   floor counter + side bar. `Hud.local.luau`: the kit app (light theme): Starter Pack (left), Admin, Animations,
   Music (right), each opening a kit window; looks only (buying shows a 'later update' toast). PC: left column
   centered at 60% height, right column at 66% just left of the side bar (clear of chat and player list at
@@ -73,4 +85,6 @@
 
 ## Config (tunable values and where they live)
 - Map, colors, obstacle tuning, lava rule: `src/ServerScriptService/Server/Map/MapConfig.luau`.
+- Gameplay (falls, lava launch, flail, grab, throw): `src/ReplicatedStorage/Shared/GameConfig.luau`. Ragdoll
+  joint looseness: `Ragdoll.Settings`.
 - Lighting values: `MapBuilder.lighting()` (runtime; Lighting.Technology is a place setting).

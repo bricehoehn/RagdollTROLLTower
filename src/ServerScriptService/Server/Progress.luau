@@ -6,8 +6,11 @@
 --   BestFloor      highest floor reached this session; ReachedTop / ReachedRunEnd once they get there
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapConfig = require(script.Parent.Map.MapConfig)
+local Ragdoll = require(ReplicatedStorage.Ragdoll)
+local Ragdolls = require(script.Parent.Ragdolls)
 
 local Progress = {}
 
@@ -56,6 +59,9 @@ function Progress.sendToCheckpoint(player: Player)
 		return
 	end
 	lastSent[player] = now
+	if Ragdoll.isRagdolled(char) then
+		Ragdoll.stop(char)
+	end
 	if player:GetAttribute("Floor") == OUTSIDE then
 		local pad = runPads[player:GetAttribute("RunCheckpoint") or 0] or runPads[0]
 		if pad then
@@ -80,10 +86,17 @@ function Progress.sendToCheckpoint(player: Player)
 	player:SetAttribute("Floor", floor)
 end
 
+-- lava throws you up limp and on fire, then puts you on your checkpoint
+local function burn(player: Player)
+	Ragdolls.burn(player, function()
+		Progress.sendToCheckpoint(player)
+	end)
+end
+
 local function onLavaTouched(hit: BasePart)
 	local player = Players:GetPlayerFromCharacter(hit.Parent)
 	if player then
-		Progress.sendToCheckpoint(player)
+		burn(player)
 	end
 end
 
@@ -150,7 +163,7 @@ local function watch()
 			local hrp = char and char:FindFirstChild("HumanoidRootPart")
 			if hum and hrp and hum.Health > 0 then
 				if hrp.Position.Y < MapConfig.LAVA_Y + 1 then
-					Progress.sendToCheckpoint(player)
+					burn(player)
 				elseif hum.FloorMaterial ~= Enum.Material.Air then
 					local hit = workspace:Raycast(hrp.Position, Vector3.new(0, -8, 0), rayParams)
 					local floor = hit and floorOf(hit.Instance)
