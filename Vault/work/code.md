@@ -9,8 +9,8 @@ Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 - Brice's feedback on the look, then one polish pass. Not walked by hand yet: every obstacle's difficulty.
 
 ## Waiting on Brice
-- His look/feel feedback; OK to delete the template Baseplate + SpawnLocation from the place (the server already
-  drops them each run) and then save.
+- His look/feel feedback. Template Baseplate + SpawnLocation deleted from the place in Studio (his OK,
+  2026-10-12): needs his Ctrl+S to stick.
 
 ## Watch out
 - Known draft flaws: lava looks pinkish from far away (haze), plain outer walls, simple crown, the tower name
