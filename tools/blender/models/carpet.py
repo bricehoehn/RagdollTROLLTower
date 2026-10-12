@@ -1,6 +1,7 @@
 """Magic carpet (Brice's reference picture, 2026-10-12): purple, gold rolled edge, a border of diamonds, blue gems,
-swirls, gold tassels, the front (+X) curled up. Sized for a Roblox character sitting on it with straight legs
-(footprint 2.5 x 4 studs) with room all round: flat part 5.6 long x 4.6 wide, the curl ~1.2 high.
+swirls, gold tassels streaming back in the wind, the front (+X) curled up. Just big enough for a Roblox character
+sitting on it with straight legs (footprint 2.5 x 4 studs with the arms; Brice: "only large enough for a player to
+sit fitting on it"): flat part 3.6 long x 4.4 wide, the curl ~0.9 high.
 Origin = the middle of the flat top surface (the carpet's top is z = 0); the rider faces +X (toward the curl).
 Pieces: Carpet_Body (purple), Carpet_Trim (gold: rolled edge, border line, gem rims, tassels: the tassels are
 merged here on purpose, never their own mesh), Carpet_Swirls (light purple), Carpet_Gems (blue),
@@ -11,12 +12,16 @@ import math
 import bmesh
 from mathutils import Vector
 
-LF, W, T = 5.6, 4.6, 0.12          # flat length, width, thickness
-R0, R1, CURL = 0.62, 0.45, 1.2     # curl: start / end radius, how far it rolls (in half turns: 1.2 x 180 degrees)
-EDGE_R = 0.1                       # gold rolled edge (tube radius)
-LINE_IN, LINE_W = 0.52, 0.07       # gold border line: inset from the edge, width
-DIA_IN, DIA_STEP = 0.30, 0.42      # diamonds: inset, spacing
-PREVIEW = {"target": (0.6, 0, 1.0), "angle_dist": 11, "side_scale": 9}
+LF, W, T = 3.6, 4.4, 0.12          # flat length, width, thickness
+R0, R1, CURL = 0.5, 0.36, 1.2      # curl: start / end radius, how far it rolls (in half turns: 1.2 x 180 degrees)
+EDGE_R = 0.09                      # gold rolled edge (tube radius)
+LINE_IN, LINE_W = 0.42, 0.06       # gold border line: inset from the edge, width
+DIA_IN, DIA_STEP = 0.24, 0.34      # diamonds: inset, spacing
+DIA_END = 0.6                      # diamond rows stop this far from the corners
+WIND = Vector((-1, 0, 0))          # the carpet flies +X: the tassels stream back
+PREVIEW = {"target": (0.4, 0, 0.9), "angle_dist": 9, "side_scale": 7,
+           "closeups": [("tassel_front", (1.6, -2.6, 0.7), 60, 20, 2.6), ("tassel_back", (-2.2, -2.5, 0.0), 140, 20, 2.6),
+                        ("top", (0.2, 0, 0), 90, 80, 8)]}
 
 PURPLE = (124, 78, 208)
 SWIRL = (178, 136, 238)
@@ -101,7 +106,49 @@ def _ellipse(c, a, b, seg=32):
     return [(c[0] + a * math.cos(2 * math.pi * i / seg), c[1] + b * math.sin(2 * math.pi * i / seg)) for i in range(seg)]
 
 
-def _swirl(c, turn, dirn, size):
+def _fluted(bm, profile, origin, axis, seg=48, flutes=16, amp=0.12):
+    """Like kit.lathe, with `flutes` ridges running along the axis (a tassel's strands)."""
+    o, ax = Vector(origin), Vector(axis).normalized()
+    e1 = Vector((0, 0, 1)) if abs(ax.z) < 0.9 else Vector((1, 0, 0))
+    e1 = (e1 - ax * e1.dot(ax)).normalized()
+    e2 = ax.cross(e1)
+    rings = []
+    for t, r in profile:
+        p = o + ax * t
+        if r < 1e-6:
+            rings.append([bm.verts.new(p)])
+            continue
+        ring = []
+        for k in range(seg):
+            a = 2 * math.pi * k / seg
+            rr = r * (1 + amp * math.cos(flutes * a))
+            ring.append(bm.verts.new(p + (e1 * math.cos(a) + e2 * math.sin(a)) * rr))
+        rings.append(ring)
+    for a, b in zip(rings, rings[1:]):
+        for k in range(seg):
+            j = (k + 1) % seg
+            if len(a) == 1:
+                bm.faces.new((a[0], b[k], b[j]))
+            elif len(b) == 1:
+                bm.faces.new((a[k], a[j], b[0]))
+            else:
+                bm.faces.new((a[k], a[j], b[j], b[k]))
+
+
+def _tassel(kit, bm, base, out):
+    """Gold tassel like the reference: cord, round knob, rounded head, a tie band, a skirt of strands (0.88 long),
+    pointing along `out` from `base`."""
+    o = Vector(out).normalized()
+    kit.cylinder(bm, base, base + o * 0.16, 0.03, seg=8)
+    kit.sphere(bm, base + o * 0.2, 0.075, seg=16, rings=8)
+    kit.lathe(bm, [(0.27, 0.0), (0.275, 0.05), (0.29, 0.09), (0.32, 0.115), (0.36, 0.13), (0.42, 0.135),
+                   (0.44, 0.0)], base, o, seg=24)
+    kit.lathe(bm, [(0.425, 0.13), (0.425, 0.15), (0.475, 0.15), (0.475, 0.13)], base, o, seg=24, closed=True)
+    _fluted(bm, [(0.46, 0.0), (0.46, 0.125), (0.5, 0.138), (0.6, 0.145), (0.72, 0.155), (0.82, 0.165),
+                 (0.86, 0.15), (0.875, 0.09), (0.88, 0.0)], base, o)
+
+
+def _swirl(c, turn, dirn, size, tail=2.4):
     """A curl: a spiral from the centre out (1.2 turns), then a tail sweeping away."""
     pts = []
     for i in range(41):
@@ -114,7 +161,7 @@ def _swirl(c, turn, dirn, size):
     side = Vector((-tang.y, tang.x)) * dirn
     for i in range(1, 15):
         t = i / 14
-        p = end + tang * (t * size * 3.2) - side * (math.sin(t * math.pi) * size * 0.6)
+        p = end + tang * (t * size * tail) - side * (math.sin(t * math.pi) * size * 0.6)
         pts.append((p.x, p.y))
     return pts
 
@@ -159,28 +206,23 @@ def build(kit, coll, ghosts):
         ribbon(bm, _line(a, b), LINE_W, -0.004, 0.016)
     for s in (-1, 1):
         ribbon(bm, _line((LINE_IN - LINE_W, s * li), (LT - LINE_IN + LINE_W, s * li), 0.06), LINE_W, -0.004, 0.016)
-    gems = [((LF / 2, 0), 0.72, 0.42)] + [((LF / 2 + su * 1.75, sv * 1.2), 0.34, 0.21) for su in (-1, 1) for sv in (-1, 1)]
+    gems = [((LF / 2, 0), 0.55, 0.34)] + [((LF / 2 + su * 0.95, sv * 1.2), 0.26, 0.17) for su in (-1, 1) for sv in (-1, 1)]
     for c, a, b in gems:
-        ribbon(bm, _ellipse(c, a + 0.05, b + 0.05), 0.08, -0.004, 0.03, closed=True)
-    # tassels: cord, knob, ribbed bell, pointing out from the corners (back: flat corners; front: the curl's sides)
-    front_u = LF + R0 * math.pi * 0.5
-    for u, v, out in ((0.15, -W / 2, (-0.6, -0.8, -0.25)), (0.15, W / 2, (-0.6, 0.8, -0.25)),
-                      (front_u, -W / 2, (0.25, -1, -0.1)), (front_u, W / 2, (0.25, 1, -0.1))):
-        o = Vector(out).normalized()
-        base = surf(u, v, mid)
-        knob = base + o * 0.32
-        kit.cylinder(bm, base, knob, 0.05, seg=8)
-        kit.sphere(bm, knob + o * 0.07, 0.13, seg=12, rings=6)
-        prof = [(0.15, 0.0), (0.15, 0.08), (0.3, 0.11), (0.48, 0.15), (0.64, 0.19), (0.78, 0.21), (0.8, 0.0)]
-        kit.lathe(bm, prof, knob, o, seg=12)
+        ribbon(bm, _ellipse(c, a + 0.04, b + 0.04), 0.07, -0.004, 0.03, closed=True)
+    # tassels at the back corners and on the curl's sides, all streaming back (wind) and a little outward
+    front_u = LF + R0 * 2.0  # high on the curl's sides
+    for u, v, spread, droop in ((0.1, -W / 2, 0.35, 0.15), (0.1, W / 2, 0.35, 0.15),
+                                (front_u, -W / 2, 0.75, 0.0), (front_u, W / 2, 0.75, 0.0)):
+        side = 1 if v > 0 else -1
+        _tassel(kit, bm, surf(u, v, mid), WIND + Vector((0, side * spread, -droop)))
     kit.finish("Carpet_Trim", bm, coll, mats["Gold"], smooth="auto", angle=40)
 
     # --- light purple swirls on the field
     bm = bmesh.new()
-    for (du, dv), turn, dirn, size in (((-1.35, 0.5), 0.0, 1, 0.26), ((1.35, -0.5), math.pi, 1, 0.26),
-                                       ((-0.65, -1.05), 2.0, -1, 0.22), ((0.65, 1.05), 5.1, -1, 0.22),
-                                       ((0, 1.35), 3.6, 1, 0.18), ((0, -1.35), 0.5, 1, 0.18)):
-        ribbon(bm, _swirl((LF / 2 + du, dv), turn, dirn, size), 0.07, -0.004, 0.012)
+    for (du, dv), turn, dirn, size in (((-1.0, 0.0), 0.0, 1, 0.17), ((1.0, 0.0), math.pi, 1, 0.17),
+                                       ((0, 1.15), 3.6, 1, 0.14), ((0, -1.15), 0.5, 1, 0.14),
+                                       ((-0.5, 0.72), 1.0, -1, 0.12), ((0.5, -0.72), 4.0, -1, 0.12)):
+        ribbon(bm, _swirl((LF / 2 + du, dv), turn, dirn, size, tail=2.0), 0.06, -0.004, 0.012)
     kit.finish("Carpet_Swirls", bm, coll, mats["Swirl"], smooth="auto", angle=40)
 
     # --- blue gems: low domes
@@ -192,13 +234,13 @@ def build(kit, coll, ghosts):
     # --- diamonds in the border band, red and teal in turn
     spots = []
     di = W / 2 - DIA_IN
-    n = int((LT - 2 * 0.75) / DIA_STEP)
+    n = int((LT - 2 * DIA_END) / DIA_STEP)
     for i in range(n + 1):
-        u = 0.75 + i * (LT - 1.5) / n
+        u = DIA_END + i * (LT - 2 * DIA_END) / n
         spots += [(u, -di), (u, di)]
-    n = int((W - 2 * 0.75) / DIA_STEP)
+    n = int((W - 2 * DIA_END) / DIA_STEP)
     for i in range(n + 1):
-        v = -W / 2 + 0.75 + i * (W - 1.5) / n
+        v = -W / 2 + DIA_END + i * (W - 2 * DIA_END) / n
         spots += [(DIA_IN, v), (LT - DIA_IN, v)]
     for name, mat, pick in (("Carpet_DiamondsRed", mats["Red"], 0), ("Carpet_DiamondsTeal", mats["Teal"], 1)):
         bm = bmesh.new()
@@ -206,7 +248,7 @@ def build(kit, coll, ghosts):
             if (idx // 2) % 2 != pick:
                 continue
             along_v = abs(u - DIA_IN) < 1e-6 or abs(u - (LT - DIA_IN)) < 1e-6
-            du, dv = (0.09, 0.13) if along_v else (0.13, 0.09)
+            du, dv = (0.075, 0.11) if along_v else (0.11, 0.075)
             corners = [(u + du, v), (u, v + dv), (u - du, v), (u, v - dv)]
             low = [bm.verts.new(surf(a, b, -0.004)) for a, b in corners]
             high = [bm.verts.new(surf(a, b, 0.016)) for a, b in corners]

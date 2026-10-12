@@ -30,6 +30,6 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 | Model | What | Size | Pieces (one colour each) |
 |---|---|---|---|
 | nuke.py | Round-bellied cartoon bomb from Brice's desk-model photo | 5.8 long, 2.7 high (a character is 5.2) | Nuke_Body yellow, Nuke_Trim black, Nuke_Metal silver, Nuke_Lights_Glow red Neon; 11.9k tris |
-| carpet.py | Magic carpet from Brice's picture: purple, gold edge, diamonds, gems, swirls, tassels, curled front | flat 5.6 x 4.6, curl 1.1 high; a character sitting with straight legs (2.5 x 4 footprint) fits with room all round | Body purple, Trim gold (edge, lines, rims, tassels), Swirls, Gems blue, DiamondsRed, DiamondsTeal; 11.3k tris |
+| carpet.py | Magic carpet from Brice's picture: purple, gold edge, diamonds, gems, swirls, curled front, tassels like his photo (knob, head, strand skirt) streaming back as if in the wind | Brice: "only large enough for a player to sit fitting on it": flat 3.6 x 4.4, curl 0.9 high; a character sitting with straight legs (2.5 x 4 footprint with the arms) fits with ~0.3 spare at the sides, 0.55 front and back | Body purple, Trim gold (edge, lines, rims, tassels), Swirls, Gems blue, DiamondsRed, DiamondsTeal; 14.7k tris |
 Not exported or imported yet. Carpet in the game: a Roblox Seat sits with bent knees; straight legs need a custom
 sit animation.

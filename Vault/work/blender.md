@@ -3,7 +3,8 @@ How-to, style, model list: docs/BLENDER.md.
 
 ## Now
 - Blender 5.1 open with the live link; the window shows the last model built (carpet, with a seated stand-in).
-- Nuke (5.8 long) and magic carpet (5.6 x 4.6, straight-legged sitter fits) built; not exported.
+- Nuke (5.8 long) and magic carpet (3.6 x 4.4, just fits a straight-legged sitter; tassels stream back) built;
+  not exported.
 
 ## Waiting on Brice
 - His look at both; then export (FBX) for him to import in Studio.
