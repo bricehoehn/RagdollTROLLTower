@@ -310,37 +310,42 @@ do
 	box("WallEast", V(14, FLOOR - 1, -14), V(15, FLOOR + 21, 14), wallColor)
 	local ceiling = box("Ceiling", V(-14, FLOOR + 19.95, -14), V(14, FLOOR + 20, 14), wallColor)
 	ceiling.CanCollide, ceiling.CanQuery, ceiling.CanTouch, ceiling.CastShadow = false, false, false, false
-	-- two confetti throwers at the doorway's top corners: colored paper bits shot out and up, fluttering down
-	-- (white square image rbxassetid://241685484, from Creator Store decal 241685485, tinted per emitter)
+	-- two confetti throwers: 1 x 1 x 2 nozzles in the doorway's top corners against the side walls, small colored paper
+	-- bits out of the tip that drift down to about the floor's level, then fade (white square image
+	-- rbxassetid://241685484, from Creator Store decal 241685485, tinted per emitter)
 	local CONFETTI = {
 		Color3.fromRGB(255, 70, 90), Color3.fromRGB(255, 160, 40), Color3.fromRGB(255, 230, 60),
 		Color3.fromRGB(80, 220, 100), Color3.fromRGB(60, 150, 255), Color3.fromRGB(180, 90, 255),
 		Color3.fromRGB(60, 225, 230),
 	}
 	for _, side in { -1, 1 } do
-		local at = V(-14.5, FLOOR + 18.5, 12.5 * side)
-		local aim = (V(-1, 0.55, -0.25 * side)).Unit
-		local thrower = part({ Name = "ConfettiThrower", Size = V(1, 1, 1), CFrame = CFrame.lookAt(at, at + aim) })
-		thrower.Transparency, thrower.CanCollide, thrower.CanQuery, thrower.CanTouch = 1, false, false, false
+		local at = V(-14.2, FLOOR + 19.2, 13.3 * side)
+		local aim = (V(-1, 0.3, -0.2 * side)).Unit
+		local thrower = part({ Name = "ConfettiThrower", Size = V(1, 1, 2), CFrame = CFrame.lookAt(at, at + aim), Color = color })
+		thrower.CanCollide, thrower.CanQuery, thrower.CanTouch, thrower.CastShadow = false, false, false, false
+		local tip = Instance.new("Attachment")
+		tip.Name = "Tip"
+		tip.Position = V(0, 0, -1)
+		tip.Parent = thrower
 		for _, c in CONFETTI do
 			local e = Instance.new("ParticleEmitter")
 			e.Name = "Confetti"
 			e.Texture = "rbxassetid://241685484"
 			e.Color = ColorSequence.new(c)
 			e.EmissionDirection = Enum.NormalId.Front
-			e.Rate = 4
-			e.Lifetime = NumberRange.new(4, 6)
-			e.Speed = NumberRange.new(16, 28)
-			e.SpreadAngle = Vector2.new(28, 28)
-			e.Acceleration = V(0, -14, 0)
-			e.Drag = 1.1
-			e.Size = NumberSequence.new(0.32)
+			e.Rate = 1
+			e.Lifetime = NumberRange.new(2.6, 3)
+			e.Speed = NumberRange.new(8, 14)
+			e.SpreadAngle = Vector2.new(22, 22)
+			e.Acceleration = V(0, -10, 0)
+			e.Drag = 1
+			e.Size = NumberSequence.new(0.22)
 			e.Squash = NumberSequence.new(1)
 			e.Rotation = NumberRange.new(0, 360)
 			e.RotSpeed = NumberRange.new(-320, 320)
-			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.8, 0), NumberSequenceKeypoint.new(1, 1) })
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.7, 0), NumberSequenceKeypoint.new(1, 1) })
 			e.LightInfluence = 0.3
-			e.Parent = thrower
+			e.Parent = tip
 		end
 	end
 end
