@@ -9,17 +9,18 @@
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
 - The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:
-  a box 80 x 80 outside, walls 1 thick (78 x 78 inside) from y = -1 to 32 (they reach down past the floor's edge:
-  CLAUDE.md building rule), no roof, studs on every face, anchored; colors: see Level02 below. Base.Floor: checker
-  tiles (4 x 1 x 4, top y = 0) inside the walls plus a strip under each north doorway, the two shades = the wall
-  green lerped 8% to white / 7% to black. Checker tiles everywhere sit on the 4-stud world grid starting at x / z =
-  -40 (edge tiles cut to fit), so the pattern runs on through the doorways. The north wall (opposite the see-through
-  side) has two doorways, 20 high, measured from the outer corners: from the east corner, 4 studs of wall, the exit
-  (x 20..36, 16 wide), 4 studs of wall, the outfit opening (x -16..16, 32 wide, centered), then 24 studs of wall (5
-  parts named WallNorth). Base.OutfitRoom: a box outside the outfit opening, x -17..17, 46 deep (z -40 to -86),
-  walls 1 thick from y = -1 to 21, checker floor (top y = 0) and checker roof (top y = 21) inside them (inside
-  height 20 = the opening). Base.ExitPath: checker ground out of the exit, x 17..36 (it meets the room's side wall),
-  as long as the room. The south wall (+z) is see-through like the
+  floor 80 x 80 (x / z -40..40), walls 1 thick alongside it (x / z +-40..41: 82 x 82 outside) from y = -1 (beside
+  the floor) to 32, no roof, studs on every face, anchored; colors: see Level02 below. Base.Floor: 400 whole checker
+  tiles (4 x 1 x 4, top y = 0), the two shades = the wall green lerped 8% to white / 7% to black, on the 4-stud grid
+  from x / z = -40 (whole tiles only: CLAUDE.md building rule). The north wall (z -41..-40, opposite the see-through
+  side) has two doorways, 20 high, measured from the inner corners: from the east, 4 studs of wall, the exit (x
+  20..36, 16 wide), 4 studs of wall, the outfit opening (x -16..16, 32 wide, centered), then 24 studs of wall (5
+  parts named WallNorth). Base.OutfitRoom: floor 32 x 44 (x -16..16, z -84..-40, the base grid, so it runs on
+  through the doorway), side walls x +-16..17 and a back wall at z -85..-84 alongside it from y = -1, roof 32 x 44
+  (top y = 21, its own grid from the tower's outer face z = -41 to -85, resting on the back wall); inside height 20
+  = the opening; 44 deep, not Brice's 46 (46 would need a cut tile row). Base.ExitPath: 4 x 11 whole tiles out of
+  the exit (x 20..36, z -84..-40); a 3-stud gap of open air between it and the room's side wall (filling it needs
+  3-wide tiles). The south wall (+z) is see-through like the
   reference's: WallSouth is looks only (Transparency 0.5, CanCollide / CanQuery / CanTouch off, so the camera's
   zoom-in check ignores it) and WallSouthBlocker, a fully invisible part in the same spot, keeps players in (the
   camera never zooms in for fully invisible parts). Base.SpawnLocation: 16 x 16 at the center, Roblox's default
@@ -27,7 +28,8 @@
   top 0.01 above the tiles, so players stand on the checker tiles under it (no lip). Neutral, default 10 s
   ForceField.
 - Workspace.Level02 ... Level10 (Models): 9 wall rings stacked on the base (level k from y 32(k-1) to 32k, top at
-  y = 320), same walls as the base (80 x 80, 1 thick, see-through south side + invisible blocker), no floors (open
+  y = 320), same walls as the base (82 x 82 outside, 80 x 80 inside, 1 thick, see-through south side + invisible
+  blocker), no floors (open
   shaft). Colors: a rainbow fade, HSV saturation 0.3, value 0.96, hue +36 degrees per level from the base green:
   base (171,245,186), aqua (171,245,231), sky blue (171,215,245), blue (172,171,245), violet (216,171,245),
   pink (245,171,230), rose (245,171,186), peach (245,201,171), yellow (244,245,171), lime (200,245,171).
