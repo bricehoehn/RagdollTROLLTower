@@ -14,6 +14,8 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
 - A grab lasts 1 minute max.
 - Throws: the ragdoll has to be super funny and interesting.
 - The ragdoll system gets reused in Brice's other games.
+- Checkpoints: none inside the tower, green pads on the outside lava obby, like the reference; our floor counter
+  + side bar stay (Brice said "begin" to these recommended picks, 2026-10-12).
 - Falling: you ragdoll down and land on whatever lower floor you hit; you lose only the floors you fell (no reset to
   the start).
 - Store: passes like the reference's, plus repeatable products like "kill the whole server" for 99 R$.
@@ -43,9 +45,6 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
 - A throw count above your head.
 
 ## Open
-- Checkpoints: none inside the tower (fall = land wherever, down to the lobby) and green pads on the outside lava
-  obby, as in the reference? (Earlier pick: lava -> checkpoint, "if Hug Tower has checkpoints".)
-- Keep our floor counter + side bar (the reference has none)?
 - The prizes at the top and in the outside room.
 - Which funny-throw extras (ROADMAP phase 2).
 - Escape details (mash to escape? paid escape), throw strength, prices.

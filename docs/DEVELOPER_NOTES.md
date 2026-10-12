@@ -8,31 +8,31 @@
   - `Main.server.luau`: removes the place's template Baseplate/SpawnLocation for the run, builds the map, starts
     Mechanisms and Progress.
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
-    `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Obstacles` (11 leg kinds + the leg
-    plan), `Tower` (wall bands, floors, ledges, summit), `Lobby` (lobby rooms + lava run), `MapBuilder` (lava
-    sea, lighting, Build()).
+    `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
+    facings, rim, name sign, empty SectionNN folders), `Lobby` (lobby floor, spawn + emblem), `Obstacles` (piece kit
+    from the first draft, unused until roadmap step 2 reworks it), `MapBuilder` (lava sea, lighting, Build()).
   - `Progress.luau`: floors, checkpoints, lava (see "Player attributes").
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
 - Shared: `src/ReplicatedStorage/Shared` (empty).
 - Client: `src/StarterPlayerScripts/MapClient.local.luau`: color cycling, bounce pads, floor counter + side bar.
 
 ## Map layout
-- Hollow square tower (shaft 176 wide, walls 4) over a lava sea (top y = 0, also the shaft's bottom). Floor n's
-  landing (checkpoint pad + "FLOOR n" sign) sits on wall `MapConfig.side(n)` (S, E, N, W, repeating) at
-  `floorY(n)` = 8 + 32(n - 1). Leg A runs from the landing to the center hub (+16), leg B from the hub to the next
-  landing (+16). Legs sit 7 studs to either side of an arm's middle line so A and B on one arm never overlap.
-  Two ledges per floor fill the shaft corners (clear of the legs). Floor 21 = summit: landing, steps, crown.
-- Lobby (spawn hall, shop / playtime / outfits rooms, all empty) south of the tower; the lava run (floor 0) leads
-  from its door to the tower door on the south wall at floor 1.
+- Hollow square tower (shaft 120 wide, walls 4, top at y = 680) standing in a lava sea (top y = 0). Outer walls are
+  one light-blue color; inner facings (0.6 thick) are colored per band: the lobby band (y 4-36), then one pastel
+  band per section (`MapConfig.sectionBottom(n)`, 32 tall, hue = floorHue(n)). White rim on top; open top.
+- The lobby is the bottom floor (top y = 4) with the spawn and a dark sunburst emblem in the middle. Sections
+  (roadmap step 2) will climb the inside walls around an open middle; their folders SectionNN exist, empty.
+- No checkpoints inside the tower (Brice, 2026-10-12): falls land wherever they land. The lobby spawn is the floor-0
+  checkpoint, so lava (outside) sends you to the lobby.
 - Tags: `Paint` (client re-colors; attributes PaintHue/PaintSat/PaintVal), `Lava`, `Checkpoint` (attribute Floor;
-  the lava run's invisible RunStart is floor 0), `Summit`, `Vanish`, `Bounce` (attribute BounceSpeed),
-  `Shuttle` (attribute ShuttleRange), `ServerOwned`. Every floor folder has a `Floor` attribute; the lobby has none.
+  the lobby spawn is floor 0), `Summit`, `Vanish`, `Bounce` (attribute BounceSpeed), `Shuttle` (attribute
+  ShuttleRange), `ServerOwned`. Section folders and the lobby carry a `Floor` attribute.
 - `Workspace.Map` attributes for the client: Floors, PaintCycle, PaintRate.
 
 ## Player attributes (server-set, replicated)
-- `Floor`: floor last stood on (raycast every 0.2 s while grounded). `Checkpoint`: raised by pads, lowered to the
-  floor you stand on; lava (touch, or falling below y = 1) sends you to its pad. `BestFloor`, `ReachedTop`.
-- Respawning (reset) puts you on your checkpoint. Nothing is saved yet.
+- `Floor`: floor last stood on (raycast every 0.2 s while grounded; 0 = lobby). `Checkpoint`: raised by pads,
+  lowered to the floor you stand on; lava (touch, or falling below y = 1) sends you to its pad (the lobby spawn for
+  floor 0). `BestFloor`, `ReachedTop`. Respawning (reset) puts you on your checkpoint. Nothing is saved yet.
 
 ## Remotes (name, direction, what the server checks)
 - None yet.

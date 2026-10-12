@@ -2,49 +2,43 @@
 -- The client reads the few values it needs from attributes on Workspace.Map (set by MapBuilder).
 local MapConfig = {}
 
-MapConfig.SEED = 7 -- obstacle order and small random offsets; same seed = same tower
+MapConfig.SEED = 7 -- section order and small random offsets; same seed = same tower
 
-MapConfig.FLOORS = 20 -- climbing floors; floor FLOORS + 1 is the summit
-MapConfig.FLOOR_HEIGHT = 32 -- studs between one floor's landing and the next
-MapConfig.BASE_Y = 8 -- top of floor 1's landing
-MapConfig.LAVA_Y = 0 -- top of the lava sea (also fills the bottom of the shaft)
+-- The tower: a hollow square shaft standing in a lava sea. The lobby is its bottom floor (spawn in the middle);
+-- above the lobby, sections climb the inside walls around an open middle (docs/DEVELOPER_NOTES.md "Map layout").
+MapConfig.FLOORS = 20 -- sections; the top (sky room) comes after the last one
+MapConfig.LAVA_Y = 0 -- top of the lava sea
+MapConfig.INNER_HALF = 60 -- half the shaft's width, inside the walls
+MapConfig.WALL = 4 -- outer wall (one color outside)
+MapConfig.SKIN = 0.6 -- inner wall facing, colored per section
+MapConfig.LOBBY_TOP = 4 -- top of the lobby floor
+MapConfig.LOBBY_HEIGHT = 32 -- the lobby's wall band, below section 1
+MapConfig.SECTION_HEIGHT = 32
+MapConfig.PARAPET = 4 -- wall height above the last section's band
 
--- Tower: a hollow square shaft. Each floor = a landing on one wall (checkpoint), a leg to the center
--- hub, a leg out to the next floor's landing on the next wall. The floors spiral S -> E -> N -> W.
-MapConfig.INNER_HALF = 88 -- half the shaft's width, inside the walls
-MapConfig.WALL = 4
-MapConfig.LANDING_DEPTH = 24
-MapConfig.LANDING_WIDTH = 28
-MapConfig.HUB = 20 -- center rest platform (square)
-MapConfig.LANE_OFFSET = 7 -- each leg runs this far to the side of its arm's middle line
-MapConfig.LANE_HALF = 6 -- obstacles stay within this distance of their lane line
-MapConfig.PARAPET = 4 -- wall height above the summit
-MapConfig.DOOR = Vector3.new(16, 16, 0) -- entrance hole in the south wall (width, height)
+MapConfig.LANE_HALF = 6 -- obstacle kit: pieces stay within this distance of their lane line
 
--- Where lava sends you: "Checkpoint" (your checkpoint; standing on a lower floor lowers it) or
--- "Ground" (the start of the lava run). Brice: checkpoints, like the reference game (2026-10-12).
+-- Where lava sends you: "Checkpoint" (your checkpoint pad; standing on a lower floor lowers it) or "Ground" (the
+-- lobby). Brice (2026-10-12): no checkpoints inside the tower, like the reference, so falls inside the tower land
+-- wherever they land; lava (outside) sends you to the lobby until the outside obby's pads exist.
 MapConfig.LAVA_SENDS_TO = "Checkpoint"
 
-MapConfig.Lobby = {
-	Center = Vector3.new(0, 0, 214), -- the tower's south wall is at z = 92; the lava run fills the gap
-	Size = Vector3.new(100, 22, 84), -- outside, without the roof
-	FloorTop = 4,
-	Wall = 2,
-}
-
 MapConfig.Colors = {
-	-- floor n hue = HueStart + (n - 1) * HueStep, so the tower climbs through the rainbow
-	HueStart = 0.0,
-	HueStep = 0.045,
-	Saturation = 0.8, -- platforms: bright...
-	Value = 1,
-	WallSaturation = 0.5, -- ...walls: softer and darker, so platforms stand out against them
-	WallValue = 0.72,
-	LobbyHue = 0.58,
+	-- pastel, a clearly different color per section: section n hue = HueStart + (n - 1) * HueStep
+	HueStart = 0.42, -- mint, then baby blue, lavender, salmon, butter yellow...
+	HueStep = 0.19,
+	Saturation = 0.4, -- platforms
+	Value = 0.98,
+	WallSaturation = 0.32, -- inner walls: a touch softer and darker than the platforms on them
+	WallValue = 0.9,
+	LobbyHue = 0.57, -- baby blue lobby, like the tower's outside
+	OutsideSaturation = 0.42,
+	OutsideValue = 0.95,
 	CycleSeconds = 150, -- the whole map's colors go once around the color wheel in this time (client)
 	UpdateSeconds = 0.15, -- how often the client re-colors
-	Lava = Color3.fromRGB(240, 85, 10),
-	LavaCrust = Color3.fromRGB(255, 120, 30),
+	Lava = Color3.fromRGB(255, 110, 15),
+	LavaCrust = Color3.fromRGB(255, 200, 70),
+	Emblem = Color3.fromRGB(25, 25, 35),
 	Checkpoint = Color3.fromRGB(70, 255, 120),
 	Bounce = Color3.fromRGB(255, 70, 210),
 	Danger = Color3.fromRGB(255, 55, 70),
@@ -56,13 +50,18 @@ MapConfig.Colors = {
 MapConfig.Obstacles = {
 	BounceSpeed = 88, -- upward speed a bounce pad gives (~19 studs high)
 	SpinnerTorque = 1e7,
-	VanishDelay = 0.45, -- a vanishing tile starts fading this long after someone steps on it
+	VanishDelay = 0.45, -- a vanishing piece starts fading this long after someone steps on it
 	VanishTime = 2.5, -- ...and stays gone this long
 	ShuttlePause = 1.2, -- moving platforms wait this long at each end
 }
 
-function MapConfig.floorY(n: number): number
-	return MapConfig.BASE_Y + (n - 1) * MapConfig.FLOOR_HEIGHT
+-- bottom of section n's wall band (section n's pieces climb from here to sectionBottom(n + 1))
+function MapConfig.sectionBottom(n: number): number
+	return MapConfig.LOBBY_TOP + MapConfig.LOBBY_HEIGHT + (n - 1) * MapConfig.SECTION_HEIGHT
+end
+
+function MapConfig.towerTop(): number
+	return MapConfig.sectionBottom(MapConfig.FLOORS + 1) + MapConfig.PARAPET
 end
 
 function MapConfig.floorHue(n: number): number
@@ -70,15 +69,10 @@ function MapConfig.floorHue(n: number): number
 end
 
 MapConfig.SIDES = {
-	Vector3.new(0, 0, 1), -- south (toward the lobby)
+	Vector3.new(0, 0, 1), -- south
 	Vector3.new(1, 0, 0), -- east
 	Vector3.new(0, 0, -1), -- north
 	Vector3.new(-1, 0, 0), -- west
 }
-
--- the wall floor n's landing sits on
-function MapConfig.side(n: number): Vector3
-	return MapConfig.SIDES[(n - 1) % 4 + 1]
-end
 
 return MapConfig

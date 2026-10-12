@@ -171,7 +171,7 @@ end)
 
 local function floorText(floor: number): string
 	if floor <= 0 then
-		return "START"
+		return "LOBBY"
 	elseif floor > FLOORS then
 		return "THE TOP!"
 	end

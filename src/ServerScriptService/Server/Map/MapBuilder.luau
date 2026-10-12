@@ -31,7 +31,7 @@ local function lavaSea(root: Instance)
 		Parent = root,
 		Color = C.LavaCrust,
 		Material = Enum.Material.CrackedLava,
-		Transparency = 0.25,
+		Transparency = 0.55, -- mostly glow, a little texture
 		Studs = false,
 		CanCollide = false,
 		CanQuery = false,
@@ -44,10 +44,11 @@ end
 function MapBuilder.lighting()
 	Lighting.ClockTime = 14
 	Lighting.Brightness = 2
-	Lighting.ExposureCompensation = -0.15
-	Lighting.Ambient = Color3.fromRGB(120, 115, 135)
-	Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 165)
-	Lighting.EnvironmentDiffuseScale = 0.6
+	Lighting.ExposureCompensation = 0.1
+	-- high ambient: the inside of the shaft is mostly in shadow and should still read as clean pastel
+	Lighting.Ambient = Color3.fromRGB(170, 168, 180)
+	Lighting.OutdoorAmbient = Color3.fromRGB(175, 175, 185)
+	Lighting.EnvironmentDiffuseScale = 1
 	Lighting.EnvironmentSpecularScale = 0.3
 	Lighting.GlobalShadows = true
 	local function ensure(className: string, name: string)
@@ -61,20 +62,20 @@ function MapBuilder.lighting()
 		return inst
 	end
 	local cc = ensure("ColorCorrectionEffect", "MapColor")
-	cc.Saturation = 0.2
-	cc.Contrast = 0.06
+	cc.Saturation = 0.15
+	cc.Contrast = 0.04
 	cc.Brightness = 0
 	local bloom = ensure("BloomEffect", "MapBloom") -- low: the lava sea is neon and fills the screen
 	bloom.Intensity = 0.12
 	bloom.Size = 18
 	bloom.Threshold = 3
 	local air = ensure("Atmosphere", "MapAtmosphere")
-	air.Density = 0.22
+	air.Density = 0.12 -- more haze turns the lava pink from a distance
 	air.Offset = 0.1
 	air.Color = Color3.fromRGB(200, 220, 255)
 	air.Decay = Color3.fromRGB(120, 140, 200)
 	air.Glare = 0.2
-	air.Haze = 0.8
+	air.Haze = 0.4
 end
 
 function MapBuilder.Build(opts: { Lighting: boolean? }?): Folder
