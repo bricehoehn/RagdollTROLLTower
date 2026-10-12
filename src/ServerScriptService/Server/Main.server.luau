@@ -12,3 +12,4 @@ end
 local root = require(Server.Map.MapBuilder).Build({ Lighting = true })
 require(Server.Mechanisms).Start(root)
 require(Server.Progress).Start(root)
+require(Server.Playtime).Start()

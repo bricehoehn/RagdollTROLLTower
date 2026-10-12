@@ -33,6 +33,9 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
 - Climb bot: tools/studio/climb_bot.luau (Client): hops section pieces in order, reports where it falls. Run long
   batches in task.spawn and read a player attribute (one call times out at ~55 s). It walks into lava strips and
   can't climb trusses: those FAILs are the bot. Brice (2026-10-12): no need to bot-test the obby; spot checks only.
+- Kit (RBLX_UI) buttons: user_mouse_input clicks (x/y as-is, +58, or instance_path) and SelectedObject + Return
+  did not fire them (2026-10-12; Brice was also playing, so unconfirmed why). Have Brice click, or add a
+  Studio-gated probe that opens windows.
 - Headroom probe: for every block in Workspace.Map, `GetPartsInPart` with a 5.5-tall box on its top surface;
   expected hits only: checkpoint pads on landings, the crown, beams meeting their pads.
 - 2-player checks (grab, throw, how ragdolls look to others): Studio MCP is single-client; give Brice exact steps for

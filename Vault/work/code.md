@@ -1,4 +1,4 @@
-# Code: roadmap steps 1-5 done (map + lobby looks), step 6 (HUD, Brice's UI) next (2026-10-12)
+# Code: roadmap steps 1-6 done (map, lobby looks, HUD with Brice's kit), step 7 (ragdoll) next (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
@@ -8,12 +8,14 @@ Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
   Prizes are the reference's; Brice didn't pick (swappable in MapConfig.SkyRoom / LavaRun .Prize).
 - Step 5: lobby store pedestals, playtime rewards wall, group reward, outfits room with mannequins (looks only;
   names, prices, unlock times are the reference's until Brice sets ours: MapConfig.LobbyShop / PlaytimeRewards).
+- Step 6: Brice's RBLX_UI kit in ReplicatedStorage; HUD (Starter Pack, Admin, Animations, Music) + windows, looks
+  only; Playtime column in the player list.
 
 ## Next
-- Step 6: HUD + popups built around Brice's own UI: ask him for it first.
+- Step 7: the reusable ragdoll system (read Blocky Wheels' ragdoll notes first).
 
 ## Waiting on Brice
-- Step 6: his own UI to import (he offered it, 2026-10-12): ask for it at the start of step 6.
+- Click-test the HUD windows (Starter Pack, Admin, Animations, Music): I couldn't click kit buttons via MCP.
 - His look check of step 2; Ctrl+S in Studio (template Baseplate + SpawnLocation deleted there with his OK).
 
 ## Watch out

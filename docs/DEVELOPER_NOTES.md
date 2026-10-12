@@ -17,9 +17,16 @@
     spinning carpet display, confetti, open-front room, furnish), `MapBuilder` (lava sea, lighting, Build()).
   - `Progress.luau`: floors, checkpoints, lava (see "Player attributes").
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
-- Shared: `src/ReplicatedStorage/Shared` (empty).
+  - `Playtime.luau`: leaderstats Playtime (time in this server, m:ss / h:mm:ss; lost on leave).
+- Shared: `src/ReplicatedStorage/Shared` (empty). `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
+  1.0.0, copied from Documents/RBLX_UI/src; docs there: docs/API.md, DESIGN.md). A folder with `init.luau`
+  syncs as one ModuleScript with children. Fix kit bugs in Documents/RBLX_UI too. Its icons and sounds load in
+  this game (checked 2026-10-12).
 - Client: `src/StarterPlayerScripts/MapClient.local.luau`: color cycling, prize spin (tag Spin), bounce pads,
-  floor counter + side bar.
+  floor counter + side bar. `Hud.local.luau`: the kit app (light theme): Starter Pack (left), Admin, Animations,
+  Music (right), each opening a kit window; looks only (buying shows a 'later update' toast). PC: left column
+  centered at 60% height, right column at 66% just left of the side bar (clear of chat and player list at
+  1080p, measured); phones: right column at the top right.
 
 ## Map layout
 - Hollow square tower (shaft 120 wide, walls 4, top at y = 680) standing in a lava sea (top y = 0). Outer walls are
