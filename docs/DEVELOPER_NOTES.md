@@ -10,7 +10,10 @@
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
 - The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:
   a box 80 x 80 outside, walls 32 high and 1 thick (78 x 78 inside), no roof, pastel green (155, 228, 170), studs on
-  every face, anchored. Floor (folder): 400 tiles 4 x 1 x 4, top at y = 0, checkerboard of the green lerped 8% to
+  every face, anchored. The north wall (opposite the see-through side) has two doorways, 20 high, measured from the
+  outer corners: from the east corner, 4 studs of wall, the exit (x 20..36, 16 wide), 4 studs of wall, the outfit
+  opening (x -16..16, 32 wide, centered), then 24 studs of wall (5 parts named WallNorth). Floor (folder): 400 tiles
+  4 x 1 x 4, top at y = 0, checkerboard of the green lerped 8% to
   white / 7% to black (CLAUDE.md building rule). The south wall (+z) is see-through like the
   reference's: WallSouth is looks only (Transparency 0.5, CanCollide / CanQuery / CanTouch off, so the camera's
   zoom-in check ignores it) and WallSouthBlocker, a fully invisible part in the same spot, keeps players in (the
