@@ -14,7 +14,8 @@ TROLL Ragdoll Tower only.
 - Building (Brice, 2026-10-12): walls and floors are 1 stud thick. Walls stand alongside a floor's edge, outside it,
   never on top: keep the floor its full size, put each wall's inner face on the floor's edge and start the wall 1
   stud lower (the floor's thickness), tops unchanged. Never shrink a floor or cut tiles to fit a wall: every checker
-  tile is a whole 4x4 (sizes in multiples of 4). Every ground and everything you walk on is a
+  tile is a whole 4x4 (sizes in multiples of 4). Under a checker roof, a thin plain wall-color ceiling sheet (the
+  checker shows only on top). Every ground and everything you walk on is a
   checkerboard of 4x4-stud tiles in two shades of its color (slightly lighter / slightly darker, like his reference
   photo: v1 base uses the color lerped 8% to white / 7% to black); walls stay one plain color.
 - Code only when Brice asks in the current request. Changes go on `master`, reach Studio through Script Sync, get

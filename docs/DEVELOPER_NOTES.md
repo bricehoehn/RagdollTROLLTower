@@ -18,7 +18,12 @@
   parts named WallNorth). Base.OutfitRoom: floor 32 x 44 (x -16..16, z -84..-40, the base grid, so it runs on
   through the doorway), side walls x +-16..17 and a back wall at z -85..-84 alongside it from y = -1, roof 32 x 44
   (top y = 21, its own grid from the tower's outer face z = -41 to -85, resting on the back wall); inside height 20
-  = the opening; 44 deep, not Brice's 46 (46 would need a cut tile row). Base.ExitPath: 4 x 11 whole tiles out of
+  = the opening; 44 deep, not Brice's 46 (46 would need a cut tile row). Base.PlaytimeRoom: through a doorway in
+  the east wall (4 studs from the north corner, z -36..-16, 20 wide, 20 high; WallEast is 3 parts), floor 80 deep x
+  20 wide (x 40..120, base grid), side walls z -37..-36 and -16..-15 and a back wall at x 120..121 alongside it from
+  y = -1, roof 80 x 20 (top y = 21, own grid from the tower's outer face x = 41, resting on the back wall). Both
+  rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so
+  inside the ceiling is plain like the reference while the roof's top keeps the checker. Base.ExitPath: 4 x 11 whole tiles out of
   the exit (x 20..36, z -84..-40); a 3-stud gap of open air between it and the room's side wall (filling it needs
   3-wide tiles). The south wall (+z) is see-through like the
   reference's: WallSouth is looks only (Transparency 0.5, CanCollide / CanQuery / CanTouch off, so the camera's
@@ -35,7 +40,8 @@
   pink (245,171,230), rose (245,171,186), peach (245,201,171), yellow (244,245,171), lime (200,245,171).
 - Lighting + sky (set in the place, matched to Brice's reference screenshots, 2026-10-12): the sun fixed at 3 pm
   (ClockTime 15, latitude 15; nothing changes it, so it never gets dark), Brightness 1.4 (more washes the sunny side
-  out), Ambient (135,135,140), OutdoorAmbient (190,190,196) (bright shady side), EnvironmentDiffuse 0.5 / Specular
+  out), GlobalShadows off (no cast shadows: roofed rooms are as evenly bright inside as the reference's), Ambient
+  (170,170,176) (indoor light), OutdoorAmbient (190,190,196) (bright shady side), EnvironmentDiffuse 0.2 / Specular
   0.6. Sky = Roblox's classic sky (rbxasset://textures/sky/sky512_*.tex: blue below the horizon with soft cloud
   reflections, like the reference; the place's previous sky was 6444884337 bk/ft, 6444884785 dn, 6412503613 up).
   Atmosphere Density 0 (no haze: crisp horizon, colors stay their own), ColorCorrection saturation 0.25 / contrast
