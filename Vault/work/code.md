@@ -1,14 +1,18 @@
-# Code: roadmap written, waiting on Brice's OK (2026-10-12)
+# Code: phase 1 tower + lobby first draft working (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
-- Nothing in progress. No game code yet.
+- Phase 1 first draft committed and Play-tested solo: map builds (497 parts), checkpoints, lava respawn,
+  landing-lowers-checkpoint, summit, spinners, hanging and sliding platforms. Screenshots sent to Brice.
 
 ## Next
-- Phase 1 (the tower) after Brice's OK on the roadmap and his picks: floor count, where lava sends you.
+- Brice's feedback on the look, then one polish pass. Not walked by hand yet: every obstacle's difficulty.
 
 ## Waiting on Brice
-- OK on docs/ROADMAP.md; floor count; lava -> last checkpoint or ground floor; funny-throw extras (phase 2).
+- His look/feel feedback; OK to delete the template Baseplate + SpawnLocation from the place (the server already
+  drops them each run) and then save.
 
 ## Watch out
-- (none)
+- Known draft flaws: lava looks pinkish from far away (haze), plain outer walls, simple crown, the tower name
+  wraps to 2 lines, lobby rooms empty (phase 4).
+- Stray empty folders from the first sync attempt: OneDrive\Documents\ServerScriptService and \ServerStorage.
