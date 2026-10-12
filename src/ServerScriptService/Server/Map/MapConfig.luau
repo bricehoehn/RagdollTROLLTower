@@ -16,7 +16,14 @@ MapConfig.LOBBY_HEIGHT = 32 -- the lobby's wall band, below section 1
 MapConfig.SECTION_HEIGHT = 32
 MapConfig.PARAPET = 4 -- wall height above the last section's band
 
-MapConfig.LANE_HALF = 6 -- obstacle kit: pieces stay within this distance of their lane line
+-- The climb (Sections): corner landings at every section boundary, the route running along one wall per section
+-- (S, E, N, W, repeating), counter-clockwise seen from above. Between two landings: segment A, a small rest ledge,
+-- segment B; each segment climbs half a section.
+MapConfig.LANDING = 18 -- corner landing (square)
+MapConfig.ROUTE_DEPTH = 18 -- pieces stick out from the wall at most this far; the middle stays open
+MapConfig.LEDGE = Vector2.new(10, 6) -- rest ledge between the two segments (depth from the wall, length)
+-- corners in climbing order, as (x, z) signs; section n runs along the wall from CORNERS[n] to CORNERS[n + 1]
+MapConfig.CORNERS = { Vector2.new(-1, 1), Vector2.new(1, 1), Vector2.new(1, -1), Vector2.new(-1, -1) }
 
 -- Where lava sends you: "Checkpoint" (your checkpoint pad; standing on a lower floor lowers it) or "Ground" (the
 -- lobby). Brice (2026-10-12): no checkpoints inside the tower, like the reference, so falls inside the tower land
@@ -50,8 +57,8 @@ MapConfig.Colors = {
 MapConfig.Obstacles = {
 	BounceSpeed = 88, -- upward speed a bounce pad gives (~19 studs high)
 	SpinnerTorque = 1e7,
-	VanishDelay = 0.45, -- a vanishing piece starts fading this long after someone steps on it
-	VanishTime = 2.5, -- ...and stays gone this long
+	VanishDelay = 0.45, -- a white stair starts fading this long after someone steps on it
+	VanishTime = 2.5, -- ...and stays gone (fall-through) this long
 	ShuttlePause = 1.2, -- moving platforms wait this long at each end
 }
 

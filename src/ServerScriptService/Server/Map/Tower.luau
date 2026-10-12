@@ -1,6 +1,6 @@
 -- The tower shell: one-color outer walls standing in the lava, inner wall facings colored per band (the lobby band,
 -- then one band per section), a white rim on top, and the game's name outside. The lobby floor and spawn: Lobby.
--- Sections go in folders SectionNN carrying a Floor attribute (Server/Progress reads it).
+-- The climb: Sections.
 local MapConfig = require(script.Parent.MapConfig)
 local Make = require(script.Parent.Make)
 
@@ -57,13 +57,6 @@ function Tower.build(root: Instance)
 		Board = false,
 		Stroke = 10,
 	})
-	-- empty section folders for now (roadmap step 2 fills them)
-	for n = 1, FLOORS do
-		local section = Instance.new("Folder")
-		section.Name = string.format("Section%02d", n)
-		section:SetAttribute("Floor", n)
-		section.Parent = root
-	end
 end
 
 return Tower

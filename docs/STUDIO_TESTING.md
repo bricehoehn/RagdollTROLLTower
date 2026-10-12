@@ -30,6 +30,9 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
 - Walk tests, not just teleports (teleports hid a blocked door, 2026-10-12): teleport just before a spot, then
   `Humanoid:MoveTo` on the Server and read HumanoidRootPart positions every 0.15 s. Bounce pads work this way
   (floor 3 leg A: start (7, 76, -67), walk to (7, 84, -30), land at y ~87).
+- Climb bot: tools/studio/climb_bot.luau (Client): hops section pieces in order, reports where it falls. Run long
+  batches in task.spawn and read a player attribute (one call times out at ~55 s). It walks into lava strips and
+  can't climb trusses: those FAILs are the bot. Brice (2026-10-12): no need to bot-test the obby; spot checks only.
 - Headroom probe: for every block in Workspace.Map, `GetPartsInPart` with a 5.5-tall box on its top surface;
   expected hits only: checkpoint pads on landings, the crown, beams meeting their pads.
 - 2-player checks (grab, throw, how ragdolls look to others): Studio MCP is single-client; give Brice exact steps for

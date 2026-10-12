@@ -9,8 +9,8 @@
     Mechanisms and Progress.
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
-    facings, rim, name sign, empty SectionNN folders), `Lobby` (lobby floor, spawn + emblem), `Obstacles` (piece kit
-    from the first draft, unused until roadmap step 2 reworks it), `MapBuilder` (lava sea, lighting, Build()).
+    facings, rim, name sign), `Lobby` (lobby floor, spawn + emblem), `Sections` (corner landings, the 10-piece wall
+    kit, the section plan, the lobby warm-up stairs), `MapBuilder` (lava sea, lighting, Build()).
   - `Progress.luau`: floors, checkpoints, lava (see "Player attributes").
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
 - Shared: `src/ReplicatedStorage/Shared` (empty).
@@ -20,8 +20,14 @@
 - Hollow square tower (shaft 120 wide, walls 4, top at y = 680) standing in a lava sea (top y = 0). Outer walls are
   one light-blue color; inner facings (0.6 thick) are colored per band: the lobby band (y 4-36), then one pastel
   band per section (`MapConfig.sectionBottom(n)`, 32 tall, hue = floorHue(n)). White rim on top; open top.
-- The lobby is the bottom floor (top y = 4) with the spawn and a dark sunburst emblem in the middle. Sections
-  (roadmap step 2) will climb the inside walls around an open middle; their folders SectionNN exist, empty.
+- The lobby is the bottom floor (top y = 4) with the spawn and a dark sunburst emblem in the middle. A solid
+  staircase up the west wall leads to landing 1 (corner (-1, 1), y = 36).
+- Sections climb the inside walls counter-clockwise (seen from above) around an open middle: section n runs along
+  the wall from corner landing n to corner landing n + 1 (18x18, top = sectionBottom), 82.8 studs: segment A
+  (38.4 long, +16), a rest ledge (10 deep, 6 long), segment B (+16). Pieces stick out of the wall at most 18.
+  Kit (`Sections.Kinds`): Blocks, Pegs, Balls, WhiteStairs (tag Vanish), Truss (5-wide truss wall + lava strip),
+  Hanging (rope platforms under wall brackets, 14 above), LavaLedge, Ice (friction 0), Beams, Conveyor. Order:
+  `Sections.plan(40, SEED)`, never the same kind twice in a row. Landing 21 (folder Top, Floor 21) is the top.
 - No checkpoints inside the tower (Brice, 2026-10-12): falls land wherever they land. The lobby spawn is the floor-0
   checkpoint, so lava (outside) sends you to the lobby.
 - Tags: `Paint` (client re-colors; attributes PaintHue/PaintSat/PaintVal), `Lava`, `Checkpoint` (attribute Floor;
