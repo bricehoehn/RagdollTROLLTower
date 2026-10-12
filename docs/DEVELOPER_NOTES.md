@@ -26,11 +26,14 @@
   Base.GroupRoom (the reference's group-reward nook): the next east doorway, 4 studs of wall after the playtime one
   (z -12..8, 20 wide, 20 high; WallEast is now 5 parts), floor 20 x 20 (x 40..60), walls around it from y = -1, roof
   20 x 20 (top y = 21) on the back wall. The cutout (the way out to a future outside obby, like the reference's lava
-  one): in the west wall beside the walkway, 4 studs from the north corner (z -36..-16), from y = 8 up to the base's
-  top at 32 (20 wide, 24 tall; WallWest is 3 parts). Base.Platforms: 3 platforms up the west wall to it, checker
-  tops (whole tiles, x -40..-28) with 1-stud walls around them standing on the lobby floor: Platform1 12 x 12 top at
-  y = 4 (z 4..16), Platform2 12 x 12 at y = 6 (z -12..0), Platform3 a 12 x 24 walkway at y = 8 (z -40..-16, level
-  with the cutout's bottom); 2-stud gaps between them. Platform3.ChevronPath (invisible, tag ChevronPath,
+  one): in the west wall beside the walkway, 4 studs from the north corner (z -36..-16), 20 wide, from the walkway's
+  top (y = 8) to y = 28, under a 4-stud green band up to the base's top at 32 (Brice: "top needs 4 stud high green
+  top"; WallWest is 4 parts: the wall under it stops at y = 7, under the walkway's tiles). Base.CutoutLanding: 12 x 20
+  whole tiles outside it (x -52..-40, top y = 8), so the walkway runs straight on through the opening.
+  Base.Platforms: 3 platforms up the west wall to it, checker tops of whole tiles edge to edge (x -40..-28), their
+  side walls tucked under the tops' edges (x -29..-28 etc., y 0 to top - 1), standing on the lobby floor:
+  Platform1 12 x 12 top at y = 4 (z 4..16), Platform2 12 x 12 at y = 6 (z -12..0), Platform3 a 12 x 24 walkway at
+  y = 8 (z -40..-16, level with the cutout's bottom); 4-stud gaps between them. Platform3.ChevronPath (invisible, tag ChevronPath,
   attributes Speed 5 / Spacing 6): moving arrows along the walkway, made by StarterPlayerScripts/Chevrons.local.luau
   (white chevron image rbxassetid://705372919, from Creator Store decal 705372923; arrows glide toward the path's
   front and fade in / out; any part tagged ChevronPath gets them). All three rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so

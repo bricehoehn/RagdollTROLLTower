@@ -15,7 +15,9 @@ TROLL Ragdoll Tower only.
   alongside a floor's edge, outside it, never on top: keep the floor its full size, put each wall's inner face on the
   floor's edge and start the wall 1 stud lower (the floor's thickness), tops unchanged. Every room, box and tower
   level: all its walls go around the outside of its floor. Never shrink a floor or cut tiles to fit a wall: every checker
-  tile is a whole 4x4 (sizes in multiples of 4). Under a checker roof, a thin plain wall-color ceiling sheet (the
+  tile is a whole 4x4 (sizes in multiples of 4). Walkways and raised platforms read as whole tiles edge to edge:
+  no wall-top strips or cut tiles beside them (a platform's side walls go under its top's edge); a walkway that
+  leads through a wall carries on through it on the same tile grid. Under a checker roof, a thin plain wall-color ceiling sheet (the
   checker shows only on top). Every ground and everything you walk on is a
   checkerboard of 4x4-stud tiles in two shades of its color (slightly lighter / slightly darker, like his reference
   photo: v1 base uses the color lerped 8% to white / 7% to black); walls stay one plain color.
