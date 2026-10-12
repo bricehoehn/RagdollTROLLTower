@@ -151,6 +151,52 @@ def cylinder(bm, p0, p1, r0, r1=None, seg=16, caps=True):
                           radius2=r0 if r1 is None else r1, depth=d.length, matrix=m)
 
 
+def spline(pts, steps=6):
+    """Smooth curve through the points (Catmull-Rom, ends kept): `steps` points per span."""
+    pts = [Vector(p) for p in pts]
+    if len(pts) < 3:
+        return pts
+    ext = [pts[0] * 2 - pts[1]] + pts + [pts[-1] * 2 - pts[-2]]
+    out = []
+    for i in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        for s in range(steps):
+            t = s / steps
+            out.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t))
+    out.append(pts[-1])
+    return out
+
+
+def lathe(bm, profile, center=(0, 0, 0), axis=(1, 0, 0), seg=32, closed=False):
+    """Solid of revolution: `profile` = [(t, r), ...] along `axis` from `center`. An end with r = 0 closes to a
+    point; closed=True joins the last ring back to the first (rings, collars)."""
+    c, ax = Vector(center), Vector(axis).normalized()
+    e1 = Vector((0, 0, 1)) if abs(ax.z) < 0.9 else Vector((1, 0, 0))
+    e1 = (e1 - ax * e1.dot(ax)).normalized()
+    e2 = ax.cross(e1)
+    rings = []
+    for t, r in profile:
+        p = c + ax * t
+        if r < 1e-6:
+            rings.append([bm.verts.new(p)])
+        else:
+            rings.append([bm.verts.new(p + (e1 * math.cos(2 * math.pi * k / seg) + e2 * math.sin(2 * math.pi * k / seg)) * r)
+                          for k in range(seg)])
+    pairs = list(zip(rings, rings[1:])) + ([(rings[-1], rings[0])] if closed else [])
+    for a, b in pairs:
+        if len(a) == 1 and len(b) == 1:
+            continue
+        for k in range(seg):
+            j = (k + 1) % seg
+            if len(a) == 1:
+                bm.faces.new((a[0], b[k], b[j]))
+            elif len(b) == 1:
+                bm.faces.new((a[k], a[j], b[0]))
+            else:
+                bm.faces.new((a[k], a[j], b[j], b[k]))
+
+
 def sphere(bm, center, r, seg=16, rings=8, scale=(1, 1, 1)):
     m = Matrix.Translation(Vector(center)) @ Matrix.Diagonal((*scale, 1))
     bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rings, radius=r, matrix=m)
@@ -260,16 +306,28 @@ def ghost(name, coll, kind, **kw):
     return ob
 
 
-def robloxian(name, coll, at=(0, 0, 0), turn=0.0):
+def robloxian(name, coll, at=(0, 0, 0), turn=0.0, sitting=False):
     """Stand-in Roblox character for scale (blocky, ~5.2 studs tall, feet at `at`, facing -Y turned by `turn`
-    degrees). Approximate default body, not measured in Studio. Reference only; never exported."""
+    degrees). sitting=True: sitting on the floor with straight legs (feet up): `at` = the floor point under the
+    torso; footprint 0.5 behind to 2.0 in front of it, 4 wide with the arms. Approximate default body, not measured
+    in Studio. Reference only; never exported."""
     bm = bmesh.new()
-    for c, s in (((-0.5, 0, 1.0), (1, 1, 2)), ((0.5, 0, 1.0), (1, 1, 2)),     # legs
+    if sitting:
+        parts = (((-0.5, -0.75, 0.5), (1, 2.5, 1)), ((0.5, -0.75, 0.5), (1, 2.5, 1)),        # legs
+                 ((-0.5, -1.85, 1.25), (1, 0.3, 0.5)), ((0.5, -1.85, 1.25), (1, 0.3, 0.5)),  # feet up
+                 ((0, 0, 2.0), (2, 1, 2)),                                                   # torso
+                 ((-1.5, 0, 2.0), (1, 1, 2)), ((1.5, 0, 2.0), (1, 1, 2)),                    # arms
+                 ((0, 0, 3.6), (1.2, 1.2, 1.2)))                                             # head
+        eyes = (0, -0.62, 3.75)
+    else:
+        parts = (((-0.5, 0, 1.0), (1, 1, 2)), ((0.5, 0, 1.0), (1, 1, 2)),     # legs
                  ((0, 0, 3.0), (2, 1, 2)),                                    # torso
                  ((-1.5, 0, 3.0), (1, 1, 2)), ((1.5, 0, 3.0), (1, 1, 2)),     # arms
-                 ((0, 0, 4.6), (1.2, 1.2, 1.2))):                             # head
+                 ((0, 0, 4.6), (1.2, 1.2, 1.2)))                              # head
+        eyes = (0, -0.62, 4.75)
+    for c, s in parts:
         box(bm, c, s)
-    box(bm, (0, -0.62, 4.75), (0.7, 0.05, 0.25))                              # eyes strip: shows the front
+    box(bm, eyes, (0.7, 0.05, 0.25))                                          # eyes strip: shows the front
     bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(turn), 3, "Z"))
     bmesh.ops.translate(bm, verts=bm.verts, vec=Vector(at))
     ob = finish(name, bm, coll, material("TRT_Robloxian", rgb(235, 225, 205), 0.9), smooth=False)

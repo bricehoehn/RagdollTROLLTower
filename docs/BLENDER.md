@@ -21,5 +21,15 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 ## Rules
 - Our own designs: photo references guide shapes, never copy another game's art (project hard rule).
 - Roblox moderation: no stand-alone elongated round mesh with a bulbous end; merge such parts into the main mesh.
-- Style for this game: not decided yet (Blocky Wheels used "classic Roblox build look, a little refined"); ask Brice
-  on the first model and record it here.
+- Style (Brice, 2026-10-12): "high poly but not like crazy triangles": smooth, rounded models, about 10-13k
+  triangles per model, every mesh under Roblox's 20k import limit. Sized against a Roblox character
+  (`kit.robloxian`, standing or `sitting=True`).
+- Moderation: thin round bits with a bulbous end (tassels, antennas) are merged into a bigger mesh of their colour.
+
+## Models (tools/blender/models/)
+| Model | What | Size | Pieces (one colour each) |
+|---|---|---|---|
+| nuke.py | Round-bellied cartoon bomb from Brice's desk-model photo | 5.8 long, 2.7 high (a character is 5.2) | Nuke_Body yellow, Nuke_Trim black, Nuke_Metal silver, Nuke_Lights_Glow red Neon; 11.9k tris |
+| carpet.py | Magic carpet from Brice's picture: purple, gold edge, diamonds, gems, swirls, tassels, curled front | flat 5.6 x 4.6, curl 1.1 high; a character sitting with straight legs (2.5 x 4 footprint) fits with room all round | Body purple, Trim gold (edge, lines, rims, tassels), Swirls, Gems blue, DiamondsRed, DiamondsTeal; 11.3k tris |
+Not exported or imported yet. Carpet in the game: a Roblox Seat sits with bent knees; straight legs need a custom
+sit animation.

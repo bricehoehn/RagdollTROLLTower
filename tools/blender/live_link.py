@@ -158,8 +158,9 @@ def _setup_preview(name, coll, ghosts):
 
 
 def _ghost_visible(obname, view):
-    """Ground always; the stand-in rider in the fit and rider views; physics outlines only in the fit view."""
-    if obname.startswith("Ground"):
+    """Ground and Scale_* (stand-in character for size) always; the stand-in rider in the fit and rider views;
+    physics outlines only in the fit view."""
+    if obname.startswith(("Ground", "Scale")):
         return True
     if obname.startswith("Rider"):
         return view in ("fit", "rider_front", "rider_side")
@@ -244,7 +245,7 @@ def build(name):
         moving = mod.get("MOVING", {})
         mod["build"](_kit, coll, ghosts)
         for ob in ghosts.objects:
-            if not ob.name.startswith("Ground"):
+            if not ob.name.startswith(("Ground", "Scale")):
                 ob.hide_viewport = True  # physics outlines and the stand-in rider only show in the pictures
     except Exception:
         error = traceback.format_exc()
