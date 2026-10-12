@@ -21,8 +21,10 @@
   = the opening; 44 deep, not Brice's 46 (46 would need a cut tile row). Base.PlaytimeRoom: through a doorway in
   the east wall (4 studs from the north corner, z -36..-16, 20 wide, 20 high; WallEast is 3 parts), floor 80 deep x
   20 wide (x 40..120, base grid), side walls z -37..-36 and -16..-15 and a back wall at x 120..121 alongside it from
-  y = -1, roof 80 x 20 (top y = 21, own grid from the tower's outer face x = 41, resting on the back wall). Both
-  rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so
+  y = -1, roof 80 x 20 (top y = 21, own grid from the tower's outer face x = 41, resting on the back wall).
+  Base.GroupRoom (the reference's group-reward nook): the next east doorway, 4 studs of wall after the playtime one
+  (z -12..8, 20 wide, 20 high; WallEast is now 5 parts), floor 20 x 20 (x 40..60), walls around it from y = -1, roof
+  20 x 20 (top y = 21) on the back wall. All three rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so
   inside the ceiling is plain like the reference while the roof's top keeps the checker. Base.ExitPath: 4 x 11 whole tiles out of
   the exit (x 20..36, z -84..-40); a 3-stud gap of open air between it and the room's side wall (filling it needs
   3-wide tiles). The south wall (+z) is see-through like the

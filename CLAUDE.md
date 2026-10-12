@@ -11,9 +11,10 @@ TROLL Ragdoll Tower only.
 - Grab, throw and ragdoll are server-owned: clients only request; the server checks range, cooldown and the target's
   state, so exploiters can't grab or fling people.
 - Every action works on touch, keyboard/mouse and gamepad.
-- Building (Brice, 2026-10-12): walls and floors are 1 stud thick. Walls stand alongside a floor's edge, outside it,
-  never on top: keep the floor its full size, put each wall's inner face on the floor's edge and start the wall 1
-  stud lower (the floor's thickness), tops unchanged. Never shrink a floor or cut tiles to fit a wall: every checker
+- Building (Brice, 2026-10-12, "a rule to follow making this game"): walls and floors are 1 stud thick. Walls stand
+  alongside a floor's edge, outside it, never on top: keep the floor its full size, put each wall's inner face on the
+  floor's edge and start the wall 1 stud lower (the floor's thickness), tops unchanged. Every room, box and tower
+  level: all its walls go around the outside of its floor. Never shrink a floor or cut tiles to fit a wall: every checker
   tile is a whole 4x4 (sizes in multiples of 4). Under a checker roof, a thin plain wall-color ceiling sheet (the
   checker shows only on top). Every ground and everything you walk on is a
   checkerboard of 4x4-stud tiles in two shades of its color (slightly lighter / slightly darker, like his reference
