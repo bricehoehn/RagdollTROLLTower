@@ -133,9 +133,9 @@ function Leaderboards.Start(root: Instance)
 						for _, item in pages:GetCurrentPage() do
 							table.insert(entries, { name = nameOf(tonumber(item.key) or 0), value = item.value })
 						end
-					else
-						b.store = nil -- no access (Studio): this server's players from now on
-					end
+					elseif string.find(tostring(pages), "API access") or string.find(tostring(pages), "StudioAccessToApisNotAllowed") or string.find(tostring(pages), "not allowed") then
+						b.store = nil -- Studio without API access: this server's players from now on
+					end -- any other error (throttling, an outage): this server's players this time, try again next time
 				end
 				show(b.rows, entries or localEntries(b.spec.Attribute))
 			end

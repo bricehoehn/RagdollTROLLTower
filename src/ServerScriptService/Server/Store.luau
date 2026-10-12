@@ -211,8 +211,12 @@ function Store.Start()
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
 		local key = passById[passId]
 		if purchased and key then
-			grantPass(player, key)
-			Remotes.notify(player, "Thanks! You got " .. Config.Passes[key].Name .. "!")
+			-- ask Roblox again before granting (never trust the signal alone, e.g. for Admin)
+			local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, passId)
+			if ok and owns then
+				grantPass(player, key)
+				Remotes.notify(player, "Thanks! You got " .. Config.Passes[key].Name .. "!")
+			end
 		end
 	end)
 

@@ -229,6 +229,16 @@ end
 
 -- carry poses: Equipped / Equip / R$ (pass) / Starter Pack / playtime timer + SKIP
 local animationsWindow = app:Window({ Title = "Animations", Icon = UI.Icons.ui.sparkle, Size = Vector2.new(640, 520) })
+-- the timed pose a SKIP unlocks (the server skips them in order)
+local function nextTimedPose(): string?
+	for _, name in CarryPoses.Order do
+		local unlock = CarryPoses.Unlock[name]
+		if unlock.Kind == "Playtime" and player:GetAttribute("OwnsPose" .. name) ~= true then
+			return name
+		end
+	end
+	return nil
+end
 do
 	local rows = app:List(animationsWindow.Content, { Spacing = 12 })
 	local grid = Instance.new("Frame")
@@ -278,7 +288,7 @@ do
 					starterWindow:Open()
 				elseif passKey then
 					buy("Pass", passKey)
-				elseif unlock.Kind == "Playtime" then
+				elseif unlock.Kind == "Playtime" and nextTimedPose() == name then
 					buy("Product", "SkipAnimation")
 				end
 			end,
@@ -307,8 +317,13 @@ do
 				if left < 3600 then
 					timer.Text = string.format("%d:%02d", left // 60, left % 60)
 				end
-				UI.Style.setText(button, "SKIP  R$ " .. price("Product", "SkipAnimation"))
-				UI.Style.setColor(button, "purple")
+				if nextTimedPose() == name then
+					UI.Style.setText(button, "SKIP  R$ " .. price("Product", "SkipAnimation"))
+					UI.Style.setColor(button, "purple")
+				else
+					UI.Style.setText(button, "Locked")
+					UI.Style.setColor(button, "grey")
+				end
 			end
 		end)
 	end

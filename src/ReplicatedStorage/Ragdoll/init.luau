@@ -64,6 +64,7 @@ type State = {
 	joints: { Instance }, -- what got disabled
 	requiresNeck: boolean,
 	autoOwner: boolean, -- an NPC whose network owner Roblox picked (players always get their own body back)
+	ancestry: RBXScriptConnection?, -- forgets the state if the character is removed while limp
 }
 
 local active: { [Model]: State } = {}
@@ -241,11 +242,14 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			end
 		end)
 		changedEvent:Fire(character, true)
-		local conn
-		conn = character.AncestryChanged:Connect(function(_, parent)
+		state.ancestry = character.AncestryChanged:Connect(function(_, parent)
 			if parent == nil then
-				conn:Disconnect()
-				active[character] = nil
+				if state.ancestry then
+					state.ancestry:Disconnect()
+				end
+				if active[character] == state then
+					active[character] = nil
+				end
 			end
 		end)
 	end
@@ -313,6 +317,9 @@ function Ragdoll.stop(character: Model)
 		return
 	end
 	active[character] = nil
+	if state.ancestry then
+		state.ancestry:Disconnect()
+	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	for socket, friction in state.sockets do

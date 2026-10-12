@@ -551,7 +551,10 @@ local function addCounter(character: Instance)
 		label.TextColor3 = tierColor(n)
 	end
 	update()
-	owner:GetAttributeChangedSignal("Throws"):Connect(update)
+	local conn = owner:GetAttributeChangedSignal("Throws"):Connect(update)
+	gui.Destroying:Connect(function()
+		conn:Disconnect()
+	end)
 	gui.Parent = playerGui
 	counters[character] = gui
 end

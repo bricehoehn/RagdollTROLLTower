@@ -93,6 +93,9 @@ local function load(player: Player): Profile?
 		if not store then
 			return fresh()
 		end
+		if not player.Parent then
+			return nil -- left while we waited: take no lock
+		end
 		local stolen = attempt == 5
 		local ok, result = retry(function()
 			return (store :: DataStore):UpdateAsync(key, function(old)
@@ -173,6 +176,12 @@ local function onPlayer(player: Player)
 	loaded[player] = event
 	local p = load(player)
 	if not player.Parent then
+		if p and p.Lock and p.Lock.Job == game.JobId then
+			-- they left while it loaded: give the lock back right away
+			profiles[player] = p
+			Data.save(player, true)
+			profiles[player] = nil
+		end
 		return
 	end
 	if not p then

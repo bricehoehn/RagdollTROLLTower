@@ -143,9 +143,13 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 	local lastBonk = 0
 	local beat
 	local changed
+	local removed
 	local function finish()
 		beat:Disconnect()
 		changed:Disconnect()
+		if removed then
+			removed:Disconnect()
+		end
 		for part, props in physical do
 			if part.Parent then
 				part.CustomPhysicalProperties = props
@@ -182,8 +186,8 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 			finish()
 		end
 	end)
-	target.AncestryChanged:Once(function()
-		if beat.Connected then
+	removed = target.AncestryChanged:Connect(function(_, parent)
+		if parent == nil and beat.Connected then
 			finish()
 		end
 	end)
