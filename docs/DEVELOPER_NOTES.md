@@ -4,10 +4,11 @@
 > change. Describe the current state only; this is not a changelog (history lives in git).
 
 ## State (2026-10-12)
-- No game code. Brice scrapped game v1 (the whole game + map) to start over and bring parts back one at a time.
+- No game code from v1. Brice scrapped game v1 (the whole game + map) to start over and bring parts back one at a time.
   Everything is in `archive/game-v1/` (README: each part, its files, what it needs; v1's full code map:
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
+- `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below). The only game code.
 - The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:
   floor 80 x 80 (x / z -40..40), walls 1 thick alongside it (x / z +-40..41: 82 x 82 outside) from y = -1 (beside
   the floor) to 32, no roof, studs on every face, anchored; colors: see Level02 below. Base.Floor: 400 whole checker
@@ -25,11 +26,14 @@
   Base.GroupRoom (the reference's group-reward nook): the next east doorway, 4 studs of wall after the playtime one
   (z -12..8, 20 wide, 20 high; WallEast is now 5 parts), floor 20 x 20 (x 40..60), walls around it from y = -1, roof
   20 x 20 (top y = 21) on the back wall. The cutout (the way out to a future outside obby, like the reference's lava
-  one): in the north wall's west part, x -40..-20 (from the NW corner, 4 studs of wall before the outfit opening),
-  from y = 8 up to the base's top at 32 (20 wide, 24 tall). Base.Platforms: 3 platforms up the west wall to it,
-  checker tops (whole tiles, x -40..-28) with 1-stud walls around them standing on the lobby floor: Platform1 12 x 12
-  top at y = 4 (z 4..16), Platform2 12 x 12 at y = 6 (z -12..0), Platform3 a 12 x 24 walkway at y = 8 (z -40..-16,
-  level with the cutout's bottom) with 3 white chevrons pointing into the cutout; 2-stud gaps between them. All three rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so
+  one): in the west wall beside the walkway, 4 studs from the north corner (z -36..-16), from y = 8 up to the base's
+  top at 32 (20 wide, 24 tall; WallWest is 3 parts). Base.Platforms: 3 platforms up the west wall to it, checker
+  tops (whole tiles, x -40..-28) with 1-stud walls around them standing on the lobby floor: Platform1 12 x 12 top at
+  y = 4 (z 4..16), Platform2 12 x 12 at y = 6 (z -12..0), Platform3 a 12 x 24 walkway at y = 8 (z -40..-16, level
+  with the cutout's bottom); 2-stud gaps between them. Platform3.ChevronPath (invisible, tag ChevronPath,
+  attributes Speed 5 / Spacing 6): moving arrows along the walkway, made by StarterPlayerScripts/Chevrons.local.luau
+  (white chevron image rbxassetid://705372919, from Creator Store decal 705372923; arrows glide toward the path's
+  front and fade in / out; any part tagged ChevronPath gets them). All three rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so
   inside the ceiling is plain like the reference while the roof's top keeps the checker. Base.ExitPath: 4 x 11 whole tiles out of
   the exit (x 20..36, z -84..-40); a 3-stud gap of open air between it and the room's side wall (filling it needs
   3-wide tiles). The south wall (+z) is see-through like the
