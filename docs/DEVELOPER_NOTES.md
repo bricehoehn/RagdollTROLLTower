@@ -7,7 +7,7 @@
 - Server: `src/ServerScriptService/Server`
   - `Main.server.luau`: removes the place's template Baseplate/SpawnLocation for the run, builds the map, starts
     Data first (saved values become player attributes), then the map, Mechanisms, Ragdolls, Carry, Items, Store,
-    Progress, Playtime, Rewards, Admin, Outfits, DevTools (Studio only).
+    Progress, Playtime, Rewards, Admin, Outfits, Leaderboards, Badges, DevTools (Studio only).
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
     facings, rim, name sign, lava run door), `Lobby` (lobby floor, spawn + emblem, store pedestals, playtime wall,
@@ -29,6 +29,9 @@
     bestselling paid items each server start (AvatarEditorService:SearchCatalogAsync works on the server; only
     items sellable in experiences): hair, shirt, pants, one accessory. Buy: E prompt on the base or a click on the
     BUY sign -> MarketplaceService:PromptBulkPurchase (fallback: the shirt). No catalog = blank mannequins.
+  - `Leaderboards.luau`: TOP THROWERS / MOST WINS boards on the lobby's south wall (OrderedDataStores Throws_v1 /
+    Wins_v1, Studio_ prefix in Studio; write + read top 10 every 90 s; no access = this server's players).
+  - `Badges.luau`: badge list with Ids (0 = not created) and the attribute condition for each.
   - `Rewards.luau`: playtime rewards (items on a timer, lost on leave; skip product or rewarded ad), timed carry
     poses, the group reward (Balloons, prompt on the GroupReward pedestal), the EquipPose / WatchAd remotes.
   - `Remotes.luau`: makes every remote in `ReplicatedStorage.Remotes` (`Remotes.event/func`, `Remotes.notify`).
@@ -51,7 +54,8 @@
   up: upright on the ground under the torso; players get their body back, NPCs get up while still server-owned
   (else Roblox hands them to a nearby client before the state change lands). Character attribute `Ragdolled`.
   Tested: player falls and lava, R6 and R15 dummies (2026-10-12).
-- Shared: `Store.luau` (every pass / product: Id, fallback price, what it gives; `GroupId`).
+- Shared: `Store.luau` (every pass / product: Id, fallback price, what it gives; `GroupId`). `Sounds.luau` (every
+  effect sound and music track: Pro Sound Effects / APM / Roblox built-in only, all checked to load).
 - Shared: `src/ReplicatedStorage/Shared/GameConfig.luau` (gameplay numbers: falls, lava, flail; grab and throw).
   `CarryPoses.luau`: the 7 carry poses in code (+ `Unlock`: Free / Pass / Playtime minutes) (weld offset + per-joint angles over time for carrier and carried).
   `Items.luau`: every item's numbers and hotbar order. `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
@@ -66,7 +70,8 @@
   grapple arm). `Items.local.luau`: tool use (Activated -> UseItem; grapple aims at the mouse / last touch / screen
   middle on gamepad), carpet flight (PlatformStand + LinearVelocity + AlignOrientation: move where the camera
   looks, Space / A up, Shift / L2 down), the grapple pull (LinearVelocity to `GrappleTo`), balloon float
-  (VectorForce), everyone's grapple ropes (Beams).
+  (VectorForce), everyone's grapple ropes (Beams). `Audio.local.luau`: effect sounds for Fx events and swings, the
+  unlock chime, the shuffled music (player attribute MusicOn, set locally by the HUD's Music button).
   `MapClient.local.luau`: color cycling, prize spin (tag Spin), bounce pads,
   floor counter + side bar. `Hud.local.luau`: the kit app (light theme): Starter Pack (left), Admin, Animations,
   Music (right), each opening a kit window; looks only (buying shows a 'later update' toast). PC: left column

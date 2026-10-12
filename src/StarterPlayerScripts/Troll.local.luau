@@ -675,5 +675,7 @@ fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance, text:
 		popText(character, "ESCAPED!", Color3.fromRGB(120, 255, 140), 6)
 	elseif kind == "Grab" then
 		popText(character, "GOTCHA!", Color3.fromRGB(255, 170, 230), 4.5)
+	elseif kind == "Burn" then
+		popText(character, "HOT HOT HOT!", Color3.fromRGB(255, 140, 40), 6)
 	end
 end)

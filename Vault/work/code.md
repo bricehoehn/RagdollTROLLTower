@@ -27,6 +27,8 @@ Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
   (until then: free test buys in Studio, "coming soon" live). Rewarded ads: enable them for the universe.
 - Optional: Game Settings > Security > Enable Studio Access to API Services (to test saves in Studio).
 - Group for the like & join reward: Store.GroupId (0 = anyone can claim).
+- Badges: create them and paste Ids into src/ServerScriptService/Server/Badges.luau.
+- Listen to the sounds and music (src/ReplicatedStorage/Shared/Sounds.luau) and swap any he doesn't like.
 - Click-test the HUD windows (Starter Pack, Admin, Animations, Music): I couldn't click kit buttons via MCP.
 - His look check of step 2; Ctrl+S in Studio (template Baseplate + SpawnLocation deleted there with his OK).
 

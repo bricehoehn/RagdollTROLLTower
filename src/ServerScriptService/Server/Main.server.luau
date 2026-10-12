@@ -21,4 +21,6 @@ require(Server.Playtime).Start()
 require(Server.Rewards).Start()
 require(Server.Admin).Start()
 require(Server.Outfits).Start()
+require(Server.Leaderboards).Start(root)
+require(Server.Badges).Start()
 require(Server.DevTools).Start() -- Studio only

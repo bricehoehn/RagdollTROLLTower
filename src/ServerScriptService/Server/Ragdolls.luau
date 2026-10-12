@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local Remotes = require(script.Parent.Remotes)
 
 local Ragdolls = {}
 
@@ -90,6 +91,7 @@ function Ragdolls.burn(player: Player, respawn: () -> ())
 		return
 	end
 	burning[player] = true
+	Remotes.event("Fx"):FireAllClients("Burn", character, "HOT!")
 	local L = GameConfig.Lava
 	Ragdoll.start(character)
 	local rng = Random.new()
