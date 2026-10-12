@@ -8,7 +8,8 @@
   Everything is in `archive/game-v1/` (README: each part, its files, what it needs; v1's full code map:
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
-- The place: Workspace holds only Terrain (with Clouds) and the Camera: no baseplate or spawn (Brice OK'd removing
-  the template ones for v1), so Play drops you into the void until a map exists. Lighting keeps the values v1 set
+- The place (built in Studio, not from code: Brice saves it with Ctrl+S): Workspace.Base (Model), Brice's new base:
+  a box 80 x 80 outside, walls 32 high and 2 thick (76 x 76 inside), floor 2 thick with its top at y = 0, no roof,
+  pastel green (155, 228, 170), studs on every face, anchored. No SpawnLocation yet. Lighting keeps the values v1 set
   (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
 - Saves: v1 never published, so no player data exists.

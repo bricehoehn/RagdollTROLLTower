@@ -7,8 +7,11 @@ Detail: archive/game-v1/README.md (v1's parts, files, dependencies), docs/ROADMA
 - src/ keeps only Brice's RBLX_UI kit. Studio matches (Script Sync deleted the scripts); the Edit preview map is gone;
   Lighting's Atmosphere / Bloom are back to the template's (other Lighting values stay as v1 set them).
 
+- Restart, step 1 (Brice): the base, built in Studio (Workspace.Base): an 80 x 80 box, 32 high, open top, pastel
+  green (docs/DEVELOPER_NOTES.md "State").
+
 ## Next
-- Brice's plan for the restart: which part first, and what changes from v1.
+- Brice's next step on the new map / which v1 part comes back first.
 
 ## Waiting on Brice
 - The restart plan. (v1's launch steps: archive/game-v1/docs/LAUNCH_CHECKLIST.md, for when a version is ready.)
