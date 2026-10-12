@@ -6,7 +6,7 @@ metadata:
 ---
 
 Map / obby changes: show screenshots and stop. No jump bots or climb runs, and no new test scripts. When a check is
-really needed, use the preset scripts in tools/studio/ (docs/STUDIO_TESTING.md).
+really needed, use what already exists (the Studio MCP tools; v1's scripts are in archive/game-v1/tools/studio/).
 Brice, 2026-10-12, during the tower redo: "it looks fine u dont have to test it", then "u dont have to build the
 tools ther are preset" (after an earlier "no need to bot-test the obby").
 

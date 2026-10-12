@@ -1,0 +1,70 @@
+# Game design: TROLL Ragdoll Tower
+
+Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md. Undecided ideas: TODO.md.
+
+## Decided (Brice, 2026-10-12)
+- Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.
+- Reference: TROLL Hug Tower (roblox.com/games/103037106396302): Brice likes every part of it. Match its features and
+  feel; floors, art, names and code are our own.
+- Map: one huge tower, bright fun colors like the reference. The map comes first.
+- Map, second look (after the first draft): "it needs to be like this map": spawn in the middle (the lobby is the
+  bottom of the tower), the route goes up the inside, pastel colors, white stairs that vanish after you step on
+  them so you fall through. Build it step by step, one prompt each (docs/ROADMAP.md).
+- Main troll move: grab and throw (grab a player, carry them, throw them off).
+- A grab lasts 1 minute max.
+- Throws: the ragdoll has to be super funny and interesting.
+- The ragdoll system gets reused in Brice's other games.
+- Checkpoints: none inside the tower, green pads on the outside lava obby, like the reference; our floor counter
+  + side bar stay (Brice said "begin" to these recommended picks, 2026-10-12).
+- Falling: you ragdoll down and land on whatever lower floor you hit; you lose only the floors you fell (no reset to
+  the start).
+- Map, third look (11 top-down reference screenshots): "obby should look similar to this. things are spaced out a
+  bit more to make it more challenging. look at the color ways, base yours off theirs, these pastel colors look
+  nicer than yours. [the tower] is smaller than yours." Done: the reference's pastel palette, a tower ~80 studs
+  across (84), small pieces with real gaps that grow with the floor (4 studs at floor 1, 6.2 at the top: about the
+  longest jump a player makes reliably).
+- Store: passes like the reference's, plus repeatable products like "kill the whole server" for 99 R$.
+- Devices: all (phone, PC, console).
+- Art: Roblox parts + Creator Store items; no Blender for now.
+
+## In the reference (Brice's in-game screenshots, 2026-10-12): we want all of it
+- Map: a giant hollow square tower standing in a lava sea, studs on everything, bright sky with clouds, open top.
+  The lobby is the tower's bottom floor with the spawn (a dark star emblem) in the middle. The route climbs the
+  inside walls in sections around an open middle, each section its own pastel color (mint, salmon, lavender, butter
+  yellow, baby blue...), walls colored to match. Section pieces: blocks and pegs (cylinders) sticking out of the
+  walls, balls, white stairs (vanish after you step on them), truss climbs, hanging platforms on ropes, lava strips,
+  shiny slippery ice/water-look parts, chevron floor arrows. No checkpoint pads seen inside the tower.
+- The top: floating platforms above the tower to a sky room with the Rainbow Carpet on a pedestal, confetti.
+- Outside: obby paths over the lava (ramps, white stairs, balls, hanging platforms, truss, small rooms) with green
+  checkpoint pads, to a side room with the Golden Carpet; a Jump Coil pedestal by the tower.
+- The first screenshots showed the same spots in blue, green, purple, orange: the map's colors change over time.
+- The sun stands straight overhead: the shaft is sunlit to the bottom (the sky room's square shadow sits around the
+  spawn), the outside of the tower is banded in the section colors too.
+- Lobby: items on glowing pedestals with name + price signs (Kill Everyone, Rainbow Carpet, Ban Hammer, Grapple Hook,
+  Speed Coil): walk up, press E to buy. A reset button.
+- Outfits room: mannequins wearing avatar outfits on brown bases with green BUY signs.
+- Starter Pack popup: 3 escapes + an exclusive animation, 48 R$. Animations menu: carry poses, equipped / R$ / timer
+  unlocks with SKIP buttons. Popups: pastel panels with a stud pattern, thick outlines, chunky font, red X / CLOSE.
+- Playtime rewards room ("lost on leave"): a chain of items (slap, rainbow coil, fire slap, ban hammer) unlocking on
+  a timer; skip for 16 R$ or by watching an ad. A "like the game & join group" reward.
+- HUD: big THROW button ("Press Q") that changes color, Starter Pack ("x3 value"), Admin, Animations, music toggle;
+  a Playtime column in the player list.
+- A throw count above your head.
+
+## Decided by the agent overnight (2026-10-12, Brice asleep: "assume what you think I'd decide"; Brice can change any)
+- Grab: walk up to a player, press E / tap the Grab prompt / gamepad X. Carry poses: Classic (a hug, lifted off the
+  ground, kicking and waving), Drag, Barrel, Overhead, Hoverboard (you ride them), Pizza (on one hand). 4 s spawn
+  bubble; after being let go or getting up from a throw nobody can grab you for 3 s.
+- Throw: Q / the big THROW button / gamepad R2, toward where the camera looks, a high arc (~65 studs on flat
+  ground). Funny extras, all of them: tumble spin, flailing limbs, a rainbow trail, bouncy until you get up, BONK
+  + circling stars on hard hits, flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET /
+  GOTCHA / ESCAPED pop-ups. Throw count above every head ("12 Throws"), colored by tier (10 / 50 / 100 / 500).
+- Escape: the carried player's button turns into ESCAPE (E / gamepad X / tap); it spends one escape (Starter Pack
+  gives 3; the Escape product sells more) and knocks the carrier over. No free struggle: the 1-minute cap is the
+  free way out.
+- Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then sends you to your
+  checkpoint.
+
+## Open
+- The prizes at the top and in the outside room (the reference's Rainbow / Golden Carpet for now).
+- Prices (the reference's for now).

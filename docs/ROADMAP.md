@@ -3,8 +3,9 @@
 One step per prompt, in this order: the map first, then the screens, then the hard gameplay (ragdoll, grab, throw),
 then items and money. Each step is play-tested (walking, not teleporting) before the next starts; code starts after
 Brice's OK. Gameplay choices are his (docs/GAME_DESIGN.md). Current step: Vault/work/code.md.
-Status (2026-10-12, overnight): steps 1-18 built and tested in Studio; step 19 = Brice's steps in
-docs/LAUNCH_CHECKLIST.md (create passes / products / badges, 2-player test, icon + thumbnails, publish).
+Status (2026-10-12 evening): Brice scrapped game v1 (steps 1-18, built overnight) to start over; parts come back
+one at a time when he asks ("ragdoll, grab etc."), from `archive/game-v1/` (README lists each part and its files).
+The steps below are v1's order; the new order is Brice's call.
 
 Reference: TROLL Hug Tower (placeId 103037106396302): 13.2K playing, 222M visits since 2026-07-07, 86% likes,
 20-player servers (2026-10-12). Match its layout and feel (docs/GAME_DESIGN.md "In the reference"); our own sections,

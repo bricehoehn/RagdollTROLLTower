@@ -2,11 +2,10 @@
 What's live + game-wide warnings only (under ~20 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = no game code. Brice published the blank baseplate place on 2026-10-12, before any code existed. The full
-  game (master, tower redone 2026-10-12 afternoon) is ready in Studio; it goes live when Brice publishes after
-  docs/LAUNCH_CHECKLIST.md.
+- LIVE = no game code. Brice published the blank baseplate place on 2026-10-12, before any code existed.
+- master = no game code either: Brice scrapped game v1 on 2026-10-12 to start over. v1 is saved in
+  archive/game-v1/ (README: every part and its files) and git tag `game-v1`; parts come back when he asks.
 
 ## Watch out
-- Every pass / product / badge Id is 0 until Brice creates them: live buttons then say "coming soon"; Studio
-  gives them free as tests (Studio-gated, harmless if published).
-- Saves (DataStore Players_v1, schema v1) start with the first publish that has game code; no migrations yet.
+- The place has no baseplate or spawn: Play drops you into the void until a new map exists.
+- Saves: none exist (v1 never went live); a new save format can start fresh.

@@ -29,9 +29,10 @@ TROLL Ragdoll Tower only.
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
 | Ideas for later | docs/TODO.md |
-| Launching (Brice's steps: passes, products, badges, publish) | docs/LAUNCH_CHECKLIST.md |
+| Bringing back a part of the scrapped v1 (ragdoll, grab, throw, items, store, HUD...) | archive/game-v1/README.md |
 
 docs/archive/ holds old handoffs and one-off prompts: frozen history. Open one only when pointed there.
+archive/game-v1/ holds the scrapped first version (code + its docs): Script Sync never loads it.
 
 ## Current state
 @Vault/Handoff.md
