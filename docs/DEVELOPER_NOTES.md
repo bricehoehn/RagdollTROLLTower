@@ -9,6 +9,19 @@
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
+- Item pedestals (reusable: sell or give any item): `Shared/ShopItems.luau` lists the items (Kind Free / Pass /
+  Product, Id from Creator Hub, 0 until created; Art = model in ServerStorage.Art; Price; optional Tilt). Any Model
+  tagged ItemPedestal with an Item attribute (a ShopItems key) is set up by `Server/Shop.server.luau`: a floating
+  copy of the art (child Display, 1.2 above the pedestal's top, tag FloatSpin, attributes FloatCenter / FloatPivot),
+  an E / ButtonX prompt (Buy / Take, range 10) and a name + price BillboardGui; changing the attribute swaps the item.
+  Getting an item: player attribute Owns<Key> (Free + Pass; passes re-checked on join and after purchase) and
+  ServerStorage.ItemGranted (BindableEvent: player, key, item) fires for gameplay hooks (products too). Id 0: Studio
+  gives it free as a test, live says "coming soon". This script owns MarketplaceService.ProcessReceipt (no saved
+  receipt history yet). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
+  client and shows ReplicatedStorage.ShopNotice messages as Roblox notifications (the HUD look is another chat's).
+  Workspace.Shop: 3 pedestals (Art.Pedestal) north of the spawn at z -17: Balloons (x -10, free), MagicCarpet
+  (x 0, pass 399), Nuke "KILL EVERYONE" (x 10, product 99). Tested in Play: all three float + turn, E takes the
+  balloons, gives the carpet (Studio test), buys the nuke (ItemGranted fired).
 - `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) kills players who touch it; tag
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
 - Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,

@@ -3,11 +3,10 @@ How-to, style, model list, import state: docs/BLENDER.md.
 
 ## Now
 - Blender 5.1 open with the live link; every model shows side by side, each with a stand-in character.
-- In Studio: masters in ServerStorage.Art; display copies in Workspace.Showcase north of the spawn (Brice asked).
-  Both live only in the open place until Brice saves (Ctrl+S); Showcase goes live if he publishes.
+- In Studio: masters in ServerStorage.Art (live only in the open place until Brice saves). The Showcase is gone:
+  nuke, carpet and balloons now float on working item pedestals in Workspace.Shop (code chat).
 
 ## Waiting on Brice
-- His look at the showcase in Studio; whether Showcase stays in the lobby or goes before a publish.
 - Code for the items (carpet ride + straight-leg sit, balloons lift, nuke, pedestal displays) when he asks.
 - Boulder trap (button + rolling boulder on a ramp out the west cutout, plan in this chat: step-on pad, ball
   almost ramp-wide, kills on touch): paused after "dont make a step on in blender"; nothing built. Ask whether to

@@ -1,0 +1,13 @@
+-- Items sold or given on pedestals. A pedestal = any Model in Workspace tagged ItemPedestal with an Item attribute set
+-- to a key below (Server/Shop.server.luau shows the item floating and turning over it, with a Buy / Take prompt and a
+-- label). Kind: "Free" (take it), "Pass" (game pass: owned for good), "Product" (developer product: bought again each
+-- time). Id = the pass / product id from Creator Hub; 0 until it's created (Studio then gives it free as a test, the
+-- live game says "coming soon"). Art = the model in ServerStorage.Art. Price = the label's price (R$). Tilt = degrees
+-- the display leans forward (optional). Names and prices are the reference's for now: Brice sets ours.
+local ShopItems = {
+	Nuke = { Name = "KILL EVERYONE", Kind = "Product", Id = 0, Price = 99, Art = "Nuke" },
+	MagicCarpet = { Name = "Magic Carpet", Kind = "Pass", Id = 0, Price = 399, Art = "MagicCarpet", Tilt = 20 },
+	Balloons = { Name = "Balloons", Kind = "Free", Art = "Balloons" },
+}
+
+return ShopItems

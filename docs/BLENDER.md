@@ -40,9 +40,8 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 Exported and imported 2026-10-12: masters in ServerStorage.Art (Nuke, MagicCarpet, Balloons, Pedestal; the
 importer turned nuke, carpet and balloons 180 degrees, studio_setup put them back: every piece on its manifest
 centre, 0.0001 error). Looks: carpet body + swirls Fabric, a little Reflectance on the balloons / gold / gems /
-silver, Neon on the nuke lights and the pedestal glow (+ a soft PointLight). Display copies in Workspace.Showcase
-north of the spawn (Brice asked to see them there): pedestal at (0, 0, -17) with the carpet floating over it at
-y 2.4, nuke at (10, 0, -17), balloons at (-10, 2.4, -17). Carpet in the game: a Roblox Seat
+silver, Neon on the nuke lights and the pedestal glow (+ a soft PointLight). The Showcase copies were replaced by
+working item pedestals in Workspace.Shop (docs/DEVELOPER_NOTES.md "Item pedestals"). Carpet in the game: a Roblox Seat
 sits with bent knees; Brice's sit reference (2026-10-12 photo): upright, legs straight out forward along the
 carpet, arms down at the sides, facing the tassel / curl end: a custom sit animation.
 - Brice (2026-10-12): "leave ... all models we make viewable in blender for me to look at": the live link shows

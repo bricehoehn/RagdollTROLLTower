@@ -1,0 +1,231 @@
+-- Item pedestals (server): every Model tagged ItemPedestal with an Item attribute (a key of Shared/ShopItems) gets a
+-- floating copy of the item's model (child "Display", tag FloatSpin: the client turns and bobs it), a Buy / Take
+-- prompt and a name + price label. Changing a pedestal's Item attribute swaps what it shows.
+-- Getting an item: player attribute Owns<Key> = true (Free and Pass items) and ServerStorage.ItemGranted fires
+-- (player, key, item) for gameplay code to hook into (products too). This script owns MarketplaceService.ProcessReceipt.
+-- Basic on purpose: the HUD / UI look is another chat's job (prompt + label + a Roblox notification for now).
+local CollectionService = game:GetService("CollectionService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local ShopItems = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopItems"))
+
+local FLOAT = 1.2 -- gap between the pedestal's top and the item's bottom
+local PROMPT_RANGE = 10
+local COOLDOWN = 1 -- seconds between one player's prompt uses
+local STUDIO = RunService:IsStudio()
+
+local notice = Instance.new("RemoteEvent")
+notice.Name = "ShopNotice"
+notice.Parent = ReplicatedStorage
+
+local granted = Instance.new("BindableEvent")
+granted.Name = "ItemGranted"
+granted.Parent = ServerStorage
+
+local lastUse: { [Player]: number } = {}
+
+local function tell(player: Player, text: string)
+	notice:FireClient(player, text)
+end
+
+local function grant(player: Player, key: string)
+	local item = ShopItems[key]
+	if item.Kind ~= "Product" then
+		player:SetAttribute("Owns" .. key, true)
+	end
+	granted:Fire(player, key, item)
+	tell(player, (if item.Kind == "Free" then "Got " else "Bought ") .. item.Name .. "!")
+end
+
+local function use(player: Player, key: string)
+	local now = os.clock()
+	if now - (lastUse[player] or 0) < COOLDOWN then
+		return
+	end
+	lastUse[player] = now
+	local item = ShopItems[key]
+	if not item then
+		return
+	end
+	if item.Kind ~= "Product" and player:GetAttribute("Owns" .. key) then
+		tell(player, "You already have " .. item.Name)
+	elseif item.Kind == "Free" then
+		grant(player, key)
+	elseif item.Id == 0 then
+		if STUDIO then
+			grant(player, key) -- no pass / product yet: a free test in Studio only
+		else
+			tell(player, item.Name .. ": coming soon")
+		end
+	elseif item.Kind == "Pass" then
+		MarketplaceService:PromptGamePassPurchase(player, item.Id)
+	else
+		MarketplaceService:PromptProductPurchase(player, item.Id)
+	end
+end
+
+local function label(parent: Instance, adornee: Attachment, item)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Label"
+	gui.Adornee = adornee
+	gui.Size = UDim2.fromScale(8, 2.6) -- in studs
+	gui.MaxDistance = 80
+	gui.LightInfluence = 0
+	gui.Parent = parent
+	local function line(name: string, text: string, y: number, h: number, color: Color3)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.BackgroundTransparency = 1
+		l.Position = UDim2.fromScale(0, y)
+		l.Size = UDim2.fromScale(1, h)
+		l.Font = Enum.Font.FredokaOne
+		l.TextScaled = true
+		l.Text = text
+		l.TextColor3 = color
+		l.Parent = gui
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 3
+		stroke.Parent = l
+	end
+	line("Title", item.Name, 0, 0.6, Color3.new(1, 1, 1))
+	if item.Kind == "Free" then
+		line("Price", "FREE", 0.6, 0.4, Color3.fromRGB(110, 255, 120))
+	else
+		line("Price", "R$ " .. item.Price, 0.6, 0.4, Color3.fromRGB(255, 225, 80))
+	end
+end
+
+local function setup(pedestal: Instance)
+	if not pedestal:IsA("Model") then
+		return
+	end
+	for _, name in { "Display", "PromptPoint" } do
+		local old = pedestal:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
+	local key = pedestal:GetAttribute("Item")
+	local item = key and ShopItems[key]
+	local art = item and ServerStorage:FindFirstChild("Art") and ServerStorage.Art:FindFirstChild(item.Art)
+	if not art then
+		warn("[Shop] pedestal " .. pedestal:GetFullName() .. ": no item / art for Item = " .. tostring(key))
+		return
+	end
+	local pcf, psize = pedestal:GetBoundingBox()
+	local top = pcf.Position.Y + psize.Y / 2
+	local display = art:Clone()
+	display.Name = "Display"
+	for _, d in display:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+		end
+	end
+	if item.Tilt then
+		display:PivotTo(display:GetPivot() * CFrame.Angles(math.rad(item.Tilt), 0, 0))
+	end
+	local cf, size = display:GetBoundingBox()
+	local center = Vector3.new(pcf.Position.X, top + FLOAT + size.Y / 2, pcf.Position.Z)
+	display:PivotTo(display:GetPivot() + (center - cf.Position))
+	display:SetAttribute("FloatCenter", center)
+	display:SetAttribute("FloatPivot", display:GetPivot())
+	display:AddTag("FloatSpin")
+	display.Parent = pedestal
+
+	local point = Instance.new("Part")
+	point.Name = "PromptPoint"
+	point.Anchored = true
+	point.CanCollide = false
+	point.CanQuery = false
+	point.CanTouch = false
+	point.Transparency = 1
+	point.Size = Vector3.new(1, 1, 1)
+	point.CFrame = CFrame.new(pcf.Position.X, top + 2, pcf.Position.Z)
+	point.Parent = pedestal
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = if item.Kind == "Free" then "Take" else "Buy"
+	prompt.ObjectText = item.Name
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = PROMPT_RANGE
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = point
+	prompt.Triggered:Connect(function(player)
+		use(player, key)
+	end)
+	local labelAt = Instance.new("Attachment")
+	labelAt.Name = "LabelPoint"
+	labelAt.Parent = point
+	labelAt.WorldPosition = Vector3.new(pcf.Position.X, top + FLOAT + size.Y + 1.6, pcf.Position.Z)
+	label(point, labelAt, item)
+end
+
+local function watch(pedestal: Instance)
+	setup(pedestal)
+	pedestal:GetAttributeChangedSignal("Item"):Connect(function()
+		setup(pedestal)
+	end)
+end
+
+CollectionService:GetInstanceAddedSignal("ItemPedestal"):Connect(watch)
+for _, pedestal in CollectionService:GetTagged("ItemPedestal") do
+	task.spawn(watch, pedestal)
+end
+
+-- passes: owned ones on join, bought ones when the purchase finishes (re-checked with Roblox)
+local function checkPasses(player: Player)
+	for key, item in ShopItems do
+		if item.Kind == "Pass" and item.Id ~= 0 then
+			local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, item.Id)
+			if ok and owns then
+				player:SetAttribute("Owns" .. key, true)
+			end
+		end
+	end
+end
+Players.PlayerAdded:Connect(checkPasses)
+for _, player in Players:GetPlayers() do
+	task.spawn(checkPasses, player)
+end
+Players.PlayerRemoving:Connect(function(player)
+	lastUse[player] = nil
+end)
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	if not purchased then
+		return
+	end
+	for key, item in ShopItems do
+		if item.Kind == "Pass" and item.Id == passId then
+			local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, passId)
+			if ok and owns then
+				grant(player, key)
+			end
+		end
+	end
+end)
+
+-- products: granted once per receipt (Roblox re-sends a receipt until it's acknowledged; a saved receipt history
+-- comes with saves)
+MarketplaceService.ProcessReceipt = function(receipt)
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	if not player then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	for key, item in ShopItems do
+		if item.Kind == "Product" and item.Id == receipt.ProductId then
+			grant(player, key)
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+	end
+	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
