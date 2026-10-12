@@ -34,7 +34,7 @@ local function lavaSea(root: Instance)
 		Parent = root,
 		Color = C.LavaCrust,
 		Material = Enum.Material.CrackedLava,
-		Transparency = 0.55, -- mostly glow, a little texture
+		Transparency = 0.4, -- glow with a visible cracked texture, like the reference (0.1 = dark rock, 0.55 = flat)
 		Studs = false,
 		CanCollide = false,
 		CanQuery = false,
@@ -73,12 +73,18 @@ function MapBuilder.lighting()
 	bloom.Size = 18
 	bloom.Threshold = 3
 	local air = ensure("Atmosphere", "MapAtmosphere")
-	air.Density = 0.12 -- more haze turns the lava pink from a distance
+	air.Density = 0.07 -- more haze (or a bluer one) turns the orange lava pink from a distance
 	air.Offset = 0.1
-	air.Color = Color3.fromRGB(200, 220, 255)
-	air.Decay = Color3.fromRGB(120, 140, 200)
-	air.Glare = 0.2
-	air.Haze = 0.4
+	air.Color = Color3.fromRGB(235, 238, 250)
+	air.Decay = Color3.fromRGB(170, 180, 215)
+	air.Glare = 0.25
+	air.Haze = 0.25
+	-- big white clouds in a bright sky, like the reference
+	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	clouds.Cover = 0.6
+	clouds.Density = 0.75
+	clouds.Color = Color3.fromRGB(255, 255, 255)
+	clouds.Parent = workspace.Terrain
 end
 
 function MapBuilder.Build(opts: { Lighting: boolean? }?): Folder
