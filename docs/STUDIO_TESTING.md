@@ -13,7 +13,10 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
 - Validate: no validator; Play-test changes.
 
 ## Dev switches (Studio-gated, cleared after every test)
-- None yet.
+- `Server/DevTools.luau` (runs only in Studio; each switch clears itself): Workspace attributes `DevDummies` = n
+  (R15 dummies around the spawn, grabbable), `DevDummyGrab` / `DevDummyThrow` = "Dummy1" (a dummy grabs / throws
+  you), `DevPlayerGrab` = "Dummy1" (you grab it, in your `EquippedPose`), `DevPlayerLetGo` = "Throw" / "Drop" /
+  "Timeout", `DevEscapes` = n. Dummies carry in their `DevPose` attribute.
 
 ## Test profiles and Brice's test data
 - Disposable profiles: none yet (no save data).
@@ -38,6 +41,9 @@ How agents test changes in this place: setup, Dev switches, recipes. Generic Stu
   Studio-gated probe that opens windows.
 - Headroom probe: for every block in Workspace.Map, `GetPartsInPart` with a 5.5-tall box on its top surface;
   expected hits only: checkpoint pads on landings, the crown, beams meeting their pads.
+- Grab / throw end to end: DevDummies, stand 4 studs from one, user_keyboard_input keyPress E (the prompt), then Q.
+  Log `Remotes.Fx` on the Client to see Throw / Bonk / Knock. Side-view shots: a client RenderStep binding that
+  reads Workspace attributes `ShotOffset` (Vector3 in the player's flat frame) / `ShotLookY`.
 - 2-player checks (grab, throw, how ragdolls look to others): Studio MCP is single-client; give Brice exact steps for
   Test tab > Clients and Servers > 2 Players > Start.
 - (add each reusable test recipe here; scripts in tools/studio/)

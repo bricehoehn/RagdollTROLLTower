@@ -44,7 +44,20 @@ Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md
   a Playtime column in the player list.
 - A throw count above your head.
 
+## Decided by the agent overnight (2026-10-12, Brice asleep: "assume what you think I'd decide"; Brice can change any)
+- Grab: walk up to a player, press E / tap the Grab prompt / gamepad X. Carry poses: Classic (a hug, lifted off the
+  ground, kicking and waving), Drag, Barrel, Overhead, Hoverboard (you ride them), Pizza (on one hand). 4 s spawn
+  bubble; after being let go or getting up from a throw nobody can grab you for 3 s.
+- Throw: Q / the big THROW button / gamepad R2, toward where the camera looks, a high arc (~65 studs on flat
+  ground). Funny extras, all of them: tumble spin, flailing limbs, a rainbow trail, bouncy until you get up, BONK
+  + circling stars on hard hits, flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET /
+  GOTCHA / ESCAPED pop-ups. Throw count above every head ("12 Throws"), colored by tier (10 / 50 / 100 / 500).
+- Escape: the carried player's button turns into ESCAPE (E / gamepad X / tap); it spends one escape (Starter Pack
+  gives 3; the Escape product sells more) and knocks the carrier over. No free struggle: the 1-minute cap is the
+  free way out.
+- Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then sends you to your
+  checkpoint.
+
 ## Open
-- The prizes at the top and in the outside room.
-- Which funny-throw extras (ROADMAP phase 2).
-- Escape details (mash to escape? paid escape), throw strength, prices.
+- The prizes at the top and in the outside room (the reference's Rainbow / Golden Carpet for now).
+- Prices (the reference's for now).

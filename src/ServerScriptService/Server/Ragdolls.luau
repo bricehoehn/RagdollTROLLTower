@@ -27,6 +27,7 @@ local LIMBS = {
 }
 
 local burning: { [Player]: boolean } = {}
+local limp: { [Model]: boolean } = {} -- every ragdolled character (players and Studio dummies)
 
 local function torsoOf(character: Model): BasePart?
 	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
@@ -39,9 +40,10 @@ local function flailLoop()
 	local F = GameConfig.Flail
 	while true do
 		task.wait(F.Every)
-		for _, player in Players:GetPlayers() do
-			local character = player.Character
-			if character and Ragdoll.isRagdolled(character) and not character:GetAttribute("Carried") then
+		for character in limp do
+			if not character.Parent then
+				limp[character] = nil
+			elseif not character:GetAttribute("Carried") then
 				local torso = torsoOf(character)
 				if torso and torso.AssemblyLinearVelocity.Magnitude > F.MinSpeed then
 					for _, name in LIMBS do
@@ -84,7 +86,7 @@ end
 function Ragdolls.burn(player: Player, respawn: () -> ())
 	local character = player.Character
 	local torso = character and torsoOf(character)
-	if burning[player] or not character or not torso then
+	if burning[player] or not character or not torso or character:GetAttribute("Carried") then
 		return
 	end
 	burning[player] = true
@@ -121,6 +123,9 @@ end
 function Ragdolls.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		burning[player] = nil
+	end)
+	Ragdoll.Changed:Connect(function(character, on)
+		limp[character] = if on then true else nil
 	end)
 	task.spawn(flailLoop)
 	fallLoop()

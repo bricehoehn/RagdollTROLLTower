@@ -1,6 +1,560 @@
--- Troll gameplay on the client: getting up cleanly after a ragdoll.
+-- Troll gameplay on the client: Grab prompts on other players, the big THROW button ("Press Q", changes color)
+-- that turns into ESCAPE while you're carried, carry poses on every carrying / carried body, throw counts above
+-- heads, and the BONK / YEET pop-ups. The server decides everything (Server/Carry, Server/Throw).
+local CollectionService = game:GetService("CollectionService")
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Ragdoll = require(ReplicatedStorage:WaitForChild("Ragdoll"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local GameConfig = require(Shared:WaitForChild("GameConfig"))
+local CarryPoses = require(Shared:WaitForChild("CarryPoses"))
+local UI = require(ReplicatedStorage:WaitForChild("RBLX_UI"))
+
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local grabRemote = remotes:WaitForChild("Grab") :: RemoteEvent
+local throwRemote = remotes:WaitForChild("Throw") :: RemoteEvent
+local escapeRemote = remotes:WaitForChild("Escape") :: RemoteEvent
+local fxRemote = remotes:WaitForChild("Fx") :: RemoteEvent
+local notifyRemote = remotes:WaitForChild("Notify") :: RemoteEvent
+local needEscapeRemote = remotes:WaitForChild("NeedEscape") :: RemoteEvent
+
+local G = GameConfig.Grab
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
 Ragdoll.startClient()
+
+local app = UI.new({ Name = "Troll", Theme = "light", DisplayOrder = 9 })
+app:EnablePrompts({ Root = workspace })
+
+notifyRemote.OnClientEvent:Connect(function(text: string)
+	if typeof(text) == "string" then
+		app:Notify({ Text = text, Duration = 2.5 })
+	end
+end)
+
+needEscapeRemote.OnClientEvent:Connect(function()
+	app:Notify({ Text = "No escapes left! Wait it out, or get more in the store.", Duration = 3 })
+end)
+
+local function serverNow(): number
+	return workspace:GetServerTimeNow()
+end
+
+local function myCharacter(): Model?
+	return player.Character
+end
+
+-- carry poses ----------------------------------------------------------------------------------------------------
+-- Every client poses every carrying / carried body itself, after Roblox's animations each frame.
+local jointCache: { [Model]: { [string]: any } } = {}
+local posed: { [Model]: { [string]: boolean } } = {}
+
+local function jointsOf(character: Model): { [string]: any }
+	local cache = jointCache[character]
+	if cache then
+		return cache
+	end
+	cache = {}
+	for _, d in character:GetDescendants() do
+		if (d:IsA("AnimationConstraint") or d:IsA("Motor6D")) and d.Name ~= "Root" and d.Name ~= "RootJoint" then
+			cache[d.Name] = d
+		end
+	end
+	jointCache[character] = cache
+	return cache
+end
+
+local function unpose(character: Model)
+	local wrote = posed[character]
+	if wrote then
+		local joints = jointsOf(character)
+		for name in wrote do
+			local joint = joints[name]
+			if joint and joint.Parent then
+				joint.Transform = CFrame.identity
+			end
+		end
+		posed[character] = nil
+	end
+end
+
+RunService.PreSimulation:Connect(function()
+	local t = os.clock()
+	for _, character in CollectionService:GetTagged("TrollCharacter") do
+		if not character:IsA("Model") then
+			continue
+		end
+		local poseName = character:GetAttribute("CarryPose")
+		local role = "Carrier"
+		if not poseName then
+			poseName = character:GetAttribute("CarriedPose")
+			role = "Target"
+		end
+		if poseName and not Ragdoll.isRagdolled(character) then
+			local pose = CarryPoses.get(poseName)
+			local joints = jointsOf(character)
+			local now = {}
+			for name, cf in CarryPoses.transforms(pose[role](t)) do
+				local joint = joints[name]
+				if joint and joint.Parent then
+					joint.Transform = cf
+					now[name] = true
+				end
+			end
+			local wrote = posed[character]
+			if wrote then
+				for name in wrote do
+					if not now[name] and joints[name] then
+						joints[name].Transform = CFrame.identity
+					end
+				end
+			end
+			posed[character] = now
+		elseif posed[character] then
+			unpose(character)
+		end
+	end
+end)
+
+CollectionService:GetInstanceRemovedSignal("TrollCharacter"):Connect(function(character)
+	jointCache[character] = nil
+	posed[character] = nil
+end)
+
+-- grab prompts ---------------------------------------------------------------------------------------------------
+local prompts: { [Model]: ProximityPrompt } = {}
+
+local function canGrab(target: Model): boolean
+	local me = myCharacter()
+	if not me or me == target or Ragdoll.isRagdolled(me) or me:GetAttribute("Carrying") or me:GetAttribute("Carried") then
+		return false
+	end
+	if target:GetAttribute("Carried") or target:GetAttribute("Carrying") or target:GetAttribute("Thrown") then
+		return false
+	end
+	local now = serverNow()
+	if (target:GetAttribute("ProtectedUntil") or 0) > now or (target:GetAttribute("ImmuneUntil") or 0) > now then
+		return false
+	end
+	local humanoid = target:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
+end
+
+local function displayName(character: Model): string
+	local owner = Players:GetPlayerFromCharacter(character)
+	return if owner then owner.DisplayName else character.Name
+end
+
+local function addPrompt(character: Instance)
+	if not character:IsA("Model") or character == myCharacter() or prompts[character] then
+		return
+	end
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if not root or not character.Parent or character == myCharacter() then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "GrabPrompt"
+	prompt.ActionText = "Grab"
+	prompt.ObjectText = displayName(character)
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = G.PromptRange
+	prompt.RequiresLineOfSight = false
+	prompt.Enabled = false
+	prompt:SetAttribute("RBLX_UI", true)
+	prompt.Parent = root
+	prompt.Triggered:Connect(function()
+		if canGrab(character) then
+			grabRemote:FireServer(character)
+		end
+	end)
+	prompts[character] = prompt
+end
+
+CollectionService:GetInstanceAddedSignal("TrollCharacter"):Connect(function(character)
+	task.spawn(addPrompt, character)
+end)
+CollectionService:GetInstanceRemovedSignal("TrollCharacter"):Connect(function(character)
+	local prompt = prompts[character]
+	if prompt then
+		prompt:Destroy()
+		prompts[character] = nil
+	end
+end)
+for _, character in CollectionService:GetTagged("TrollCharacter") do
+	task.spawn(addPrompt, character)
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.2)
+		for character, prompt in prompts do
+			if not character.Parent then
+				prompt:Destroy()
+				prompts[character] = nil
+			else
+				prompt.Enabled = canGrab(character)
+			end
+		end
+	end
+end)
+
+-- THROW / ESCAPE button -----------------------------------------------------------------------------------------
+local THROW_COLORS = { "blue", "gold", "red", "purple", "equip", "sky" }
+
+local holder = Instance.new("Frame")
+holder.Name = "ThrowHolder"
+holder.BackgroundTransparency = 1
+holder.AnchorPoint = Vector2.new(0.5, 1)
+holder.Position = UDim2.new(0.5, 0, 1, -18)
+holder.Size = UDim2.fromOffset(300, 150)
+holder.Parent = app.Gui
+local holderScale = Instance.new("UIScale")
+holderScale.Parent = holder
+
+local timerLabel = app:Label(holder, {
+	Text = "",
+	TextScaled = true,
+	Alignment = Enum.TextXAlignment.Center,
+	Color = Color3.fromRGB(255, 255, 255),
+	Position = UDim2.fromOffset(0, -34),
+	Size = UDim2.new(1, 0, 0, 30),
+	Visible = false,
+})
+local hint = app:Label(holder, {
+	Text = "Press Q",
+	TextScaled = true,
+	Alignment = Enum.TextXAlignment.Center,
+	Color = Color3.fromRGB(110, 235, 90),
+	Position = UDim2.fromOffset(0, 0),
+	Size = UDim2.new(1, 0, 0, 40),
+})
+
+local mode = "throw" -- or "escape"
+local lastNudge = 0
+
+local function throw()
+	local me = myCharacter()
+	if mode == "escape" then
+		escapeRemote:FireServer()
+		return
+	end
+	if me and me:GetAttribute("Carrying") then
+		throwRemote:FireServer(workspace.CurrentCamera.CFrame.LookVector)
+	elseif os.clock() - lastNudge > 3 then
+		lastNudge = os.clock()
+		app:Notify({ Text = "Grab someone first: walk up to a player and press E!", Duration = 2.5 })
+	end
+end
+
+local button = app:Button(holder, {
+	Text = "THROW",
+	Color = "blue",
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, 0),
+	Size = UDim2.fromOffset(300, 104),
+	OnActivated = throw,
+})
+UI.Style.setFont(button, Enum.Font.FredokaOne)
+local buttonLabel = UI.Style.part(button, "Label")
+if buttonLabel and buttonLabel:IsA("TextLabel") then
+	buttonLabel.TextScaled = true
+end
+
+ContextActionService:BindAction("TrollThrow", function(_, state)
+	if state == Enum.UserInputState.Begin and mode == "throw" then
+		throw()
+		return Enum.ContextActionResult.Sink
+	end
+	return Enum.ContextActionResult.Pass
+end, false, G.ThrowKey, G.ThrowPad)
+
+local escapeBound = false
+local function bindEscape(on: boolean)
+	if on == escapeBound then
+		return
+	end
+	escapeBound = on
+	if on then
+		ContextActionService:BindAction("TrollEscape", function(_, state)
+			if state == Enum.UserInputState.Begin then
+				escapeRemote:FireServer()
+				return Enum.ContextActionResult.Sink
+			end
+			return Enum.ContextActionResult.Pass
+		end, false, G.EscapeKey, G.EscapePad)
+	else
+		ContextActionService:UnbindAction("TrollEscape")
+	end
+end
+
+local function keyText(keyboard: string, pad: string): string
+	local kind = UI.Style.inputKind()
+	if kind == "gamepad" then
+		return "Press " .. pad
+	elseif kind == "touch" then
+		return ""
+	end
+	return "Press " .. keyboard
+end
+
+local colorIndex = 1
+local lastColor = 0
+local function refresh()
+	local me = myCharacter()
+	local carried = me ~= nil and me:GetAttribute("Carried") == true
+	local carrying = me ~= nil and me:GetAttribute("Carrying") ~= nil
+	local newMode = if carried then "escape" else "throw"
+	if newMode ~= mode then
+		mode = newMode
+		bindEscape(mode == "escape")
+		if mode == "escape" then
+			UI.Style.setColor(button, "red")
+		else
+			UI.Style.setColor(button, THROW_COLORS[colorIndex])
+		end
+	end
+	if mode == "escape" then
+		local left = player:GetAttribute("Escapes") or 0
+		UI.Style.setText(button, "ESCAPE")
+		local keys = keyText("E", "X")
+		hint.Text = if left > 0 then (keys .. (if keys ~= "" then "  " else "") .. "(" .. left .. " left)") else keys
+	else
+		UI.Style.setText(button, "THROW")
+		hint.Text = keyText("Q", "R2")
+		if os.clock() - lastColor > (if carrying then 0.35 else 1.6) then
+			lastColor = os.clock()
+			colorIndex = colorIndex % #THROW_COLORS + 1
+			UI.Style.setColor(button, THROW_COLORS[colorIndex])
+		end
+	end
+	local holderOf = if carried then me else nil
+	if carrying and me then
+		local target = nil
+		for _, c in CollectionService:GetTagged("TrollCharacter") do
+			if c.Name == me:GetAttribute("Carrying") and c:GetAttribute("Carried") then
+				target = c
+			end
+		end
+		holderOf = target
+	end
+	local untilTime = holderOf and holderOf:GetAttribute("CarriedUntil")
+	if untilTime then
+		local left = math.max(0, math.ceil(untilTime - serverNow()))
+		timerLabel.Text = string.format(if carried then "Free in %d:%02d" else "%d:%02d left", left // 60, left % 60)
+		timerLabel.Visible = true
+	else
+		timerLabel.Visible = false
+	end
+	hint.Visible = hint.Text ~= ""
+end
+
+local function layout()
+	local size = app.Gui.AbsoluteSize
+	if size.X < 1 then
+		return
+	end
+	local phone = math.min(size.X, size.Y) < 600
+	local fit = math.clamp(math.min(size.X / 1100, size.Y / 640), 0.55, 1.3)
+	holderScale.Scale = if phone then fit * 0.62 else fit * 0.8
+	holder.Position = if phone then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0.5, 0, 1, -18)
+end
+app.Gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+layout()
+
+RunService.Heartbeat:Connect(refresh)
+
+-- throw counts above heads -------------------------------------------------------------------------------------
+local counters: { [Model]: BillboardGui } = {}
+
+local function tierColor(n: number): Color3
+	if n >= 500 then
+		return Color3.fromHSV((os.clock() * 0.25) % 1, 0.6, 1)
+	elseif n >= 100 then
+		return Color3.fromRGB(205, 140, 255)
+	elseif n >= 50 then
+		return Color3.fromRGB(110, 190, 255)
+	elseif n >= 10 then
+		return Color3.fromRGB(120, 240, 120)
+	end
+	return Color3.fromRGB(255, 255, 255)
+end
+
+local function addCounter(character: Instance)
+	if not character:IsA("Model") or counters[character] then
+		return
+	end
+	local owner = Players:GetPlayerFromCharacter(character)
+	if not owner then
+		return
+	end
+	local head = character:WaitForChild("Head", 10)
+	if not head or not character.Parent then
+		return
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "ThrowCount"
+	gui.Adornee = head
+	gui.AlwaysOnTop = false
+	gui.LightInfluence = 0
+	gui.Size = UDim2.fromScale(4.4, 0.9)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.85, 0)
+	gui.MaxDistance = 90
+	gui.ResetOnSpawn = false
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.TextStrokeTransparency = 0
+	label.TextStrokeColor3 = Color3.fromRGB(20, 20, 30)
+	label.Parent = gui
+	local function update()
+		local n = owner:GetAttribute("Throws") or 0
+		label.Text = n .. (if n == 1 then " Throw" else " Throws")
+		label.TextColor3 = tierColor(n)
+	end
+	update()
+	owner:GetAttributeChangedSignal("Throws"):Connect(update)
+	gui.Parent = playerGui
+	counters[character] = gui
+end
+
+CollectionService:GetInstanceAddedSignal("TrollCharacter"):Connect(function(character)
+	task.spawn(addCounter, character)
+end)
+CollectionService:GetInstanceRemovedSignal("TrollCharacter"):Connect(function(character)
+	local gui = counters[character]
+	if gui then
+		gui:Destroy()
+		counters[character] = nil
+	end
+end)
+for _, character in CollectionService:GetTagged("TrollCharacter") do
+	task.spawn(addCounter, character)
+end
+
+-- pop-ups: YEET, SUPER THROW, BONK + stars, OOF, ESCAPED -----------------------------------------------------------
+local function headOf(character: Instance): BasePart?
+	local head = character:FindFirstChild("Head")
+	return if head and head:IsA("BasePart") then head else nil
+end
+
+local function popText(character: Instance, text: string, color: Color3, size: number)
+	local head = headOf(character)
+	if not head then
+		return
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "TrollPop"
+	gui.Adornee = head
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.Size = UDim2.fromScale(size, size * 0.3)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 2, 0)
+	gui.MaxDistance = 160
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Text = text
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0
+	label.TextStrokeColor3 = Color3.fromRGB(20, 20, 30)
+	label.Rotation = math.random(-12, 12)
+	label.Parent = gui
+	gui.Parent = playerGui
+	local info = TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(gui, info, { StudsOffsetWorldSpace = Vector3.new(0, 5, 0) }):Play()
+	TweenService:Create(label, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.6), {
+		TextTransparency = 1,
+		TextStrokeTransparency = 1,
+	}):Play()
+	task.delay(1.2, function()
+		gui:Destroy()
+	end)
+end
+
+local stars: { [Instance]: { gui: BillboardGui, labels: { TextLabel }, untilTime: number } } = {}
+
+local function addStars(character: Instance)
+	local head = headOf(character)
+	if not head then
+		return
+	end
+	local existing = stars[character]
+	if existing then
+		existing.untilTime = os.clock() + 2.6
+		return
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "BonkStars"
+	gui.Adornee = head
+	gui.AlwaysOnTop = false
+	gui.LightInfluence = 0
+	gui.Size = UDim2.fromScale(4, 2)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 1.1, 0)
+	local labels = {}
+	for i = 1, 5 do
+		local star = Instance.new("TextLabel")
+		star.BackgroundTransparency = 1
+		star.AnchorPoint = Vector2.new(0.5, 0.5)
+		star.Size = UDim2.fromScale(0.22, 0.44)
+		star.Font = Enum.Font.FredokaOne
+		star.TextScaled = true
+		star.Text = "★"
+		star.TextColor3 = Color3.fromRGB(255, 225, 60)
+		star.TextStrokeTransparency = 0
+		star.TextStrokeColor3 = Color3.fromRGB(120, 80, 0)
+		star.Parent = gui
+		labels[i] = star
+	end
+	gui.Parent = playerGui
+	stars[character] = { gui = gui, labels = labels, untilTime = os.clock() + 2.6 }
+end
+
+RunService.RenderStepped:Connect(function()
+	local t = os.clock()
+	for character, s in stars do
+		if t > s.untilTime or not character.Parent then
+			s.gui:Destroy()
+			stars[character] = nil
+		else
+			for i, star in s.labels do
+				local a = t * 5 + i * (math.pi * 2 / #s.labels)
+				star.Position = UDim2.fromScale(0.5 + math.cos(a) * 0.38, 0.5 + math.sin(a) * 0.18)
+				star.ZIndex = if math.sin(a) > 0 then 2 else 1
+			end
+		end
+	end
+end)
+
+local YEETS = { "YEET!", "BYE!", "WHEEE!", "SEE YA!", "YEET!" }
+
+fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance)
+	if typeof(character) ~= "Instance" then
+		return
+	end
+	if kind == "Throw" then
+		popText(character, YEETS[math.random(#YEETS)], Color3.fromRGB(255, 255, 255), 5)
+	elseif kind == "SuperThrow" then
+		popText(character, "SUPER THROW!", Color3.fromRGB(255, 210, 60), 8)
+	elseif kind == "Bonk" then
+		popText(character, "BONK!", Color3.fromRGB(255, 120, 90), 5)
+		addStars(character)
+	elseif kind == "Knock" then
+		popText(character, "OOF!", Color3.fromRGB(150, 210, 255), 4)
+	elseif kind == "Escape" then
+		popText(character, "ESCAPED!", Color3.fromRGB(120, 255, 140), 6)
+	elseif kind == "Grab" then
+		popText(character, "GOTCHA!", Color3.fromRGB(255, 170, 230), 4.5)
+	end
+end)

@@ -1,4 +1,4 @@
-# Code: roadmap steps 1-6 done (map, lobby looks, HUD with Brice's kit), step 7 (ragdoll) next (2026-10-12)
+# Code: roadmap steps 1-9 done (map, lobby, HUD, ragdoll, grab, throw), step 10 (items) next (2026-10-12)
 Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 
 ## Now
@@ -11,8 +11,13 @@ Detail: docs/ROADMAP.md, docs/GAME_DESIGN.md, docs/DEVELOPER_NOTES.md
 - Step 6: Brice's RBLX_UI kit in ReplicatedStorage; HUD (Starter Pack, Admin, Animations, Music) + windows, looks
   only; Playtime column in the player list.
 
+- Steps 7-9: reusable ragdoll (ReplicatedStorage/Ragdoll), lava + falls ragdoll, grab (E prompt) / 6 carry poses /
+  throw (Q, THROW button) with all the funny extras, escape button, throw counts. Decisions made overnight while
+  Brice slept: docs/GAME_DESIGN.md "Decided by the agent overnight".
+
 ## Next
-- Step 7: the reusable ragdoll system (read Blocky Wheels' ragdoll notes first).
+- Brice's overnight ask: finish the whole roadmap to launch quality (Vault/memory/overnight-finish-standard.md).
+  Step 10: Slap, Fire Slap, Ban Hammer.
 
 ## Waiting on Brice
 - Click-test the HUD windows (Starter Pack, Admin, Animations, Music): I couldn't click kit buttons via MCP.

@@ -12,5 +12,7 @@ end
 local root = require(Server.Map.MapBuilder).Build({ Lighting = true })
 require(Server.Mechanisms).Start(root)
 require(Server.Ragdolls).Start()
+require(Server.Carry).Start()
 require(Server.Progress).Start(root)
 require(Server.Playtime).Start()
+require(Server.DevTools).Start() -- Studio only

@@ -13,7 +13,9 @@
 --       Floppiness = 0..1   how loose the joints are (default Ragdoll.Settings.Floppiness)
 --     With neither Duration nor Settle the body stays limp until Ragdoll.stop.
 --   Ragdoll.stop(character)               stand back up (upright on the ground under the body)
---   Ragdoll.fling(character, velocity, spin?)  launch every body part (velocity in studs/s, spin in rad/s)
+--   Ragdoll.fling(character, velocity, spin?)  launch every body part (velocity in studs/s, spin in rad/s); right
+--       after a weld or joint change, fling again on the next Heartbeat (Roblox may hand a player's body back to
+--       them for that frame; Ragdoll.start claims it back)
 --   Ragdoll.isRagdolled(character)        also works on clients (reads the "Ragdolled" attribute)
 --   Ragdoll.Changed:Connect(fn(character, on))  server signal
 -- Client (optional, one LocalScript): Ragdoll.startClient() helps the local character get up cleanly.
@@ -156,6 +158,27 @@ local function speedOf(character: Model): number
 	return 0
 end
 
+-- Roblox hands a player's body back to them when its assemblies change (a weld or joint goes away), at the end of
+-- that frame: claim it again on the next frame, and keep checking while it's limp
+local watching = false
+local function watchOwners()
+	if watching then
+		return
+	end
+	watching = true
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			for character in active do
+				local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if root and root:GetNetworkOwner() ~= nil then
+					setOwner(character, nil)
+				end
+			end
+		end
+	end)
+end
+
 function Ragdoll.isRagdolled(character: Model?): boolean
 	return character ~= nil and character:GetAttribute("Ragdolled") == true
 end
@@ -210,6 +233,13 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			part.CanCollide = part ~= root
 		end
 		character:SetAttribute("Ragdolled", true)
+		watchOwners()
+		task.spawn(function()
+			RunService.Heartbeat:Wait()
+			if active[character] == state then
+				setOwner(character, nil)
+			end
+		end)
 		changedEvent:Fire(character, true)
 		local conn
 		conn = character.AncestryChanged:Connect(function(_, parent)
@@ -324,6 +354,11 @@ function Ragdoll.stop(character: Model)
 		end
 	end
 	changedEvent:Fire(character, false)
+end
+
+-- make sure the server simulates this body now (Ragdoll.start does this itself)
+function Ragdoll.claim(character: Model)
+	setOwner(character, nil)
 end
 
 function Ragdoll.fling(character: Model, velocity: Vector3, spin: Vector3?)

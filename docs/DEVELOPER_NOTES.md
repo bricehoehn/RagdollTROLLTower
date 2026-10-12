@@ -6,7 +6,7 @@
 ## Architecture
 - Server: `src/ServerScriptService/Server`
   - `Main.server.luau`: removes the place's template Baseplate/SpawnLocation for the run, builds the map, starts
-    Mechanisms, Ragdolls, Progress, Playtime.
+    Mechanisms, Ragdolls, Carry, Progress, Playtime, DevTools (Studio only).
   - `Map/`: the map is built from code at server start into `Workspace.Map` (the place file holds no map).
     `MapConfig` (every map number), `Make` (studded parts, paint, signs), `Tower` (outer walls, per-section inner
     facings, rim, name sign, lava run door), `Lobby` (lobby floor, spawn + emblem, store pedestals, playtime wall,
@@ -18,6 +18,9 @@
   - `Progress.luau`: floors, checkpoints, lava (see "Player attributes").
   - `Mechanisms.luau`: vanishing tiles, sliding platforms, server network ownership of physics obstacles.
   - `Playtime.luau`: leaderstats Playtime (time in this server, m:ss / h:mm:ss; lost on leave).
+  - `Remotes.luau`: makes every remote in `ReplicatedStorage.Remotes` (`Remotes.event/func`, `Remotes.notify`).
+  - `Carry.luau`: grab and carry (server-owned; see "Grab, carry, throw"). `Throw.luau`: the throw and its extras.
+  - `DevTools.luau`: Studio-only Workspace attribute switches (dummies, dummy grabs you, ...); header lists them.
   - `Ragdolls.luau`: this game's ragdoll uses: big falls (falling faster than `GameConfig.Falls.RagdollSpeed` goes
     limp mid-air, up once at rest), lava (`Ragdolls.burn`: launched up limp with fire, then Progress puts you on
     your checkpoint), flail (flying ragdolls kick their limbs).
@@ -29,11 +32,16 @@
   up: upright on the ground under the torso; players get their body back, NPCs get up while still server-owned
   (else Roblox hands them to a nearby client before the state change lands). Character attribute `Ragdolled`.
   Tested: player falls and lava, R6 and R15 dummies (2026-10-12).
-- Shared: `src/ReplicatedStorage/Shared/GameConfig.luau` (gameplay numbers: falls, lava, flail; grab and throw). `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
+- Shared: `src/ReplicatedStorage/Shared/GameConfig.luau` (gameplay numbers: falls, lava, flail; grab and throw).
+  `CarryPoses.luau`: the 6 carry poses in code (weld offset + per-joint angles over time for carrier and carried). `src/ReplicatedStorage/RBLX_UI`: Brice's own UI kit (Midnight
   1.0.0, copied from Documents/RBLX_UI/src; docs there: docs/API.md, DESIGN.md). A folder with `init.luau`
   syncs as one ModuleScript with children. Fix kit bugs in Documents/RBLX_UI too. Its icons and sounds load in
   this game (checked 2026-10-12).
-- Client: `src/StarterPlayerScripts/Troll.local.luau`: troll gameplay on the client (ragdoll get-up).
+- Client: `src/StarterPlayerScripts/Troll.local.luau`: Grab prompts (client-made ProximityPrompts on other
+  characters, styled by the kit's `EnablePrompts`), the THROW / ESCAPE button with key hint and carry timer, carry
+  poses (writes joint `Transform` on PreSimulation, after Roblox's animations, for every tagged character), throw
+  counts above heads (BillboardGuis in PlayerGui), pop-ups (YEET, SUPER THROW, BONK + stars, OOF, GOTCHA, ESCAPED),
+  ragdoll get-up.
   `MapClient.local.luau`: color cycling, prize spin (tag Spin), bounce pads,
   floor counter + side bar. `Hud.local.luau`: the kit app (light theme): Starter Pack (left), Admin, Animations,
   Music (right), each opening a kit window; looks only (buying shows a 'later update' toast). PC: left column
@@ -77,8 +85,31 @@
   spawn for floor 0). On the lava run, lava sends you to `RunCheckpoint` (highest green pad touched) instead.
   `BestFloor`, `ReachedTop`, `ReachedRunEnd`. Respawning (reset) puts you on your checkpoint. Nothing is saved yet.
 
+## Grab, carry, throw
+- Characters: every player character (and Studio dummy) is tagged `TrollCharacter`; spawn gives `ProtectedUntil`
+  (server time) + a ForceField for `Grab.SpawnProtection` s.
+- Grab: the client fires `Grab(target)`; the server refuses unless both are alive, neither carries or is carried,
+  the target isn't Thrown / protected / immune, the carrier's 1 s cooldown passed and they're within
+  `Grab.ServerRange`. Then: the target's parts go Massless + collision group `Carried` (collides with nothing) +
+  CanTouch off, Humanoid.PlatformStand, a `CarryWeld` (carrier HRP -> target HRP, C0 = pose offset; Hoverboard also
+  raises the carrier's HipHeight); the carrier's client simulates both. 60 s later: let go ("Timeout").
+- Let go (`Carry.letGo(carrier, how)`): Throw (Throw.launch), Drop (carrier went limp: target drops limp), Escape
+  (target on its feet in front, carrier knocked over), Timeout, Gone. Afterwards `ImmuneUntil` = now + 3 s.
+- Ownership trap (verified 2026-10-12): when the weld goes away, Roblox gives a player's body back to that player at
+  the end of the frame, overriding a SetNetworkOwner(nil) made in the same frame (the thrown player froze in the
+  air). Ragdoll.start re-claims on the next Heartbeat and every 0.2 s while limp; throws / drops fling again on the
+  next Heartbeat.
+- Throw: Ragdoll (Settle, Floppiness 0.85) + fling toward the aim (camera look from the client, else facing):
+  `Throw.Speed` forward + `Throw.Up`, tumble spin; bouncy CustomPhysicalProperties and a rainbow Trail until up;
+  Heartbeat checks: BONK when speed drops by `BonkDrop` in a step (max 3), knocks over characters within
+  `KnockRadius` while faster than `KnockSpeed`. Player attribute `Throws` += 1.
+
 ## Remotes (name, direction, what the server checks)
-- None yet.
+- `Grab` (client -> server, target Model): Carry refusal() checks above; 0.15 s throttle per player.
+- `Throw` (client -> server, aim Vector3?): must be carrying; aim used only if 0.5 < magnitude < 1.5 (normalized).
+- `Escape` (client -> server): must be carried; spends an `Escapes`, else fires `NeedEscape` back.
+- `Fx` (server -> all): kind ("Grab", "Throw", "SuperThrow", "Bonk", "Knock", "Escape"), character.
+- `Notify` (server -> client): toast text. `NeedEscape` (server -> client): out of escapes.
 
 ## Save data (DataStore name, key format, schema version, migrations)
 - None yet.

@@ -1,0 +1,1 @@
+- [Overnight finish standard](overnight-finish-standard.md) — finish the whole game to AAA polish without asking; list the calls made for him
