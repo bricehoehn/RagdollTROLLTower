@@ -17,6 +17,11 @@
   camera never zooms in for fully invisible parts). Base.SpawnLocation: 16 x 16 at the center, Roblox's default
   spawn star decal (rbxasset://textures/SpawnLocation.png) on top; the part is invisible and non-colliding with its
   top 0.01 above the tiles, so players stand on the checker tiles under it (no lip). Neutral, default 10 s
-  ForceField. Lighting keeps the values v1 set
+  ForceField.
+- Workspace.Level02 ... Level10 (Models): 9 wall rings stacked on the base (level k from y 32(k-1) to 32k, top at
+  y = 320), same walls as the base (80 x 80, 1 thick, see-through south side + invisible blocker), no floors (open
+  shaft). Colors: a rainbow fade from the base green, same saturation / brightness, hue +36 degrees per level:
+  aqua (155,228,214), sky blue (155,198,228), blue (155,155,228), violet (199,155,228), pink (228,155,213),
+  rose (228,155,169), peach (228,185,155), yellow (228,228,155), lime (184,228,155). Lighting keeps the values v1 set
   (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
 - Saves: v1 never published, so no player data exists.
