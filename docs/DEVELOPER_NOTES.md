@@ -17,8 +17,9 @@
   out from the wall, each run climbing 8 (level 1: 2 -> 10 -> 24 -> 32); TopLanding at y = 320 (the walls' top).
   Obby.Top: a spiral of 4 x 4 steps (2 thick, facing the axis) from the top landing: one step off its south edge,
   then 9 steps 1.25 turns around (-26, -10), radius 8, +2.5 each (324 -> 344), ending 2 west of the TopRoom's open
-  side; TopRoom: 28 x 28 floor (x / z -14..14, top y = 346) and roof (top 367) of whole tiles, walls N / S / E outside
-  the floor from 345 to 367, open to the west, plain ceiling sheet; color = level 2's aqua (the one after green).
+  side, plus one step beside it in front of the doorway's middle (-18, top 344, 0); TopRoom: 28 x 28 floor (x / z
+  -14..14, top y = 346) and roof (top 367) of whole tiles, walls N / S / E outside the floor from 345 to 367 (N / S
+  end flush with the open edge at x = -14: no lip), open to the west, plain ceiling sheet; color = level 2's aqua (the one after green).
   Piece colors: the level's wall color (saturation x1.5, value x0.93), checker shades lerped 10% white / 6% black.
   Kinds: Blocks, Pads, Tiny, Pegs, Balls, WhiteStairs (Vanish), KillLane (Kill strips), Truss (plank, truss climb,
   plank), Ledges (8 x 8 slabs against the wall; Brice: no bars or ropes), Zigzag; gaps grow with the level. Each level's

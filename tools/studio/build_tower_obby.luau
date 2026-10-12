@@ -287,6 +287,8 @@ do
 		local pos = axis + V(math.cos(a), 0, math.sin(a)) * R
 		step(pos, axis - pos, Y0 + 4 + 2.5 * (i - 1), i) -- the last one 2 below the floor, 2 from its edge
 	end
+	-- one more beside the last one, in front of the middle of the doorway (Brice)
+	step(V(-18, 0, 0), V(1, 0, 0), Y0 + 4 + 2.5 * (N - 1), N + 1)
 	local room = Instance.new("Model")
 	room.Name = "TopRoom"
 	room.Parent = topModel
@@ -302,8 +304,9 @@ do
 			box("Roof", V(x, FLOOR + 20, z), V(x + 4, FLOOR + 21, z + 4), c)
 		end
 	end
-	box("WallNorth", V(-15, FLOOR - 1, -15), V(15, FLOOR + 21, -14), wallColor)
-	box("WallSouth", V(-15, FLOOR - 1, 14), V(15, FLOOR + 21, 15), wallColor)
+	-- side walls end flush with the floor's open edge (x = -14): no lip at the doorway
+	box("WallNorth", V(-14, FLOOR - 1, -15), V(15, FLOOR + 21, -14), wallColor)
+	box("WallSouth", V(-14, FLOOR - 1, 14), V(15, FLOOR + 21, 15), wallColor)
 	box("WallEast", V(14, FLOOR - 1, -14), V(15, FLOOR + 21, 14), wallColor)
 	local ceiling = box("Ceiling", V(-14, FLOOR + 19.95, -14), V(14, FLOOR + 20, 14), wallColor)
 	ceiling.CanCollide, ceiling.CanQuery, ceiling.CanTouch, ceiling.CastShadow = false, false, false, false
