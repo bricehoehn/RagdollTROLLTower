@@ -20,8 +20,15 @@
   ForceField.
 - Workspace.Level02 ... Level10 (Models): 9 wall rings stacked on the base (level k from y 32(k-1) to 32k, top at
   y = 320), same walls as the base (80 x 80, 1 thick, see-through south side + invisible blocker), no floors (open
-  shaft). Colors: a rainbow fade from the base green, same saturation / brightness, hue +36 degrees per level:
-  aqua (155,228,214), sky blue (155,198,228), blue (155,155,228), violet (199,155,228), pink (228,155,213),
-  rose (228,155,169), peach (228,185,155), yellow (228,228,155), lime (184,228,155). Lighting keeps the values v1 set
+  shaft). Colors: a rainbow fade, HSV saturation 0.3, value 0.96, hue +36 degrees per level from the base green:
+  base (171,245,186), aqua (171,245,231), sky blue (171,215,245), blue (172,171,245), violet (216,171,245),
+  pink (245,171,230), rose (245,171,186), peach (245,201,171), yellow (244,245,171), lime (200,245,171).
+- Lighting + sky (set in the place, matched to Brice's reference screenshots, 2026-10-12): the sun fixed at 3 pm
+  (ClockTime 15, latitude 15; nothing changes it, so it never gets dark), Brightness 1.4 (more washes the sunny side
+  out), Ambient (135,135,140), OutdoorAmbient (190,190,196) (bright shady side), EnvironmentDiffuse 0.5 / Specular
+  0.6. Sky = Roblox's classic sky (rbxasset://textures/sky/sky512_*.tex: blue below the horizon with soft cloud
+  reflections, like the reference; the place's previous sky was 6444884337 bk/ft, 6444884785 dn, 6412503613 up).
+  Atmosphere Density 0 (no haze: crisp horizon, colors stay their own), ColorCorrection saturation 0.25 / contrast
+  0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5, Terrain Clouds cover 0.68 / density 0.45. Lighting keeps the values v1 set
   (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
 - Saves: v1 never published, so no player data exists.
