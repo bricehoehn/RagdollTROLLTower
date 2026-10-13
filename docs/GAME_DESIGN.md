@@ -51,6 +51,9 @@ re-check each with him as its part comes back.
   them; never get stuck under something (you slide out to open sky, then keep rising). Agent: no auto-pop any more
   (you hang at the top until you press 1); grabbed, grabbing or limp = you let go (they stay in the hotbar); no
   grabbing while you hold them.
+- Spawn bubble (Brice, same day: "where the clear globe is around you, you shouldn't be allowed to be picked up"):
+  nobody can grab or knock you while any bubble is on you. The spawn point's bubble lasts 10 s (its Duration); ours
+  (Grab.SpawnProtection, 4 s) covers spawns away from it. Before, you could be grabbed from 4 s to 10 s.
 - Falls (Brice, same day: "when you fall a certain amount of studs you'll always ragdoll ... maybe 20 studs, test
   and see"): 20 studs below your highest point since leaving the ground. Measured: a standing jump rises 7.5, drops
   of 15 and 19 don't ragdoll, 23 and 40 do (limp after 20.8); a jump off an 8-high block falls ~15.5.
@@ -109,7 +112,8 @@ re-check each with him as its part comes back.
 
 ## Decided by the agent overnight (2026-10-12, Brice asleep: "assume what you think I'd decide"; Brice can change any)
 - Grab (v2 controls above): carry poses: Classic (a hug, lifted off the ground, kicking and waving), Drag, Barrel,
-  Overhead, Hoverboard (you ride them), Pizza (on one hand). 4 s spawn bubble.
+  Overhead, Hoverboard (you ride them), Pizza (on one hand). A spawn bubble (now Brice's rule: safe
+  while any bubble is on you).
 - Throw: a high arc up to ~65 studs on flat ground (v2: hold the click and let go, toward where your character faces,
   above). Funny extras: tumble spin, flailing limbs, bouncy until you get up, BONK + circling stars on hard hits,
   flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET / GOTCHA / ESCAPED pop-ups (no

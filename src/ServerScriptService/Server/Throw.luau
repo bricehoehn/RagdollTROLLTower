@@ -44,8 +44,8 @@ local function knockNear(target: Model, thrower: Model?, velocity: Vector3, sinc
 			if other == thrower and sinceThrow < 0.6 then
 				continue
 			end
-			if (other:GetAttribute("ProtectedUntil") or 0) > workspace:GetServerTimeNow() then
-				continue
+			if (other:GetAttribute("ProtectedUntil") or 0) > workspace:GetServerTimeNow() or other:FindFirstChildOfClass("ForceField") then
+				continue -- (the spawn bubble)
 			end
 			local root = other:FindFirstChild("HumanoidRootPart") :: BasePart?
 			local humanoid = other:FindFirstChildOfClass("Humanoid")

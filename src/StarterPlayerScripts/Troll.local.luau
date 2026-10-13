@@ -523,7 +523,7 @@ local function grabTarget(): Model?
 		if distance > G.GrabRange or (flat.Magnitude > 1 and flat.Unit:Dot(look) < -0.3) then
 			continue
 		end
-		if (other:GetAttribute("ProtectedUntil") or 0) > now then
+		if (other:GetAttribute("ProtectedUntil") or 0) > now or other:FindFirstChildOfClass("ForceField") then
 			if distance < protectedDistance then
 				protected, protectedDistance = other, distance
 			end

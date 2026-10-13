@@ -192,8 +192,8 @@ local function refusal(carrier: Model, target: Model): string?
 	if os.clock() - (lastLetGo[carrier] or -math.huge) < G.Cooldown then
 		return "cooldown"
 	end
-	if (target:GetAttribute("ProtectedUntil") or 0) > now() then
-		return "protected"
+	if (target:GetAttribute("ProtectedUntil") or 0) > now() or target:FindFirstChildOfClass("ForceField") then
+		return "protected" -- (the spawn bubble: G.SpawnProtection)
 	end
 	if keptApart(carrier, target) then
 		return "apart"
@@ -445,7 +445,17 @@ end
 function Carry.addDummy(model: Model)
 	model:AddTag("Dummy")
 	onCharacter(model)
-	model:SetAttribute("ProtectedUntil", nil)
+	Carry.unprotect(model)
+end
+
+-- Studio tests: no spawn bubble, so they can be grabbed right away
+function Carry.unprotect(character: Model)
+	character:SetAttribute("ProtectedUntil", nil)
+	for _, child in character:GetChildren() do
+		if child:IsA("ForceField") then
+			child:Destroy()
+		end
+	end
 end
 
 function Carry.Start()

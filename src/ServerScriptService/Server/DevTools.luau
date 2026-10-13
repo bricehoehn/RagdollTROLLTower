@@ -119,7 +119,7 @@ function DevTools.Start()
 		local player = Players:GetPlayers()[1]
 		local character = player and player.Character
 		if d and character then
-			character:SetAttribute("ProtectedUntil", nil)
+			Carry.unprotect(character)
 			Carry.forgetApart(character)
 			d:PivotTo(character:GetPivot() * CFrame.new(0, 0, -4) * CFrame.Angles(0, math.pi, 0))
 			workspace:SetAttribute("DevResult", tostring(Carry.grab(d, character)))
@@ -136,7 +136,7 @@ function DevTools.Start()
 		local player = Players:GetPlayers()[1]
 		local character = player and player.Character
 		if d and character then
-			d:SetAttribute("ProtectedUntil", nil)
+			Carry.unprotect(d)
 			Carry.forgetApart(d)
 			d:PivotTo(character:GetPivot() * CFrame.new(0, 0, -4) * CFrame.Angles(0, math.pi, 0))
 			workspace:SetAttribute("DevResult", tostring(Carry.grab(character, d)))
