@@ -7,7 +7,7 @@
 --   Swat (GameConfig.Swatter): every client swings your arm in a slap from right to left (SwingAt / SwingKind "Swat");
 --     as it sweeps across, whoever is closest in front or beside you within Range is knocked a few studs away and to
 --     your left, limp (Throw.fly; "SWAT!"). A hit: no more slaps until they could get up + Swatter.AfterGetUp (Tool
---     attribute HitReadyAt, server time; Brice: not abused by it). The grapple's yank the same (walls still work).
+--     attribute HitReadyAt, server time; Brice: not abused by it). Not the grapple's yank (Brice took that back).
 --   Grapple (GameConfig.Grapple; UseItem(name, at, kind, point, victim)): kind "Wall" (the hook caught something
 --     solid: your own game pulls you there; the server only marks you Grappling so falls don't count, and shows it to
 --     everyone), "Miss" (nothing in range: out and back) or "Player" (checked here: in range, in sight, not bubbled or
@@ -244,7 +244,7 @@ local function swat(tool: Tool, character: Model, at: number)
 end
 
 -- the yank: limp, in an arc that lands just in front of the hooker
-local function yank(tool: Tool, character: Model, victim: Model)
+local function yank(character: Model, victim: Model)
 	local root, victimRoot = rootOf(character), rootOf(victim)
 	if not root or not victimRoot or not character.Parent or busy(character) or not hittable(victim, character) then
 		return
@@ -254,7 +254,6 @@ local function yank(tool: Tool, character: Model, victim: Model)
 	local flat = Vector3.new(offset.X, 0, offset.Z)
 	local time = R.YankTime + flat.Magnitude / R.YankSpeed
 	local velocity = flat / time + Vector3.new(0, offset.Y / time + workspace.Gravity * time / 2, 0)
-	hitLanded(tool)
 	Throw.fly(victim, velocity, character, { Fx = "Hit", Text = "YOINK!", Spin = 6, SpareBy = true })
 end
 
@@ -266,7 +265,7 @@ local function finite(v: any): boolean
 	return typeof(v) == "Vector3" and v == v and v.Magnitude < 1e6
 end
 
-local function grapple(tool: Tool, character: Model, at: number, kind: any, point: any, victim: any)
+local function grapple(character: Model, at: number, kind: any, point: any, victim: any)
 	local root = rootOf(character)
 	if not root or not finite(point) or (kind ~= "Wall" and kind ~= "Miss" and kind ~= "Player") then
 		return
@@ -278,7 +277,7 @@ local function grapple(tool: Tool, character: Model, at: number, kind: any, poin
 	local travel = offset.Magnitude / R.HookSpeed
 	local hold = 0
 	if kind == "Player" then
-		if typeof(victim) ~= "Instance" or not hittable(victim, character) or now() < (tool:GetAttribute("HitReadyAt") or 0) then
+		if typeof(victim) ~= "Instance" or not hittable(victim, character) then
 			return
 		end
 		local victimRoot = rootOf(victim) :: BasePart
@@ -294,7 +293,7 @@ local function grapple(tool: Tool, character: Model, at: number, kind: any, poin
 		point = victimRoot.Position
 		travel = toVictim.Magnitude / R.HookSpeed
 		hold = R.YankTime + Vector3.new(toVictim.X, 0, toVictim.Z).Magnitude / R.YankSpeed
-		task.delay(math.max(0, at + travel - now()), yank, tool, character, victim)
+		task.delay(math.max(0, at + travel - now()), yank, character, victim)
 	elseif kind == "Wall" then
 		hold = math.min(offset.Magnitude / R.Pull + 0.3, R.MaxPull)
 		-- pulled through the air: not a fall (Server/Ragdolls)
@@ -343,7 +342,7 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 		end
 		swat(tool :: Tool, character, at)
 	else
-		grapple(tool :: Tool, character, at, kind, point, victim)
+		grapple(character, at, kind, point, victim)
 	end
 end)
 

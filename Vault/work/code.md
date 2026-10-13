@@ -13,7 +13,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   (8 R$, run 2x; stand-in model), Fly Swatter (right-to-left slap: ~6 studs, limp),
   Grapple Hook (100 studs: a wall pulls you to it, a player gets yanked to you limp). Held items: bought, the pedestal
   says Equip for you and puts it in your hand; kept until you die (Brice: grab them from the pedestal). Grabbing works
-  on the carpet and with the grapple (a click next to someone); a slap / yank that lands: no more hits ~4.7 s; the
+  on the carpet and with the grapple (a click next to someone); a slap that lands: no more slaps ~4.7 s; the
   grapple in hand = no fall ragdolls. Magic Carpet: free at the top room's middle (sit and fly where the camera
   looks at 120 studs/s, tips with it, jump rises, smoke trail). Group room: balloons (members only,
   the glass and sign vanish for members). Pass / product Ids are 0 (free in Studio, "coming soon" live).

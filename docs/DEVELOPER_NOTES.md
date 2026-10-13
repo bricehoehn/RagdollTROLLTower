@@ -193,9 +193,9 @@
   closest hittable character within Range 9, in front or beside you, gets Throw.fly((away - your right) x Push + up
   x Up, Fx "Hit" "SWAT!"): knocked away and to your left. A hit sets the Tool's HitReadyAt (server time) to when
   the one hit could get up at the earliest (Throw.MinTime + Ragdoll GetUpDelay) + Swatter.AfterGetUp 1 s (Brice: "so
-  u arent abused by it"); no slaps till then (client and server); a miss waits only Cooldown 0.8. The grapple's
-  yank sets it too: no yanks till then, walls still work (the client skips players). Tested: 3 R2 presses over 2.6 s
-  after a hit = 1 swing. Overlay weights: Troll.local mixes a weighted joint from the animation's pose this frame.
+  u arent abused by it"); no slaps till then (client and server); a miss waits only Cooldown 0.8. Not the grapple's
+  yank: Brice took that back (2026-10-13), it keeps its 1 s between shots. Tested: 3 R2 presses over 2.6 s after a
+  hit = 1 swing. Overlay weights: Troll.local mixes a weighted joint from the animation's pose this frame.
   A joint it stops posing goes back to rest only on a body with no animation playing (a noob): animations rewrite
   every joint each frame (resetting a player's showed one frame of the rest pose: the arm snapped back after the
   swing). It can't compare the joint with what it wrote: a Transform reads back rounded (0.001 rad came back

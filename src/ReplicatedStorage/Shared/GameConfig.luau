@@ -122,7 +122,8 @@ GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) sl
 	-- dummy went 19 studs at 30 / 22, 7.6 at 15 / 20, 6 at 12 / 18)
 	Cooldown = 0.8, -- between swings that miss
 	AfterGetUp = 1, -- a hit: no more slaps until the one you hit could get up, plus this long (Brice: "1 second
-	-- longer than the time it takes for someone to get up ... so u arent abused by it"; the grapple's yank too)
+	-- longer than the time it takes for someone to get up ... so u arent abused by it"; not the grapple: Brice took
+	-- that back)
 	HitDelay = 0.18, -- the hit lands this long after the click (the slap sweeping across your front)
 }
 
@@ -136,8 +137,7 @@ GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) f
 	YankTime = 0.35, -- hooked a player: they fly limp to land YankLand studs in front of you, in this long...
 	YankSpeed = 150, -- ...plus a second per this many studs away
 	YankLand = 6, -- (they slide on a few studs: aimed 4 in front, a dummy hooked 40 studs away ended 5 behind you)
-	Cooldown = 1, -- between shots (a yank: no more yanks until the one you yanked could get up + Swatter.AfterGetUp;
-	-- walls still work)
+	Cooldown = 1, -- between shots, yanks included (Brice took back a longer wait after a yank, 2026-10-13)
 }
 
 return GameConfig

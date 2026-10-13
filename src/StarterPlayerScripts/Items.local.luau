@@ -292,7 +292,6 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 	end
 	local ray = aimRay()
 	local characters = CollectionService:GetTagged("TrollCharacter")
-	local canYank = serverNow() >= (tool:GetAttribute("HitReadyAt") or 0) -- (just yanked someone: walls only)
 	solid.FilterDescendantsInstances = characters -- (players never block the hook; you're one of them)
 	-- what you aim at: the first solid thing along the aim
 	local reach = R.Range + (ray.Origin - root.Position).Magnitude
@@ -302,7 +301,7 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 	local victim: Model? = nil
 	local nearest = if seen then seen.Distance + 2 else reach
 	for _, other in characters do
-		if not canYank or not catchable(other, me) then
+		if not catchable(other, me) then
 			continue
 		end
 		local position = (rootOf(other) :: BasePart).Position
