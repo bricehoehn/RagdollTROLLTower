@@ -7,6 +7,7 @@ What's live + game-wide warnings only (under ~20 lines). Each topic's status: Va
   archive/game-v1/ (README: every part and its files) and git tag `game-v1`; parts come back when he asks.
 
 ## Watch out
-- The new map is built in the place itself (Workspace.Base, a green 80 x 80 box), not from code: it lives only in
-  Studio until Brice saves (Ctrl+S). No spawn yet.
+- The new map is built in the place itself (Workspace.Base, a green 80 x 80 box, its rooms, pedestals, outfit
+  podiums), not from code: it lives only in Studio until Brice saves (Ctrl+S). Spawn: Base.SpawnLocation (its own
+  bubble is turned off by code: one 5 s bubble).
 - Saves: none exist (v1 never went live); a new save format can start fresh.
