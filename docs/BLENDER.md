@@ -39,8 +39,8 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 | flyswatter.py | Fly swatter remade from Brice's photo (2026-10-13): black plastic, a paddle tapering to the bottom with rounded top corners, a rim and narrow slots in 5 rows, short neck, long flat handle with a hang-hole tab | 3.5 long (Brice: "2.5 ... or 3 studs", then "a bit larger thicker and longer slightly"), paddle 1.05 x 1.15, plastic 0.075 thick, handle 0.14 x 0.085; origin = the grip (0.5 from the end), paddle up, flat in X-Z | Swatter_Body black, one mesh (flat handle merged: moderation); 3.2k tris |
 | grapplehook.py | Grappling gun remade from Brice's photo (2026-10-13): black, thick rear, long barrel, muzzle collar with two thin red rings, raked pistol grip + trigger + guard, a three-prong hook in the muzzle, prongs curling back with arrow tips | 3.5 long with the hook; origin = the grip, points +Y | Grapple_Body black, Grapple_Accent red, Grapple_Hook black (own mesh so code can fire it); 4.4k tris |
 | pedestal.py | Item display stand from his picture: low round two tiers, dark grey, glowing white bottom band + top disc | 4.4 across, 0.69 high; item floats ~3 above the centre | Pedestal_Base dark, Pedestal_Glow white Neon; 1.8k tris (sparkles / light rays = particles in the game) |
-Fly swatter + grapple hook: exported 2026-10-13, waiting for Brice's import (then studio_setup -> Art.FlySwatter,
-Art.GrappleHook).
+Fly swatter + grapple hook: imported 2026-10-13 -> ServerStorage.Art.FlySwatter, Art.GrappleHook (the importer
+turned the grapple 180 degrees, studio_setup put it back; every piece exact; the gun points -Z = its LookVector).
 Exported and imported 2026-10-12: masters in ServerStorage.Art (Nuke, MagicCarpet, Balloons, Pedestal; the
 importer turned nuke, carpet and balloons 180 degrees, studio_setup put them back: every piece on its manifest
 centre, 0.0001 error). Looks: carpet body + swirls Fabric, a little Reflectance on the balloons / gold / gems /
