@@ -1,7 +1,10 @@
 -- Carry poses, made in code (no uploaded animations). Each pose says where the carried player sits relative to the
 -- carrier (the server welds them there) and how both bodies' joints bend over time (every client applies this to
--- every character, after Roblox's own animations, so all players see the same pose). R15 only; R6 bodies are carried
--- in their default pose.
+-- every character, after Roblox's own animations, on server time so all players see the same moment; the server
+-- poses the carried body too, so a throw starts from the pose everyone saw). R15 only; R6 bodies are carried in
+-- their default pose.
+-- Offset: the carried body's root relative to the carrier's HumanoidRootPart (standing pose). Torso = true: the body
+-- is welded to the carrier's UpperTorso instead, so it moves with the arms when the walk animation bobs the torso.
 -- Joint angles: degrees, applied as CFrame.fromEulerAnglesYXZ(x, y, z) in the joint's parent frame:
 --   x > 0 swings a limb forward (arms up in front, legs up in front); elbows x > 0 curl the forearm, knees x < 0
 --   bend the knee; z swings sideways (left arm out = negative z, right arm out = positive z); y twists / yaws.
@@ -65,6 +68,7 @@ end
 CarryPoses.Poses = {
 	-- a big hug: lifted off the ground facing the carrier, kicking and waving
 	Classic = {
+		Torso = true,
 		Offset = frame(Vector3.new(0, 0.7, -1.75), Vector3.yAxis, Vector3.zAxis),
 		Carrier = function(_t: number)
 			return {
@@ -80,6 +84,7 @@ CarryPoses.Poses = {
 	},
 	-- riding on the carrier's back, arms around their neck (the Starter Pack's exclusive)
 	Piggyback = {
+		Torso = true,
 		Offset = frame(Vector3.new(0, 0.95, 1.25), Vector3.yAxis, -Vector3.zAxis),
 		Carrier = function(_t: number)
 			return {
@@ -125,6 +130,7 @@ CarryPoses.Poses = {
 	},
 	-- curled up in a ball and carried in front like a barrel
 	Barrel = {
+		Torso = true,
 		Offset = frame(Vector3.new(0, 0.3, -2.2), Vector3.new(0, 0.5, 0.866).Unit, Vector3.new(0, 0.866, -0.5).Unit),
 		Carrier = function(_t: number)
 			return {
@@ -152,6 +158,7 @@ CarryPoses.Poses = {
 	},
 	-- held flat above the carrier's head
 	Overhead = {
+		Torso = true,
 		Offset = frame(Vector3.new(0, 4.1, 0), Vector3.xAxis, Vector3.yAxis),
 		Carrier = function(_t: number)
 			return {
@@ -188,6 +195,7 @@ CarryPoses.Poses = {
 	},
 	-- balanced flat on one hand like a pizza
 	Pizza = {
+		Torso = true,
 		Offset = frame(Vector3.new(1.5, 4.3, 0.2), -Vector3.zAxis, Vector3.yAxis),
 		Carrier = function(_t: number)
 			return {

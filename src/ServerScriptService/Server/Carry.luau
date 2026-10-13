@@ -1,9 +1,11 @@
 -- Grab and carry (server-owned). A player walks up to another and grabs them (the client's Grab prompt asks; the
 -- server checks range, cooldowns and both players' state). The carried player is welded to the carrier in the
 -- carrier's equipped carry pose (Shared/CarryPoses) for up to GameConfig.Grab.MaxSeconds, then let go. The carrier
--- throws (Throw.launch); the carried player can spend an escape. Remotes: Grab(target Model), Throw(aim Vector3?),
--- Escape(). Attributes: carrier character Carrying = target name, CarryPose; carried character Carried = true,
--- CarriedPose, CarriedUntil (server time); characters ProtectedUntil / ImmuneUntil (server time); player Escapes,
+-- throws (Carry.throw: a short swing, then Throw.launch); the carried player can spend an escape. Remotes: Grab(target
+-- Model), Throw(power 0..1: how long the button was held), Escape(). Attributes: carrier character Carrying = target
+-- name, CarryPose, GrabAt / ThrowAt (server time: every client draws the grab lunge / throw swing); carried character
+-- Carried = true, CarriedPose, CarriedUntil (server time); CarryWeld From / Hold (its C0 where the grab started / in
+-- the arms: the clients glide the body in); characters ProtectedUntil / ImmuneUntil (server time); player Escapes,
 -- EquippedPose (the carry pose they use; default Classic).
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -18,6 +20,7 @@ local Throw = require(script.Parent.Throw)
 local Ragdolls = require(script.Parent.Ragdolls)
 
 local G = GameConfig.Grab
+local T = GameConfig.Throw
 local CARRIED_GROUP = "Carried"
 
 local Carry = {}
@@ -26,6 +29,10 @@ type Saved = {
 	parts: { [BasePart]: { any } }, -- Massless, CollisionGroup, CanTouch before the grab
 	hip: number?, -- carrier HipHeight before a pose that raises it
 	weld: Weld,
+	hold: CFrame, -- the weld's C0 with the body in the arms
+	pose: string,
+	joints: { [string]: any }, -- the carried body's joints, posed on the server too
+	throwing: boolean?, -- the throw swing has started
 	token: number,
 }
 
@@ -89,6 +96,46 @@ local function launch(character: Model, velocity: Vector3)
 	end)
 end
 
+-- the carried body's joints by name (AnimationConstraint or Motor6D), except the root joint
+local function jointsOf(character: Model): { [string]: any }
+	local joints = {}
+	for _, d in character:GetDescendants() do
+		if (d:IsA("AnimationConstraint") or d:IsA("Motor6D")) and d.Name ~= "Root" and d.Name ~= "RootJoint" then
+			joints[d.Name] = d
+		end
+	end
+	return joints
+end
+
+local function unpose(entry: Saved)
+	for _, joint in entry.joints do
+		if joint.Parent then
+			joint.Transform = CFrame.identity
+		end
+	end
+end
+
+-- the part a carried body is welded to, and the weld's C0 for the hold: the carrier's UpperTorso for poses held in the
+-- arms (CarryPoses Torso = true: the body moves with the arms when the walk animation bobs the torso), else the
+-- HumanoidRootPart
+local function holdFrame(carrier: Model, pose: any): (BasePart, CFrame)
+	local root = rootOf(carrier)
+	local lower = carrier:FindFirstChild("LowerTorso")
+	local upper = carrier:FindFirstChild("UpperTorso")
+	if pose.Torso and lower and upper and upper:IsA("BasePart") then
+		local a = root:FindFirstChild("RootRigAttachment") :: Attachment?
+		local b = lower:FindFirstChild("RootRigAttachment") :: Attachment?
+		local c = lower:FindFirstChild("WaistRigAttachment") :: Attachment?
+		local d = upper:FindFirstChild("WaistRigAttachment") :: Attachment?
+		if a and b and c and d then
+			-- where the upper torso sits from the root part when standing still (every joint at rest)
+			local rest = a.CFrame * b.CFrame:Inverse() * c.CFrame * d.CFrame:Inverse()
+			return upper, rest:Inverse() * pose.Offset
+		end
+	end
+	return root, pose.Offset
+end
+
 function Carry.isCarrying(character: Model): boolean
 	return carrying[character] ~= nil
 end
@@ -142,7 +189,15 @@ function Carry.grab(carrier: Model, target: Model): boolean
 	local carrierHumanoid = carrier:FindFirstChildOfClass("Humanoid") :: Humanoid
 
 	token += 1
-	local entry: Saved = { parts = {}, weld = nil :: any, token = token }
+	local part0, hold = holdFrame(carrier, pose)
+	local entry: Saved = {
+		parts = {},
+		weld = nil :: any,
+		hold = hold,
+		pose = poseName,
+		joints = jointsOf(target),
+		token = token,
+	}
 	for _, d in target:GetDescendants() do
 		if d:IsA("BasePart") then
 			entry.parts[d] = { d.Massless, d.CollisionGroup, d.CanTouch }
@@ -156,13 +211,17 @@ function Carry.grab(carrier: Model, target: Model): boolean
 		entry.hip = carrierHumanoid.HipHeight
 		carrierHumanoid.HipHeight += pose.CarrierHip
 	end
-	targetRoot.CFrame = carrierRoot.CFrame * pose.Offset
+	-- the weld starts where the target stands: the clients glide the body into the arms (GrabAt), the server puts it
+	-- there for good after PullIn
+	local from = part0.CFrame:ToObjectSpace(targetRoot.CFrame)
 	local weld = Instance.new("Weld")
 	weld.Name = "CarryWeld"
-	weld.Part0 = carrierRoot
+	weld.Part0 = part0
 	weld.Part1 = targetRoot
-	weld.C0 = pose.Offset
-	weld.Parent = carrierRoot
+	weld.C0 = from
+	weld:SetAttribute("From", from)
+	weld:SetAttribute("Hold", hold)
+	weld.Parent = part0
 	entry.weld = weld
 	local carrierPlayer = Players:GetPlayerFromCharacter(carrier)
 	pcall(carrierRoot.SetNetworkOwner, carrierRoot, carrierPlayer)
@@ -172,6 +231,7 @@ function Carry.grab(carrier: Model, target: Model): boolean
 	saved[target] = entry
 	carrier:SetAttribute("Carrying", target.Name)
 	carrier:SetAttribute("CarryPose", poseName)
+	carrier:SetAttribute("GrabAt", now())
 	target:SetAttribute("Carried", true)
 	target:SetAttribute("CarriedPose", poseName)
 	target:SetAttribute("CarriedUntil", now() + G.MaxSeconds)
@@ -179,6 +239,11 @@ function Carry.grab(carrier: Model, target: Model): boolean
 	grabbedEvent:Fire(carrier, target)
 
 	local mine = token
+	task.delay(G.PullIn, function()
+		if saved[target] == entry and not entry.throwing then
+			weld.C0 = hold
+		end
+	end)
 	task.delay(G.MaxSeconds, function()
 		local s = saved[target]
 		if s and s.token == mine then
@@ -188,9 +253,10 @@ function Carry.grab(carrier: Model, target: Model): boolean
 	return true
 end
 
--- let go of whoever `carrier` carries. how: "Throw" (aim = unit vector), "Drop" (carrier fell / got hit: the
--- carried player drops limp), "Escape", "Timeout", "Gone" (someone left or died)
-function Carry.letGo(carrier: Model, how: string, aim: Vector3?)
+-- let go of whoever `carrier` carries. how: "Throw" (right away, at `power` 0..1; nil = the farthest; players throw
+-- with Carry.throw), "Drop" (carrier fell / got hit: the carried player drops limp), "Escape", "Timeout", "Gone"
+-- (someone left or died)
+function Carry.letGo(carrier: Model, how: string, power: number?)
 	local target = carrying[carrier]
 	if not target then
 		return
@@ -221,19 +287,32 @@ function Carry.letGo(carrier: Model, how: string, aim: Vector3?)
 	target:SetAttribute("CarriedUntil", nil)
 	local targetHumanoid = target:FindFirstChildOfClass("Humanoid")
 	if not alive(target) or not targetHumanoid then
+		if entry then
+			unpose(entry)
+		end
 		return
 	end
 	targetHumanoid.PlatformStand = false
 
+	-- a throw or a drop goes limp from the pose the body was carried in: the joints let go before the pose is cleared
 	if how == "Throw" and alive(carrier) then
-		Throw.launch(target, carrier, aim)
+		Throw.launch(target, carrier, power)
+		if entry then
+			unpose(entry)
+		end
 		return
 	end
 	if how == "Drop" then
 		Ragdoll.start(target, { Settle = true, MinTime = 1, MaxTime = 6 })
 		launch(target, Vector3.new(0, 20, 0))
 		target:SetAttribute("ImmuneUntil", now() + G.Immunity + 2)
+		if entry then
+			unpose(entry)
+		end
 		return
+	end
+	if entry then
+		unpose(entry)
 	end
 	-- put them back on their feet in front of the carrier, facing them
 	local targetRoot = rootOf(target)
@@ -255,6 +334,25 @@ function Carry.letGo(carrier: Model, how: string, aim: Vector3?)
 			launch(carrier, -carrierRoot.CFrame.LookVector * 30 + Vector3.new(0, 25, 0))
 		end
 	end
+end
+
+-- throw what `carrier` carries: a short swing first (the arms and the body swing up and forward: every client draws
+-- ThrowAt, the server moves the body to where the swing ends), then the body flies from there. power 0..1 = how long
+-- the button was held (nil = the farthest throw)
+function Carry.throw(carrier: Model, power: number?)
+	local target = carrying[carrier]
+	local entry = target and saved[target]
+	if not target or not entry or entry.throwing then
+		return
+	end
+	entry.throwing = true
+	carrier:SetAttribute("ThrowAt", now())
+	entry.weld.C0 = CFrame.new(T.SwingMove) * entry.hold
+	task.delay(T.Swing, function()
+		if saved[target] == entry then
+			Carry.letGo(carrier, "Throw", power)
+		end
+	end)
 end
 
 -- let go of `character` if someone carries them (before something else moves or ragdolls them)
@@ -337,6 +435,23 @@ function Carry.Start()
 		end
 	end)
 
+	-- the server poses carried bodies too (the clients' pose on the same server-time clock): a throw or a drop then
+	-- goes limp from the pose everyone saw instead of snapping out of the standing pose
+	RunService.PreSimulation:Connect(function()
+		local t = now()
+		for target in carriedBy do
+			local entry = saved[target]
+			if entry then
+				for name, cf in CarryPoses.transforms(CarryPoses.get(entry.pose).Target(t)) do
+					local joint = entry.joints[name]
+					if joint and joint.Parent then
+						joint.Transform = cf
+					end
+				end
+			end
+		end
+	end)
+
 	Remotes.event("Grab").OnServerEvent:Connect(function(player, target)
 		if throttled(player) or typeof(target) ~= "Instance" or not target:IsA("Model") then
 			return
@@ -355,7 +470,7 @@ function Carry.Start()
 		end
 	end)
 
-	Remotes.event("Throw").OnServerEvent:Connect(function(player, aim)
+	Remotes.event("Throw").OnServerEvent:Connect(function(player, power)
 		if throttled(player) then
 			return
 		end
@@ -363,11 +478,9 @@ function Carry.Start()
 		if not character or not carrying[character] then
 			return
 		end
-		local dir: Vector3? = nil
-		if typeof(aim) == "Vector3" and aim.Magnitude == aim.Magnitude and aim.Magnitude > 0.5 and aim.Magnitude < 1.5 then
-			dir = aim.Unit
-		end
-		Carry.letGo(character, "Throw", dir)
+		-- the client says how long the button was held; the throw goes where the character faces (the server's view)
+		local p = if typeof(power) == "number" and power == power then math.clamp(power, 0, 1) else 1
+		Carry.throw(character, p)
 	end)
 
 	Remotes.event("Escape").OnServerEvent:Connect(function(player)

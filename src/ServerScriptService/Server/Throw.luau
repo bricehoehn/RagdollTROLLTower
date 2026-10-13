@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local ThrowPath = require(ReplicatedStorage.Shared.ThrowPath)
 local Remotes = require(script.Parent.Remotes)
 
 local T = GameConfig.Throw
@@ -193,20 +194,18 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 	end)
 end
 
--- throw `target` (already let go of) from `thrower` toward `aim` (a unit vector, or the thrower's facing); counts
--- toward the thrower's Throws
-function Throw.launch(target: Model, thrower: Model?, aim: Vector3?)
+-- throw `target` (already let go of) from `thrower` the way the thrower's character faces, at `power` 0..1 (how long
+-- they held the button; nil = the farthest throw); counts toward the thrower's Throws
+function Throw.launch(target: Model, thrower: Model?, power: number?)
 	local throwerRoot = thrower and thrower:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local dir = aim or (throwerRoot and throwerRoot.CFrame.LookVector) or Vector3.zAxis
-	local flat = Vector3.new(dir.X, 0, dir.Z)
-	flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.zAxis
-	local lift = math.clamp(dir.Y, -0.2, 0.8)
+	local facing = if throwerRoot then throwerRoot.CFrame.LookVector else Vector3.zAxis
 	local super = rng:NextNumber() < T.SuperChance
-	local scale = if super then T.SuperScale else 1
-	local velocity = (flat * T.Speed + Vector3.new(0, T.Up + lift * 35, 0)) * scale
-	if throwerRoot then
-		velocity += throwerRoot.AssemblyLinearVelocity * 0.5
-	end
+	local velocity = ThrowPath.velocity(
+		facing,
+		power or 1,
+		throwerRoot and throwerRoot.AssemblyLinearVelocity,
+		if super then T.SuperScale else 1
+	)
 	local player = thrower and Players:GetPlayerFromCharacter(thrower)
 	if player then
 		Throw.counted(player)

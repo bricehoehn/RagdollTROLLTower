@@ -127,7 +127,7 @@ function DevTools.Start()
 	switch("DevDummyThrow", "string", function(name)
 		local d = findDummy(name)
 		if d then
-			Carry.letGo(d, "Throw")
+			Carry.throw(d, 1)
 		end
 	end)
 	switch("DevPlayerGrab", "string", function(name)
@@ -144,7 +144,11 @@ function DevTools.Start()
 	switch("DevPlayerLetGo", "string", function(how)
 		local player = Players:GetPlayers()[1]
 		if player and player.Character then
-			Carry.letGo(player.Character, how)
+			if how == "Throw" then
+				Carry.throw(player.Character, 1) -- the farthest throw, with the swing
+			else
+				Carry.letGo(player.Character, how)
+			end
 		end
 	end)
 	switch("DevEscapes", "number", function(n)
