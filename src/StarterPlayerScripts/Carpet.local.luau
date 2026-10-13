@@ -37,7 +37,9 @@ local function stop()
 	f.attachment:Destroy()
 	if f.humanoid.Parent and f.humanoid.Health > 0 then
 		f.humanoid.PlatformStand = false
-		f.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+		if not f.character:GetAttribute("Ragdolled") then -- (knocked off limp: the ragdoll keeps its Physics state)
+			f.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+		end
 	end
 end
 
