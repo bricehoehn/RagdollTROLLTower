@@ -87,4 +87,12 @@ GameConfig.Nuke = { -- KILL EVERYONE (ShopItems.Nuke): a giant nuke falls on the
 	Out = 45, -- ...and away from the middle, for everyone it hits (75 / 40 only lifted the noob 14 studs)
 }
 
+GameConfig.Carpet = { -- the Magic Carpet pass: a hotbar item; equipped, you sit on it and fly
+	Speed = 40, -- studs/s toward where your camera looks while you move (look up to climb, down to dive)
+	Rise = 22, -- studs/s straight up while you hold jump
+	Force = 60000, -- the most force / torque that flies and turns you (plenty for any avatar)
+	Turn = 12, -- how quickly you turn to face where the camera looks
+	Seat = Vector3.new(0, -1.55, -0.6), -- the carpet's top middle from your HumanoidRootPart (under you, legs on it)
+}
+
 return GameConfig

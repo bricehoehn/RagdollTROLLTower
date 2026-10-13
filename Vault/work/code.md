@@ -10,6 +10,8 @@ archive/game-v1/README.md (v1's parts to bring back)
   (entrance + between rooms; they open after 5 / 10 / 15 / 20 min played, "Time Left" countdown on the glass);
   pass / product Ids are 0. Carpet and bomb don't do anything yet.
   Pedestal row + hall built in Edit: needs his Ctrl+S.
+- Magic Carpet works: a hotbar item for owners (free in Studio); you sit on it with straight legs and fly where the
+  camera looks while moving, jump rises, nothing pressed hovers; press its key again to get off.
 - KILL EVERYONE works: a giant nuke falls down the tower's shaft, everyone else is blasted limp (buyer and bubbles
   spared). Free in Studio, "coming soon" live until the product exists.
 - Outfit room: 26 podiums (built in Edit: Ctrl+S) with mannequins in catalog outfits; BUY (click / F) = Roblox's
@@ -35,7 +37,7 @@ archive/game-v1/README.md (v1's parts to bring back)
   hall's playtime times (5 / 10 / 15 / 20 min, picked by the agent from his 5th photo) and a skip product suit him.
 - Outfit room: 26 placeholder outfits (Shared/Outfits.luau) for Brice to swap; podium spacing (4 apart: mannequins
   stand shoulder to shoulder) is his call.
-- Then: Brice's 2-player test (also how your own fall looks to the other player); make the magic carpet work (flight), saves +
+- Then: Brice's 2-player test (also how your own fall looks to the other player); a carpet icon for the hotbar, saves +
   progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
 ## Waiting on Brice

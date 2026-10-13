@@ -373,13 +373,19 @@ local function overlay(character: Model, angles: { [string]: { number } }?): { [
 		end
 	end
 	if character:GetAttribute("Flying") then
+		-- on the magic carpet (Brice's reference, 2026-10-12): upright, legs straight out forward along the carpet,
+		-- arms down at the sides
 		out = out or {}
-		out.LeftHip = { 88, 0, -28 }
-		out.RightHip = { 88, 0, 28 }
-		out.LeftKnee = { -105, 0, 0 }
-		out.RightKnee = { -105, 0, 0 }
-		out.LeftShoulder = out.LeftShoulder or { 25, 0, -30 }
-		out.RightShoulder = out.RightShoulder or { 25, 0, 30 }
+		out.Root = { 0, 0, 0 }
+		out.Waist = { 0, 0, 0 }
+		out.LeftHip = { 88, 0, -4 }
+		out.RightHip = { 88, 0, 4 }
+		out.LeftKnee = { 0, 0, 0 }
+		out.RightKnee = { 0, 0, 0 }
+		out.LeftShoulder = out.LeftShoulder or { 0, 0, -10 }
+		out.RightShoulder = out.RightShoulder or { 0, 0, 10 }
+		out.LeftElbow = out.LeftElbow or { 0, 0, 0 }
+		out.RightElbow = out.RightElbow or { 0, 0, 0 }
 	end
 	if character:GetAttribute("Balloons") then
 		out = out or {}
@@ -540,8 +546,8 @@ local function grabSwing()
 	if not me or not humanoid or humanoid.Health <= 0 or Ragdoll.isRagdolled(me) or carriedNow() or carryingNow() then
 		return
 	end
-	if me:GetAttribute("Balloons") then
-		return -- (hands full: floating)
+	if me:GetAttribute("Balloons") or me:GetAttribute("Flying") then
+		return -- (hands full: floating, or flying the magic carpet)
 	end
 	if os.clock() - lastSwing < G.SwingCooldown then
 		return

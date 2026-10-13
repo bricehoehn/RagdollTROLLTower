@@ -127,6 +127,17 @@
   tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
   click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E
   again put my own look back.
+- Magic Carpet (ShopItems.MagicCarpet, pass 399; player attribute OwnsMagicCarpet): `Server/Carpet.server.luau` puts
+  a Tool "Magic Carpet" (no handle) in an owner's Backpack every life; equipped, a clone of Art.MagicCarpet is welded
+  (Welds with C0, massless, no collide) under the HumanoidRootPart at GameConfig.Carpet.Seat facing your front, and
+  the character gets Flying = true (Troll.local's overlay sits everyone on it: legs straight out, arms at the sides,
+  Brice's 2026-10-12 reference; the old bent-knee carpet pose replaced). Unequip / carried / carrying / limp: off.
+  `StarterPlayerScripts/Carpet.local.luau` flies your own body (your game simulates it): PlatformStand, a local
+  LinearVelocity = (camera look x forward + right x sideways) x Speed 40 (+ Rise 22 while jump is held; MoveDirection
+  from Roblox's controls, so keys, thumbstick and touch stick all work), stopping going down ~0.4 above the floor
+  under the carpet, and an AlignOrientation facing the camera's direction. No grabbing while Flying (Troll.local +
+  Carry). Tested in Play: W flew 40 studs/s toward the camera, Space rose 22, no input hovered; along the floor the
+  root stayed at 1.9 (it dove to 0.6 before the floor stop); getting off at y 58 went limp at 36.
 - KILL EVERYONE (ShopItems.Nuke, product, 99): `Server/Nuke.server.luau` on ItemGranted "Nuke" sends Fx "Nuke"
   (buyer, name, landAt = server time + GameConfig.Nuke.Fall) and copies ServerStorage.Art.Nuke to
   ReplicatedStorage.NukeFx (anchored, no collide) for the clients; at landAt: Fx "Boom" (Troll.local's flash + camera
