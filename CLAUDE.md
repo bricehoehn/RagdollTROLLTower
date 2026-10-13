@@ -9,7 +9,9 @@ TROLL Ragdoll Tower only.
 ## Hard rules
 - Copy the trend, never the games: no names, art, floor designs, code or assets taken from other troll towers.
 - Grab, throw and ragdoll are server-owned: clients only request; the server checks range, cooldown and the target's
-  state, so exploiters can't grab or fling people.
+  state, so exploiters can't grab or fling people. One exception (Brice OK'd it, 2026-10-13): while you're limp from
+  your own fall, your own client may simulate your body (no mid-air pause); anything another player causes (throws,
+  knocks, drops, the escape knock-over) stays server-owned.
 - Every action works on touch, keyboard/mouse and gamepad.
 - Building (Brice, 2026-10-12, "a rule to follow making this game"): walls and floors are 1 stud thick. Walls stand
   alongside a floor's edge, outside it, never on top: keep the floor its full size, put each wall's inner face on the
@@ -36,6 +38,7 @@ TROLL Ragdoll Tower only.
 | Any code change | docs/DEVELOPER_NOTES.md: the living code map. Update it in place (replace stale lines) when code changes |
 | Testing in Studio | studio-testing skill + docs/STUDIO_TESTING.md |
 | Gameplay (tower, grab and throw, falling, ragdoll) | docs/GAME_DESIGN.md |
+| Own falls on your own client (next up) | docs/FALL_OWNERSHIP_PROMPT.md |
 | Blender models | docs/BLENDER.md |
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |

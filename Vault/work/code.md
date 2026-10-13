@@ -5,8 +5,9 @@ archive/game-v1/README.md (v1's parts to bring back)
 ## Now
 - Map built into the place by hand-run Studio scripts (Brice saves with Ctrl+S): lobby box + rooms, 10 rainbow
   levels, tower obby (tools/studio/build_tower_obby.luau) with a spiral up to the aqua top room + confetti.
-- Item pedestals (Shared/ShopItems + Server/Shop.server.luau): Workspace.Shop has balloons (free), magic carpet
-  (pass), bomb (product); pass / product Ids are 0. The items don't do anything yet.
+- Item pedestals (Shared/ShopItems + Server/Shop.server.luau): Workspace.Shop has magic carpet (pass) and bomb
+  (product) by the spawn, balloons (group) in the group room; pass / product Ids are 0. Carpet and bomb don't do
+  anything yet.
 - Ragdoll + grab / carry / throw back from v1, reworked with Brice (2026-10-13; docs/GAME_DESIGN.md "Grab and
   throw, v2"), Play-tested with the Studio noob: click / tap / R2 swing (arms up, then down to clamp; nothing close =
   just the swing), body glides in, calmer carry walk, hold + let go throws where the character faces, plain aim line,
@@ -22,19 +23,17 @@ archive/game-v1/README.md (v1's parts to bring back)
   flail / fly, examples). Not a git repo; the game keeps its own copy.
 
 ## Next
-- Brice looks at the balloons tool and the falls. His calls: re-center the 2 pedestals left by the spawn (Magic Carpet
-  x 0, Nuke x 10)? The ~0.24 s mid-air pause when you go limp from your own fall (and the network steps others see):
-  the fix is your own game running your body while limp from your own falls (not throws) = an exception to the
-  "server-owned" hard rule, only if he says so.
+- NOW (after the context rollover): your own falls run on your own client, no mid-air pause; work order
+  docs/FALL_OWNERSHIP_PROMPT.md (Brice OK'd the exception to the server-owned rule; CLAUDE.md says so).
+- Later: re-center the two spawn pedestals (Magic Carpet x 0, KILL EVERYONE x 10; Brice: "we can move them later").
 - Then: Brice's 2-player test; make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +
   progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
 ## Waiting on Brice
 - Ctrl+S in Studio (map, obby, pedestals, the group room's door live only in the open place until saved).
 - Pass / product Ids for the shop items (Creator Hub), when he wants them buyable live.
-- His call: the thrower's screen can still hold the body still ~0.1-0.25 s right after release (the body goes from
-  the thrower's physics to the server's). Removing it fully means letting the thrower's game run the first moment of
-  the flight, which a cheater could abuse (breaks the "server-owned" hard rule): only if he asks.
+- His call: the thrower's screen can still hold a thrown body still ~0.1-0.25 s right after release (the body goes
+  from the thrower's physics to the server's). Only throws: own falls are getting fixed (above).
 
 ## Watch out
 - Project hard rule: own floors / code; colors and sizes from his reference photos are fine.

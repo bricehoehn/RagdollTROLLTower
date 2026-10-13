@@ -54,6 +54,9 @@ re-check each with him as its part comes back.
 - Falls (Brice, same day: "when you fall a certain amount of studs you'll always ragdoll ... maybe 20 studs, test
   and see"): 20 studs below your highest point since leaving the ground. Measured: a standing jump rises 7.5, drops
   of 15 and 19 don't ragdoll, 23 and 40 do (limp after 20.8); a jump off an 8-high block falls ~15.5.
+- Own falls on your own client (Brice OK'd, same day: "do 1 fix"): no mid-air pause when your own fall makes you
+  go limp (work order: docs/FALL_OWNERSHIP_PROMPT.md). Re-centering the two spawn pedestals: later ("we still got
+  more to add").
 
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.
