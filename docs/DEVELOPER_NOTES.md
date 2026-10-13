@@ -9,6 +9,17 @@
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
+- Ragdoll + grab / carry / throw, back from v1 unchanged except where noted (how each works: v1's code map,
+  archive/game-v1/docs/DEVELOPER_NOTES.md "Grab, carry, throw"): `ReplicatedStorage/Ragdoll` (the reusable ragdoll),
+  `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations
+  menu comes back), `Server/Remotes` (Notify, Fx, Grab, Throw, Escape, NeedEscape), `Server/Ragdolls` (big falls
+  ragdoll you mid-air, flailing; `burn` kept for when lava comes back), `Server/Carry`, `Server/Throw`,
+  `Server/DevTools` (Studio: the test noob + switches, docs/STUDIO_TESTING.md), `Server/Main.server.luau` (starts
+  Ragdolls, Carry, DevTools), `StarterPlayerScripts/Troll.local.luau` (grab prompts, THROW / ESCAPE button on
+  Brice's RBLX_UI kit, carry poses, aim arc, throw counts over heads, pop-ups). Changed from v1: no store, so
+  escapes start at 0 and running out shows "No escapes left" (the Escape product / Starter Pack come back with the
+  store); throw counts aren't saved yet. Tested in Play: E grabs the noob (Classic hug), Q throws it (rose 20, flew
+  67, ragdolled, back up after 2.7 s), throw count 1, no errors.
 - Item pedestals (reusable: sell or give any item): `Shared/ShopItems.luau` lists the items (Kind Free / Pass /
   Product, Id from Creator Hub, 0 until created; Art = model in ServerStorage.Art; Price; optional Tilt). Any Model
   tagged ItemPedestal with an Item attribute (a ShopItems key) is set up by `Server/Shop.server.luau`: a floating

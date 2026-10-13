@@ -1,0 +1,401 @@
+--!strict
+-- Ragdoll: a reusable, server-owned ragdoll for Roblox characters (players and NPCs).
+--
+-- Copy this folder (ReplicatedStorage/Ragdoll) into any game. Works with:
+--   * R15 avatars with Roblox's joint upgrade (AnimationConstraint + BallSocketConstraint joints, the default now)
+--   * classic Motor6D rigs, R15 and R6 (ball sockets are made on first use)
+--
+-- Server:
+--   Ragdoll.start(character, options?)   go limp. options:
+--       Duration = n        stand up after n seconds
+--       Settle = true       stand up once the body comes to rest (after MinTime, at the latest MaxTime)
+--       MinTime, MaxTime    for Settle (defaults 1.2 / 8)
+--       Floppiness = 0..1   how loose the joints are (default Ragdoll.Settings.Floppiness)
+--     With neither Duration nor Settle the body stays limp until Ragdoll.stop.
+--   Ragdoll.stop(character)               stand back up (upright on the ground under the body)
+--   Ragdoll.fling(character, velocity, spin?)  launch every body part (velocity in studs/s, spin in rad/s); right
+--       after a weld or joint change, fling again on the next Heartbeat (Roblox may hand a player's body back to
+--       them for that frame; Ragdoll.start claims it back)
+--   Ragdoll.isRagdolled(character)        also works on clients (reads the "Ragdolled" attribute)
+--   Ragdoll.Changed:Connect(fn(character, on))  server signal
+-- Client (optional, one LocalScript): Ragdoll.startClient() helps the local character get up cleanly.
+--
+-- While limp, the server simulates the whole body (network owner = server), so every player sees the same fall and
+-- a client can't wriggle out of it. The character model gets the attribute Ragdolled = true.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Ragdoll = {}
+
+Ragdoll.Settings = {
+	Floppiness = 0.6, -- 0 = Roblox's stiff joints, 1 = no joint friction at all
+	SettleSpeed = 4, -- studs/s: below this the body counts as resting
+	SettleHold = 0.5, -- seconds it must stay below SettleSpeed
+}
+
+-- ball socket limits for classic Motor6D rigs (joint upgrade rigs bring their own): cone angle, twist range
+local LIMITS: { [string]: { number } } = {
+	Neck = { 40, -40, 40 },
+	Waist = { 30, -30, 30 },
+	Shoulder = { 100, -80, 80 },
+	Elbow = { 75, -10, 10 },
+	Wrist = { 30, -10, 10 },
+	Hip = { 65, -30, 30 },
+	Knee = { 75, -10, 10 },
+	Ankle = { 25, -10, 10 },
+}
+
+local function limitsFor(jointName: string): { number }
+	for key, limit in LIMITS do
+		if string.find(jointName, key) then
+			return limit
+		end
+	end
+	return { 45, -30, 30 }
+end
+
+local changedEvent = Instance.new("BindableEvent")
+Ragdoll.Changed = changedEvent.Event
+
+type State = {
+	token: number,
+	parts: { [BasePart]: boolean }, -- CanCollide before the ragdoll
+	sockets: { [BallSocketConstraint]: number }, -- friction before the ragdoll
+	joints: { Instance }, -- what got disabled
+	requiresNeck: boolean,
+	autoOwner: boolean, -- an NPC whose network owner Roblox picked (players always get their own body back)
+	ancestry: RBXScriptConnection?, -- forgets the state if the character is removed while limp
+}
+
+local active: { [Model]: State } = {}
+
+local function isRoot(joint: Instance): boolean
+	return joint.Name == "Root" or joint.Name == "RootJoint"
+end
+
+local function bodyParts(character: Model): { BasePart }
+	local list = {}
+	for _, child in character:GetChildren() do
+		if child:IsA("BasePart") then
+			table.insert(list, child)
+		end
+	end
+	return list
+end
+
+-- the world direction a limb hangs from its joint in the current (standing) pose
+local function limbAxes(part0: BasePart, part1: BasePart, jointWorld: CFrame): (Vector3, Vector3)
+	local along = part1.Position - jointWorld.Position
+	if along.Magnitude < 0.05 then
+		along = -part1.CFrame.UpVector
+	end
+	along = along.Unit
+	local side = part1.CFrame.RightVector
+	if math.abs(side:Dot(along)) > 0.9 then
+		side = part1.CFrame.LookVector
+	end
+	side = (side - along * side:Dot(along)).Unit
+	return along, side
+end
+
+-- classic rigs: one disabled ball socket per Motor6D, made once and reused
+local function socketFor(motor: Motor6D): BallSocketConstraint?
+	local existing = motor:FindFirstChild("RagdollSocket")
+	if existing then
+		return existing :: BallSocketConstraint
+	end
+	local part0, part1 = motor.Part0, motor.Part1
+	if not part0 or not part1 then
+		return nil
+	end
+	local jointWorld = part0.CFrame * motor.C0
+	local along, side = limbAxes(part0, part1, jointWorld)
+	local a0 = Instance.new("Attachment")
+	a0.Name = "RagdollAttachment0"
+	a0.Position = part0.CFrame:PointToObjectSpace(jointWorld.Position)
+	a0.Axis = part0.CFrame:VectorToObjectSpace(along)
+	a0.SecondaryAxis = part0.CFrame:VectorToObjectSpace(side)
+	a0.Parent = part0
+	local a1 = Instance.new("Attachment")
+	a1.Name = "RagdollAttachment1"
+	a1.Position = part1.CFrame:PointToObjectSpace(jointWorld.Position)
+	a1.Axis = part1.CFrame:VectorToObjectSpace(along)
+	a1.SecondaryAxis = part1.CFrame:VectorToObjectSpace(side)
+	a1.Parent = part1
+	local limit = limitsFor(motor.Name)
+	local socket = Instance.new("BallSocketConstraint")
+	socket.Name = "RagdollSocket"
+	socket.Attachment0 = a0
+	socket.Attachment1 = a1
+	socket.LimitsEnabled = true
+	socket.UpperAngle = limit[1]
+	socket.TwistLimitsEnabled = true
+	socket.TwistLowerAngle = limit[2]
+	socket.TwistUpperAngle = limit[3]
+	socket.MaxFrictionTorque = 20
+	socket.Enabled = false
+	socket.Parent = motor
+	local noCollide = Instance.new("NoCollisionConstraint")
+	noCollide.Name = "RagdollNoCollide"
+	noCollide.Part0 = part0
+	noCollide.Part1 = part1
+	noCollide.Parent = motor
+	return socket
+end
+
+local function setOwner(character: Model, player: Player?)
+	for _, part in bodyParts(character) do
+		if not part.Anchored then
+			pcall(part.SetNetworkOwner, part, player)
+		end
+	end
+end
+
+local function speedOf(character: Model): number
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	if torso and torso:IsA("BasePart") then
+		return torso.AssemblyLinearVelocity.Magnitude
+	end
+	return 0
+end
+
+-- Roblox hands a player's body back to them when its assemblies change (a weld or joint goes away), at the end of
+-- that frame: claim it again on the next frame, and keep checking while it's limp
+local watching = false
+local function watchOwners()
+	if watching then
+		return
+	end
+	watching = true
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			for character in active do
+				local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if root and root:GetNetworkOwner() ~= nil then
+					setOwner(character, nil)
+				end
+			end
+		end
+	end)
+end
+
+function Ragdoll.isRagdolled(character: Model?): boolean
+	return character ~= nil and character:GetAttribute("Ragdolled") == true
+end
+
+function Ragdoll.start(character: Model, options: { [string]: any }?)
+	assert(RunService:IsServer(), "Ragdoll.start runs on the server")
+	local opts = options or {}
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not humanoid or not root or humanoid.Health <= 0 then
+		return
+	end
+	local state = active[character]
+	if not state then
+		state = {
+			token = 0,
+			parts = {},
+			sockets = {},
+			joints = {},
+			requiresNeck = humanoid.RequiresNeck,
+			autoOwner = (select(2, pcall(root.GetNetworkOwnershipAuto, root))) == true,
+		}
+		active[character] = state
+		humanoid.RequiresNeck = false
+		setOwner(character, nil)
+		humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+		local floppy = math.clamp(opts.Floppiness or Ragdoll.Settings.Floppiness, 0, 1)
+		for _, d in character:GetDescendants() do
+			if d:IsA("AnimationConstraint") and not isRoot(d) and d.Enabled then
+				d.Enabled = false
+				table.insert(state.joints, d)
+			elseif d:IsA("Motor6D") and not isRoot(d) and d.Enabled and d.Parent and d.Parent:IsA("BasePart") then
+				local part1 = d.Part1
+				if part1 and part1.Parent == character then
+					local socket = socketFor(d)
+					if socket then
+						d.Enabled = false
+						socket.Enabled = true
+						table.insert(state.joints, d)
+					end
+				end
+			end
+		end
+		for _, d in character:GetDescendants() do
+			if d:IsA("BallSocketConstraint") and d.Enabled then
+				state.sockets[d] = d.MaxFrictionTorque
+				d.MaxFrictionTorque *= 1 - floppy
+			end
+		end
+		for _, part in bodyParts(character) do
+			state.parts[part] = part.CanCollide
+			part.CanCollide = part ~= root
+		end
+		character:SetAttribute("Ragdolled", true)
+		watchOwners()
+		task.spawn(function()
+			RunService.Heartbeat:Wait()
+			if active[character] == state then
+				setOwner(character, nil)
+			end
+		end)
+		changedEvent:Fire(character, true)
+		state.ancestry = character.AncestryChanged:Connect(function(_, parent)
+			if parent == nil then
+				if state.ancestry then
+					state.ancestry:Disconnect()
+				end
+				if active[character] == state then
+					active[character] = nil
+				end
+			end
+		end)
+	end
+	state.token += 1
+	local token = state.token
+	if opts.Duration then
+		task.delay(opts.Duration, function()
+			if active[character] == state and state.token == token then
+				Ragdoll.stop(character)
+			end
+		end)
+	elseif opts.Settle then
+		local minTime = opts.MinTime or 1.2
+		local maxTime = opts.MaxTime or 8
+		task.spawn(function()
+			local started = os.clock()
+			local still = 0
+			task.wait(minTime)
+			while active[character] == state and state.token == token do
+				local dt = task.wait(0.1)
+				if speedOf(character) < Ragdoll.Settings.SettleSpeed then
+					still += dt
+				else
+					still = 0
+				end
+				if still >= Ragdoll.Settings.SettleHold or os.clock() - started >= maxTime then
+					Ragdoll.stop(character)
+					break
+				end
+			end
+		end)
+	end
+end
+
+-- where to stand: the ground under the body, facing the way the torso faces
+local function standUpCFrame(character: Model, humanoid: Humanoid, root: BasePart): CFrame
+	local torso = (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso") or root) :: BasePart
+	local at = torso.Position
+	local look = torso.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	if flat.Magnitude < 0.2 then
+		local up = torso.CFrame.UpVector
+		flat = Vector3.new(up.X, 0, up.Z) -- lying flat: face where the head points
+	end
+	if flat.Magnitude < 0.05 then
+		flat = Vector3.zAxis
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	local height = humanoid.HipHeight + root.Size.Y / 2
+	if humanoid.RigType == Enum.HumanoidRigType.R6 then
+		height = 3
+	end
+	local hit = workspace:Raycast(at + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), params)
+	local y = if hit then hit.Position.Y + height + 0.05 else at.Y + 1
+	local pos = Vector3.new(at.X, y, at.Z)
+	return CFrame.lookAt(pos, pos + flat.Unit)
+end
+
+function Ragdoll.stop(character: Model)
+	assert(RunService:IsServer(), "Ragdoll.stop runs on the server")
+	local state = active[character]
+	if not state then
+		return
+	end
+	active[character] = nil
+	if state.ancestry then
+		state.ancestry:Disconnect()
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	for socket, friction in state.sockets do
+		socket.MaxFrictionTorque = friction
+	end
+	for _, joint in state.joints do
+		if joint:IsA("Motor6D") then
+			local socket = joint:FindFirstChild("RagdollSocket")
+			if socket then
+				(socket :: BallSocketConstraint).Enabled = false
+			end
+		end
+		(joint :: any).Enabled = true
+	end
+	for part, canCollide in state.parts do
+		part.CanCollide = canCollide
+	end
+	character:SetAttribute("Ragdolled", nil)
+	if humanoid and root and humanoid.Health > 0 then
+		humanoid.RequiresNeck = state.requiresNeck
+		root.CFrame = standUpCFrame(character, humanoid, root)
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.AssemblyAngularVelocity = Vector3.zero
+		local player = Players:GetPlayerFromCharacter(character)
+		if player then
+			setOwner(character, player)
+		else
+			-- an NPC gets up while the server still simulates it; then Roblox may hand it to a nearby player again
+			humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+			if state.autoOwner then
+				task.delay(0.5, function()
+					if not active[character] and character.Parent then
+						for _, part in bodyParts(character) do
+							pcall(part.SetNetworkOwnershipAuto, part)
+						end
+					end
+				end)
+			end
+		end
+	end
+	changedEvent:Fire(character, false)
+end
+
+-- make sure the server simulates this body now (Ragdoll.start does this itself)
+function Ragdoll.claim(character: Model)
+	setOwner(character, nil)
+end
+
+function Ragdoll.fling(character: Model, velocity: Vector3, spin: Vector3?)
+	for _, part in bodyParts(character) do
+		part.AssemblyLinearVelocity = velocity
+		if spin then
+			part.AssemblyAngularVelocity = spin
+		end
+	end
+end
+
+-- client: when the server hands the body back, make the local humanoid get up from wherever its state was
+function Ragdoll.startClient()
+	local player = Players.LocalPlayer
+	local function watch(character: Model)
+		character:GetAttributeChangedSignal("Ragdolled"):Connect(function()
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			if humanoid and not Ragdoll.isRagdolled(character) then
+				task.delay(0.1, function()
+					if humanoid.Parent and not Ragdoll.isRagdolled(character) then
+						humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+					end
+				end)
+			end
+		end)
+	end
+	player.CharacterAdded:Connect(watch)
+	if player.Character then
+		watch(player.Character)
+	end
+end
+
+return Ragdoll

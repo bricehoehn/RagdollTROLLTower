@@ -14,7 +14,11 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 - Validate: no validator; Play-test changes.
 
 ## Dev switches (Studio-gated, cleared after every test)
-- None yet (v1's `Server/DevTools.luau`, with R15 dummies to grab / throw, is in the archive).
+- `Server/DevTools.luau` (Studio only): a test noob (classic noob colours, Workspace.DevDummies.Noob) stands south of
+  the spawn at (0, 3, 10) whenever you Play; grab it (E), throw it (Q); it comes back if it dies or falls below
+  y -60. Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
+  `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it),
+  `DevPlayerLetGo` = "Throw" / "Drop" / "Timeout", `DevEscapes` = n.
 
 ## Test profiles and Brice's test data
 - Disposable profiles: none yet (no save data).
