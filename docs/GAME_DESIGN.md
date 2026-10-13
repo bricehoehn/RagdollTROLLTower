@@ -40,7 +40,9 @@ re-check each with him as its part comes back.
 - A see-through, studded wall in the lobby (the spot he circled: the small room's doorway on the east wall) with the
   Balloons pedestal behind it, like the reference's "Balloons GROUP" stand. Joining his group bbrriicceeWorks
   (id 564265) "unlocks that wall for that specific character": "basically a way to get them to join my group".
-  Balloons raise you very slowly to the top.
+  Balloons raise you very slowly to the top. Once you're in the group the glass wall and its sign disappear
+  from your screen (Brice: "once you join the group the iridescent wall and words should disappear"); non-members
+  still see them.
 - Picked by the agent (Brice can change any): a "🔒 GROUP ONLY / Join bbrriicceeWorks to get in" sign on the glass;
   bumping the wall opens Roblox's join prompt; the balloons lift you at 3 studs/s (~2 minutes) to the top room's
   floor level and hold you there to drift in; they pop when you land up there, after 30 s up there, or when you jump

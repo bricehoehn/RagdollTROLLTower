@@ -88,7 +88,8 @@
   Balloons.Drift toward the nearest spot with 30 studs of open sky when something is within 4 studs over your head)
   and an AlignOrientation keeping you upright; character attribute Balloons. Unequipped / Carried / Carrying /
   Ragdolled: lift off (UnequipTools). No grabbing while floating (Troll.local and Carry). Members' rays ignore the
-  GroupWall). `StarterPlayerScripts/Group.local.luau`: GroupWall parts CanCollide off on members' own clients; a
+  GroupWall). `StarterPlayerScripts/Group.local.luau`: on members' own clients GroupWall parts CanCollide off and the wall's
+  whole model (the Door) hidden (parts LocalTransparencyModifier 1, SurfaceGuis off; streamed-in parts too); a
   non-member's touch or the server's GroupPrompt opens GroupService:PromptJoinAsync, Joined -> GroupJoined.
   Troll.local poses a floating body: right arm straight up, body straight, legs dangling. Shop: Kind "Group" items are free for InGroup players
   (label GROUP; others get a toast + the join prompt). Studio: DevGroup = "in" / "out" fakes it.
