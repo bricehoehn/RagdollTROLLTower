@@ -15,13 +15,17 @@ archive/game-v1/README.md (v1's parts to bring back)
 - Getting up: you stay limp until you jump (once resting 1.5 s); limbs redraw at once; no throw trail.
 - Reach 6, throws ~49 max (Brice: "too strong"); smooth flail waves; smoothed camera while limp (measured).
 - Group room (Brice's group bbrriicceeWorks): see-through door opens for members only (join prompt otherwise), the
-  Balloons pedestal inside: balloons float you to the top. Door + moved pedestal built in Edit: needs his Ctrl+S.
-  1 s grab cooldown.
+  Balloons pedestal inside: a hotbar item (1 = float up slowly, hanging straight, sliding out from under things; 1 =
+  drop; lost on death). Door + moved pedestal built in Edit: needs his Ctrl+S. 1 s grab cooldown.
+- Falls of 20 studs always ragdoll (client spots it exactly, server checks; measured jumps).
+- The ragdoll is saved for other games: Documents/RBLX_Creations/RBLX_Ragdoll (README, module, Extras: falls /
+  flail / fly, examples). Not a git repo; the game keeps its own copy.
 
 ## Next
-- Brice looks at the group room + balloons and the smoother ragdolls. Open picks: re-center the 2 pedestals left by
-  the spawn (Magic Carpet x 0, Nuke x 10)? Left: server-owned bodies reach other screens in network steps (your own
-  body run by your game while limp = breaks the "server-owned" hard rule, only if he says so).
+- Brice looks at the balloons tool and the falls. His calls: re-center the 2 pedestals left by the spawn (Magic Carpet
+  x 0, Nuke x 10)? The ~0.24 s mid-air pause when you go limp from your own fall (and the network steps others see):
+  the fix is your own game running your body while limp from your own falls (not throws) = an exception to the
+  "server-owned" hard rule, only if he says so.
 - Then: Brice's 2-player test; make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +
   progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
