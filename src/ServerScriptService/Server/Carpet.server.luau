@@ -1,6 +1,7 @@
 -- The Magic Carpet (Shared/ShopItems MagicCarpet, a game pass: player attribute OwnsMagicCarpet, set by
 -- Shop.server.luau): a hotbar Tool "Magic Carpet" (no handle) that an owner takes from its pedestal (Equip: the shop
--- fires ServerStorage.ItemTake), straight into their hand; kept until they die. Equipped: the carpet
+-- fires ServerStorage.ItemTake), straight into their hand; kept until they die. Free from the top room's pedestal too
+-- (ShopItems MagicCarpetTop: OwnsMagicCarpetTop). Equipped: the carpet
 -- (ServerStorage.Art.MagicCarpet) is welded under you, facing the way you face (GameConfig.Carpet.Seat), and your
 -- character gets the attribute Flying: your own game flies you (StarterPlayerScripts/Carpet.local.luau) and every
 -- client sits you on it (Troll.local's overlay: legs straight out, arms at your sides). Unequip (the key again) to get
@@ -112,12 +113,12 @@ local function makeTool(): Tool
 	return tool
 end
 
--- taken from the pedestal: into the hand (the shop checked it's owned and not already in the hotbar)
-local function give(player: Player)
+-- taken from a pedestal (`key`: the lobby's pass or the top's free one): into the hand
+local function give(player: Player, key: string)
 	local backpack = player:FindFirstChildOfClass("Backpack")
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not player:GetAttribute("OwnsMagicCarpet") or not backpack or not humanoid then
+	if not player:GetAttribute("Owns" .. key) or not backpack or not humanoid then
 		return
 	end
 	if backpack:FindFirstChild(TOOL) or (character :: Model):FindFirstChild(TOOL) then
@@ -131,8 +132,8 @@ end
 task.spawn(function()
 	local take = ServerStorage:WaitForChild("ItemTake") :: BindableEvent
 	take.Event:Connect(function(player: Player, key: string)
-		if key == "MagicCarpet" then
-			give(player)
+		if key == "MagicCarpet" or key == "MagicCarpetTop" then
+			give(player, key)
 		end
 	end)
 end)

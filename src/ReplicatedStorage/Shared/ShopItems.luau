@@ -11,11 +11,15 @@
 -- Items with no Art are never on a pedestal (other code sells them through ServerStorage.ShopUse).
 local ShopItems = {
 	Nuke = { Name = "KILL EVERYONE", Kind = "Product", Id = 0, Price = 99, Art = "Nuke" },
-	-- free at the top of the tower (Brice, 2026-10-13: "centered in the box at the top of the tower, free to grab once
-	-- u make it to the top"; was a 399 pass in the lobby)
-	MagicCarpet = { Name = "Magic Carpet", Kind = "Free", Art = "MagicCarpet", Tilt = 20, Equip = true },
-	-- the lobby row's second pedestal (where the carpet was; Brice: "8 robux same as in photo")
-	SpeedCoil = { Name = "Speed Coil", Kind = "Pass", Id = 0, Price = 8, Art = "SpeedCoil", Equip = true },
+	-- the carpet two ways (Brice, 2026-10-13): bought on the lobby row (yours for good, taken from that pedestal), or
+	-- free from the pedestal in the middle of the top room ("u can claim it for free but u have to get to the top").
+	-- Both give the same Tool (Server/Carpet.server.luau).
+	MagicCarpet = { Name = "Magic Carpet", Kind = "Pass", Id = 0, Price = 399, Art = "MagicCarpet", Tilt = 20, Equip = true },
+	MagicCarpetTop = { Name = "Magic Carpet", Kind = "Free", Art = "MagicCarpet", Tilt = 20, Equip = true },
+	-- the coils (Brice: Roblox's classic coil, "red one for speed blue one for larger jump both 8 robux"), on their own
+	-- pair of pedestals on the ground floor; Tilt 90 stands the spring up
+	SpeedCoil = { Name = "Speed Coil", Kind = "Pass", Id = 0, Price = 8, Art = "SpeedCoil", Equip = true, Tilt = 90 },
+	JumpCoil = { Name = "Jump Coil", Kind = "Pass", Id = 0, Price = 8, Art = "JumpCoil", Equip = true, Tilt = 90 },
 	-- lobby pedestals 3 and 4 (Brice, 2026-10-13: "on pedestals for sale"); 199 = the reference's Ban Hammer for now
 	FlySwatter = { Name = "Fly Swatter", Kind = "Pass", Id = 0, Price = 199, Art = "FlySwatter", Equip = true },
 	GrappleHook = { Name = "Grapple Hook", Kind = "Pass", Id = 0, Price = 199, Art = "GrappleHook", Equip = true },

@@ -130,10 +130,12 @@
   equips the Tool from the hotbar, else fires ServerStorage.ItemTake (player, key) and the item's script makes it and
   equips it. Tools live in the Backpack (not StarterGear): gone on death, taken again from the pedestal.
   Workspace.Shop (Brice's layout, 2026-10-13; built in Edit): a row of 4 along the green platform's east side, x -24,
-  z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), SpeedCoilPedestal (pass 8, Brice; where the
-  carpet was), FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the
-  reference's Ban Hammer); MagicCarpetPedestal (Kind Free: one press grants it and puts it in your hand) centered in
-  the top room, pivot (0, 346, 0) (Brice: "free to grab once u make it to the top"); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
+  z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), MagicCarpetPedestal (pass 399),
+  FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the reference's Ban
+  Hammer); MagicCarpetTopPedestal (ShopItems MagicCarpetTop, Kind Free: one press grants it and puts the same carpet
+  in your hand) centered in the top room, pivot (0, 346, 0) (Brice: buy it in the lobby for good, or "claim it for
+  free but u have to get to the top"); SpeedCoilPedestal (24, 0, 16) and JumpCoilPedestal (24, 0, 23) (passes 8) on
+  the lobby's open southeast side (agent's spot: Brice said "somewhere on the bottom"); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
   rooms, x 50 / 70 / 90 / 110, z -26. A pedestal with no Item attribute stays empty (no warning) until it gets one.
   Tested in Play: the items float + turn, E takes the balloons, buys the nuke; E on the grapple's pedestal bought it
   (Studio test) and relabelled it Equip / OWNED, E again put it in the hand; again with it held: no copy; put away,
@@ -156,8 +158,8 @@
   tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
   click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E
   again put my own look back.
-- Magic Carpet (ShopItems.MagicCarpet, free at the top of the tower; player attribute OwnsMagicCarpet):
-  `Server/Carpet.server.luau` makes
+- Magic Carpet (ShopItems.MagicCarpet pass 399 in the lobby, MagicCarpetTop free in the top room; player attributes
+  OwnsMagicCarpet / OwnsMagicCarpetTop): `Server/Carpet.server.luau` makes
   a Tool "Magic Carpet" (no handle) when an owner takes it from its pedestal (ItemTake), straight into the hand (so
   they sit on it and fly at once); equipped, a clone of Art.MagicCarpet is welded
   (Welds with C0, massless, no collide) under the HumanoidRootPart at GameConfig.Carpet.Seat facing your front, and
@@ -226,12 +228,15 @@
   yourself"); hits still ragdoll you. Tested: a 165-stud fall with it in hand, no ragdoll; fired mid-fall at y 220
   falling 177 studs/s, the hook caught a wall and pulled me up to y 226. Not tested: touch taps, a 2-player view of
   the rope, grappling onto a floor top.
-- Speed Coil (ShopItems.SpeedCoil, pass 8 R$, Brice 2026-10-13 "same as in photo"): Items.server ITEMS SpeedCoil
-  (Handle Coil_Handle, CanGrab: clicks still grab); in your hand WalkSpeed = GameConfig.SpeedCoil.WalkSpeed 32, put
-  away back to StarterPlayer.CharacterWalkSpeed (16). ServerStorage.Art.SpeedCoil is a stand-in from parts (grey
-  grip, pink / purple neon rings; attribute StandIn) until Brice's Blender chat makes the model from his photo (keep
-  a part named Coil_Handle, origin = the grip). Limp / held / holding: back to the hotbar (every Items tool now).
-  Tested: bought + equipped: 32; put away: 16; back in hand: 32.
+- Speed Coil / Jump Coil (ShopItems SpeedCoil / JumpCoil, passes 8 R$, Tilt 90 stands the spring up on the
+  pedestal; Brice 2026-10-13: "find a roblox coil ... red one for speed blue one for larger jump both 8 robux"):
+  Items.server ITEMS (Handle Coil_Handle, CanGrab: clicks still grab, Boost); in your hand WalkSpeed =
+  GameConfig.SpeedCoil.WalkSpeed 32 / JumpHeight = GameConfig.JumpCoil.JumpHeight 18, put away back to StarterPlayer's
+  (16 / 7.2). ServerStorage.Art.SpeedCoil / JumpCoil: a Part Coil_Handle (1.3 x 1.3 x 2.4, centered 0.7 in front of
+  the grip) with a SpecialMesh of Roblox's classic coil (mesh 16606212, texture 99170547 red / 16606141 the gravity
+  coil's blue; ids read from two Creator Store coils, whose scripts weren't kept). Limp / held / holding: back to
+  the hotbar (every Items tool). Tested: jump coil in hand: JumpHeight 18; speed coil: WalkSpeed 32; put away: 7.2 /
+  16; both stand upright on their pedestals (R$ 8).
 - KILL EVERYONE (ShopItems.Nuke, product, 99): `Server/Nuke.server.luau` on ItemGranted "Nuke" sends Fx "Nuke"
   (buyer, name, landAt = server time + GameConfig.Nuke.Fall) and copies ServerStorage.Art.Nuke to
   ReplicatedStorage.NukeFx (anchored, no collide) for the clients; at landAt: Fx "Boom" (Troll.local's flash + camera

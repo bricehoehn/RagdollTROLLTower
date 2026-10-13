@@ -1,4 +1,4 @@
--- The held items sold on the lobby pedestals (Shared/ShopItems FlySwatter, GrappleHook, SpeedCoil: passes, Equip): an
+-- The held items sold on pedestals (Shared/ShopItems FlySwatter, GrappleHook, SpeedCoil, JumpCoil: passes, Equip): an
 -- owner takes
 -- one from its pedestal (the shop fires ServerStorage.ItemTake) straight into their hand, a hotbar Tool kept until they
 -- die. The Tools are made from their models (ServerStorage.Art: origin = where the hand holds it) and only activate
@@ -14,7 +14,8 @@
 --     held; when the hook reaches them they fly limp to land in front of you: Throw.fly). Every client draws the hook
 --     and rope (Fx "Grapple"; StarterPlayerScripts/Items.local.luau); character attributes GrappleAt / GrappleTo /
 --     GrappleFor point your arm at it (Troll.local).
---   Speed Coil (GameConfig.SpeedCoil): in your hand you run at WalkSpeed; put away, back to normal. Clicks still grab.
+--   Speed Coil / Jump Coil (GameConfig.SpeedCoil / JumpCoil; Roblox's classic coil mesh, red / blue): in your hand
+--     you run faster / jump higher; put away, back to normal. Clicks still grab.
 -- Grabbed, grabbing or limp: the item goes back to your hotbar.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -29,7 +30,12 @@ local Remotes = require(script.Parent.Remotes)
 local Throw = require(script.Parent.Throw)
 
 local S = GameConfig.Swatter
-local NORMAL_SPEED = game:GetService("StarterPlayer").CharacterWalkSpeed
+local StarterPlayer = game:GetService("StarterPlayer")
+-- a coil's boost while it's in your hand: humanoid property -> value (GameConfig), and the normal value it goes back to
+local BOOSTS = {
+	SpeedCoil = { WalkSpeed = { GameConfig.SpeedCoil.WalkSpeed, StarterPlayer.CharacterWalkSpeed } },
+	JumpCoil = { JumpHeight = { GameConfig.JumpCoil.JumpHeight, StarterPlayer.CharacterJumpHeight } },
+}
 local R = GameConfig.Grapple
 
 -- each item: its model's main part (the Tool's Handle), how it's used, and how the model sits in the hand (Hold: its
@@ -49,8 +55,8 @@ local ITEMS = {
 		CanGrab = true, -- (a click near someone grabs them instead: Troll.local, Carry)
 		SafeFall = true, -- (holding it, a big fall doesn't make you limp: grapple out of it; Brice, 2026-10-13)
 	},
-	-- (Art.SpeedCoil is a stand-in from parts until Brice's Blender chat makes the model: keep a Coil_Handle part)
-	SpeedCoil = { Handle = "Coil_Handle", Tip = "Run faster", CanGrab = true, WalkSpeed = true },
+	SpeedCoil = { Handle = "Coil_Handle", Tip = "Run faster", CanGrab = true, Boost = "SpeedCoil" },
+	JumpCoil = { Handle = "Coil_Handle", Tip = "Jump higher", CanGrab = true, Boost = "JumpCoil" },
 }
 
 local fx = Remotes.event("Fx")
@@ -127,12 +133,15 @@ local function makeTool(key: string): Tool?
 	end
 	handle.Name = "Handle"
 	model:Destroy()
-	if def.WalkSpeed then
-		-- the speed coil: faster while it's in your hand
+	local boost = def.Boost and BOOSTS[def.Boost]
+	if boost then
+		-- a coil: its boost while it's in your hand
 		tool.Equipped:Connect(function()
 			local humanoid = tool.Parent and tool.Parent:FindFirstChildOfClass("Humanoid")
 			if humanoid then
-				humanoid.WalkSpeed = GameConfig.SpeedCoil.WalkSpeed
+				for property, values in boost do
+					(humanoid :: any)[property] = values[1]
+				end
 			end
 		end)
 		tool.Unequipped:Connect(function()
@@ -141,7 +150,9 @@ local function makeTool(key: string): Tool?
 			local character = player and player:IsA("Player") and player.Character
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 			if humanoid then
-				humanoid.WalkSpeed = NORMAL_SPEED
+				for property, values in boost do
+					(humanoid :: any)[property] = values[2]
+				end
 			end
 		end)
 	end

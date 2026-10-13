@@ -80,9 +80,11 @@ re-check each with him as its part comes back.
   to it; range ~100 ("idk how exactly we should do it"). Agent's picks: the hook flies out on a rope (~0.3 s at 100
   studs), the pull is 110 studs/s with a hop at the end (aim at a floor's top to land on it), hooked players land a few
   studs in front of you ("YOINK!"), 1 s between shots; a grapple pull isn't a fall.
-- Magic Carpet prize (Brice, 2026-10-13): free on a pedestal in the middle of the box at the top of the tower (no
-  longer sold); 3x faster (120 studs/s); a little smoke trail behind it.
-- Speed Coil (Brice, same day): 8 R$ on the lobby pedestal row (where the carpet was); in your hand you run 2x (32).
+- Magic Carpet (Brice, 2026-10-13): sold in the lobby (399, yours for good, still taken from that pedestal) and free
+  from a pedestal in the middle of the box at the top of the tower (you have to get there); 3x faster (120
+  studs/s); a little smoke trail behind it.
+- Coils (Brice, same day): Roblox's classic coil, the red Speed Coil (run 2x) and the blue Jump Coil (jump 2.5x: 18
+  studs), 8 R$ each, on their own pair of pedestals on the ground floor (spot: agent's pick, southeast side).
 - Grapple hook (Brice, same day): with it in your hand a fall never makes you limp, so you can grapple out of it.
 - Magic Carpet (agent's picks while Brice was away, 2026-10-13): a hotbar item (press its number to sit on it, again
   to get off, like the balloons); fly toward where the camera looks while you move (look up to climb, down to dive),

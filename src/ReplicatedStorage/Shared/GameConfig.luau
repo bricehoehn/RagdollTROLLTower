@@ -110,8 +110,13 @@ GameConfig.Carpet = { -- the Magic Carpet pass: a hotbar item; equipped, you sit
 	Seat = Vector3.new(0, -1.55, -0.6), -- the carpet's top middle from your HumanoidRootPart (under you, legs on it)
 }
 
-GameConfig.SpeedCoil = { -- the Speed Coil pass (8 R$): a held item; while it's in your hand you run faster
+GameConfig.SpeedCoil = { -- the Speed Coil pass (8 R$, the red coil): a held item; while it's in your hand you run faster
 	WalkSpeed = 32, -- (Roblox's normal is 16)
+}
+
+GameConfig.JumpCoil = { -- the Jump Coil pass (8 R$, the blue coil): while it's in your hand you jump higher
+	JumpHeight = 18, -- studs (Roblox's normal is 7.2; just under Falls.RagdollHeight, so landing on the same floor
+	-- never ragdolls you)
 }
 
 GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) slaps right to left: whoever is closest
