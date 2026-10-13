@@ -1,14 +1,16 @@
 -- Items sold or given on pedestals. A pedestal = any Model in Workspace tagged ItemPedestal with an Item attribute set
 -- to a key below (Server/Shop.server.luau shows the item floating and turning over it, with a Buy / Take prompt and a
 -- label). Kind: "Free" (take it), "Pass" (game pass: owned for good), "Product" (developer product: bought again each
--- time). Id = the pass / product id from Creator Hub; 0 until it's created (Studio then gives it free as a test, the
--- live game says "coming soon"). Art = the model in ServerStorage.Art. Price = the label's price (R$). Tilt = degrees
+-- time), "Group" (free for members of Brice's group, GameConfig.Group; taken again each time). Id = the pass /
+-- product id from Creator Hub; 0 until it's created (Studio then gives it free as a test, the live game says "coming
+-- soon"). Art = the model in ServerStorage.Art. Price = the label's price (R$). Tilt = degrees
 -- the display leans forward (optional). Names and prices are the reference's for now: Brice sets ours.
 -- Items with no Art are never on a pedestal (other code sells them through ServerStorage.ShopUse).
 local ShopItems = {
 	Nuke = { Name = "KILL EVERYONE", Kind = "Product", Id = 0, Price = 99, Art = "Nuke" },
 	MagicCarpet = { Name = "Magic Carpet", Kind = "Pass", Id = 0, Price = 399, Art = "MagicCarpet", Tilt = 20 },
-	Balloons = { Name = "Balloons", Kind = "Free", Art = "Balloons" },
+	-- in the group room: they float you up to the top (Server/Group.server.luau)
+	Balloons = { Name = "Balloons", Kind = "Group", Art = "Balloons" },
 	-- the ESCAPE button while you're held (Brice: 19 R$; Server/Carry uses it right away)
 	Escape = { Name = "Escape", Kind = "Product", Id = 0, Price = 19 },
 }

@@ -19,7 +19,9 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   it dies or falls below y -60 and gets up by itself; you stay limp until you press Space. ESCAPE while held is free
   in Studio (the Escape product's Id is 0). Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
   `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it, wherever
-  it is), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevEscapes` = n.
+  it is), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevEscapes` = n,
+  `DevGroup` = "in" / "out" (you as a member of Brice's group or not: the group room's wall and balloons). Roblox's
+  group join prompt is CoreGui: screen_capture can't see it; a second PromptJoinAsync says "already in progress".
 
 ## Test profiles and Brice's test data
 - Disposable profiles: none yet (no save data).

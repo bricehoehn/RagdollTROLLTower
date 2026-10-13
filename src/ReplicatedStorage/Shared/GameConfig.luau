@@ -25,7 +25,7 @@ GameConfig.Grab = {
 	ServerRange = 14, -- the server allows a little more (lag)
 	MaxSeconds = 120, -- Brice: held two minutes at most; the only other way out is the Escape product (no reset)
 	Cooldown = 1, -- after a throw or a let-go before you can grab again
-	SwingCooldown = 0.45, -- between grab swings
+	SwingCooldown = 1, -- between grab swings (Brice: a 1 second cooldown, no spamming)
 	PairCooldown = 5, -- Brice: after a hold, those two can't grab each other for this long (others can)
 	SpawnProtection = 4, -- seconds of bubble after spawning: can't be grabbed
 	Lunge = 0.4, -- the grab: both arms lunge forward, then settle into the hold (Brice: "both your arms lunge to grab")
@@ -57,6 +57,19 @@ GameConfig.Throw = {
 	BonkDrop = 40, -- losing this much speed in one step = a BONK (stars around the head)
 	MinTime = 2.2, -- limp at least this long after a throw (about 1.5 s on the ground after a normal throw)
 	MaxTime = 9,
+}
+
+GameConfig.Group = { -- Brice's group: joining it unlocks the group room's see-through wall and its balloons
+	Id = 564265,
+	Name = "bbrriicceeWorks",
+}
+
+GameConfig.Balloons = { -- the group room's balloons (Brice: "they should very slowly raise you to the top")
+	Rise = 3, -- studs/s up (about 2 minutes from the lobby to the top)
+	TopY = 349.5, -- they lift you to here (feet at the top room's floor, top y 346; its west side is open) and hold you
+	Hover = 30, -- seconds they hold you up there before they pop (they pop at once when you land on something)
+	MaxTime = 240, -- they pop after this long anyway (stuck under something)
+	Lift = 40000, -- the most force they pull up with (plenty for any avatar)
 }
 
 return GameConfig

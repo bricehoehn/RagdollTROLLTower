@@ -347,7 +347,8 @@ local function holdBody(character: Model, m: Moves, clock: number)
 	end
 end
 
--- short code animations on top of everything: item swings, sitting on a flying carpet, aiming the grapple
+-- short code animations on top of everything: item swings, sitting on a flying carpet, aiming the grapple, holding
+-- balloons up (Server/Group.server.luau welds them into the hand, upside down: this arm points straight up)
 local SWING_TIME = 0.4
 local function overlay(character: Model, angles: { [string]: { number } }?): { [string]: { number } }?
 	local out = angles
@@ -378,6 +379,11 @@ local function overlay(character: Model, angles: { [string]: { number } }?): { [
 		out.RightKnee = { -105, 0, 0 }
 		out.LeftShoulder = out.LeftShoulder or { 25, 0, -30 }
 		out.RightShoulder = out.RightShoulder or { 25, 0, 30 }
+	end
+	if character:GetAttribute("Balloons") then
+		out = out or {}
+		out.RightShoulder = { 172, 0, 6 }
+		out.RightElbow = { 0, 0, 0 }
 	end
 	local grappleAt = character:GetAttribute("GrappleAt")
 	if typeof(grappleAt) == "number" and serverNow() - grappleAt < 1.2 then
@@ -1111,6 +1117,8 @@ fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance, text:
 		popText(character, "ESCAPED!", Color3.fromRGB(120, 255, 140), 6)
 	elseif kind == "Grab" then
 		popText(character, "GOTCHA!", Color3.fromRGB(255, 170, 230), 4.5)
+	elseif kind == "Pop" then
+		popText(character, "POP!", Color3.fromRGB(255, 120, 200), 4)
 	elseif kind == "Burn" then
 		popText(character, "HOT HOT HOT!", Color3.fromRGB(255, 140, 40), 6)
 	end

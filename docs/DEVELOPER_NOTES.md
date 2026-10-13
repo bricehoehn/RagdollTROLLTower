@@ -59,6 +59,17 @@
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
   there). Measured in Play, 2026-10-13.
+- Group room (Brice's group, GameConfig.Group = bbrriicceeWorks 564265): Workspace.Base.GroupRoom.Door (built in
+  Edit, 2026-10-13): GroupWall (the see-through studded glass, x 40-41, y 0-20, z -12..8, like WallSouth: T 0.5, no
+  collide / query), GroupWallBlocker (invisible, collides, tag GroupWall), GroupSign (SurfaceGui on the glass, y 12-19).
+  `Server/Group.server.luau`: player attribute InGroup (IsInGroup on join; GetGroupsAsync again on GroupJoined),
+  Balloons (ItemGranted "Balloons": the Art.Balloons clone welded upside down in the RightHand with Welds, a
+  LinearVelocity Line lift on the root at GameConfig.Balloons.Rise, eased to TopY and held; pops on landing up there /
+  Hover / MaxTime / BalloonsLetGo / Carried / Carrying / Ragdolled / death; character attribute Balloons; Fx "Pop").
+  `StarterPlayerScripts/Group.local.luau`: GroupWall parts CanCollide off on members' own clients; a non-member's
+  touch or the server's GroupPrompt opens GroupService:PromptJoinAsync, Joined -> GroupJoined; jump -> BalloonsLetGo.
+  Troll.local raises the right arm while Balloons is set. Shop: Kind "Group" items are free for InGroup players
+  (label GROUP; others get a toast + the join prompt). Studio: DevGroup = "in" / "out" fakes it.
 - Item pedestals (reusable: sell or give any item): `Shared/ShopItems.luau` lists the items (Kind Free / Pass /
   Product, Id from Creator Hub, 0 until created; Art = model in ServerStorage.Art; Price; optional Tilt). Any Model
   tagged ItemPedestal with an Item attribute (a ShopItems key) is set up by `Server/Shop.server.luau`: a floating
@@ -70,8 +81,8 @@
   gives it free as a test, live says "coming soon". This script owns MarketplaceService.ProcessReceipt (no saved
   receipt history yet). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
   client and shows ReplicatedStorage.ShopNotice messages as Roblox notifications (the HUD look is another chat's).
-  Workspace.Shop: 3 pedestals (Art.Pedestal) north of the spawn at z -17: Balloons (x -10, free), MagicCarpet
-  (x 0, pass 399), Nuke "KILL EVERYONE" (x 10, product 99). Tested in Play: all three float + turn, E takes the
+  Workspace.Shop: pedestals (Art.Pedestal) north of the spawn at z -17: MagicCarpet (x 0, pass 399), Nuke "KILL
+  EVERYONE" (x 10, product 99); Balloons (Kind Group) moved into the group room's middle (50, 0.3, -2). Tested in Play: all three float + turn, E takes the
   balloons, gives the carpet (Studio test), buys the nuke (ItemGranted fired).
 - `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) kills players who touch it; tag
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.

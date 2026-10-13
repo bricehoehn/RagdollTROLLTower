@@ -36,10 +36,16 @@ re-check each with him as its part comes back.
 - Getting up (Brice, same day): you stay ragdolled until you jump, and only once your body has stopped moving for a
   moment (1.5 s after it comes to rest). Thrown bodies leave no trail. (NPCs get up by themselves.)
 
-## Group balloons (Brice, 2026-10-13): queued after the grab / throw controls
-- A see-through, studded wall section in the lobby (the spot he circled: the right-hand wall past the shop) with the
-  Balloons pedestal, like the reference's "Balloons GROUP" stand. Locked until you join his group bbrriicceeWorks
-  (id 564265): "basically a way to get them to join my group". Balloons raise you very slowly to the top.
+## Group balloons (Brice, 2026-10-13): built, waiting for his look
+- A see-through, studded wall in the lobby (the spot he circled: the small room's doorway on the east wall) with the
+  Balloons pedestal behind it, like the reference's "Balloons GROUP" stand. Joining his group bbrriicceeWorks
+  (id 564265) "unlocks that wall for that specific character": "basically a way to get them to join my group".
+  Balloons raise you very slowly to the top.
+- Picked by the agent (Brice can change any): a "🔒 GROUP ONLY / Join bbrriicceeWorks to get in" sign on the glass;
+  bumping the wall opens Roblox's join prompt; the balloons lift you at 3 studs/s (~2 minutes) to the top room's
+  floor level and hold you there to drift in; they pop when you land up there, after 30 s up there, or when you jump
+  (let go), get grabbed, grab someone or go limp; you hold them overhead in your right hand.
+- Grab cooldown (Brice): 1 second between grab swings, no spamming.
 
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.

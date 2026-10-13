@@ -13,6 +13,8 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local ShopItems = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopItems"))
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local Remotes = require(script.Parent.Remotes)
 
 local FLOAT = 1.2 -- gap between the pedestal's top and the item's bottom
 local PROMPT_RANGE = 10
@@ -35,11 +37,11 @@ end
 
 local function grant(player: Player, key: string)
 	local item = ShopItems[key]
-	if item.Kind ~= "Product" then
+	if item.Kind ~= "Product" and item.Kind ~= "Group" then
 		player:SetAttribute("Owns" .. key, true)
 	end
 	granted:Fire(player, key, item)
-	tell(player, (if item.Kind == "Free" then "Got " else "Bought ") .. item.Name .. "!")
+	tell(player, (if item.Kind == "Free" or item.Kind == "Group" then "Got " else "Bought ") .. item.Name .. "!")
 end
 
 local function use(player: Player, key: string)
@@ -52,7 +54,18 @@ local function use(player: Player, key: string)
 	if not item then
 		return
 	end
-	if item.Kind ~= "Product" and player:GetAttribute("Owns" .. key) then
+	if item.Kind == "Group" then
+		-- Brice's group only (Server/Group.server.luau keeps the player's InGroup attribute); others get the join prompt
+		local character = player.Character
+		if not player:GetAttribute("InGroup") then
+			tell(player, "Join " .. GameConfig.Group.Name .. " to use the " .. item.Name .. "!")
+			Remotes.event("GroupPrompt"):FireClient(player)
+		elseif character and character:GetAttribute(key) then
+			tell(player, "You already have " .. item.Name)
+		else
+			grant(player, key)
+		end
+	elseif item.Kind ~= "Product" and player:GetAttribute("Owns" .. key) then
 		tell(player, "You already have " .. item.Name)
 	elseif item.Kind == "Free" then
 		grant(player, key)
@@ -100,6 +113,8 @@ local function label(parent: Instance, adornee: Attachment, item)
 	line("Title", item.Name, 0, 0.6, Color3.new(1, 1, 1))
 	if item.Kind == "Free" then
 		line("Price", "FREE", 0.6, 0.4, Color3.fromRGB(110, 255, 120))
+	elseif item.Kind == "Group" then
+		line("Price", "GROUP", 0.6, 0.4, Color3.fromRGB(255, 210, 60))
 	else
 		line("Price", "R$ " .. item.Price, 0.6, 0.4, Color3.fromRGB(255, 225, 80))
 	end
@@ -157,7 +172,7 @@ local function setup(pedestal: Instance)
 	point.CFrame = CFrame.new(pcf.Position.X, top + 2, pcf.Position.Z)
 	point.Parent = pedestal
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = if item.Kind == "Free" then "Take" else "Buy"
+	prompt.ActionText = if item.Kind == "Free" or item.Kind == "Group" then "Take" else "Buy"
 	prompt.ObjectText = item.Name
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
