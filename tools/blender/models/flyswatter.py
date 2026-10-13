@@ -1,8 +1,8 @@
 """Fly swatter, remade from Brice's photo (2026-10-13: a black plastic swatter; "the swatter should only be like
-2.5 studs ... or 3 studs"): 3.0 long. A held item (Tool).
-Origin = the grip: where the hand closes on the handle, 0.45 from its end; +Z up (the paddle on top), the paddle lies
+2.5 studs ... or 3 studs", then "a bit larger thicker and longer slightly"): 3.5 long. A held item (Tool).
+Origin = the grip: where the hand closes on the handle, 0.5 from its end; +Z up (the paddle on top), the paddle lies
 flat in the X-Z plane (faces +-Y).
-Shape: a paddle 0.95 tall, 0.86 wide at the top tapering to 0.62 at the bottom, rounded top corners, a rim, and a
+Shape: a paddle 1.15 tall, 1.05 wide at the top tapering to 0.76 at the bottom, rounded top corners, a rim, and a
 grid of narrow slots in 5 rows (4 cross ribs, upright bars between them); a short neck; a long flat handle ending
 in a flat tab with a hang hole.
 Pieces: Swatter_Body (black, everything in one mesh: a stand-alone round handle is a shape Roblox moderation flags,
@@ -12,21 +12,21 @@ import math
 
 import bmesh
 
-PREVIEW = {"target": (0, 0, 1.05), "angle_dist": 5, "side_scale": 4,
-           "closeups": [("paddle", (0, 0, 2.07), 90, 4, 1.9)]}
+PREVIEW = {"target": (0, 0, 1.25), "angle_dist": 5.6, "side_scale": 4.5,
+           "closeups": [("paddle", (0, 0, 2.42), 90, 4, 2.2)]}
 
 BLACK = (30, 31, 36)
 
-T = 0.045                               # plastic thickness
-Z0, Z1 = 1.6, 2.55                      # paddle bottom, top
-WB, WT = 0.31, 0.43                     # half widths at the bottom, top
-R = 0.09                                # top corner radius
-RIM = 0.045                             # rim width
-ROWS, RIB = 5, 0.03                     # slot rows, cross rib width
-PITCH, BAR = 0.055, 0.02                # upright bars: spacing, width
-HANDLE_W, HANDLE_T = 0.1, 0.05
-HANDLE_END = -0.45                      # handle end (z); the grip (origin) is 0.45 up from it
-NECK_Z = 1.38                           # where the neck meets the handle
+T = 0.075                               # plastic thickness
+Z0, Z1 = 1.85, 3.0                      # paddle bottom, top
+WB, WT = 0.38, 0.525                    # half widths at the bottom, top
+R = 0.11                                # top corner radius
+RIM = 0.055                             # rim width
+ROWS, RIB = 5, 0.036                    # slot rows, cross rib width
+PITCH, BAR = 0.066, 0.026               # upright bars: spacing, width
+HANDLE_W, HANDLE_T = 0.14, 0.085
+HANDLE_END = -0.5                       # handle end (z); the grip (origin) is 0.5 up from it
+NECK_Z = 1.6                            # where the neck meets the handle
 
 
 def _outline(wb, wt, z0, z1, r, steps=8):
@@ -93,9 +93,9 @@ def build(kit, coll, ghosts):
     _plate(bm, [(HANDLE_W / 2, NECK_Z), (WB - 0.02, Z0 + 0.03), (-WB + 0.02, Z0 + 0.03), (-HANDLE_W / 2, NECK_Z)],
            y0 * 0.95, y1 * 0.95)
     # flat handle, a little wider toward the end, then a flat tab with a hang hole
-    _plate(bm, [(HANDLE_W / 2, NECK_Z + 0.02), (-HANDLE_W / 2, NECK_Z + 0.02), (-0.065, HANDLE_END + 0.12),
-                (0.065, HANDLE_END + 0.12)], -HANDLE_T / 2, HANDLE_T / 2)
-    kit.ring(bm, (0, 0, HANDLE_END + 0.075), (0, 1, 0), 0.075, 0.03, HANDLE_T, seg=24)
-    kit.finish("Swatter_Body", bm, coll, black, smooth="auto", angle=40, bevel=0.006, segs=1)
+    _plate(bm, [(HANDLE_W / 2, NECK_Z + 0.02), (-HANDLE_W / 2, NECK_Z + 0.02), (-0.09, HANDLE_END + 0.14),
+                (0.09, HANDLE_END + 0.14)], -HANDLE_T / 2, HANDLE_T / 2)
+    kit.ring(bm, (0, 0, HANDLE_END + 0.095), (0, 1, 0), 0.095, 0.036, HANDLE_T, seg=24)
+    kit.finish("Swatter_Body", bm, coll, black, smooth="auto", angle=40, bevel=0.009, segs=1)
 
     kit.robloxian("Scale_Robloxian", ghosts, at=(-2.6, 0, -2.0))  # hand height = the grip

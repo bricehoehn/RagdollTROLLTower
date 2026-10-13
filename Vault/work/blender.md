@@ -5,7 +5,7 @@ How-to, style, model list, import state: docs/BLENDER.md.
 - Blender 5.1 open with the live link; every model shows side by side, each with a stand-in character.
 - In Studio: masters in ServerStorage.Art (live only in the open place until Brice saves). Nuke, carpet and balloons
   float on working item pedestals in Workspace.Shop.
-- Fly swatter (black, 3.0 long) and grapple hook (black gun, red rings, three arrow-tipped prongs) rebuilt from his
+- Fly swatter (black, 3.5 long, thicker) and grapple hook (black gun, red rings, three arrow-tipped prongs) rebuilt from his
   photos, exported (tools/blender/export), not in Studio yet. Studio names: Art.FlySwatter, Art.GrappleHook.
 
 ## Waiting on Brice
