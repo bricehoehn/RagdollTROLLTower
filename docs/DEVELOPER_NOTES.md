@@ -50,6 +50,12 @@
   CanGetUp). The escape knock-over is a Settle ragdoll too. Troll.local shows "Press Space / Tap jump / Press A to get
   up". Ragdolled bodies also carry the tag Ragdolled: when it goes, every client nudges the body's joints for one frame
   (a client doesn't re-pose a body it doesn't simulate: the noob kept its limp arms ~0.5 s after getting up).
+- Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls wave their limbs smoothly
+  (`Server/Ragdolls` flail: every Heartbeat each limb's spin eases toward a sine wave, GameConfig.Flail; the old random
+  22 rad/s kicks every 0.12 s doubled the limb twitch). Your camera follows a smoothed point while you're limp
+  (`Ragdoll.startClient`: an alpha-beta filter on the torso; a "RagdollCameraFocus" part under the camera is the
+  CameraSubject): the camera's frame-to-frame jerk halved vs the body's. Bodies on the ground come to rest in ~1.5 s
+  with no jitter. Server-owned bodies still reach other screens in network steps (Studio solo shows the most).
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
   there). Measured in Play, 2026-10-13.

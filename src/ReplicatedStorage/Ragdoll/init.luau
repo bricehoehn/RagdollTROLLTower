@@ -22,8 +22,9 @@
 --   Ragdoll.isRagdolled(character)        also works on clients (reads the "Ragdolled" attribute)
 --   Ragdoll.Changed:Connect(fn(character, on))  server signal
 -- Client (one LocalScript): Ragdoll.startClient() sends your jump as a get-up request (RemoteEvent GetUp, made in
--- this folder by the server), helps your character get up cleanly, and redraws every body's limbs the moment it
--- gets up (a client doesn't re-pose a body it doesn't simulate: without this an NPC kept its limp arms for ~0.5 s).
+-- this folder by the server), helps your character get up cleanly, keeps your camera smooth while you're limp (it
+-- follows a smoothed point: the server's body reaches your screen in uneven steps), and redraws every body's limbs
+-- the moment it gets up (a client doesn't re-pose a body it doesn't simulate: an NPC kept its limp arms ~0.5 s).
 --
 -- While limp, the server simulates the whole body (network owner = server), so every player sees the same fall and
 -- a client can't wriggle out of it. The character model gets the attribute Ragdolled = true and the tag Ragdolled.
@@ -432,10 +433,55 @@ local function redraw(character: Instance)
 	end)
 end
 
+-- client: while you're limp the camera follows a smoothed point instead of your torso (an alpha-beta filter:
+-- predict from the last speed, then take a share of the miss), so the uneven steps don't shake the view
+local function smoothCamera(player: Player)
+	local focus: Part? = nil
+	local pos, vel = Vector3.zero, Vector3.zero
+	RunService:BindToRenderStep("RagdollCamera", Enum.RenderPriority.Camera.Value - 1, function(dt: number)
+		local camera = workspace.CurrentCamera
+		local character = player.Character
+		local torso = character and (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso"))
+		if character and torso and torso:IsA("BasePart") and Ragdoll.isRagdolled(character) then
+			if not focus then
+				local part = Instance.new("Part")
+				part.Name = "RagdollCameraFocus"
+				part.Anchored = true
+				part.CanCollide = false
+				part.CanQuery = false
+				part.CanTouch = false
+				part.Transparency = 1
+				part.Size = Vector3.one * 0.2
+				part.Parent = camera
+				focus = part
+				pos, vel = torso.Position, torso.AssemblyLinearVelocity
+				camera.CameraSubject = part
+			end
+			local step = math.max(dt, 1 / 240)
+			local predicted = pos + vel * step
+			local miss = torso.Position - predicted
+			pos = predicted + miss * 0.35
+			vel += miss * (0.08 / step)
+			if (torso.Position - pos).Magnitude > 20 then
+				pos, vel = torso.Position, torso.AssemblyLinearVelocity -- (teleported: catch up at once)
+			end
+			(focus :: Part).CFrame = CFrame.new(pos)
+		elseif focus then
+			focus:Destroy()
+			focus = nil
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				camera.CameraSubject = humanoid
+			end
+		end
+	end)
+end
+
 -- client: your jump asks to get up (when the server says you can); when the server hands the body back, make the
--- local humanoid get up from wherever its state was; redraw every body that gets up
+-- local humanoid get up from wherever its state was; a smooth camera while limp; redraw every body that gets up
 function Ragdoll.startClient()
 	local player = Players.LocalPlayer
+	smoothCamera(player)
 	local getUp = script:WaitForChild("GetUp") :: RemoteEvent
 	local lastAsk = 0
 	UserInputService.JumpRequest:Connect(function()

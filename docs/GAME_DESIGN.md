@@ -31,6 +31,8 @@ re-check each with him as its part comes back.
   sees the timer. After a hold, those two can't grab each other for 5 seconds; everyone else can (this replaced v1's
   3 s "nobody can grab you").
 
+- Reach and distance (Brice, same day: "the range is a little too strong", both): grab reach 6 studs (was 9), the
+  farthest throw ~49 studs (was ~65; a tap ~15). Ragdolls should look smooth, not stuttery (his ask: keep refining).
 - Getting up (Brice, same day): you stay ragdolled until you jump, and only once your body has stopped moving for a
   moment (1.5 s after it comes to rest). Thrown bodies leave no trail. (NPCs get up by themselves.)
 

@@ -13,15 +13,15 @@ GameConfig.Lava = { -- (no lava in the map yet: Ragdolls.burn is ready for when 
 	Time = 1.3, -- ...and you're back on your checkpoint this long after touching it
 }
 
-GameConfig.Flail = {
-	Every = 0.12, -- how often flying ragdolls kick their arms and legs
-	Strength = 22, -- rad/s per kick
+GameConfig.Flail = { -- flying ragdolls wave their arms and legs (smoothly: sudden kicks made the limbs twitch)
+	Strength = 12, -- rad/s: how hard each limb's spin waves
+	Response = 6, -- how quickly a limb's spin follows the wave (per second)
 	MinSpeed = 18, -- only while the body flies faster than this
 }
 
 GameConfig.Grab = {
 	-- Brice: click (tap / R2) to grab: both arms swing out and grab the nearest player this close, or nothing
-	GrabRange = 9, -- (in front or to the side, not behind)
+	GrabRange = 6, -- (in front or to the side, not behind; Brice: 9 was "a little too strong")
 	ServerRange = 14, -- the server allows a little more (lag)
 	MaxSeconds = 120, -- Brice: held two minutes at most; the only other way out is the Escape product (no reset)
 	Cooldown = 1, -- after a throw or a let-go before you can grab again
@@ -36,11 +36,12 @@ GameConfig.Grab = {
 }
 
 GameConfig.Throw = {
-	-- the farthest throw (Brice: "the max should be about what it is now"); Shared/ThrowPath has the formula
-	Speed = 80, -- forward, the way the thrower's character faces (not the camera)
-	Up = 78, -- plus this much up (a high arc: about 0.8 s in the air on flat ground, ~65 studs)
+	-- the farthest throw (Brice: ~65 studs was "a little too strong": a quarter shorter, ~49 studs; distance goes with
+	-- speed squared, so both speeds are x0.866); Shared/ThrowPath has the formula
+	Speed = 69, -- forward, the way the thrower's character faces (not the camera)
+	Up = 68, -- plus this much up (a high arc: about 0.7 s in the air on flat ground, ~49 studs)
 	ChargeTime = 1.2, -- hold the click (screen / R2) this long for the farthest throw; let go to throw
-	MinPower = 0.3, -- a quick tap throws this share of the farthest distance (~20 studs)
+	MinPower = 0.3, -- a quick tap throws this share of the farthest distance (~15 studs)
 	Swing = 0.14, -- the throw swing: arms and body swing up and forward, the body leaves the hands after this long
 	SwingMove = Vector3.new(0, 1.4, -0.8), -- how far the body moves in the swing (up, forward from the hold)
 	AimTime = 1.3, -- the aim line shows this many seconds of the flight (it stops where the body would land)

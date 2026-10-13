@@ -1,7 +1,7 @@
 -- This game's uses of the reusable ragdoll (ReplicatedStorage/Ragdoll):
 --   * big falls: falling fast turns you into a ragdoll mid-air; you get up wherever you land
 --   * lava: it throws you up limp and on fire, then calls `respawn` (Ragdolls.burn; no lava in the map yet)
---   * flail: flying ragdolls kick their arms and legs (falls, lava, throws)
+--   * flail: flying ragdolls wave their arms and legs (falls, lava, throws)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -28,35 +28,38 @@ local LIMBS = {
 }
 
 local burning: { [Player]: boolean } = {}
-local limp: { [Model]: boolean } = {} -- every ragdolled character (players and Studio dummies)
+local limp: { [Model]: number } = {} -- every ragdolled character (players and Studio dummies) -> its wave's phase
 
 local function torsoOf(character: Model): BasePart?
 	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
 	return if torso and torso:IsA("BasePart") then torso else nil
 end
 
--- kick every limb of every flying ragdoll in a random direction
+-- every limb of every flying ragdoll waves: its spin is eased toward a smooth wave (each limb and body its own
+-- phase) every frame, instead of sudden kicks (they made the limbs twitch and the network snap them)
 local function flailLoop()
-	local rng = Random.new()
 	local F = GameConfig.Flail
-	while true do
-		task.wait(F.Every)
-		for character in limp do
+	RunService.Heartbeat:Connect(function(dt)
+		local t = os.clock()
+		local ease = 1 - math.exp(-dt * F.Response)
+		for character, phase in limp do
 			if not character.Parent then
 				limp[character] = nil
 			elseif not character:GetAttribute("Carried") then
 				local torso = torsoOf(character)
 				if torso and torso.AssemblyLinearVelocity.Magnitude > F.MinSpeed then
-					for _, name in LIMBS do
+					for i, name in LIMBS do
 						local limb = character:FindFirstChild(name)
 						if limb and limb:IsA("BasePart") then
-							limb.AssemblyAngularVelocity += rng:NextUnitVector() * F.Strength
+							local p = phase + i * 1.7
+							local wave = Vector3.new(math.sin(t * 7 + p), math.sin(t * 9 + p * 1.3), math.sin(t * 8 + p * 0.7))
+							limb.AssemblyAngularVelocity = limb.AssemblyAngularVelocity:Lerp(wave * F.Strength, ease)
 						end
 					end
 				end
 			end
 		end
-	end
+	end)
 end
 
 -- falling fast: go limp in the air
@@ -126,10 +129,11 @@ function Ragdolls.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		burning[player] = nil
 	end)
+	local rng = Random.new()
 	Ragdoll.Changed:Connect(function(character, on)
-		limp[character] = if on then true else nil
+		limp[character] = if on then rng:NextNumber(0, 100) else nil
 	end)
-	task.spawn(flailLoop)
+	flailLoop()
 	fallLoop()
 end
 
