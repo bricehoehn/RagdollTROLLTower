@@ -11,8 +11,11 @@ archive/game-v1/README.md (v1's parts to bring back)
   Tested in Play: grab (E), throw (Q), noob ragdolls and gets back up.
 
 ## Next
-- Brice's 2-player test of grab / throw; then: make the shop items work (carpet flight, balloons lift, bomb =
-  ragdoll everyone), saves + progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
+- NOW: the grab / throw feel pass, docs/GRAB_THROW_PROMPT.md (Brice: "write yourself a prompt, get ready for context
+  roll over, then after rollover you start working"): grab lunge, smooth carry walk, throw where the character faces,
+  hold-to-charge throw on release, plain aim line, no twitch on release.
+- Then: Brice's 2-player test; make the shop items work (carpet flight, balloons lift, bomb = ragdoll everyone),
+  saves + progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
 ## Waiting on Brice
 - Ctrl+S in Studio (map, obby, pedestals live only in the open place until saved).

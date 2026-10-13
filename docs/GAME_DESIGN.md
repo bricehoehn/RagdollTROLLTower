@@ -12,6 +12,13 @@ re-check each with him as its part comes back.
   tower". Open: stronger colors / brighter walls and a lava sea outside (offered, his call), the top, the outside
   obby past the cutout.
 
+## Grab and throw, v2 (Brice, 2026-10-13; work order: docs/GRAB_THROW_PROMPT.md)
+- Grabbing: both arms lunge forward to grab, then you hold them. Walking while carrying must look smooth (arms and the
+  held body move together).
+- Throwing: toward where your character faces, not the camera. Hold to charge, throw on release: a longer hold
+  throws farther, the max = v1's throw. The aim guide is a plain, almost clear line along the path (not rainbow dots).
+  The release must read as one smooth motion out of your hands (no twitch).
+
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.
 - Reference: TROLL Hug Tower (roblox.com/games/103037106396302): Brice likes every part of it. Match its features and
