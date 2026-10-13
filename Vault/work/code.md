@@ -20,13 +20,12 @@ archive/game-v1/README.md (v1's parts to bring back)
   drop; lost on death). Door + moved pedestal built in Edit: needs his Ctrl+S. 1 s grab cooldown.
 - Falls of 20 studs always ragdoll (client spots it exactly, server checks; measured jumps). Your own falls run on
   your own client (Brice OK'd the exception): no mid-air pause, measured; grab / knock while limp go back to the server.
+  Falling out of the map while limp kills you (respawn 3 s); it used to leave you stuck with no body.
 - The ragdoll is saved for other games: Documents/RBLX_Creations/RBLX_Ragdoll (README, module, Extras: falls /
   flail / fly, examples; has the own-falls change). Not a git repo; the game keeps its own copy.
 
 ## Next
 - Later: re-center the two spawn pedestals (Magic Carpet x 0, KILL EVERYONE x 10; Brice: "we can move them later").
-- Bug seen in Play: thrown off the map edge, the limp body fell out of the world and never respawned (suspected
-  RequiresNeck off while limp; DEVELOPER_NOTES "Known"). Ask Brice before fixing.
 - Then: Brice's 2-player test (also how your own fall looks to the other player); make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +
   progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 

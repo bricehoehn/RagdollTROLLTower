@@ -81,9 +81,13 @@ type State = {
 	autoOwner: boolean, -- an NPC whose network owner Roblox picked (players always get their own body back)
 	owner: Player?, -- who simulates the limp body: its own player (Owner), else the server
 	ancestry: RBXScriptConnection?, -- forgets the state if the character is removed while limp
+	vital: { RBXScriptConnection }, -- kills the body if it loses its head, torso or root while limp
 }
 
 local active: { [Model]: State } = {}
+
+-- parts a body can't live without (RequiresNeck is off while limp, so Roblox doesn't check them then)
+local VITAL = { "Head", "UpperTorso", "Torso", "HumanoidRootPart" }
 
 local function isRoot(joint: Instance): boolean
 	return joint.Name == "Root" or joint.Name == "RootJoint"
@@ -197,6 +201,17 @@ local function watchOwners()
 	end)
 end
 
+-- drop a state's connections (stood up, or the character is gone)
+local function forget(state: State)
+	if state.ancestry then
+		state.ancestry:Disconnect()
+	end
+	for _, connection in state.vital do
+		connection:Disconnect()
+	end
+	table.clear(state.vital)
+end
+
 -- give the limp body to whoever simulates it (state.owner, or the server), now and again on the next frame
 local function own(character: Model, state: State)
 	setOwner(character, state.owner)
@@ -231,6 +246,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			requiresNeck = humanoid.RequiresNeck,
 			autoOwner = (select(2, pcall(root.GetNetworkOwnershipAuto, root))) == true,
 			owner = if opts.Owner and Players:GetPlayerFromCharacter(character) == opts.Owner then opts.Owner else nil,
+			vital = {},
 		}
 		active[character] = state
 		humanoid.RequiresNeck = false
@@ -270,14 +286,25 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 		changedEvent:Fire(character, true)
 		state.ancestry = character.AncestryChanged:Connect(function(_, parent)
 			if parent == nil then
-				if state.ancestry then
-					state.ancestry:Disconnect()
-				end
+				forget(state)
 				if active[character] == state then
 					active[character] = nil
 				end
 			end
 		end)
+		-- RequiresNeck is off while limp (the neck joint lets go), so Roblox didn't kill a limp body that fell out of
+		-- the world: its parts were destroyed below FallenPartsDestroyHeight and it lay there with no body, no
+		-- respawn, and the reset button didn't help. Losing the head, torso or root while limp kills it.
+		for _, name in VITAL do
+			local part = character:FindFirstChild(name)
+			if part then
+				table.insert(state.vital, part.AncestryChanged:Connect(function()
+					if active[character] == state and character.Parent and not part:IsDescendantOf(character) then
+						humanoid.Health = 0
+					end
+				end))
+			end
+		end
 	elseif state.owner and not opts.Owner then
 		-- limp from their own fall, now thrown or knocked: the server takes the body over
 		state.owner = nil
@@ -355,9 +382,7 @@ function Ragdoll.stop(character: Model)
 		return
 	end
 	active[character] = nil
-	if state.ancestry then
-		state.ancestry:Disconnect()
-	end
+	forget(state)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	for socket, friction in state.sockets do

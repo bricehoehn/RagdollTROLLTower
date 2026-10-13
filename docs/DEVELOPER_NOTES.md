@@ -74,8 +74,10 @@
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
   there). Measured in Play, 2026-10-13.
-- Known (seen once in Play, 2026-10-13): thrown off the edge of the map, a limp body fell out of the world, its parts
-  were destroyed and the character never died or respawned (suspected: `Ragdoll.start` turns RequiresNeck off).
+- Falling out of the world while limp kills you (`Ragdoll`: losing the Head, torso or HumanoidRootPart while limp sets
+  Health 0; RequiresNeck is off while limp, so Roblox didn't, and the body lay there with no parts, no respawn and no
+  working reset). Measured in Play, 2026-10-13: own fall and thrown off the map both died as the parts went
+  (FallenPartsDestroyHeight -500) and respawned 3 s later (Players.RespawnTime).
 - Group room (Brice's group, GameConfig.Group = bbrriicceeWorks 564265): Workspace.Base.GroupRoom.Door (built in
   Edit, 2026-10-13): GroupWall (the see-through studded glass, x 40-41, y 0-20, z -12..8, like WallSouth: T 0.5, no
   collide / query), GroupWallBlocker (invisible, collides, tag GroupWall), GroupSign (SurfaceGui on the glass, y 12-19).
