@@ -17,13 +17,16 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 EXPORT = os.path.join(ROOT, "export")
-NAMES = {"nuke": "Nuke", "carpet": "MagicCarpet", "balloons": "Balloons", "pedestal": "Pedestal"}
+NAMES = {"nuke": "Nuke", "carpet": "MagicCarpet", "balloons": "Balloons", "pedestal": "Pedestal",
+         "flyswatter": "FlySwatter", "grapplehook": "GrappleHook"}
 SOLID = {"Pedestal_Base"}  # pieces players stand on / bump into
 # looks beyond the manifest's colour + SmoothPlastic / Neon: piece -> (Material, Reflectance)
 STYLE = {"Carpet_Body": ("Fabric", 0), "Carpet_Swirls": ("Fabric", 0), "Carpet_Trim": ("SmoothPlastic", 0.12),
          "Carpet_Gems": ("SmoothPlastic", 0.3), "Nuke_Metal": ("SmoothPlastic", 0.25), "Nuke_Body": ("SmoothPlastic", 0.04),
          "Balloons_Blue": ("SmoothPlastic", 0.12), "Balloons_Red": ("SmoothPlastic", 0.12),
-         "Balloons_Yellow": ("SmoothPlastic", 0.12), "Balloons_Green": ("SmoothPlastic", 0.12)}
+         "Balloons_Yellow": ("SmoothPlastic", 0.12), "Balloons_Green": ("SmoothPlastic", 0.12),
+         "Swatter_Body": ("SmoothPlastic", 0.06), "Grapple_Hook": ("SmoothPlastic", 0.3),
+         "Grapple_Rope": ("Fabric", 0)}
 LIGHTS = {"Pedestal_Glow": "Brightness = 1.2, Range = 10, Color = Color3.fromRGB(255, 250, 240)"}  # PointLight
 
 LUAU = r'''

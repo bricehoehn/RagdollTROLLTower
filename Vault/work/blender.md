@@ -1,4 +1,4 @@
-# Blender: nuke, carpet, balloons, pedestal imported and on show by the spawn (2026-10-12)
+# Blender: fly swatter + grapple hook drafts made; nuke, carpet, balloons, pedestal in the game (2026-10-13)
 How-to, style, model list, import state: docs/BLENDER.md.
 
 ## Now
@@ -6,9 +6,12 @@ How-to, style, model list, import state: docs/BLENDER.md.
 - In Studio: masters in ServerStorage.Art (live only in the open place until Brice saves). The Showcase is gone:
   nuke, carpet and balloons now float on working item pedestals in Workspace.Shop (code chat).
 
-## Next (Brice, 2026-10-13: "i will have u make ... soon": wait for his go)
-- A grapple hook, and a fly swatter sized big like the reference's playtime Slap hand (a held item about as tall as
-  the character, raised overhead on its pedestal): ours is a fly swatter instead of the hand.
+## Now
+- Drafts made while Brice was away (2026-10-13; he said he'd have them made "soon"): flyswatter.py (giant red
+  swatter, grid holes, yellow grip, a squashed fly on it) and grapplehook.py (charcoal grappling gun, orange reel,
+  silver three-claw hook); both in his Blender window and exported (tools/blender/export/flyswatter.fbx,
+  grapplehook.fbx; studio_setup knows them as Art.FlySwatter / Art.GrappleHook). Waiting for his look before he
+  imports (importing uploads the meshes: his step).
 
 ## Waiting on Brice
 - Code for the items (carpet ride + straight-leg sit, balloons lift, nuke, pedestal displays) when he asks.
