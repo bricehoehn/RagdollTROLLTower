@@ -3,10 +3,13 @@
 -- faster than Falls.FallingSpeed) and asks the server to ragdoll you right there, with where you are and how fast you
 -- fall. (The server's view of you lags: on its own it caught a fall ~16 studs late.) Standing, climbing, swimming,
 -- sitting, being carried, flying, floating on balloons or being limp start the count again.
+-- While you're limp from your own fall your game simulates your body (Ragdoll RagdollSelf), so it also waves your arms
+-- and legs (Shared/Flail): the server's waves didn't reach a body it doesn't simulate.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Flail = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Flail"))
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 local fallRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FallRagdoll") :: RemoteEvent
 
@@ -24,14 +27,18 @@ local RESTING_STATES = {
 local tracked: Model? = nil
 local peak = 0
 local lastY = 0
+local phase = Random.new():NextNumber(0, 100) -- your limbs' wave
 
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(function(dt)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not character or not humanoid or not root or humanoid.Health <= 0 then
 		tracked = nil
 		return
+	end
+	if character:GetAttribute("RagdollSelf") then
+		Flail.step(character, phase, dt)
 	end
 	local y = root.Position.Y
 	if tracked ~= character then

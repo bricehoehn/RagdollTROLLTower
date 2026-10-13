@@ -1,4 +1,4 @@
-# Code: v2 map + obby + top room; item pedestals; grab / throw reworked (2026-10-13)
+# Code: v2 map + obby + top room; item pedestals; grab / throw reworked; own falls smooth (2026-10-13)
 Detail: docs/DEVELOPER_NOTES.md "State" (every part's size and place), CLAUDE.md building rules,
 archive/game-v1/README.md (v1's parts to bring back)
 
@@ -18,22 +18,23 @@ archive/game-v1/README.md (v1's parts to bring back)
 - Group room (Brice's group bbrriicceeWorks): see-through door opens for members only (join prompt otherwise), the
   Balloons pedestal inside: a hotbar item (1 = float up slowly, hanging straight, sliding out from under things; 1 =
   drop; lost on death). Door + moved pedestal built in Edit: needs his Ctrl+S. 1 s grab cooldown.
-- Falls of 20 studs always ragdoll (client spots it exactly, server checks; measured jumps).
+- Falls of 20 studs always ragdoll (client spots it exactly, server checks; measured jumps). Your own falls run on
+  your own client (Brice OK'd the exception): no mid-air pause, measured; grab / knock while limp go back to the server.
 - The ragdoll is saved for other games: Documents/RBLX_Creations/RBLX_Ragdoll (README, module, Extras: falls /
-  flail / fly, examples). Not a git repo; the game keeps its own copy.
+  flail / fly, examples; has the own-falls change). Not a git repo; the game keeps its own copy.
 
 ## Next
-- NOW (after the context rollover): your own falls run on your own client, no mid-air pause; work order
-  docs/FALL_OWNERSHIP_PROMPT.md (Brice OK'd the exception to the server-owned rule; CLAUDE.md says so).
 - Later: re-center the two spawn pedestals (Magic Carpet x 0, KILL EVERYONE x 10; Brice: "we can move them later").
-- Then: Brice's 2-player test; make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +
+- Bug seen in Play: thrown off the map edge, the limp body fell out of the world and never respawned (suspected
+  RequiresNeck off while limp; DEVELOPER_NOTES "Known"). Ask Brice before fixing.
+- Then: Brice's 2-player test (also how your own fall looks to the other player); make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +
   progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
 ## Waiting on Brice
 - Ctrl+S in Studio (map, obby, pedestals, the group room's door live only in the open place until saved).
 - Pass / product Ids for the shop items (Creator Hub), when he wants them buyable live.
 - His call: the thrower's screen can still hold a thrown body still ~0.1-0.25 s right after release (the body goes
-  from the thrower's physics to the server's). Only throws: own falls are getting fixed (above).
+  from the thrower's physics to the server's). Only throws now: own falls are fixed.
 
 ## Watch out
 - Project hard rule: own floors / code; colors and sizes from his reference photos are fine.

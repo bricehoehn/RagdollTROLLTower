@@ -7,25 +7,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
+local Flail = require(ReplicatedStorage.Shared.Flail)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(script.Parent.Remotes)
 
 local Ragdolls = {}
-
-local LIMBS = {
-	"LeftUpperArm",
-	"RightUpperArm",
-	"LeftLowerArm",
-	"RightLowerArm",
-	"LeftUpperLeg",
-	"RightUpperLeg",
-	"LeftLowerLeg",
-	"RightLowerLeg",
-	"Left Arm",
-	"Right Arm",
-	"Left Leg",
-	"Right Leg",
-}
 
 local burning: { [Player]: boolean } = {}
 local limp: { [Model]: number } = {} -- every ragdolled character (players and Studio dummies) -> its wave's phase
@@ -35,28 +21,15 @@ local function torsoOf(character: Model): BasePart?
 	return if torso and torso:IsA("BasePart") then torso else nil
 end
 
--- every limb of every flying ragdoll waves: its spin is eased toward a smooth wave (each limb and body its own
--- phase) every frame, instead of sudden kicks (they made the limbs twitch and the network snap them)
+-- every flying ragdoll the server simulates waves its arms and legs (Shared/Flail; your own game waves your body
+-- while you're limp from your own fall)
 local function flailLoop()
-	local F = GameConfig.Flail
 	RunService.Heartbeat:Connect(function(dt)
-		local t = os.clock()
-		local ease = 1 - math.exp(-dt * F.Response)
 		for character, phase in limp do
 			if not character.Parent then
 				limp[character] = nil
-			elseif not character:GetAttribute("Carried") then
-				local torso = torsoOf(character)
-				if torso and torso.AssemblyLinearVelocity.Magnitude > F.MinSpeed then
-					for i, name in LIMBS do
-						local limb = character:FindFirstChild(name)
-						if limb and limb:IsA("BasePart") then
-							local p = phase + i * 1.7
-							local wave = Vector3.new(math.sin(t * 7 + p), math.sin(t * 9 + p * 1.3), math.sin(t * 8 + p * 0.7))
-							limb.AssemblyAngularVelocity = limb.AssemblyAngularVelocity:Lerp(wave * F.Strength, ease)
-						end
-					end
-				end
+			elseif not character:GetAttribute("Carried") and not character:GetAttribute("RagdollSelf") then
+				Flail.step(character, phase, dt)
 			end
 		end
 	end)
@@ -78,7 +51,8 @@ local function fallLoop()
 	end)
 
 	-- your own game asks at the right height (StarterPlayerScripts/Falls.local.luau): checked against the server's view,
-	-- then limp right where it says you are, falling as fast as it says (your own body: the same trust as walking)
+	-- then limp. Your own game keeps simulating your body while you're limp from your own fall (Ragdoll Owner; Brice
+	-- OK'd it): no mid-air pause while the server takes it over. A throw or knock while you lie there takes it back.
 	local lastAsk: { [Player]: number } = {}
 	Remotes.event("FallRagdoll").OnServerEvent:Connect(function(player, cf, velocity)
 		local character = player.Character
@@ -97,9 +71,7 @@ local function fallLoop()
 			return
 		end
 		lastAsk[player] = os.clock()
-		character:PivotTo(cf * root.CFrame:ToObjectSpace(character:GetPivot()))
-		Ragdoll.start(character, { Settle = true, MinTime = F.MinTime, MaxTime = F.MaxTime })
-		Ragdoll.fling(character, velocity)
+		Ragdoll.start(character, { Settle = true, MinTime = F.MinTime, MaxTime = F.MaxTime, Owner = player })
 	end)
 	RunService.Heartbeat:Connect(function()
 		for _, player in Players:GetPlayers() do
@@ -134,7 +106,7 @@ local function fallLoop()
 				track.peak = math.max(track.peak, y)
 				if track.peak - y > F.RagdollHeight and root.AssemblyLinearVelocity.Y < -F.FallingSpeed then
 					track.peak = y
-					Ragdoll.start(character, { Settle = true, MinTime = F.MinTime, MaxTime = F.MaxTime })
+					Ragdoll.start(character, { Settle = true, MinTime = F.MinTime, MaxTime = F.MaxTime, Owner = player })
 				end
 			end
 		end

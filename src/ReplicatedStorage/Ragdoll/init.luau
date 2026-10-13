@@ -14,6 +14,9 @@
 --                           up by then even if the body never settles.
 --       MinTime, MaxTime    for Settle (defaults 1.2 / 8)
 --       Floppiness = 0..1   how loose the joints are (default Ragdoll.Settings.Floppiness)
+--       Owner = player      the body's own player keeps simulating it while limp (their own fall: no mid-air pause
+--                           while the server takes the body over). Only counts when it starts the ragdoll: a later
+--                           Ragdoll.start without Owner (a throw, a knock) takes the body to the server.
 --     With neither Duration nor Settle the body stays limp until Ragdoll.stop.
 --   Ragdoll.stop(character)               stand back up (upright on the ground under the body)
 --   Ragdoll.fling(character, velocity, spin?)  launch every body part (velocity in studs/s, spin in rad/s); right
@@ -27,7 +30,9 @@
 -- the moment it gets up (a client doesn't re-pose a body it doesn't simulate: an NPC kept its limp arms ~0.5 s).
 --
 -- While limp, the server simulates the whole body (network owner = server), so every player sees the same fall and
--- a client can't wriggle out of it. The character model gets the attribute Ragdolled = true and the tag Ragdolled.
+-- a client can't wriggle out of it (except with Owner). The character model gets the attribute Ragdolled = true and
+-- the tag Ragdolled; RagdollSelf = true while its own player simulates it (Owner): limb velocities the server sets
+-- (flailing) didn't reach a body it doesn't simulate, so that player's game waves its own limbs.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -74,6 +79,7 @@ type State = {
 	joints: { Instance }, -- what got disabled
 	requiresNeck: boolean,
 	autoOwner: boolean, -- an NPC whose network owner Roblox picked (players always get their own body back)
+	owner: Player?, -- who simulates the limp body: its own player (Owner), else the server
 	ancestry: RBXScriptConnection?, -- forgets the state if the character is removed while limp
 }
 
@@ -170,7 +176,8 @@ local function speedOf(character: Model): number
 end
 
 -- Roblox hands a player's body back to them when its assemblies change (a weld or joint goes away), at the end of
--- that frame: claim it again on the next frame, and keep checking while it's limp
+-- that frame: claim it again on the next frame, and keep checking while it's limp (bodies their player simulates
+-- are left alone)
 local watching = false
 local function watchOwners()
 	if watching then
@@ -180,12 +187,24 @@ local function watchOwners()
 	task.spawn(function()
 		while true do
 			task.wait(0.2)
-			for character in active do
+			for character, state in active do
 				local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if root and root:GetNetworkOwner() ~= nil then
+				if not state.owner and root and root:GetNetworkOwner() ~= nil then
 					setOwner(character, nil)
 				end
 			end
+		end
+	end)
+end
+
+-- give the limp body to whoever simulates it (state.owner, or the server), now and again on the next frame
+local function own(character: Model, state: State)
+	setOwner(character, state.owner)
+	character:SetAttribute("RagdollSelf", if state.owner then true else nil)
+	task.spawn(function()
+		RunService.Heartbeat:Wait()
+		if active[character] == state then
+			setOwner(character, state.owner)
 		end
 	end)
 end
@@ -211,10 +230,11 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			joints = {},
 			requiresNeck = humanoid.RequiresNeck,
 			autoOwner = (select(2, pcall(root.GetNetworkOwnershipAuto, root))) == true,
+			owner = if opts.Owner and Players:GetPlayerFromCharacter(character) == opts.Owner then opts.Owner else nil,
 		}
 		active[character] = state
 		humanoid.RequiresNeck = false
-		setOwner(character, nil)
+		setOwner(character, state.owner)
 		humanoid:ChangeState(Enum.HumanoidStateType.Physics)
 		local floppy = math.clamp(opts.Floppiness or Ragdoll.Settings.Floppiness, 0, 1)
 		for _, d in character:GetDescendants() do
@@ -246,12 +266,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 		character:SetAttribute("Ragdolled", true)
 		character:AddTag("Ragdolled")
 		watchOwners()
-		task.spawn(function()
-			RunService.Heartbeat:Wait()
-			if active[character] == state then
-				setOwner(character, nil)
-			end
-		end)
+		own(character, state)
 		changedEvent:Fire(character, true)
 		state.ancestry = character.AncestryChanged:Connect(function(_, parent)
 			if parent == nil then
@@ -263,6 +278,10 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 				end
 			end
 		end)
+	elseif state.owner and not opts.Owner then
+		-- limp from their own fall, now thrown or knocked: the server takes the body over
+		state.owner = nil
+		own(character, state)
 	end
 	state.token += 1
 	local token = state.token
@@ -358,6 +377,7 @@ function Ragdoll.stop(character: Model)
 	end
 	character:SetAttribute("Ragdolled", nil)
 	character:SetAttribute("CanGetUp", nil)
+	character:SetAttribute("RagdollSelf", nil)
 	character:RemoveTag("Ragdolled")
 	if humanoid and root and humanoid.Health > 0 then
 		humanoid.RequiresNeck = state.requiresNeck
@@ -386,7 +406,13 @@ end
 
 -- make sure the server simulates this body now (Ragdoll.start does this itself)
 function Ragdoll.claim(character: Model)
-	setOwner(character, nil)
+	local state = active[character]
+	if state then
+		state.owner = nil
+		own(character, state)
+	else
+		setOwner(character, nil)
+	end
 end
 
 function Ragdoll.fling(character: Model, velocity: Vector3, spin: Vector3?)
@@ -502,7 +528,11 @@ function Ragdoll.startClient()
 	local function watch(character: Model)
 		character:GetAttributeChangedSignal("Ragdolled"):Connect(function()
 			local humanoid = character:FindFirstChildOfClass("Humanoid")
-			if humanoid and not Ragdoll.isRagdolled(character) then
+			if humanoid and Ragdoll.isRagdolled(character) then
+				-- your humanoid lets go too: while your game simulates the limp body (Owner) it otherwise went
+				-- Landed / Running mid-air (braking the fall from 90 to 30 studs/s), then FallingDown on the ground
+				humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+			elseif humanoid then
 				task.delay(0.1, function()
 					if humanoid.Parent and not Ragdoll.isRagdolled(character) then
 						humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)

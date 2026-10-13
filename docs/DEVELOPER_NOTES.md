@@ -13,7 +13,7 @@
   archive/game-v1/docs/DEVELOPER_NOTES.md "Grab, carry, throw"): `ReplicatedStorage/Ragdoll` (the reusable ragdoll),
   `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations
   menu comes back), `Server/Remotes` (Notify, Fx, Grab, Throw, Escape), `Server/Ragdolls` (big falls
-  ragdoll you mid-air, flailing; `burn` kept for when lava comes back), `Server/Carry`, `Server/Throw`,
+  ragdoll you mid-air, flailing via `Shared/Flail`; `burn` kept for when lava comes back), `Server/Carry`, `Server/Throw`,
   `Server/DevTools` (Studio: the test noob + switches, docs/STUDIO_TESTING.md), `Server/Main.server.luau` (starts
   Ragdolls, Carry, DevTools), `StarterPlayerScripts/Troll.local.luau` (click / tap / R2 input, the holder's timer,
   the ESCAPE button, carry poses, aim line, throw counts over heads, pop-ups). Changed from v1: throw counts aren't
@@ -53,12 +53,20 @@
 - Falls (`Server/Ragdolls` fallLoop + `StarterPlayerScripts/Falls.local.luau`, GameConfig.Falls): limp mid-air once
   you've dropped RagdollHeight (20) studs below your highest point since leaving the ground while falling faster
   than FallingSpeed (40). Your client watches its own fall (exact) and fires FallRagdoll(cframe, velocity); the server
-  checks it (within 40 studs of its view, falling), moves the body there, ragdolls and flings it at that velocity.
-  The server also checks on its own as a backstop (it sees you ~16 studs late; its humanoid state is useless for a
-  player's character: it read "Climbing" all the way down). Known: a ~0.24 s mid-air pause when you go limp (the
-  server taking over your body).
+  checks it (within 40 studs of its view, falling) and ragdolls you with `Owner = player` (Brice OK'd the exception
+  to "server-owned", 2026-10-13): your own game keeps simulating your limp body, so there's no mid-air pause (the
+  server taking it over paused it ~0.24 s; measured after: the fall speed carries on frame to frame). The body gets
+  RagdollSelf = true; your client puts your humanoid in Physics while you're Ragdolled (`Ragdoll.startClient`;
+  without it the humanoid went Landed / Running mid-air and braked the fall 90 -> 30 studs/s) and waves your limbs
+  (`Shared/Flail` from Falls.local; the server's limb speeds didn't reach a body it doesn't simulate). Anything
+  another player causes takes the body back to the server: a knock (`Ragdoll.start` without Owner) or `claim`; a grab
+  stands you up first (`Carry.grab` -> `Ragdoll.stop`), so the throw after it is server-owned as before. The server
+  also checks on its own as a backstop, also with Owner (it sees you ~16 studs late; its humanoid state is useless for
+  a player's character: it read "Climbing" all the way down). Arms barely wave in falls: Floppiness 0.6 joint
+  friction nearly cancels the wave (under 1 rad/s; the same when the server simulated the fall).
 - Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls wave their limbs smoothly
-  (`Server/Ragdolls` flail: every Heartbeat each limb's spin eases toward a sine wave, GameConfig.Flail; the old random
+  (`Shared/Flail`, from `Server/Ragdolls` for bodies the server simulates: every Heartbeat each limb's spin eases
+  toward a sine wave, GameConfig.Flail; the old random
   22 rad/s kicks every 0.12 s doubled the limb twitch). Your camera follows a smoothed point while you're limp
   (`Ragdoll.startClient`: an alpha-beta filter on the torso; a "RagdollCameraFocus" part under the camera is the
   CameraSubject): the camera's frame-to-frame jerk halved vs the body's. Bodies on the ground come to rest in ~1.5 s
@@ -66,6 +74,8 @@
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
   there). Measured in Play, 2026-10-13.
+- Known (seen once in Play, 2026-10-13): thrown off the edge of the map, a limp body fell out of the world, its parts
+  were destroyed and the character never died or respawned (suspected: `Ragdoll.start` turns RequiresNeck off).
 - Group room (Brice's group, GameConfig.Group = bbrriicceeWorks 564265): Workspace.Base.GroupRoom.Door (built in
   Edit, 2026-10-13): GroupWall (the see-through studded glass, x 40-41, y 0-20, z -12..8, like WallSouth: T 0.5, no
   collide / query), GroupWallBlocker (invisible, collides, tag GroupWall), GroupSign (SurfaceGui on the glass, y 12-19).
