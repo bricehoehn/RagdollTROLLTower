@@ -5,7 +5,9 @@
 -- AlignOrientation turns you and the carpet the way the camera looks, tipped up or down with it (at most
 -- Carpet.Pitch), PlatformStand stops the humanoid
 -- walking and balancing while you sit. Diving stops just above the floor (the carpet went into it). Getting off puts
--- it all back and you fall.
+-- it all back and you fall. Every carpet's smoke trail (tag RiddenCarpet: Server/Carpet.server.luau) puffs as fast
+-- as that carpet flies (Carpet.Smoke at full speed, none while hovering), set on each screen.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -102,14 +104,34 @@ RunService.PreSimulation:Connect(function()
 	if f.humanoid.Jump then
 		velocity += Vector3.yAxis * C.Rise
 	end
-	-- no diving through the floor: stop going down a little above whatever is under the carpet
-	ground.FilterDescendantsInstances = { f.character }
-	local below = -C.Seat.Y + 0.4
-	if velocity.Y < 0 and workspace:Raycast(f.root.Position, Vector3.new(0, -below, 0), ground) then
-		velocity = Vector3.new(velocity.X, 0, velocity.Z)
+	-- no diving through the floor: going down slows to a stop a little above whatever is under the carpet (looking
+	-- further ahead the faster you dive: at 120 studs/s a frame is 2 studs)
+	if velocity.Y < 0 then
+		ground.FilterDescendantsInstances = { f.character }
+		local clearance = -C.Seat.Y + 0.4
+		local hit = workspace:Raycast(f.root.Position, Vector3.new(0, -(clearance - velocity.Y / 12), 0), ground)
+		if hit then
+			local room = math.max(0, f.root.Position.Y - hit.Position.Y - clearance)
+			velocity = Vector3.new(velocity.X, math.max(velocity.Y, -room * 12), velocity.Z)
+		end
 	end
 	f.velocity.VectorVelocity = velocity
 	local pitch = math.clamp(math.deg(math.asin(math.clamp(look.Y, -1, 1))), -C.Pitch, C.Pitch)
 	f.turn.CFrame = CFrame.lookAt(Vector3.zero, flat) * CFrame.Angles(math.rad(pitch), 0, 0)
 	f.humanoid.PlatformStand = true
+end)
+
+-- the smoke trails: puffs with the speed (a hovering carpet doesn't smoke)
+RunService.Heartbeat:Connect(function()
+	for _, carpet in CollectionService:GetTagged("RiddenCarpet") do
+		local smoke = carpet:FindFirstChild("CarpetSmoke", true)
+		local part = smoke and smoke.Parent and smoke.Parent.Parent
+		if smoke and smoke:IsA("ParticleEmitter") and part and part:IsA("BasePart") then
+			local speed = part.AssemblyLinearVelocity.Magnitude
+			local rate = if speed > 4 then math.clamp(speed / C.Speed, 0.25, 1.5) * C.Smoke else 0
+			if math.abs(smoke.Rate - rate) > 1 or (rate == 0 and smoke.Rate ~= 0) then
+				smoke.Rate = rate
+			end
+		end
+	end
 end)

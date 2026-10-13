@@ -40,10 +40,16 @@ end
 -- falling: go limp in the air once you've dropped Falls.RagdollHeight studs below the highest point since your feet
 -- left the ground (Brice: a fall of a certain height always ragdolls you, e.g. letting go of the balloons up high).
 -- Standing (a short ray down from the root), sitting, being carried, flying, floating on balloons, being pulled by
--- the grapple hook (Server/Items.server.luau: Grappling) or a teleport (a big jump between two frames) start the count
--- again. It only counts while you really fall (faster than Falls.FallingSpeed): climbing down or walking down steps
+-- the grapple hook (Server/Items.server.luau: Grappling), holding it (its Tool has SafeFall) or a teleport (a big jump
+-- between two frames) start the count again. It only counts while you really fall (faster than Falls.FallingSpeed): climbing down or walking down steps
 -- never gets there. (The server can't use the humanoid's state: for a player's character it read "Climbing" all the
 -- way down a fall.)
+-- holding an item that keeps you from going limp in a fall (the grapple hook: you can grapple out of it)
+local function safeFall(character: Model): boolean
+	local tool = character:FindFirstChildOfClass("Tool")
+	return tool ~= nil and tool:GetAttribute("SafeFall") == true
+end
+
 local function fallLoop()
 	local F = GameConfig.Falls
 	local tracks: { [Player]: { character: Model, peak: number, lastY: number } } = {}
@@ -70,7 +76,7 @@ local function fallLoop()
 		if character:GetAttribute("Carried") or character:GetAttribute("Flying") or character:GetAttribute("Balloons") then
 			return
 		end
-		if character:GetAttribute("Grappling") then
+		if character:GetAttribute("Grappling") or safeFall(character) then
 			return
 		end
 		if (cf.Position - root.Position).Magnitude > 40 or velocity.Y > -F.FallingSpeed * 0.5 or velocity.Magnitude > 400 then
@@ -105,6 +111,7 @@ local function fallLoop()
 				or character:GetAttribute("Flying")
 				or character:GetAttribute("Balloons")
 				or character:GetAttribute("Grappling")
+				or safeFall(character)
 				or math.abs(y - track.lastY) > 40 -- teleported
 			track.lastY = y
 			if resting then

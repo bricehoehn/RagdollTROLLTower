@@ -11,7 +11,11 @@
 -- Items with no Art are never on a pedestal (other code sells them through ServerStorage.ShopUse).
 local ShopItems = {
 	Nuke = { Name = "KILL EVERYONE", Kind = "Product", Id = 0, Price = 99, Art = "Nuke" },
-	MagicCarpet = { Name = "Magic Carpet", Kind = "Pass", Id = 0, Price = 399, Art = "MagicCarpet", Tilt = 20, Equip = true },
+	-- free at the top of the tower (Brice, 2026-10-13: "centered in the box at the top of the tower, free to grab once
+	-- u make it to the top"; was a 399 pass in the lobby)
+	MagicCarpet = { Name = "Magic Carpet", Kind = "Free", Art = "MagicCarpet", Tilt = 20, Equip = true },
+	-- the lobby row's second pedestal (where the carpet was; Brice: "8 robux same as in photo")
+	SpeedCoil = { Name = "Speed Coil", Kind = "Pass", Id = 0, Price = 8, Art = "SpeedCoil", Equip = true },
 	-- lobby pedestals 3 and 4 (Brice, 2026-10-13: "on pedestals for sale"); 199 = the reference's Ban Hammer for now
 	FlySwatter = { Name = "Fly Swatter", Kind = "Pass", Id = 0, Price = 199, Art = "FlySwatter", Equip = true },
 	GrappleHook = { Name = "Grapple Hook", Kind = "Pass", Id = 0, Price = 199, Art = "GrappleHook", Equip = true },

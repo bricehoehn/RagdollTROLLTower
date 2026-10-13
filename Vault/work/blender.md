@@ -9,6 +9,11 @@ How-to, style, model list, import state: docs/BLENDER.md.
   photos and imported: ServerStorage.Art.FlySwatter / Art.GrappleHook, on the lobby shop pedestals 3 + 4 for sale
   (passes, R$ 199 placeholders); their item code is the code chat's (Vault/work/code.md Next).
 
+## Next
+- Speed Coil model from Brice's photo (2026-10-13: the reference's pink coil on a "Speed Coil 8" pedestal): replace
+  the stand-in ServerStorage.Art.SpeedCoil (parts, attribute StandIn; code: Items.server ITEMS SpeedCoil). Keep one
+  part named Coil_Handle (the Tool's Handle) and the origin at the grip, front -Z, up +Y.
+
 ## Waiting on Brice
 - Ctrl+S in Studio (Art lives only in the open place until saved).
 - Boulder trap (button + rolling boulder on a ramp out the west cutout, plan in this chat: step-on pad, ball

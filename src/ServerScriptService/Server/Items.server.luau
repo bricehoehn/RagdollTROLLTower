@@ -1,4 +1,5 @@
--- The held items sold on the lobby pedestals (Shared/ShopItems FlySwatter, GrappleHook: passes, Equip): an owner takes
+-- The held items sold on the lobby pedestals (Shared/ShopItems FlySwatter, GrappleHook, SpeedCoil: passes, Equip): an
+-- owner takes
 -- one from its pedestal (the shop fires ServerStorage.ItemTake) straight into their hand, a hotbar Tool kept until they
 -- die. The Tools are made from their models (ServerStorage.Art: origin = where the hand holds it) and only activate
 -- from the game's own click / tap / R2 (ManualActivationOnly: Troll.local calls Activate instead of grabbing).
@@ -13,6 +14,7 @@
 --     held; when the hook reaches them they fly limp to land in front of you: Throw.fly). Every client draws the hook
 --     and rope (Fx "Grapple"; StarterPlayerScripts/Items.local.luau); character attributes GrappleAt / GrappleTo /
 --     GrappleFor point your arm at it (Troll.local).
+--   Speed Coil (GameConfig.SpeedCoil): in your hand you run at WalkSpeed; put away, back to normal. Clicks still grab.
 -- Grabbed, grabbing or limp: the item goes back to your hotbar.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -27,6 +29,7 @@ local Remotes = require(script.Parent.Remotes)
 local Throw = require(script.Parent.Throw)
 
 local S = GameConfig.Swatter
+local NORMAL_SPEED = game:GetService("StarterPlayer").CharacterWalkSpeed
 local R = GameConfig.Grapple
 
 -- each item: its model's main part (the Tool's Handle), how it's used, and how the model sits in the hand (Hold: its
@@ -44,7 +47,10 @@ local ITEMS = {
 		Use = "Grapple",
 		Tip = "Hook a wall to fly to it, or a player to pull them in",
 		CanGrab = true, -- (a click near someone grabs them instead: Troll.local, Carry)
+		SafeFall = true, -- (holding it, a big fall doesn't make you limp: grapple out of it; Brice, 2026-10-13)
 	},
+	-- (Art.SpeedCoil is a stand-in from parts until Brice's Blender chat makes the model: keep a Coil_Handle part)
+	SpeedCoil = { Handle = "Coil_Handle", Tip = "Run faster", CanGrab = true, WalkSpeed = true },
 }
 
 local fx = Remotes.event("Fx")
@@ -89,6 +95,7 @@ local function makeTool(key: string): Tool?
 	tool:SetAttribute("Item", key)
 	tool:SetAttribute("Use", def.Use)
 	tool:SetAttribute("CanGrab", def.CanGrab)
+	tool:SetAttribute("SafeFall", def.SafeFall) -- (Falls.local and Server/Ragdolls skip fall ragdolls)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
@@ -120,6 +127,24 @@ local function makeTool(key: string): Tool?
 	end
 	handle.Name = "Handle"
 	model:Destroy()
+	if def.WalkSpeed then
+		-- the speed coil: faster while it's in your hand
+		tool.Equipped:Connect(function()
+			local humanoid = tool.Parent and tool.Parent:FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				humanoid.WalkSpeed = GameConfig.SpeedCoil.WalkSpeed
+			end
+		end)
+		tool.Unequipped:Connect(function()
+			local backpack = tool.Parent
+			local player = backpack and backpack:IsA("Backpack") and backpack.Parent
+			local character = player and player:IsA("Player") and player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				humanoid.WalkSpeed = NORMAL_SPEED
+			end
+		end)
+	end
 	return tool
 end
 
@@ -331,7 +356,7 @@ RunService.Heartbeat:Connect(function()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		local tool = character and character:FindFirstChildOfClass("Tool")
-		if tool and tool:GetAttribute("Use") and busy(character :: Model) then
+		if tool and tool:GetAttribute("Item") and busy(character :: Model) then
 			local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
 			if humanoid then
 				humanoid:UnequipTools()

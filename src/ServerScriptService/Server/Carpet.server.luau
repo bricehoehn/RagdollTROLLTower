@@ -5,7 +5,10 @@
 -- character gets the attribute Flying: your own game flies you (StarterPlayerScripts/Carpet.local.luau) and every
 -- client sits you on it (Troll.local's overlay: legs straight out, arms at your sides). Unequip (the key again) to get
 -- off: you fall (a big fall goes limp, like letting go of the balloons). You can grab and throw people while flying
--- (Brice, 2026-10-13: the Tool has CanGrab); grabbed or limp: you get off.
+-- (Brice, 2026-10-13: the Tool has CanGrab); grabbed or limp: you get off. A little smoke trail puffs out behind it
+-- (ParticleEmitter CarpetSmoke on its back edge; the carpet is tagged RiddenCarpet and every client sets the puffs
+-- to its speed: Carpet.local).
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -53,6 +56,34 @@ local function getOn(character: Model)
 			weld.Parent = part
 		end
 	end
+	-- the smoke trail: soft grey puffs left behind from the back edge, growing and fading
+	local main = carpet:FindFirstChild("Carpet_Body") or carpet:FindFirstChildWhichIsA("BasePart")
+	if main and main:IsA("BasePart") then
+		local back = Instance.new("Attachment")
+		back.Name = "CarpetSmokeAt"
+		back.Parent = main
+		back.WorldCFrame = carpet:GetPivot() * CFrame.new(-2.4, -0.3, 0)
+		local smoke = Instance.new("ParticleEmitter")
+		smoke.Name = "CarpetSmoke"
+		smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		smoke.Color = ColorSequence.new(Color3.fromRGB(235, 232, 245))
+		smoke.LightEmission = 0.2
+		smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 2.8) })
+		smoke.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.2),
+			NumberSequenceKeypoint.new(0.6, 0.6),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		smoke.Lifetime = NumberRange.new(0.8, 1.3)
+		smoke.Speed = NumberRange.new(0.5, 1.5)
+		smoke.SpreadAngle = Vector2.new(25, 70)
+		smoke.Acceleration = Vector3.new(0, 1.5, 0)
+		smoke.Rotation = NumberRange.new(0, 360)
+		smoke.RotSpeed = NumberRange.new(-40, 40)
+		smoke.Rate = 0 -- (each client sets it to the carpet's speed)
+		smoke.Parent = back
+	end
+	carpet:AddTag("RiddenCarpet")
 	carpet.Parent = character
 	riding[character] = carpet
 	character:SetAttribute("Flying", true)

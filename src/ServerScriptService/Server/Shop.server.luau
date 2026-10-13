@@ -99,6 +99,9 @@ local function use(player: Player, key: string)
 		tell(player, "You already have " .. item.Name)
 	elseif item.Kind == "Free" then
 		grant(player, key)
+		if item.Equip then
+			equip(player, key) -- (a free held item goes straight into your hand)
+		end
 	elseif item.Id == 0 then
 		if STUDIO then
 			grant(player, key) -- no pass / product yet: a free test in Studio only

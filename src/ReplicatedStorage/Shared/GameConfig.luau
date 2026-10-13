@@ -99,13 +99,19 @@ GameConfig.Nuke = { -- KILL EVERYONE (ShopItems.Nuke): a giant nuke falls on the
 }
 
 GameConfig.Carpet = { -- the Magic Carpet pass: a hotbar item; equipped, you sit on it and fly
-	Speed = 40, -- studs/s toward where your camera looks while you move (look up to climb, down to dive)
-	Rise = 22, -- studs/s straight up while you hold jump
+	Speed = 120, -- studs/s toward where your camera looks while you move (look up to climb, down to dive; Brice,
+	-- 2026-10-13: "x3 faster", was 40)
+	Rise = 66, -- studs/s straight up while you hold jump (x3 too, was 22)
 	Force = 60000, -- the most force / torque that flies and turns you (plenty for any avatar)
 	Turn = 50, -- how quickly you turn to face where the camera looks (Brice: 12 couldn't keep up with sharp turns)
 	Pitch = 50, -- degrees: you and the carpet tip up / down with the camera this far at most (Brice: look up = it
 	-- looks up)
+	Smoke = 80, -- puffs a second of its smoke trail at full speed (Brice: "a lil smoke trail"; none while hovering)
 	Seat = Vector3.new(0, -1.55, -0.6), -- the carpet's top middle from your HumanoidRootPart (under you, legs on it)
+}
+
+GameConfig.SpeedCoil = { -- the Speed Coil pass (8 R$): a held item; while it's in your hand you run faster
+	WalkSpeed = 32, -- (Roblox's normal is 16)
 }
 
 GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) slaps right to left: whoever is closest

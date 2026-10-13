@@ -55,8 +55,8 @@ local function relabel(point: Instance)
 	local key = point:GetAttribute("Item")
 	local item = ShopItems[key]
 	local prompt = point:FindFirstChildOfClass("ProximityPrompt")
-	if not item or not item.Equip or not prompt then
-		return
+	if not item or not item.Equip or item.Kind == "Free" or not prompt then
+		return -- (free items always say Take / FREE)
 	end
 	local owned = player:GetAttribute("Owns" .. key) == true
 	prompt.ActionText = if owned then "Equip" else "Buy"

@@ -130,9 +130,10 @@
   equips the Tool from the hotbar, else fires ServerStorage.ItemTake (player, key) and the item's script makes it and
   equips it. Tools live in the Backpack (not StarterGear): gone on death, taken again from the pedestal.
   Workspace.Shop (Brice's layout, 2026-10-13; built in Edit): a row of 4 along the green platform's east side, x -24,
-  z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), MagicCarpet (pass 399),
-  FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the reference's Ban
-  Hammer); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
+  z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), SpeedCoilPedestal (pass 8, Brice; where the
+  carpet was), FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the
+  reference's Ban Hammer); MagicCarpetPedestal (Kind Free: one press grants it and puts it in your hand) centered in
+  the top room, pivot (0, 346, 0) (Brice: "free to grab once u make it to the top"); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
   rooms, x 50 / 70 / 90 / 110, z -26. A pedestal with no Item attribute stays empty (no warning) until it gets one.
   Tested in Play: the items float + turn, E takes the balloons, buys the nuke; E on the grapple's pedestal bought it
   (Studio test) and relabelled it Equip / OWNED, E again put it in the hand; again with it held: no copy; put away,
@@ -155,20 +156,26 @@
   tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
   click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E
   again put my own look back.
-- Magic Carpet (ShopItems.MagicCarpet, pass 399; player attribute OwnsMagicCarpet): `Server/Carpet.server.luau` makes
+- Magic Carpet (ShopItems.MagicCarpet, free at the top of the tower; player attribute OwnsMagicCarpet):
+  `Server/Carpet.server.luau` makes
   a Tool "Magic Carpet" (no handle) when an owner takes it from its pedestal (ItemTake), straight into the hand (so
   they sit on it and fly at once); equipped, a clone of Art.MagicCarpet is welded
   (Welds with C0, massless, no collide) under the HumanoidRootPart at GameConfig.Carpet.Seat facing your front, and
   the character gets Flying = true (Troll.local's overlay sits everyone on it: legs straight out, arms at the sides,
   Brice's 2026-10-12 reference; the old bent-knee carpet pose replaced). Unequip / carried / carrying / limp: off.
   `StarterPlayerScripts/Carpet.local.luau` flies your own body (your game simulates it): PlatformStand, a local
-  LinearVelocity = (camera look x forward + right x sideways) x Speed 40 (+ Rise 22 while jump is held; MoveDirection
-  from Roblox's controls, so keys, thumbstick and touch stick all work), stopping going down ~0.4 above the floor
-  under the carpet, and an AlignOrientation turning you (and the welded carpet) the way the camera looks, tipped up
+  LinearVelocity = (camera look x forward + right x sideways) x Speed 120 (Brice: x3; + Rise 66 while jump is held;
+  MoveDirection from Roblox's controls, so keys, thumbstick and touch stick all work), a dive slowing to a stop ~0.4
+  above the floor under the carpet (the ray looks |down speed| / 12 further ahead; down speed capped at room x 12;
+  tested: a 45-degree dive at 120 bottomed out at root y 1.88), and an AlignOrientation turning you (and the welded carpet) the way the camera looks, tipped up
   / down with it (Brice: "if u look up u and the carpet looks up"; at most Carpet.Pitch 50), Responsiveness
   Carpet.Turn 50 (12 couldn't keep up with sharp turns). You grab and throw from the carpet as usual (Brice,
   2026-10-13; its Tool has CanGrab; grabbed or limp gets you off, grabbing doesn't): tested, a click grabbed the noob
-  in front while flying (the hug pose on the carpet), hold + let go threw it 44 studs, still flying. Tested in
+  in front while flying (the hug pose on the carpet), hold + let go threw it 44 studs, still flying. Smoke trail
+  (Brice: "a lil smoke trail"): a ParticleEmitter CarpetSmoke on an attachment under the carpet's back edge (built-in
+  smoke texture, pale grey puffs growing 1 -> 2.8 and fading, drifting up), tag RiddenCarpet; Carpet.local sets every
+  carpet's Rate on each screen to its speed (Carpet.Smoke 80 a second at full speed, none under 4 studs/s): tested,
+  hovering 0, flying 80, puffs seen behind it. Tested in
   Play: W flew 40 studs/s toward the camera, Space rose 22, no input hovered; along the floor the root stayed at 1.9
   (it dove to 0.6 before the floor stop); getting off at y 58 went limp at 36; camera 30 up / 35 down tipped the
   carpet 30 / -35; a sharp 90-degree camera turn: within 10 degrees after 0.17 s.
@@ -214,7 +221,17 @@
   the swatter's tip went out right (4.7 studs), across to the left (2.2), back to the hold by 0.44 s with no jump
   between frames after it (largest 0.01 studs); the noob 6 in front went limp, 6.3 studs away and to my left (push
   12 / 18; the old smash moved it 19 at 30 / 22, 7.6 at 15 / 20); R2 (gamepad) swats like a click; grabbed while
-  holding the grapple: back to the hotbar. Not tested: touch taps, a 2-player view of the rope, grappling onto a floor top.
+  holding the grapple: back to the hotbar. Holding the grapple you never go limp from a fall (Tool SafeFall: Falls.local
+  and Server/Ragdolls treat it like standing; Brice: "if u fall with it in hand u can still use it to click and save
+  yourself"); hits still ragdoll you. Tested: a 165-stud fall with it in hand, no ragdoll; fired mid-fall at y 220
+  falling 177 studs/s, the hook caught a wall and pulled me up to y 226. Not tested: touch taps, a 2-player view of
+  the rope, grappling onto a floor top.
+- Speed Coil (ShopItems.SpeedCoil, pass 8 R$, Brice 2026-10-13 "same as in photo"): Items.server ITEMS SpeedCoil
+  (Handle Coil_Handle, CanGrab: clicks still grab); in your hand WalkSpeed = GameConfig.SpeedCoil.WalkSpeed 32, put
+  away back to StarterPlayer.CharacterWalkSpeed (16). ServerStorage.Art.SpeedCoil is a stand-in from parts (grey
+  grip, pink / purple neon rings; attribute StandIn) until Brice's Blender chat makes the model from his photo (keep
+  a part named Coil_Handle, origin = the grip). Limp / held / holding: back to the hotbar (every Items tool now).
+  Tested: bought + equipped: 32; put away: 16; back in hand: 32.
 - KILL EVERYONE (ShopItems.Nuke, product, 99): `Server/Nuke.server.luau` on ItemGranted "Nuke" sends Fx "Nuke"
   (buyer, name, landAt = server time + GameConfig.Nuke.Fall) and copies ServerStorage.Art.Nuke to
   ReplicatedStorage.NukeFx (anchored, no collide) for the clients; at landAt: Fx "Boom" (Troll.local's flash + camera

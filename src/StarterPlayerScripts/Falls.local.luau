@@ -2,8 +2,9 @@
 -- moment you've dropped Falls.RagdollHeight studs below your highest point since your feet left the ground (falling
 -- faster than Falls.FallingSpeed) and asks the server to ragdoll you right there, with where you are and how fast you
 -- fall. (The server's view of you lags: on its own it caught a fall ~16 studs late.) Standing, climbing, swimming,
--- sitting, being carried, flying, floating on balloons, being pulled by your grapple hook (Items.local: GrapplePull)
--- or being limp start the count again.
+-- sitting, being carried, flying, floating on balloons, being pulled by your grapple hook (Items.local: GrapplePull),
+-- holding the grapple hook (its Tool has SafeFall: Brice, 2026-10-13: "if u fall with it in hand u can still use it to
+-- click and save yourself") or being limp start the count again.
 -- While you're limp from your own fall your game simulates your body (Ragdoll RagdollSelf), so it also flails your arms
 -- and legs (Shared/Flail): the server's pull didn't reach a body it doesn't simulate.
 local Players = game:GetService("Players")
@@ -24,6 +25,12 @@ local RESTING_STATES = {
 	[Enum.HumanoidStateType.Physics] = true,
 	[Enum.HumanoidStateType.Dead] = true,
 }
+
+-- holding an item that keeps you from going limp in a fall (the grapple hook)
+local function safeFall(character: Model): boolean
+	local tool = character:FindFirstChildOfClass("Tool")
+	return tool ~= nil and tool:GetAttribute("SafeFall") == true
+end
 
 local tracked: Model? = nil
 local flailing: Model? = nil -- (your body while your game flails it)
@@ -57,6 +64,7 @@ RunService.Heartbeat:Connect(function(dt)
 		or character:GetAttribute("Flying")
 		or character:GetAttribute("Balloons")
 		or character:GetAttribute("GrapplePull")
+		or safeFall(character)
 		or math.abs(y - lastY) > 40 -- teleported
 	lastY = y
 	if resting then
