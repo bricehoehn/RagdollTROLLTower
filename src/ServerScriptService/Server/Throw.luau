@@ -1,6 +1,6 @@
 -- Throwing a carried player: a tumbling, bouncy, flailing ragdoll (no trail: Brice). While it flies it knocks
 -- over anyone it hits, and hard hits BONK (stars around the head, drawn by the clients). Every throw adds one to
--- the thrower's throw count (player attribute Throws, shown above their head).
+-- the thrower's throw count (player attribute Throws; heads show Trolls now: Server/Trolls.luau).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +10,7 @@ local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local ThrowPath = require(ReplicatedStorage.Shared.ThrowPath)
 local Remotes = require(script.Parent.Remotes)
+local Trolls = require(script.Parent.Trolls)
 
 local T = GameConfig.Throw
 
@@ -53,6 +54,7 @@ local function knockNear(target: Model, thrower: Model?, velocity: Vector3, sinc
 			if root and humanoid and humanoid.Health > 0 and (root.Position - torso.Position).Magnitude < T.KnockRadius then
 				local push = Vector3.new(velocity.X, 0, velocity.Z)
 				push = if push.Magnitude > 1 then push.Unit else Vector3.zero
+				Trolls.blame(other, thrower) -- (a death from this counts for whoever threw the body)
 				Ragdoll.start(other, { Settle = true, MinTime = 1, MaxTime = 5 })
 				Ragdoll.fling(other, push * T.KnockFling + Vector3.new(0, 28, 0), rng:NextUnitVector() * 6)
 				fx:FireAllClients("Knock", other)
@@ -74,6 +76,7 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 	end
 	local spin = rng:NextUnitVector() * (o.Spin or T.Spin)
 	local already = target:GetAttribute("Thrown") == true
+	Trolls.blame(target, by) -- (if this kills them, it's a Troll for `by`)
 	Ragdoll.start(target, { Settle = true, MinTime = T.MinTime, MaxTime = T.MaxTime, Floppiness = 0.85 })
 	Ragdoll.fling(target, velocity, spin)
 	task.spawn(function()
@@ -179,7 +182,7 @@ function Throw.launch(target: Model, thrower: Model?, power: number?)
 	Throw.fly(target, velocity, thrower, { Fx = if super then "SuperThrow" else "Throw" })
 end
 
--- one more throw for `player` (Data saves it; the count shows above their head)
+-- one more throw for `player` (kept for saves; not shown)
 function Throw.counted(player: Player)
 	player:SetAttribute("Throws", (player:GetAttribute("Throws") or 0) + 1)
 end

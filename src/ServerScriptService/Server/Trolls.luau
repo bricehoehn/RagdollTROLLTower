@@ -1,0 +1,87 @@
+-- Trolls (Brice, 2026-10-13): how many players died because of you this life, shown above your head ("1 Troll",
+-- "2 Trolls"...; nothing at 0; back to 0 when you die). Player attribute Trolls (Troll.local draws it).
+-- A death counts for whoever it's blamed on: the last one who sent that body flying (a throw, the fly swatter, the
+-- grapple's yank, a body they threw knocking it over: Throw.fly; the nuke) or grabbed it (Carry), as long as it
+-- hasn't got back up for more than GRACE seconds since (a body dropped onto a kill strip, thrown off the tower, or
+-- dying in your arms). Your own fall or walking into a kill strip by yourself counts for nobody.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Ragdoll = require(ReplicatedStorage.Ragdoll)
+
+local Trolls = {}
+
+local GRACE = 3 -- seconds after getting up (or getting free) that a death still counts for whoever caused it
+
+type Blame = { by: Player, freeAt: number? }
+local blamed: { [Model]: Blame } = {}
+
+-- `by` (a character) just sent `victim` flying or grabbed them: their death counts for `by`'s player
+function Trolls.blame(victim: Model, by: Model?)
+	local player = by and Players:GetPlayerFromCharacter(by)
+	if player and by ~= victim then
+		blamed[victim] = { by = player }
+	end
+end
+
+-- `victim` is back on their feet (or got free): a death from now on counts only within GRACE seconds
+function Trolls.freed(victim: Model)
+	local blame = blamed[victim]
+	if blame and not blame.freeAt then
+		blame.freeAt = os.clock()
+	end
+end
+
+local function died(victim: Model)
+	local blame = blamed[victim]
+	blamed[victim] = nil
+	local owner = Players:GetPlayerFromCharacter(victim)
+	if owner then
+		owner:SetAttribute("Trolls", 0) -- (dying resets yours)
+	end
+	if not blame or (blame.freeAt and os.clock() - blame.freeAt > GRACE) then
+		return
+	end
+	local by = blame.by
+	if by.Parent and by ~= owner then
+		by:SetAttribute("Trolls", (by:GetAttribute("Trolls") or 0) + 1)
+	end
+end
+
+local function watch(character: Instance)
+	if not character:IsA("Model") then
+		return
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 10)
+	if humanoid and humanoid:IsA("Humanoid") then
+		humanoid.Died:Once(function()
+			died(character :: Model)
+		end)
+	end
+	character.AncestryChanged:Connect(function(_, parent)
+		if parent == nil then
+			blamed[character :: Model] = nil
+		end
+	end)
+end
+
+function Trolls.Start()
+	Players.PlayerAdded:Connect(function(player)
+		player:SetAttribute("Trolls", 0)
+	end)
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("Trolls", player:GetAttribute("Trolls") or 0)
+	end
+	CollectionService:GetInstanceAddedSignal("TrollCharacter"):Connect(watch)
+	for _, character in CollectionService:GetTagged("TrollCharacter") do
+		task.spawn(watch, character)
+	end
+	Ragdoll.Changed:Connect(function(character, on)
+		if not on then
+			Trolls.freed(character)
+		end
+	end)
+end
+
+return Trolls

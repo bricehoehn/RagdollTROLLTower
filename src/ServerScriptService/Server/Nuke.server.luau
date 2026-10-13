@@ -11,6 +11,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(script.Parent.Remotes)
+local Trolls = require(script.Parent.Trolls)
 
 local N = GameConfig.Nuke
 local fx = Remotes.event("Fx")
@@ -55,6 +56,7 @@ local function blast(buyer: Player?)
 		away = if away.Magnitude > 1 then away.Unit else rng:NextUnitVector() * Vector3.new(1, 0, 1)
 		local velocity = away * N.Out + Vector3.new(0, N.Up, 0)
 		local spin = rng:NextUnitVector() * 8
+		Trolls.blame(character, spared) -- (everyone it kills is a Troll for the buyer)
 		Ragdoll.start(character, { Settle = true, MinTime = 1.5, MaxTime = 7, Floppiness = 0.85 })
 		Ragdoll.fling(character, velocity, spin)
 		task.spawn(function()

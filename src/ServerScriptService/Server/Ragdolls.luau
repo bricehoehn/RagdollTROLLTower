@@ -1,7 +1,7 @@
 -- This game's uses of the reusable ragdoll (ReplicatedStorage/Ragdoll):
 --   * big falls: dropping Falls.RagdollHeight studs turns you into a ragdoll mid-air; you get up wherever you land
 --   * lava: it throws you up limp and on fire, then calls `respawn` (Ragdolls.burn; no lava in the map yet)
---   * flail: flying ragdolls wave their arms and legs (falls, lava, throws)
+--   * flail: ragdolls flying through the air flail their arms and legs, scared (falls, lava, throws)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -21,14 +21,16 @@ local function torsoOf(character: Model): BasePart?
 	return if torso and torso:IsA("BasePart") then torso else nil
 end
 
--- every flying ragdoll the server simulates waves its arms and legs (Shared/Flail; your own game waves your body
+-- every flying ragdoll the server simulates flails its arms and legs (Shared/Flail; your own game flails your body
 -- while you're limp from your own fall)
 local function flailLoop()
 	RunService.Heartbeat:Connect(function(dt)
 		for character, phase in limp do
 			if not character.Parent then
 				limp[character] = nil
-			elseif not character:GetAttribute("Carried") and not character:GetAttribute("RagdollSelf") then
+			elseif character:GetAttribute("Carried") or character:GetAttribute("RagdollSelf") then
+				Flail.relax(character)
+			else
 				Flail.step(character, phase, dt)
 			end
 		end
@@ -164,6 +166,9 @@ function Ragdolls.Start()
 	local rng = Random.new()
 	Ragdoll.Changed:Connect(function(character, on)
 		limp[character] = if on then rng:NextNumber(0, 100) else nil
+		if not on then
+			Flail.relax(character) -- (up again: no pull left on the limbs)
+		end
 	end)
 	flailLoop()
 	fallLoop()

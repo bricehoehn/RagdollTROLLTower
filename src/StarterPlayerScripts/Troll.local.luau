@@ -1,6 +1,6 @@
 -- Troll gameplay on the client: click / tap / R2 to grab (both arms swing out), hold and let go to throw, the timer
 -- for the holder, ESCAPE (R$ 19) and no reset for the held player, the aim line, carry poses + the grab swing and
--- throw swing on every carrying / carried body, throw counts above heads, and the BONK / YEET pop-ups. The server
+-- throw swing on every carrying / carried body, Trolls counts above heads, and the BONK / YEET pop-ups. The server
 -- decides everything (Server/Carry, Server/Throw).
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -64,7 +64,7 @@ end
 -- animation's torso bob is softened (G.CarryBob); the body in your arms is welded to your torso and bobs with it.
 local jointCache: { [Model]: { [string]: any } } = {}
 local jointsBuilt: { [Model]: number } = {}
-local posed: { [Model]: { [string]: boolean } } = {}
+local posed: { [Model]: { [string]: CFrame } } = {} -- each joint's Transform as this script last wrote it
 
 local function jointsOf(character: Model): { [string]: any }
 	local cache = jointCache[character]
@@ -89,15 +89,20 @@ local function recheckJoints(character: Model)
 	end
 end
 
+-- a joint this script stops posing goes back to its rest pose, unless an animation has already written its own pose
+-- this frame (resetting that showed the rest pose for a frame: the arm snapped back after a swing)
+local function release(joint: any, wrote: CFrame)
+	if joint and joint.Parent and joint.Transform == wrote then
+		joint.Transform = CFrame.identity
+	end
+end
+
 local function unpose(character: Model)
 	local wrote = posed[character]
 	if wrote then
 		local joints = jointsOf(character)
-		for name in wrote do
-			local joint = joints[name]
-			if joint and joint.Parent then
-				joint.Transform = CFrame.identity
-			end
+		for name, cf in wrote do
+			release(joints[name], cf)
 		end
 		posed[character] = nil
 	end
@@ -350,27 +355,30 @@ end
 -- short code animations on top of everything: the fly swatter's swat, sitting on a flying carpet, pointing the grapple
 -- hook at what it hooked (Server/Items.server.luau: GrappleAt / GrappleTo / GrappleFor), hanging from balloons
 -- (Server/Group.server.luau holds the Tool upside down in the hand: this arm points straight up; the body hangs
--- straight under it instead of the falling animation's lean)
-local SWING_TIME = 0.4
-local function overlay(character: Model, angles: { [string]: { number } }?): { [string]: { number } }?
+-- straight under it instead of the falling animation's lean). Also returns blend weights (joint -> 0..1, nil = 1):
+-- a joint is mixed from Roblox's animation (its pose this frame) toward the overlay's, so a swing eases in and out.
+local SWING_TIME = 0.45
+local function overlay(
+	character: Model,
+	angles: { [string]: { number } }?
+): ({ [string]: { number } }?, { [string]: number }?)
 	local out = angles
+	local weights: { [string]: number }? = nil
 	local swingAt = character:GetAttribute("SwingAt")
 	if typeof(swingAt) == "number" then
 		local age = serverNow() - swingAt
 		if age >= -0.05 and age < SWING_TIME then
 			out = out or {}
 			local p = math.clamp(age / SWING_TIME, 0, 1)
-			if character:GetAttribute("SwingKind") == "Swat" then
-				-- raise the swatter high, then smash it down
-				local a = if p < 0.35 then 90 + (p / 0.35) * 85 else 175 - ((p - 0.35) / 0.65) * 145
-				out.RightShoulder = { a, 0, 8 }
-				out.RightElbow = { 8, 0, 0 }
-			else
-				-- a big sideways swipe across the body
-				local sweep = if p < 0.3 then 55 + (p / 0.3) * 20 else 75 - ((p - 0.3) / 0.7) * 140
-				out.RightShoulder = { 88, sweep, 0 }
-				out.RightElbow = { 12, 0, 0 }
-			end
+			-- the fly swatter's slap, right to left (Brice: "more of a slap, from right to left"): the arm swings out
+			-- to the right, sweeps fast across the front to the left (the body twisting with it), then eases back into
+			-- the hold (the hold animation's pose blended back in: it snapped back before)
+			local yaw = if p < 0.3 then -70 * smooth(p / 0.3) elseif p < 0.6 then -70 + 135 * smooth((p - 0.3) / 0.3) else 65
+			out.RightShoulder = { 92, yaw, 0 }
+			out.RightElbow = { 10, 0, 0 }
+			out.Waist = { 0, yaw * 0.2, 0 }
+			local w = smooth(p / 0.12) * (1 - smooth((p - 0.6) / 0.4))
+			weights = { RightShoulder = w, RightElbow = w, Waist = w }
 		end
 	end
 	if character:GetAttribute("Flying") then
@@ -417,7 +425,7 @@ local function overlay(character: Model, angles: { [string]: { number } }?): { [
 			out.RightElbow = { 0, 0, 0 }
 		end
 	end
-	return out
+	return out, weights
 end
 
 RunService.PreSimulation:Connect(function()
@@ -431,6 +439,7 @@ RunService.PreSimulation:Connect(function()
 		local carriedPose = character:GetAttribute("CarriedPose")
 		local m = movesOf(character)
 		local angles = nil
+		local weights = nil
 		if not Ragdoll.isRagdolled(character) then
 			if carryPose then
 				angles = CarryPoses.get(carryPose).Carrier(t)
@@ -440,7 +449,7 @@ RunService.PreSimulation:Connect(function()
 			if not carriedPose then
 				angles = moveArms(character, m, angles, clock, carryPose ~= nil)
 			end
-			angles = overlay(character, angles)
+			angles, weights = overlay(character, angles)
 		end
 		if angles then
 			local joints = jointsOf(character)
@@ -448,17 +457,21 @@ RunService.PreSimulation:Connect(function()
 			for name, cf in CarryPoses.transforms(angles) do
 				local joint = joints[name]
 				if joint and joint.Parent then
+					local w = weights and weights[name]
+					if w and w < 1 then
+						cf = joint.Transform:Lerp(cf, w) -- (from the animation's pose this frame)
+					end
 					joint.Transform = cf
-					now[name] = true
+					now[name] = cf
 				else
 					recheckJoints(character)
 				end
 			end
 			local wrote = posed[character]
 			if wrote then
-				for name in wrote do
-					if not now[name] and joints[name] then
-						joints[name].Transform = CFrame.identity
+				for name, cf in wrote do
+					if not now[name] then
+						release(joints[name], cf)
 					end
 				end
 			end
@@ -926,7 +939,7 @@ RunService.RenderStepped:Connect(function()
 	aimLine.Enabled = true
 end)
 
--- throw counts above heads -------------------------------------------------------------------------------------
+-- Trolls counts above heads ------------------------------------------------------------------------------------
 local counters: { [Model]: BillboardGui } = {}
 
 local function tierColor(n: number): Color3
@@ -955,7 +968,7 @@ local function addCounter(character: Instance)
 		return
 	end
 	local gui = Instance.new("BillboardGui")
-	gui.Name = "ThrowCount"
+	gui.Name = "TrollCount"
 	gui.Adornee = head
 	gui.AlwaysOnTop = false
 	gui.LightInfluence = 0
@@ -971,13 +984,16 @@ local function addCounter(character: Instance)
 	label.TextStrokeTransparency = 0
 	label.TextStrokeColor3 = Color3.fromRGB(20, 20, 30)
 	label.Parent = gui
+	-- Trolls this life (Server/Trolls.luau; Brice: nothing at 0, "1 Troll" once you've killed someone, back to 0 when
+	-- you die)
 	local function update()
-		local n = owner:GetAttribute("Throws") or 0
-		label.Text = n .. (if n == 1 then " Throw" else " Throws")
+		local n = owner:GetAttribute("Trolls") or 0
+		label.Text = n .. (if n == 1 then " Troll" else " Trolls")
 		label.TextColor3 = tierColor(n)
+		gui.Enabled = n > 0
 	end
 	update()
-	local conn = owner:GetAttributeChangedSignal("Throws"):Connect(update)
+	local conn = owner:GetAttributeChangedSignal("Trolls"):Connect(update)
 	gui.Destroying:Connect(function()
 		conn:Disconnect()
 	end)

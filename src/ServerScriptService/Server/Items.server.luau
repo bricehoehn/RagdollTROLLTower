@@ -3,8 +3,9 @@
 -- die. The Tools are made from their models (ServerStorage.Art: origin = where the hand holds it) and only activate
 -- from the game's own click / tap / R2 (ManualActivationOnly: Troll.local calls Activate instead of grabbing).
 -- Using one: the client fires UseItem(toolName, at, ...); the server checks the Tool is held, owned, and the cooldown:
---   Swat (GameConfig.Swatter): every client swings your arm down (SwingAt / SwingKind "Swat"); as it lands, whoever is
---     closest in front within Range is pushed a few studs, limp (Throw.fly; "SWAT!").
+--   Swat (GameConfig.Swatter): every client swings your arm in a slap from right to left (SwingAt / SwingKind "Swat");
+--     as it sweeps across, whoever is closest in front or beside you within Range is knocked a few studs away and to
+--     your left, limp (Throw.fly; "SWAT!").
 --   Grapple (GameConfig.Grapple; UseItem(name, at, kind, point, victim)): kind "Wall" (the hook caught something
 --     solid: your own game pulls you there; the server only marks you Grappling so falls don't count, and shows it to
 --     everyone), "Miss" (nothing in range: out and back) or "Player" (checked here: in range, in sight, not bubbled or
@@ -27,9 +28,16 @@ local Throw = require(script.Parent.Throw)
 local S = GameConfig.Swatter
 local R = GameConfig.Grapple
 
--- each item: its model's main part (the Tool's Handle) and how it's used
+-- each item: its model's main part (the Tool's Handle), how it's used, and how the model sits in the hand (Hold: its
+-- turn from "front -Z along where the arm points, top +Y up"; the swatter is held out at 45 degrees with its flat side
+-- facing sideways, so the slap hits flat and reaches further)
 local ITEMS = {
-	FlySwatter = { Handle = "Swatter_Body", Use = "Swat", Tip = "Swat players away" },
+	FlySwatter = {
+		Handle = "Swatter_Body",
+		Use = "Swat",
+		Tip = "Slap players away",
+		Hold = CFrame.Angles(math.rad(-45), 0, 0) * CFrame.Angles(0, math.rad(90), 0),
+	},
 	GrappleHook = { Handle = "Grapple_Body", Use = "Grapple", Tip = "Hook a wall to fly to it, or a player to pull them in" },
 }
 
@@ -89,8 +97,8 @@ local function makeTool(key: string): Tool?
 		end
 	end
 	-- Roblox puts the Handle at RightGripAttachment * Grip:Inverse(): the model's origin goes in the hand, its front
-	-- (-Z) where the arm points, its top (+Y) up (the hold animation holds the arm out in front)
-	tool.Grip = model:GetPivot():ToObjectSpace(handle.CFrame):Inverse()
+	-- (-Z) where the arm points, its top (+Y) up (the hold animation holds the arm out in front), turned by Hold
+	tool.Grip = ((def.Hold or CFrame.identity) * model:GetPivot():ToObjectSpace(handle.CFrame)):Inverse()
 	local hook = model:FindFirstChild("Grapple_Hook")
 	if hook and hook:IsA("BasePart") then
 		local muzzle = Instance.new("Attachment") -- the rope leaves from here (where the hook sits)
@@ -146,7 +154,8 @@ local function hittable(other: Instance, me: Model): boolean
 	return humanoid ~= nil and humanoid.Health > 0 and rootOf(other :: Model) ~= nil
 end
 
--- the swatter: whoever is closest in front of you within Range
+-- the swatter: whoever is closest in front of you or beside you within Range (the slap sweeps from your right to your
+-- left)
 local function swatTarget(character: Model): Model?
 	local root = rootOf(character)
 	if not root then
@@ -162,7 +171,7 @@ local function swatTarget(character: Model): Model?
 		local distance = offset.Magnitude
 		local flat = Vector3.new(offset.X, 0, offset.Z)
 		local facing = if flat.Magnitude > 0.1 then look:Dot(flat.Unit) else 1
-		if distance > S.Range or facing < 0.15 then
+		if distance > S.Range or facing < -0.2 then
 			continue
 		end
 		local score = distance * (2 - facing)
@@ -188,7 +197,9 @@ local function swat(character: Model, at: number)
 		local away = (rootOf(victim) :: BasePart).Position - root.Position
 		away = Vector3.new(away.X, 0, away.Z)
 		away = if away.Magnitude > 0.1 then away.Unit else root.CFrame.LookVector
-		Throw.fly(victim, away * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
+		local push = away - root.CFrame.RightVector -- (away, and along with the slap: to your left)
+		push = if push.Magnitude > 0.1 then push.Unit else root.CFrame.LookVector
+		Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
 	end)
 end
 

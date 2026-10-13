@@ -21,6 +21,7 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(script.Parent.Remotes)
 local Throw = require(script.Parent.Throw)
 local Ragdolls = require(script.Parent.Ragdolls)
+local Trolls = require(script.Parent.Trolls)
 
 local G = GameConfig.Grab
 local T = GameConfig.Throw
@@ -267,6 +268,7 @@ function Carry.grab(carrier: Model, target: Model): boolean
 	target:SetAttribute("CarriedUntil", now() + G.MaxSeconds)
 	fx:FireAllClients("Grab", target)
 	grabbedEvent:Fire(carrier, target)
+	Trolls.blame(target, carrier) -- (dying in your arms, or dropped onto something deadly, is a Troll for you)
 
 	local mine = token
 	task.delay(G.PullIn, function()
@@ -354,6 +356,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	targetRoot.AssemblyLinearVelocity = Vector3.zero
 	targetRoot.AssemblyAngularVelocity = Vector3.zero
 	giveBody(target)
+	Trolls.freed(target) -- (back on their feet)
 	if how == "Escape" then
 		fx:FireAllClients("Escape", target)
 		if alive(carrier) then

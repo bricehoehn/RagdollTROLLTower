@@ -2,7 +2,8 @@
 -- own game flies your body (it simulates your character), so the controls answer at once. Move (WASD, thumbstick,
 -- touch stick) to fly toward where the camera looks: look up to climb, down to dive, sideways to slide; hold jump to
 -- rise straight up; let go of everything to hover. A LinearVelocity carries you (GameConfig.Carpet), an
--- AlignOrientation keeps you upright and turned toward the camera's direction, PlatformStand stops the humanoid
+-- AlignOrientation turns you and the carpet the way the camera looks, tipped up or down with it (at most
+-- Carpet.Pitch), PlatformStand stops the humanoid
 -- walking and balancing while you sit. Diving stops just above the floor (the carpet went into it). Getting off puts
 -- it all back and you fall.
 local Players = game:GetService("Players")
@@ -108,6 +109,7 @@ RunService.PreSimulation:Connect(function()
 		velocity = Vector3.new(velocity.X, 0, velocity.Z)
 	end
 	f.velocity.VectorVelocity = velocity
-	f.turn.CFrame = CFrame.lookAt(Vector3.zero, flat)
+	local pitch = math.clamp(math.deg(math.asin(math.clamp(look.Y, -1, 1))), -C.Pitch, C.Pitch)
+	f.turn.CFrame = CFrame.lookAt(Vector3.zero, flat) * CFrame.Angles(math.rad(pitch), 0, 0)
 	f.humanoid.PlatformStand = true
 end)

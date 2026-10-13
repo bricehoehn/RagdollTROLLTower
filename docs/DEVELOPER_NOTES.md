@@ -14,10 +14,20 @@
   `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations
   menu comes back), `Server/Remotes` (Notify, Fx, Grab, Throw, Escape), `Server/Ragdolls` (big falls
   ragdoll you mid-air, flailing via `Shared/Flail`; `burn` kept for when lava comes back), `Server/Carry`, `Server/Throw`,
-  `Server/DevTools` (Studio: the test noob + switches, docs/STUDIO_TESTING.md), `Server/Main.server.luau` (starts
-  Ragdolls, Carry, DevTools), `StarterPlayerScripts/Troll.local.luau` (click / tap / R2 input, the holder's timer,
-  the ESCAPE button, carry poses, aim line, throw counts over heads, pop-ups). Changed from v1: throw counts aren't
-  saved yet; the controls and feel below (Brice, 2026-10-13; numbers in GameConfig Grab + Throw).
+  `Server/DevTools` (Studio: the test noob + switches, docs/STUDIO_TESTING.md), `Server/Trolls` (the Trolls count),
+  `Server/Main.server.luau` (starts Ragdolls, Trolls, Carry, DevTools), `StarterPlayerScripts/Troll.local.luau`
+  (click / tap / R2 input, the holder's timer, the ESCAPE button, carry poses, aim line, Trolls over heads, pop-ups).
+  Changed from v1: the controls and feel below (Brice, 2026-10-13; numbers in GameConfig Grab + Throw); throws are
+  still counted (player attribute Throws) but not shown or saved.
+- Trolls (Brice, 2026-10-13): above every player's head "1 Troll" / "N Trolls" = players who died because of you this
+  life; nothing at 0; dying sets yours back to 0 (player attribute Trolls; Troll.local's BillboardGui TrollCount,
+  hidden at 0, tier colors 10 / 50 / 100 / 500). `Server/Trolls.luau`: Trolls.blame(victim, by) from Throw.fly
+  (throws, the swatter, the grapple's yank), knockNear (a thrown body knocking someone over: the thrower), Carry.grab
+  (dying in your arms or dropped somewhere deadly) and the nuke (the buyer); Trolls.freed when they get up
+  (Ragdoll.Changed off) or are put back on their feet (Carry.letGo). A death (Humanoid.Died of any TrollCharacter)
+  counts for the blamed player if the victim hadn't been back up for more than 3 s (GRACE). Tested in Play: slapped
+  the noob, killed it while limp: Trolls 1, "1 Troll" over my head; killed after it had been up ~5 s: no count; I
+  died: 0, label hidden.
 - Grabbing: a click (tap, R2) fires Grab(target?) with the nearest player the client sees within Grab.GrabRange and
   not behind (a protected one only if nobody else is there) and plays the swing at once (predicted). Server: swing
   cooldown, then `Carry.grab` if `refusal` allows (range ServerRange, cooldown, states, the spawn bubble: ProtectedUntil
@@ -57,17 +67,27 @@
   to "server-owned", 2026-10-13): your own game keeps simulating your limp body, so there's no mid-air pause (the
   server taking it over paused it ~0.24 s; measured after: the fall speed carries on frame to frame). The body gets
   RagdollSelf = true; your client puts your humanoid in Physics while you're Ragdolled (`Ragdoll.startClient`;
-  without it the humanoid went Landed / Running mid-air and braked the fall 90 -> 30 studs/s) and waves your limbs
-  (`Shared/Flail` from Falls.local; the server's limb speeds didn't reach a body it doesn't simulate). Anything
+  without it the humanoid went Landed / Running mid-air and braked the fall 90 -> 30 studs/s) and flails your limbs
+  (`Shared/Flail` from Falls.local; the server's pull didn't reach a body it doesn't simulate). Anything
   another player causes takes the body back to the server: a knock (`Ragdoll.start` without Owner) or `claim`; a grab
   stands you up first (`Carry.grab` -> `Ragdoll.stop`), so the throw after it is server-owned as before. The server
   also checks on its own as a backstop, also with Owner (it sees you ~16 studs late; its humanoid state is useless for
-  a player's character: it read "Climbing" all the way down). Arms barely wave in falls: Floppiness 0.6 joint
-  friction nearly cancels the wave (under 1 rad/s; the same when the server simulated the fall).
-- Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls wave their limbs smoothly
-  (`Shared/Flail`, from `Server/Ragdolls` for bodies the server simulates: every Heartbeat each limb's spin eases
-  toward a sine wave, GameConfig.Flail; the old random
-  22 rad/s kicks every 0.12 s doubled the limb twitch). Your camera follows a smoothed point while you're limp
+  a player's character: it read "Climbing" all the way down).
+- Flailing (Brice, 2026-10-13: falling limp looked stiff; "arms and legs kind of swing like someone naturally would
+  do as they fall and they're scared"): nothing bends a body in free fall, so it kept its standing pose (the old
+  spin waves barely moved it: under 1 rad/s against the joints' friction). `Shared/Flail`: while a limp body flies
+  faster than Flail.MinSpeed (18; until below RelaxSpeed 10), each R15 joint (shoulders, elbows, hips, knees, neck,
+  waist) gets a soft AlignOrientation (child part "FlailAlign", TwoAttachment from the joint's own rig attachment to
+  a "FlailTarget<joint>" attachment on the parent, ReactionTorque on, Flail.Torque 2000, Response 50) toward a
+  scared pose on a wave (arms flung up and windmilling, legs kicking, head back; Flail.Speed 9). The joints' limits
+  still win (the joint upgrade's: shoulders 110, hips 40, elbows 20, knees 5 degrees). Flail.relax switches them
+  off: landed, got up (Server/Ragdolls on Ragdoll.Changed off), carried, or simulated elsewhere. Rigs without the joint
+  upgrade keep spin waves. Tested in Play (a 200-stud own fall): limbs moved 15-22 degrees per 0.1 s (8-15 at Torque
+  400 / Response 25), switched off on landing; a picture frozen mid-air (gravity off on my screen) showed arms up,
+  legs apart. Not tested: a server-simulated body (a throw) flailing, a 2-player view.
+- Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls move their limbs smoothly
+  (now the flailing pull above; before it, eased spin waves: the old random 22 rad/s kicks every 0.12 s doubled the
+  limb twitch). Your camera follows a smoothed point while you're limp
   (`Ragdoll.startClient`: an alpha-beta filter on the torso; a "RagdollCameraFocus" part under the camera is the
   CameraSubject): the camera's frame-to-frame jerk halved vs the body's. Bodies on the ground come to rest in ~1.5 s
   with no jitter. Server-owned bodies still reach other screens in network steps (Studio solo shows the most).
@@ -144,19 +164,27 @@
   `StarterPlayerScripts/Carpet.local.luau` flies your own body (your game simulates it): PlatformStand, a local
   LinearVelocity = (camera look x forward + right x sideways) x Speed 40 (+ Rise 22 while jump is held; MoveDirection
   from Roblox's controls, so keys, thumbstick and touch stick all work), stopping going down ~0.4 above the floor
-  under the carpet, and an AlignOrientation facing the camera's direction. No grabbing while Flying (Troll.local +
-  Carry). Tested in Play: W flew 40 studs/s toward the camera, Space rose 22, no input hovered; along the floor the
-  root stayed at 1.9 (it dove to 0.6 before the floor stop); getting off at y 58 went limp at 36.
+  under the carpet, and an AlignOrientation turning you (and the welded carpet) the way the camera looks, tipped up
+  / down with it (Brice: "if u look up u and the carpet looks up"; at most Carpet.Pitch 50), Responsiveness
+  Carpet.Turn 50 (12 couldn't keep up with sharp turns). No grabbing while Flying (Troll.local + Carry). Tested in
+  Play: W flew 40 studs/s toward the camera, Space rose 22, no input hovered; along the floor the root stayed at 1.9
+  (it dove to 0.6 before the floor stop); getting off at y 58 went limp at 36; camera 30 up / 35 down tipped the
+  carpet 30 / -35; a sharp 90-degree camera turn: within 10 degrees after 0.17 s.
 - Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
   Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
-  Grip = the model's origin in the hand, front -Z where the arm points; the grapple's Handle gets a Muzzle attachment
+  Grip = the model's origin in the hand, front -Z where the arm points, turned by ITEMS Hold: the swatter is held out
+  at 45 degrees, flat side facing sideways; the grapple's Handle gets a Muzzle attachment
   where its hook sits), attributes Item and Use ("Swat" / "Grapple"), ManualActivationOnly: Troll.local's click / tap
   / R2 calls Activate instead of a grab swing when a Use tool is held (any other tool = hands full; Carry refuses grabs
   from a character holding a Tool). `StarterPlayerScripts/Items.local.luau` answers Activated and fires UseItem(name,
   at, ...); the server checks the Tool is held and owned, the holder isn't limp / held / holding, and the cooldown.
-  Swat (GameConfig.Swatter): SwingAt / SwingKind "Swat" (Troll.local's overlay: arm up and back, then smashes down);
-  HitDelay later the closest hittable character in front within Range gets Throw.fly(away x Push + up x Up, Fx "Hit"
-  "SWAT!"). Grapple (GameConfig.Grapple): the client aims (mouse / last unprocessed tap / screen middle on gamepad),
+  Swat (GameConfig.Swatter; Brice: "more of a slap, from right to left so it has a bit more range"): SwingAt /
+  SwingKind "Swat" (Troll.local's overlay: the arm swings out right, sweeps across to the left with the waist
+  twisting, then eases back, blended in and out of the hold animation with weights); HitDelay 0.18 later the
+  closest hittable character within Range 9, in front or beside you, gets Throw.fly((away - your right) x Push + up
+  x Up, Fx "Hit" "SWAT!"): knocked away and to your left. Overlay weights: Troll.local mixes a weighted joint from
+  the animation's pose this frame; a joint it stops posing goes back to rest only if no animation wrote it this
+  frame (the old reset to rest showed one frame of it: the arm snapped back after the swing). Grapple (GameConfig.Grapple): the client aims (mouse / last unprocessed tap / screen middle on gamepad),
   takes a player within 3.5 studs of the aim line, in Range and in sight, else the first solid thing (RespectCanCollide,
   players excluded) on the line from the root toward the aim, else a miss at Range. "Player": the server re-checks
   (in range, nothing solid between, no bubble, not carried) and at hook arrival Throw.fly's the victim in an arc that
@@ -169,10 +197,11 @@
   (Troll.local). Limp / held / holding: UnequipTools. Throw.fly opts gained SpareBy. Tested in Play: the grapple
   held level pointing forward; hooking a wall 17 studs away pulled me up 15 studs at 110 studs/s (hook out in 0.06 s,
   back after), hop, dropped 16.5 without going limp; hooking the noob 40 studs away: limp at once, flew in an arc and
-  landed ~1 stud short of the aim point, then slid 8.5 past me (aim was 4 in front then; now YankLand 6); the swatter
-  held upright, the swing winds back and smashes forward, the noob 4.5 in front went limp and moved 19 studs at Push
-  30 / Up 22, 7.6 at 15 / 20, 6 at 12 / 18; R2 (gamepad) swats like a click; grabbed while holding the grapple: back
-  to the hotbar. Not tested: touch taps, a 2-player view of the rope, grappling onto a floor top.
+  landed ~1 stud short of the aim point, then slid 8.5 past me (aim was 4 in front then; now YankLand 6); the slap:
+  the swatter's tip went out right (4.7 studs), across to the left (2.2), back to the hold by 0.44 s with no jump
+  between frames after it (largest 0.01 studs); the noob 6 in front went limp, 6.3 studs away and to my left (push
+  12 / 18; the old smash moved it 19 at 30 / 22, 7.6 at 15 / 20); R2 (gamepad) swats like a click; grabbed while
+  holding the grapple: back to the hotbar. Not tested: touch taps, a 2-player view of the rope, grappling onto a floor top.
 - KILL EVERYONE (ShopItems.Nuke, product, 99): `Server/Nuke.server.luau` on ItemGranted "Nuke" sends Fx "Nuke"
   (buyer, name, landAt = server time + GameConfig.Nuke.Fall) and copies ServerStorage.Art.Nuke to
   ReplicatedStorage.NukeFx (anchored, no collide) for the clients; at landAt: Fx "Boom" (Troll.local's flash + camera

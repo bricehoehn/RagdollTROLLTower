@@ -4,8 +4,8 @@
 -- fall. (The server's view of you lags: on its own it caught a fall ~16 studs late.) Standing, climbing, swimming,
 -- sitting, being carried, flying, floating on balloons, being pulled by your grapple hook (Items.local: GrapplePull)
 -- or being limp start the count again.
--- While you're limp from your own fall your game simulates your body (Ragdoll RagdollSelf), so it also waves your arms
--- and legs (Shared/Flail): the server's waves didn't reach a body it doesn't simulate.
+-- While you're limp from your own fall your game simulates your body (Ragdoll RagdollSelf), so it also flails your arms
+-- and legs (Shared/Flail): the server's pull didn't reach a body it doesn't simulate.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -26,6 +26,7 @@ local RESTING_STATES = {
 }
 
 local tracked: Model? = nil
+local flailing: Model? = nil -- (your body while your game flails it)
 local peak = 0
 local lastY = 0
 local phase = Random.new():NextNumber(0, 100) -- your limbs' wave
@@ -40,6 +41,10 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	if character:GetAttribute("RagdollSelf") then
 		Flail.step(character, phase, dt)
+		flailing = character
+	elseif flailing == character then
+		Flail.relax(character) -- (up again, or the server took the body over)
+		flailing = nil
 	end
 	local y = root.Position.Y
 	if tracked ~= character then

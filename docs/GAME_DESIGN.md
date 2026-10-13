@@ -66,8 +66,11 @@ re-check each with him as its part comes back.
   pedistool to equipt"): the Magic Carpet, Fly Swatter and Grapple Hook are sold for Robux on their pedestals; owners
   press the pedestal (Equip) to put the item in their hand; it stays in the hotbar until they die, then they grab it
   again. Nothing is handed out on spawn (the carpet too: Brice picked "same as the others").
-- Fly Swatter (Brice, same day): hold it; a swing (click / tap / R2) pushes whoever is right in front of you a few
-  studs, limp. Agent's picks: an overhead swat, 7 studs reach, ~6 studs push, 0.8 s between swings, "SWAT!".
+- Fly Swatter (Brice, same day): hold it; a slap from right to left (click / tap / R2) with a bit more reach, whoever
+  it hits goes limp and is pushed a few studs; smooth back into the hold. Agent's picks: held out at 45 degrees, 9
+  studs reach in front and to the sides, ~6 studs push away and to your left, 0.8 s between swings, "SWAT!".
+- Falling limp (Brice, same day): arms and legs flail like someone scared while flying through the air (arms flung
+  up and windmilling, legs kicking), still a ragdoll; limp again once landed.
 - Grapple Hook (Brice, same day: "both"): fire where you aim; a player gets yanked to you limp; a wall pulls you up
   to it; range ~100 ("idk how exactly we should do it"). Agent's picks: the hook flies out on a rope (~0.3 s at 100
   studs), the pull is 110 studs/s with a hop at the end (aim at a floor's top to land on it), hooked players land a few
@@ -75,6 +78,7 @@ re-check each with him as its part comes back.
 - Magic Carpet (agent's picks while Brice was away, 2026-10-13): a hotbar item (press its number to sit on it, again
   to get off, like the balloons); fly toward where the camera looks while you move (look up to climb, down to dive),
   hold jump to rise, let go to hover; 40 studs/s; no grabbing while flying; getting off high up = a big fall (limp).
+  Brice (same day): you and the carpet tip up / down with where you look, and turn quickly with the camera.
 - KILL EVERYONE (agent's picks while Brice was away, 2026-10-13): a giant copy of the nuke falls down the tower's
   middle in ~2.6 s with a banner naming the buyer, then a flash, shake, fireball and shockwave; everyone else goes
   limp and flies up and outward (off the obby if they're on it); the buyer and anyone in a spawn bubble are spared.
@@ -136,7 +140,7 @@ re-check each with him as its part comes back.
   a timer; skip for 16 R$ or by watching an ad. A "like the game & join group" reward.
 - HUD: big THROW button ("Press Q") that changes color, Starter Pack ("x3 value"), Admin, Animations, music toggle;
   a Playtime column in the player list.
-- A throw count above your head.
+- A count above your head (now Trolls, Brice 2026-10-13: see below).
 
 ## Decided by the agent overnight (2026-10-12, Brice asleep: "assume what you think I'd decide"; Brice can change any)
 - Grab (v2 controls above): carry poses: Classic (a hug, lifted off the ground, kicking and waving), Drag, Barrel,
@@ -145,8 +149,9 @@ re-check each with him as its part comes back.
 - Throw: a high arc up to ~65 studs on flat ground (v2: hold the click and let go, toward where your character faces,
   above). Funny extras: tumble spin, flailing limbs, bouncy until you get up, BONK + circling stars on hard hits,
   flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET / GOTCHA / ESCAPED pop-ups (no
-  trail: Brice removed v1's rainbow trail, 2026-10-13). Throw count above every head ("12 Throws"), colored by tier
-  (10 / 50 / 100 / 500).
+  trail: Brice removed v1's rainbow trail, 2026-10-13). Above every head: Trolls (Brice, 2026-10-13: "1 Troll" for
+  each player who dies because of you, thrown / slapped / yanked to their death or dying while you hold them; nothing
+  at 0; back to 0 when you die), colored by tier (10 / 50 / 100 / 500).
 - Escape (v2: the 19 R$ ESCAPE button above, gamepad X): it knocks the carrier over. No free struggle: the
   2-minute cap is the free way out. (v1 also had escapes from a Starter Pack: not decided for v2.)
 - Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then sends you to your

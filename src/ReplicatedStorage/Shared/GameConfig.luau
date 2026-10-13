@@ -14,10 +14,14 @@ GameConfig.Lava = { -- (no lava in the map yet: Ragdolls.burn is ready for when 
 	Time = 1.3, -- ...and you're back on your checkpoint this long after touching it
 }
 
-GameConfig.Flail = { -- flying ragdolls wave their arms and legs (smoothly: sudden kicks made the limbs twitch)
-	Strength = 12, -- rad/s: how hard each limb's spin waves
-	Response = 6, -- how quickly a limb's spin follows the wave (per second)
-	MinSpeed = 18, -- only while the body flies faster than this
+GameConfig.Flail = { -- limp bodies flying through the air flail like they're scared (Shared/Flail)
+	Speed = 9, -- how fast the arms windmill and the legs kick (the wave's rad/s)
+	Torque = 2000, -- how hard each limb is pulled toward the flailing pose (hits and the joints' limits still win; at
+	-- 400 / 25 the limbs only moved ~10 degrees a tenth of a second: still looked stiff)
+	Response = 50, -- how quickly a limb follows it
+	MinSpeed = 18, -- flailing starts while the body flies faster than this...
+	RelaxSpeed = 10, -- ...and stops below this (landed): fully limp again
+	Spin = 12, -- rad/s: rigs without the joint upgrade wave their limbs' spin instead
 }
 
 GameConfig.Grab = {
@@ -91,17 +95,20 @@ GameConfig.Carpet = { -- the Magic Carpet pass: a hotbar item; equipped, you sit
 	Speed = 40, -- studs/s toward where your camera looks while you move (look up to climb, down to dive)
 	Rise = 22, -- studs/s straight up while you hold jump
 	Force = 60000, -- the most force / torque that flies and turns you (plenty for any avatar)
-	Turn = 12, -- how quickly you turn to face where the camera looks
+	Turn = 50, -- how quickly you turn to face where the camera looks (Brice: 12 couldn't keep up with sharp turns)
+	Pitch = 50, -- degrees: you and the carpet tip up / down with the camera this far at most (Brice: look up = it
+	-- looks up)
 	Seat = Vector3.new(0, -1.55, -0.6), -- the carpet's top middle from your HumanoidRootPart (under you, legs on it)
 }
 
-GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) swats whoever is close in front of you
-	Range = 7, -- studs from you (the swatter is 3.5 long)
+GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) slaps right to left: whoever is closest
+	-- in front of you or to your sides gets knocked away and to your left
+	Range = 9, -- studs from you (Brice: "a bit more range"; the swatter is 3.5 long, held out at an angle)
 	Push = 12, -- studs/s away from you...
 	Up = 18, -- ...and up: a few studs, limp, sliding included (Brice: "push them a few studs ragdolling them"; a
 	-- dummy went 19 studs at 30 / 22, 7.6 at 15 / 20, 6 at 12 / 18)
 	Cooldown = 0.8,
-	HitDelay = 0.12, -- the hit lands this long after the click (when the swing comes down)
+	HitDelay = 0.18, -- the hit lands this long after the click (the slap sweeping across your front)
 }
 
 GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) fires the hook where you aim
