@@ -9,6 +9,9 @@
 local ShopItems = {
 	Nuke = { Name = "KILL EVERYONE", Kind = "Product", Id = 0, Price = 99, Art = "Nuke" },
 	MagicCarpet = { Name = "Magic Carpet", Kind = "Pass", Id = 0, Price = 399, Art = "MagicCarpet", Tilt = 20 },
+	-- lobby pedestals 3 and 4 (Brice, 2026-10-13: "on pedestals for sale"); 199 = the reference's Ban Hammer for now
+	FlySwatter = { Name = "Fly Swatter", Kind = "Pass", Id = 0, Price = 199, Art = "FlySwatter" },
+	GrappleHook = { Name = "Grapple Hook", Kind = "Pass", Id = 0, Price = 199, Art = "GrappleHook" },
 	-- in the group room: they float you up to the top (Server/Group.server.luau)
 	Balloons = { Name = "Balloons", Kind = "Group", Art = "Balloons" },
 	-- the ESCAPE button while you're held (Brice: 19 R$; Server/Carry uses it right away)
