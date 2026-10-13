@@ -1,10 +1,10 @@
 -- The Magic Carpet (Shared/ShopItems MagicCarpet, a game pass: player attribute OwnsMagicCarpet, set by
--- Shop.server.luau): a hotbar Tool "Magic Carpet" (no handle) in every life of an owner. Equipped: the carpet
+-- Shop.server.luau): a hotbar Tool "Magic Carpet" (no handle) that an owner takes from its pedestal (Equip: the shop
+-- fires ServerStorage.ItemTake), straight into their hand; kept until they die. Equipped: the carpet
 -- (ServerStorage.Art.MagicCarpet) is welded under you, facing the way you face (GameConfig.Carpet.Seat), and your
 -- character gets the attribute Flying: your own game flies you (StarterPlayerScripts/Carpet.local.luau) and every
 -- client sits you on it (Troll.local's overlay: legs straight out, arms at your sides). Unequip (the key again) to get
 -- off: you fall (a big fall goes limp, like letting go of the balloons). Grabbed, grabbing or limp: you get off.
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -79,33 +79,30 @@ local function makeTool(): Tool
 	return tool
 end
 
+-- taken from the pedestal: into the hand (the shop checked it's owned and not already in the hotbar)
 local function give(player: Player)
 	local backpack = player:FindFirstChildOfClass("Backpack")
 	local character = player.Character
-	if not player:GetAttribute("OwnsMagicCarpet") or not backpack or not character then
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not player:GetAttribute("OwnsMagicCarpet") or not backpack or not humanoid then
 		return
 	end
-	if backpack:FindFirstChild(TOOL) or character:FindFirstChild(TOOL) then
+	if backpack:FindFirstChild(TOOL) or (character :: Model):FindFirstChild(TOOL) then
 		return
 	end
-	makeTool().Parent = backpack
+	local tool = makeTool()
+	tool.Parent = backpack
+	humanoid:EquipTool(tool)
 end
 
-local function watch(player: Player)
-	player:GetAttributeChangedSignal("OwnsMagicCarpet"):Connect(function()
-		give(player)
+task.spawn(function()
+	local take = ServerStorage:WaitForChild("ItemTake") :: BindableEvent
+	take.Event:Connect(function(player: Player, key: string)
+		if key == "MagicCarpet" then
+			give(player)
+		end
 	end)
-	player.CharacterAdded:Connect(function(character)
-		character:WaitForChild("Humanoid", 10)
-		player:WaitForChild("Backpack", 10)
-		give(player)
-	end)
-	give(player)
-end
-Players.PlayerAdded:Connect(watch)
-for _, player in Players:GetPlayers() do
-	task.spawn(watch, player)
-end
+end)
 
 RunService.Heartbeat:Connect(function()
 	for character in riding do

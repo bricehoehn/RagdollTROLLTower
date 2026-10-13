@@ -1,10 +1,15 @@
 -- Pedestal displays (client): every model tagged FloatSpin (made by Server/Shop.server.luau) slowly turns around its
--- middle and bobs up and down, on each client (smooth, no network). Shop notices show as a Roblox notification for
--- now (the real HUD is another chat's job).
+-- middle and bobs up and down, on each client (smooth, no network). A held item you own (Shared/ShopItems Equip):
+-- its pedestal's prompt says Equip and its price says OWNED, on your screen only. Shop notices show as a Roblox
+-- notification for now (the real HUD is another chat's job).
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
+
+local ShopItems = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopItems"))
+local player = Players.LocalPlayer
 
 local SPIN = math.rad(60) -- degrees a second
 local BOB = 0.25 -- studs up and down
@@ -44,3 +49,37 @@ end)
 ReplicatedStorage:WaitForChild("ShopNotice").OnClientEvent:Connect(function(text: string)
 	pcall(StarterGui.SetCore, StarterGui, "SendNotification", { Title = "Shop", Text = text, Duration = 3 })
 end)
+
+-- Buy -> Equip once you own it (the prompt's part: tag ShopPrompt, attribute Item; made by Server/Shop.server.luau)
+local function relabel(point: Instance)
+	local key = point:GetAttribute("Item")
+	local item = ShopItems[key]
+	local prompt = point:FindFirstChildOfClass("ProximityPrompt")
+	if not item or not item.Equip or not prompt then
+		return
+	end
+	local owned = player:GetAttribute("Owns" .. key) == true
+	prompt.ActionText = if owned then "Equip" else "Buy"
+	local label = point:FindFirstChild("Label")
+	local price = label and label:FindFirstChild("Price")
+	if price and price:IsA("TextLabel") then
+		price.Text = if owned then "OWNED" else "R$ " .. item.Price
+		price.TextColor3 = if owned then Color3.fromRGB(110, 255, 120) else Color3.fromRGB(255, 225, 80)
+	end
+end
+
+local function relabelAll()
+	for _, point in CollectionService:GetTagged("ShopPrompt") do
+		relabel(point)
+	end
+end
+
+CollectionService:GetInstanceAddedSignal("ShopPrompt"):Connect(function(point)
+	task.defer(relabel, point) -- (its prompt and label are parented right after)
+end)
+for key, item in ShopItems do
+	if item.Equip then
+		player:GetAttributeChangedSignal("Owns" .. key):Connect(relabelAll)
+	end
+end
+relabelAll()

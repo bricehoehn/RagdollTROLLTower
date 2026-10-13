@@ -62,6 +62,16 @@ re-check each with him as its part comes back.
   both walls and the back; BUY puts every item of that outfit into one Roblox purchase; E = Try On. Agent's picks:
   26 podiums 4 apart (whole tiles), placeholder outfits from the catalog (themes like All Black, Angel, Ocean, Cozy
   Teddy, Baddie, Pink Y2K...), F / ButtonY = Buy for keyboard and gamepad, Try On again = Take Off.
+- Held items (Brice, 2026-10-13: "once purchased, u dont have them in ur hand, but u simply grab them from the
+  pedistool to equipt"): the Magic Carpet, Fly Swatter and Grapple Hook are sold for Robux on their pedestals; owners
+  press the pedestal (Equip) to put the item in their hand; it stays in the hotbar until they die, then they grab it
+  again. Nothing is handed out on spawn (the carpet too: Brice picked "same as the others").
+- Fly Swatter (Brice, same day): hold it; a swing (click / tap / R2) pushes whoever is right in front of you a few
+  studs, limp. Agent's picks: an overhead swat, 7 studs reach, ~6 studs push, 0.8 s between swings, "SWAT!".
+- Grapple Hook (Brice, same day: "both"): fire where you aim; a player gets yanked to you limp; a wall pulls you up
+  to it; range ~100 ("idk how exactly we should do it"). Agent's picks: the hook flies out on a rope (~0.3 s at 100
+  studs), the pull is 110 studs/s with a hop at the end (aim at a floor's top to land on it), hooked players land a few
+  studs in front of you ("YOINK!"), 1 s between shots; a grapple pull isn't a fall.
 - Magic Carpet (agent's picks while Brice was away, 2026-10-13): a hotbar item (press its number to sit on it, again
   to get off, like the balloons); fly toward where the camera looks while you move (look up to climb, down to dive),
   hold jump to rise, let go to hover; 40 studs/s; no grabbing while flying; getting off high up = a big fall (limp).

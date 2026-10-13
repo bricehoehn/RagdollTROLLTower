@@ -1,0 +1,316 @@
+-- The held items sold on the lobby pedestals (Shared/ShopItems FlySwatter, GrappleHook: passes, Equip): an owner takes
+-- one from its pedestal (the shop fires ServerStorage.ItemTake) straight into their hand, a hotbar Tool kept until they
+-- die. The Tools are made from their models (ServerStorage.Art: origin = where the hand holds it) and only activate
+-- from the game's own click / tap / R2 (ManualActivationOnly: Troll.local calls Activate instead of grabbing).
+-- Using one: the client fires UseItem(toolName, at, ...); the server checks the Tool is held, owned, and the cooldown:
+--   Swat (GameConfig.Swatter): every client swings your arm down (SwingAt / SwingKind "Swat"); as it lands, whoever is
+--     closest in front within Range is pushed a few studs, limp (Throw.fly; "SWAT!").
+--   Grapple (GameConfig.Grapple; UseItem(name, at, kind, point, victim)): kind "Wall" (the hook caught something
+--     solid: your own game pulls you there; the server only marks you Grappling so falls don't count, and shows it to
+--     everyone), "Miss" (nothing in range: out and back) or "Player" (checked here: in range, in sight, not bubbled or
+--     held; when the hook reaches them they fly limp to land in front of you: Throw.fly). Every client draws the hook
+--     and rope (Fx "Grapple"; StarterPlayerScripts/Items.local.luau); character attributes GrappleAt / GrappleTo /
+--     GrappleFor point your arm at it (Troll.local).
+-- Grabbed, grabbing or limp: the item goes back to your hotbar.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Ragdoll = require(ReplicatedStorage.Ragdoll)
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local ShopItems = require(ReplicatedStorage.Shared.ShopItems)
+local Remotes = require(script.Parent.Remotes)
+local Throw = require(script.Parent.Throw)
+
+local S = GameConfig.Swatter
+local R = GameConfig.Grapple
+
+-- each item: its model's main part (the Tool's Handle) and how it's used
+local ITEMS = {
+	FlySwatter = { Handle = "Swatter_Body", Use = "Swat", Tip = "Swat players away" },
+	GrappleHook = { Handle = "Grapple_Body", Use = "Grapple", Tip = "Hook a wall to fly to it, or a player to pull them in" },
+}
+
+local fx = Remotes.event("Fx")
+local lastUse: { [Player]: number } = {}
+local grappleToken: { [Model]: number } = {}
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+local function rootOf(character: Model): BasePart?
+	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function busy(character: Model): boolean
+	return Ragdoll.isRagdolled(character)
+		or character:GetAttribute("Carried") ~= nil
+		or character:GetAttribute("Carrying") ~= nil
+end
+
+-- the Tool, from the item's model: every piece welded to the main part, held where the model's origin is
+local function makeTool(key: string): Tool?
+	local item, def = ShopItems[key], ITEMS[key]
+	local art = ServerStorage:FindFirstChild("Art") and ServerStorage.Art:FindFirstChild(item.Art)
+	if not art then
+		warn("[Items] no ServerStorage.Art." .. item.Art)
+		return nil
+	end
+	local model = art:Clone() :: Model
+	local handle = model:FindFirstChild(def.Handle)
+	if not handle or not handle:IsA("BasePart") then
+		return nil
+	end
+	local tool = Instance.new("Tool")
+	tool.Name = item.Name
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool.ManualActivationOnly = true
+	tool.ToolTip = def.Tip
+	tool:SetAttribute("Item", key)
+	tool:SetAttribute("Use", def.Use)
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+			part.Massless = true
+			if part ~= handle then
+				local weld = Instance.new("Weld") -- (its offset written down: a WeldConstraint records it only when it turns on)
+				weld.Part0 = handle
+				weld.Part1 = part
+				weld.C0 = handle.CFrame:ToObjectSpace(part.CFrame)
+				weld.Parent = part
+			end
+		end
+	end
+	-- Roblox puts the Handle at RightGripAttachment * Grip:Inverse(): the model's origin goes in the hand, its front
+	-- (-Z) where the arm points, its top (+Y) up (the hold animation holds the arm out in front)
+	tool.Grip = model:GetPivot():ToObjectSpace(handle.CFrame):Inverse()
+	local hook = model:FindFirstChild("Grapple_Hook")
+	if hook and hook:IsA("BasePart") then
+		local muzzle = Instance.new("Attachment") -- the rope leaves from here (where the hook sits)
+		muzzle.Name = "Muzzle"
+		muzzle.CFrame = handle.CFrame:ToObjectSpace(hook.CFrame)
+		muzzle.Parent = handle
+	end
+	for _, child in model:GetChildren() do
+		child.Parent = tool
+	end
+	handle.Name = "Handle"
+	model:Destroy()
+	return tool
+end
+
+-- taken from the pedestal: into the hand (the shop checked it's owned and not already in the hotbar)
+local function give(player: Player, key: string)
+	local item = ShopItems[key]
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not player:GetAttribute("Owns" .. key) or not backpack or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	if backpack:FindFirstChild(item.Name) or (character :: Model):FindFirstChild(item.Name) then
+		return
+	end
+	local tool = makeTool(key)
+	if tool then
+		tool.Parent = backpack
+		humanoid:EquipTool(tool)
+	end
+end
+
+task.spawn(function()
+	local take = ServerStorage:WaitForChild("ItemTake") :: BindableEvent
+	take.Event:Connect(function(player: Player, key: string)
+		if ITEMS[key] then
+			give(player, key)
+		end
+	end)
+end)
+
+-- a character that can be hit / hooked: alive, not held, not limp from being held, no spawn bubble
+local function hittable(other: Instance, me: Model): boolean
+	if other == me or not other:IsA("Model") or not other:HasTag("TrollCharacter") or other:GetAttribute("Carried") then
+		return false
+	end
+	if (other:GetAttribute("ProtectedUntil") or 0) > now() or other:FindFirstChildOfClass("ForceField") then
+		return false -- (the spawn bubble)
+	end
+	local humanoid = other:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0 and rootOf(other :: Model) ~= nil
+end
+
+-- the swatter: whoever is closest in front of you within Range
+local function swatTarget(character: Model): Model?
+	local root = rootOf(character)
+	if not root then
+		return nil
+	end
+	local look = root.CFrame.LookVector
+	local best, bestScore = nil, math.huge
+	for _, other in CollectionService:GetTagged("TrollCharacter") do
+		if not hittable(other, character) then
+			continue
+		end
+		local offset = (rootOf(other) :: BasePart).Position - root.Position
+		local distance = offset.Magnitude
+		local flat = Vector3.new(offset.X, 0, offset.Z)
+		local facing = if flat.Magnitude > 0.1 then look:Dot(flat.Unit) else 1
+		if distance > S.Range or facing < 0.15 then
+			continue
+		end
+		local score = distance * (2 - facing)
+		if score < bestScore then
+			best, bestScore = other, score
+		end
+	end
+	return best
+end
+
+local function swat(character: Model, at: number)
+	character:SetAttribute("SwingAt", at)
+	character:SetAttribute("SwingKind", "Swat")
+	task.delay(math.max(0, at + S.HitDelay - now()), function()
+		local root = rootOf(character)
+		if not character.Parent or not root or busy(character) then
+			return
+		end
+		local victim = swatTarget(character)
+		if not victim then
+			return
+		end
+		local away = (rootOf(victim) :: BasePart).Position - root.Position
+		away = Vector3.new(away.X, 0, away.Z)
+		away = if away.Magnitude > 0.1 then away.Unit else root.CFrame.LookVector
+		Throw.fly(victim, away * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
+	end)
+end
+
+-- the yank: limp, in an arc that lands just in front of the hooker
+local function yank(character: Model, victim: Model)
+	local root, victimRoot = rootOf(character), rootOf(victim)
+	if not root or not victimRoot or not character.Parent or busy(character) or not hittable(victim, character) then
+		return
+	end
+	local land = root.Position + root.CFrame.LookVector * R.YankLand
+	local offset = land - victimRoot.Position
+	local flat = Vector3.new(offset.X, 0, offset.Z)
+	local time = R.YankTime + flat.Magnitude / R.YankSpeed
+	local velocity = flat / time + Vector3.new(0, offset.Y / time + workspace.Gravity * time / 2, 0)
+	Throw.fly(victim, velocity, character, { Fx = "Hit", Text = "YOINK!", Spin = 6, SpareBy = true })
+end
+
+local sight = RaycastParams.new()
+sight.FilterType = Enum.RaycastFilterType.Exclude
+sight.RespectCanCollide = true
+
+local function finite(v: any): boolean
+	return typeof(v) == "Vector3" and v == v and v.Magnitude < 1e6
+end
+
+local function grapple(character: Model, at: number, kind: any, point: any, victim: any)
+	local root = rootOf(character)
+	if not root or not finite(point) or (kind ~= "Wall" and kind ~= "Miss" and kind ~= "Player") then
+		return
+	end
+	local offset = point - root.Position
+	if offset.Magnitude > R.Range + 8 then
+		return
+	end
+	local travel = offset.Magnitude / R.HookSpeed
+	local hold = 0
+	if kind == "Player" then
+		if typeof(victim) ~= "Instance" or not hittable(victim, character) then
+			return
+		end
+		local victimRoot = rootOf(victim) :: BasePart
+		local toVictim = victimRoot.Position - root.Position
+		if toVictim.Magnitude > R.Range + 8 then
+			return
+		end
+		-- nothing solid between you (players don't block)
+		sight.FilterDescendantsInstances = CollectionService:GetTagged("TrollCharacter")
+		if workspace:Raycast(root.Position, toVictim, sight) then
+			return
+		end
+		point = victimRoot.Position
+		travel = toVictim.Magnitude / R.HookSpeed
+		hold = R.YankTime + Vector3.new(toVictim.X, 0, toVictim.Z).Magnitude / R.YankSpeed
+		task.delay(math.max(0, at + travel - now()), yank, character, victim)
+	elseif kind == "Wall" then
+		hold = math.min(offset.Magnitude / R.Pull + 0.3, R.MaxPull)
+		-- pulled through the air: not a fall (Server/Ragdolls)
+		local token = (grappleToken[character] or 0) + 1
+		grappleToken[character] = token
+		character:SetAttribute("Grappling", true)
+		task.delay(math.max(0, at + travel - now()) + hold + 0.3, function()
+			if grappleToken[character] == token then
+				grappleToken[character] = nil
+				if character.Parent then
+					character:SetAttribute("Grappling", nil)
+				end
+			end
+		end)
+	end
+	character:SetAttribute("GrappleAt", at)
+	character:SetAttribute("GrappleTo", point)
+	character:SetAttribute("GrappleFor", travel + hold)
+	fx:FireAllClients("Grapple", character, kind, point, if kind == "Player" then victim else nil, at, hold)
+end
+
+Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, point, victim)
+	if typeof(name) ~= "string" or typeof(at) ~= "number" or at ~= at then
+		return
+	end
+	local character = player.Character
+	local tool = character and character:FindFirstChild(name)
+	local key = tool and tool:IsA("Tool") and tool:GetAttribute("Item")
+	local def = key and ITEMS[key]
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not character or not def or not player:GetAttribute("Owns" .. key) or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	if busy(character) then
+		return
+	end
+	local cooldown = if def.Use == "Swat" then S.Cooldown else R.Cooldown
+	if os.clock() - (lastUse[player] or 0) < cooldown * 0.8 then -- (a little slack for lag)
+		return
+	end
+	lastUse[player] = os.clock()
+	at = math.clamp(at, now() - 0.5, now()) -- (when the client used it: its swing and hook stay in step with ours)
+	if def.Use == "Swat" then
+		swat(character, at)
+	else
+		grapple(character, at, kind, point, victim)
+	end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	lastUse[player] = nil
+end)
+
+-- grabbed, grabbing or limp: hands empty (the item stays in the hotbar)
+RunService.Heartbeat:Connect(function()
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local tool = character and character:FindFirstChildOfClass("Tool")
+		if tool and tool:GetAttribute("Use") and busy(character :: Model) then
+			local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				humanoid:UnequipTools()
+			end
+		end
+	end
+	for character in grappleToken do
+		if not character.Parent then
+			grappleToken[character] = nil
+		end
+	end
+end)

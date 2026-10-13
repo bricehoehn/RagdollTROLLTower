@@ -1,4 +1,4 @@
-# Code: map + obby; shop items work (carpet, nuke, balloons); swatter + grapple on sale, no item code yet (2026-10-13)
+# Code: map + obby; shop items work (nuke, balloons; carpet, swatter, grapple grabbed from pedestals) (2026-10-13)
 Detail: docs/DEVELOPER_NOTES.md "State" (every part's size and place), docs/GAME_DESIGN.md (decisions, the agent's
 picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts to bring back)
 
@@ -8,9 +8,10 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   5 s pair block, stay limp until jump); falls of 20 studs ragdoll (own falls on your own client: no pause); falling
   out of the map kills you; 5 s spawn bubble = can't be grabbed or knocked (no words).
 - Shop row of 4 by the green platform: KILL EVERYONE (a giant nuke falls, everyone else blasted limp), Magic Carpet
-  (hotbar item: sit and fly where the camera looks, jump rises), Fly Swatter + Grapple Hook (passes, R$ 199
-  placeholders; buying only sets OwnsFlySwatter / OwnsGrappleHook). Group room: balloons (members only, the
-  glass and sign vanish for members). Pass / product Ids are 0 (free in Studio, "coming soon" live).
+  (sit and fly where the camera looks, jump rises), Fly Swatter (swat: ~6 studs, limp), Grapple Hook (100 studs: a
+  wall pulls you to it, a player gets yanked to you limp). Held items: bought, the pedestal says Equip for you and
+  puts it in your hand; kept until you die (Brice: grab them from the pedestal). Group room: balloons (members only,
+  the glass and sign vanish for members). Pass / product Ids are 0 (free in Studio, "coming soon" live).
 - Outfit room: 26 podiums, mannequins in placeholder catalog outfits (Shared/Outfits.luau); BUY (click / F) = one
   Roblox purchase of every item, E = Try On / Take Off.
 - Playtime hall: 4 rooms behind see-through walls opening at 5 / 10 / 15 / 20 min played ("Time Left" countdown);
@@ -18,9 +19,8 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Ragdoll package for other games: Documents/RBLX_Creations/RBLX_Ragdoll (not git; has the own-falls change).
 
 ## Next
-- Brice's look: outfits, podium spacing (4 apart), playtime times, nuke / carpet feel.
-- Swatter + grapple item code: models ready in ServerStorage.Art (origin = hand grip; grapple points -Z, Grapple_Hook
-  its own MeshPart to fire; docs/BLENDER.md). What each does: ask Brice.
+- Brice's look: outfits, podium spacing (4 apart), playtime times, nuke / carpet / swatter / grapple feel (numbers
+  in GameConfig Swatter / Grapple; a yanked player slides a few studs past you).
 - Items for the 4 empty playtime pedestals; a hotbar icon for the carpet; saves + progress; look polish (colors, lava sea).
 
 ## Waiting on Brice

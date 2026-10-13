@@ -33,15 +33,16 @@ local function bodyParts(character: Model): { BasePart }
 	return list
 end
 
--- knock over every other character this flying body passes close to
-local function knockNear(target: Model, thrower: Model?, velocity: Vector3, sinceThrow: number)
+-- knock over every other character this flying body passes close to (the thrower only after a moment, or never when
+-- `spare`)
+local function knockNear(target: Model, thrower: Model?, velocity: Vector3, sinceThrow: number, spare: boolean)
 	local torso = torsoOf(target)
 	if not torso then
 		return
 	end
 	for _, other in CollectionService:GetTagged("TrollCharacter") do
 		if other ~= target and other:IsA("Model") and not Ragdoll.isRagdolled(other) and not other:GetAttribute("Carried") then
-			if other == thrower and sinceThrow < 0.6 then
+			if other == thrower and (spare or sinceThrow < 0.6) then
 				continue
 			end
 			if (other:GetAttribute("ProtectedUntil") or 0) > workspace:GetServerTimeNow() or other:FindFirstChildOfClass("ForceField") then
@@ -63,7 +64,8 @@ end
 -- send `target` flying as a funny ragdoll (throws, slaps, the hammer, products): tumbling, flailing, bouncy, BONK
 -- on hard hits, knocking over whoever it hits. `by` (the thrower / hitter) can't be knocked over
 -- in the first moment. opts: Fx (pop-up kind for the clients, default "Throw"), Text (pop-up text), Fire (burn for a
--- bit), Spin (rad/s, default T.Spin). Already flying: just pushed again.
+-- bit), Spin (rad/s, default T.Spin), SpareBy (it never knocks `by` over: the grapple pulls bodies to their hitter).
+-- Already flying: just pushed again.
 function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string]: any }?)
 	local o = opts or {}
 	local torso = torsoOf(target)
@@ -143,7 +145,7 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 		end
 		lastSpeed = speed
 		if speed > T.KnockSpeed then
-			knockNear(target, by, v, now - started)
+			knockNear(target, by, v, now - started, o.SpareBy == true)
 		end
 	end)
 	changed = Ragdoll.Changed:Connect(function(character, on)

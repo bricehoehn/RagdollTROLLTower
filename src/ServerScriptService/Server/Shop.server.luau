@@ -4,6 +4,10 @@
 -- Getting an item: player attribute Owns<Key> = true (Free and Pass items) and ServerStorage.ItemGranted fires
 -- (player, key, item) for gameplay code to hook into (products too). This script owns MarketplaceService.ProcessReceipt.
 -- Other server code buys / takes an item the same way by firing ServerStorage.ShopUse (player, key).
+-- Equip items (held items: ShopItems Equip): an owner's press puts the item in their hand: the one in their hotbar,
+-- else ServerStorage.ItemTake fires (player, key) and the item's own script makes the Tool and equips it. Each client
+-- relabels the prompt Equip and the price OWNED for its owner (StarterPlayerScripts/Pedestals.local.luau: the prompt's
+-- part is tagged ShopPrompt with the Item attribute).
 -- Basic on purpose: the HUD / UI look is another chat's job (prompt + label + a Roblox notification for now).
 local CollectionService = game:GetService("CollectionService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -29,6 +33,10 @@ local granted = Instance.new("BindableEvent")
 granted.Name = "ItemGranted"
 granted.Parent = ServerStorage
 
+local take = Instance.new("BindableEvent")
+take.Name = "ItemTake"
+take.Parent = ServerStorage
+
 local lastUse: { [Player]: number } = {}
 
 local function tell(player: Player, text: string)
@@ -42,6 +50,23 @@ local function grant(player: Player, key: string)
 	end
 	granted:Fire(player, key, item)
 	tell(player, (if item.Kind == "Free" or item.Kind == "Group" then "Got " else "Bought ") .. item.Name .. "!")
+end
+
+-- an owner takes a held item from its pedestal into their hand (in it already: nothing happens)
+local function equip(player: Player, key: string)
+	local item = ShopItems[key]
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if not character or not humanoid or humanoid.Health <= 0 or not backpack or character:FindFirstChild(item.Name) then
+		return
+	end
+	local tool = backpack:FindFirstChild(item.Name)
+	if tool and tool:IsA("Tool") then
+		humanoid:EquipTool(tool)
+	else
+		take:Fire(player, key)
+	end
 end
 
 local function use(player: Player, key: string)
@@ -68,6 +93,8 @@ local function use(player: Player, key: string)
 		else
 			grant(player, key)
 		end
+	elseif item.Equip and player:GetAttribute("Owns" .. key) then
+		equip(player, key)
 	elseif item.Kind ~= "Product" and player:GetAttribute("Owns" .. key) then
 		tell(player, "You already have " .. item.Name)
 	elseif item.Kind == "Free" then
@@ -176,7 +203,8 @@ local function setup(pedestal: Instance)
 	point.Transparency = 1
 	point.Size = Vector3.new(1, 1, 1)
 	point.CFrame = CFrame.new(pcf.Position.X, top + 2, pcf.Position.Z)
-	point.Parent = pedestal
+	point:SetAttribute("Item", key)
+	point:AddTag("ShopPrompt")
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = if item.Kind == "Free" or item.Kind == "Group" then "Take" else "Buy"
 	prompt.ObjectText = item.Name
@@ -194,6 +222,7 @@ local function setup(pedestal: Instance)
 	labelAt.Parent = point
 	labelAt.WorldPosition = Vector3.new(pcf.Position.X, top + FLOAT + size.Y + 1.6, pcf.Position.Z)
 	label(point, labelAt, item)
+	point.Parent = pedestal -- (last: clients see it with its prompt and label)
 end
 
 local function watch(pedestal: Instance)

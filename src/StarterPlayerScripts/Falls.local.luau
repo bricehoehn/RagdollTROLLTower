@@ -2,7 +2,8 @@
 -- moment you've dropped Falls.RagdollHeight studs below your highest point since your feet left the ground (falling
 -- faster than Falls.FallingSpeed) and asks the server to ragdoll you right there, with where you are and how fast you
 -- fall. (The server's view of you lags: on its own it caught a fall ~16 studs late.) Standing, climbing, swimming,
--- sitting, being carried, flying, floating on balloons or being limp start the count again.
+-- sitting, being carried, flying, floating on balloons, being pulled by your grapple hook (Items.local: GrapplePull)
+-- or being limp start the count again.
 -- While you're limp from your own fall your game simulates your body (Ragdoll RagdollSelf), so it also waves your arms
 -- and legs (Shared/Flail): the server's waves didn't reach a body it doesn't simulate.
 local Players = game:GetService("Players")
@@ -50,6 +51,7 @@ RunService.Heartbeat:Connect(function(dt)
 		or character:GetAttribute("Carried")
 		or character:GetAttribute("Flying")
 		or character:GetAttribute("Balloons")
+		or character:GetAttribute("GrapplePull")
 		or math.abs(y - lastY) > 40 -- teleported
 	lastY = y
 	if resting then

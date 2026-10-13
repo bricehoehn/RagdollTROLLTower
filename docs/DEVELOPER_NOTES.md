@@ -104,12 +104,19 @@
   gives it free as a test, live says "coming soon". This script owns MarketplaceService.ProcessReceipt (no saved
   receipt history yet). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
   client and shows ReplicatedStorage.ShopNotice messages as Roblox notifications (the HUD look is another chat's).
+  Held items (ShopItems Equip: MagicCarpet, FlySwatter, GrappleHook; Brice 2026-10-13: "u simply grab them from the
+  pedistool to equipt"): nothing is handed out on spawn. Bought, the prompt says Equip and the price OWNED for the
+  owner only (Pedestals.local: the prompt's part PromptPoint is tagged ShopPrompt with the Item attribute); pressing it
+  equips the Tool from the hotbar, else fires ServerStorage.ItemTake (player, key) and the item's script makes it and
+  equips it. Tools live in the Backpack (not StarterGear): gone on death, taken again from the pedestal.
   Workspace.Shop (Brice's layout, 2026-10-13; built in Edit): a row of 4 along the green platform's east side, x -24,
   z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), MagicCarpet (pass 399),
   FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the reference's Ban
-  Hammer; buying sets OwnsFlySwatter / OwnsGrappleHook but no item code uses them yet); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
+  Hammer); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
   rooms, x 50 / 70 / 90 / 110, z -26. A pedestal with no Item attribute stays empty (no warning) until it gets one.
-  Tested in Play: the items float + turn, E takes the balloons, gives the carpet (Studio test), buys the nuke.
+  Tested in Play: the items float + turn, E takes the balloons, buys the nuke; E on the grapple's pedestal bought it
+  (Studio test) and relabelled it Equip / OWNED, E again put it in the hand; again with it held: no copy; put away,
+  E took it from the hotbar; after dying the hotbar was empty and the items still owned.
 - Outfit room (Brice, 2026-10-13: podiums like the reference's, "clicking them adds the buyable items all in one"):
   Workspace.Base.OutfitRoom.Podiums (built in Edit): 26 Podium01-26 Models, each a 4 x 1 x 4 studded brown Base
   (two shades on the tile grid) with a green "BUY 🛍️" SurfaceGui on its front face, tag OutfitPodium, attribute
@@ -128,8 +135,9 @@
   tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
   click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E
   again put my own look back.
-- Magic Carpet (ShopItems.MagicCarpet, pass 399; player attribute OwnsMagicCarpet): `Server/Carpet.server.luau` puts
-  a Tool "Magic Carpet" (no handle) in an owner's Backpack every life; equipped, a clone of Art.MagicCarpet is welded
+- Magic Carpet (ShopItems.MagicCarpet, pass 399; player attribute OwnsMagicCarpet): `Server/Carpet.server.luau` makes
+  a Tool "Magic Carpet" (no handle) when an owner takes it from its pedestal (ItemTake), straight into the hand (so
+  they sit on it and fly at once); equipped, a clone of Art.MagicCarpet is welded
   (Welds with C0, massless, no collide) under the HumanoidRootPart at GameConfig.Carpet.Seat facing your front, and
   the character gets Flying = true (Troll.local's overlay sits everyone on it: legs straight out, arms at the sides,
   Brice's 2026-10-12 reference; the old bent-knee carpet pose replaced). Unequip / carried / carrying / limp: off.
@@ -139,6 +147,32 @@
   under the carpet, and an AlignOrientation facing the camera's direction. No grabbing while Flying (Troll.local +
   Carry). Tested in Play: W flew 40 studs/s toward the camera, Space rose 22, no input hovered; along the floor the
   root stayed at 1.9 (it dove to 0.6 before the floor stop); getting off at y 58 went limp at 36.
+- Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
+  Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
+  Grip = the model's origin in the hand, front -Z where the arm points; the grapple's Handle gets a Muzzle attachment
+  where its hook sits), attributes Item and Use ("Swat" / "Grapple"), ManualActivationOnly: Troll.local's click / tap
+  / R2 calls Activate instead of a grab swing when a Use tool is held (any other tool = hands full; Carry refuses grabs
+  from a character holding a Tool). `StarterPlayerScripts/Items.local.luau` answers Activated and fires UseItem(name,
+  at, ...); the server checks the Tool is held and owned, the holder isn't limp / held / holding, and the cooldown.
+  Swat (GameConfig.Swatter): SwingAt / SwingKind "Swat" (Troll.local's overlay: arm up and back, then smashes down);
+  HitDelay later the closest hittable character in front within Range gets Throw.fly(away x Push + up x Up, Fx "Hit"
+  "SWAT!"). Grapple (GameConfig.Grapple): the client aims (mouse / last unprocessed tap / screen middle on gamepad),
+  takes a player within 3.5 studs of the aim line, in Range and in sight, else the first solid thing (RespectCanCollide,
+  players excluded) on the line from the root toward the aim, else a miss at Range. "Player": the server re-checks
+  (in range, nothing solid between, no bubble, not carried) and at hook arrival Throw.fly's the victim in an arc that
+  lands YankLand in front of the hooker (SpareBy: their flight never knocks the hooker over), "YOINK!". "Wall": the
+  owner's client pulls its own body (LinearVelocity toward the spot + 2 studs off the wall, or standing on a floor
+  top; Pull, at most MaxPull, eased in; then Hop up), character attribute GrapplePull (local, Falls.local) and
+  Grappling (server, set for the pull's length: Server/Ragdolls' fall backstop and FallRagdoll ignore it). Every
+  client draws the hook flying out on a Beam rope and back (a clone of Grapple_Hook; the gun's own hides meanwhile)
+  from Fx "Grapple" (character, kind, point, victim, at, hold); GrappleAt / GrappleTo / GrappleFor point the arm at it
+  (Troll.local). Limp / held / holding: UnequipTools. Throw.fly opts gained SpareBy. Tested in Play: the grapple
+  held level pointing forward; hooking a wall 17 studs away pulled me up 15 studs at 110 studs/s (hook out in 0.06 s,
+  back after), hop, dropped 16.5 without going limp; hooking the noob 40 studs away: limp at once, flew in an arc and
+  landed ~1 stud short of the aim point, then slid 8.5 past me (aim was 4 in front then; now YankLand 6); the swatter
+  held upright, the swing winds back and smashes forward, the noob 4.5 in front went limp and moved 19 studs at Push
+  30 / Up 22, 7.6 at 15 / 20, 6 at 12 / 18; R2 (gamepad) swats like a click; grabbed while holding the grapple: back
+  to the hotbar. Not tested: touch taps, a 2-player view of the rope, grappling onto a floor top.
 - KILL EVERYONE (ShopItems.Nuke, product, 99): `Server/Nuke.server.luau` on ItemGranted "Nuke" sends Fx "Nuke"
   (buyer, name, landAt = server time + GameConfig.Nuke.Fall) and copies ServerStorage.Art.Nuke to
   ReplicatedStorage.NukeFx (anchored, no collide) for the clients; at landAt: Fx "Boom" (Troll.local's flash + camera

@@ -347,9 +347,10 @@ local function holdBody(character: Model, m: Moves, clock: number)
 	end
 end
 
--- short code animations on top of everything: item swings, sitting on a flying carpet, aiming the grapple, hanging
--- from balloons (Server/Group.server.luau holds the Tool upside down in the hand: this arm points straight up; the
--- body hangs straight under it instead of the falling animation's lean)
+-- short code animations on top of everything: the fly swatter's swat, sitting on a flying carpet, pointing the grapple
+-- hook at what it hooked (Server/Items.server.luau: GrappleAt / GrappleTo / GrappleFor), hanging from balloons
+-- (Server/Group.server.luau holds the Tool upside down in the hand: this arm points straight up; the body hangs
+-- straight under it instead of the falling animation's lean)
 local SWING_TIME = 0.4
 local function overlay(character: Model, angles: { [string]: { number } }?): { [string]: { number } }?
 	local out = angles
@@ -359,8 +360,8 @@ local function overlay(character: Model, angles: { [string]: { number } }?): { [
 		if age >= -0.05 and age < SWING_TIME then
 			out = out or {}
 			local p = math.clamp(age / SWING_TIME, 0, 1)
-			if character:GetAttribute("SwingKind") == "Hammer" then
-				-- raise the hammer high, then smash it down
+			if character:GetAttribute("SwingKind") == "Swat" then
+				-- raise the swatter high, then smash it down
 				local a = if p < 0.35 then 90 + (p / 0.35) * 85 else 175 - ((p - 0.35) / 0.65) * 145
 				out.RightShoulder = { a, 0, 8 }
 				out.RightElbow = { 8, 0, 0 }
@@ -402,10 +403,19 @@ local function overlay(character: Model, angles: { [string]: { number } }?): { [
 		out.RightKnee = { -10, 0, 0 }
 	end
 	local grappleAt = character:GetAttribute("GrappleAt")
-	if typeof(grappleAt) == "number" and serverNow() - grappleAt < 1.2 then
-		out = out or {}
-		out.RightShoulder = { 160, 0, 10 }
-		out.RightElbow = { 0, 0, 0 }
+	local grappleTo = character:GetAttribute("GrappleTo")
+	local grappleFor = character:GetAttribute("GrappleFor")
+	if typeof(grappleAt) == "number" and typeof(grappleTo) == "Vector3" and typeof(grappleFor) == "number" then
+		local age = serverNow() - grappleAt
+		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and age >= -0.05 and age < grappleFor + 0.15 then
+			-- the arm points up or down at it (the body turned to face it)
+			local to = grappleTo - root.Position
+			local pitch = if to.Magnitude > 0.1 then math.deg(math.asin(math.clamp(to.Unit.Y, -1, 1))) else 0
+			out = out or {}
+			out.RightShoulder = { math.clamp(90 + pitch, 10, 175), 0, 0 }
+			out.RightElbow = { 0, 0, 0 }
+		end
 	end
 	return out
 end
@@ -485,7 +495,8 @@ end)
 -- Brice: click to grab (both arms swing out: it grabs the nearest player close in front, or nothing), then click and
 -- hold to charge a throw, let go to throw (a longer hold throws farther). Touch: tap to grab, hold the screen and let
 -- go to throw (a finger that moves turns the camera instead). Gamepad: R2 the same. No keys, no prompts, no THROW
--- button. The server decides (Server/Carry).
+-- button. The server decides (Server/Carry). Holding the fly swatter or the grapple hook, the same click / tap / R2 uses
+-- it instead (their Tools only activate from here).
 local lastSwing = 0
 local lastRelease = 0
 
@@ -546,8 +557,13 @@ local function grabSwing()
 	if not me or not humanoid or humanoid.Health <= 0 or Ragdoll.isRagdolled(me) or carriedNow() or carryingNow() then
 		return
 	end
-	if me:GetAttribute("Balloons") or me:GetAttribute("Flying") then
-		return -- (hands full: floating, or flying the magic carpet)
+	local tool = me:FindFirstChildOfClass("Tool")
+	if tool and tool:GetAttribute("Use") then
+		tool:Activate() -- holding the fly swatter or the grapple hook: use it (Items.local.luau)
+		return
+	end
+	if tool or me:GetAttribute("Balloons") or me:GetAttribute("Flying") then
+		return -- (hands full: holding something, floating, or flying the magic carpet)
 	end
 	if os.clock() - lastSwing < G.SwingCooldown then
 		return

@@ -95,4 +95,26 @@ GameConfig.Carpet = { -- the Magic Carpet pass: a hotbar item; equipped, you sit
 	Seat = Vector3.new(0, -1.55, -0.6), -- the carpet's top middle from your HumanoidRootPart (under you, legs on it)
 }
 
+GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) swats whoever is close in front of you
+	Range = 7, -- studs from you (the swatter is 3.5 long)
+	Push = 12, -- studs/s away from you...
+	Up = 18, -- ...and up: a few studs, limp, sliding included (Brice: "push them a few studs ragdolling them"; a
+	-- dummy went 19 studs at 30 / 22, 7.6 at 15 / 20, 6 at 12 / 18)
+	Cooldown = 0.8,
+	HitDelay = 0.12, -- the hit lands this long after the click (when the swing comes down)
+}
+
+GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) fires the hook where you aim
+	Range = 100, -- studs (Brice: "like 100")
+	HookSpeed = 350, -- the hook flies out this fast (100 studs: ~0.3 s)
+	Pull = 110, -- hooked a wall or floor: it pulls you there this fast...
+	MaxPull = 2, -- ...for at most this long
+	Hop = 30, -- studs/s up when you get there (onto a ledge)
+	Force = 80000, -- the most force the pull uses (plenty for any avatar)
+	YankTime = 0.35, -- hooked a player: they fly limp to land YankLand studs in front of you, in this long...
+	YankSpeed = 150, -- ...plus a second per this many studs away
+	YankLand = 6, -- (they slide on a few studs: aimed 4 in front, a dummy hooked 40 studs away ended 5 behind you)
+	Cooldown = 1,
+}
+
 return GameConfig
