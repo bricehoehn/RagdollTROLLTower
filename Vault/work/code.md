@@ -7,7 +7,8 @@ archive/game-v1/README.md (v1's parts to bring back)
   levels, tower obby (tools/studio/build_tower_obby.luau) with a spiral up to the aqua top room + confetti.
 - Item pedestals (Shared/ShopItems + Server/Shop.server.luau): a row of 4 by the green platform (bomb, magic
   carpet, 2 empty), balloons (group) in the group room, 4 empty ones in the playtime hall behind see-through walls
-  (entrance + between rooms; nothing opens them yet); pass / product Ids are 0. Carpet and bomb don't do anything yet.
+  (entrance + between rooms; they open after 5 / 10 / 15 / 20 min played, "Time Left" countdown on the glass);
+  pass / product Ids are 0. Carpet and bomb don't do anything yet.
   Pedestal row + hall built in Edit: needs his Ctrl+S.
 - Outfit room: 26 podiums (built in Edit: Ctrl+S) with mannequins in catalog outfits; BUY (click / F) = Roblox's
   buy-everything prompt, Try On (E) dresses you, again takes it off. Tested in Play.
@@ -28,8 +29,8 @@ archive/game-v1/README.md (v1's parts to bring back)
   flail / fly, examples; has the own-falls change). Not a git repo; the game keeps its own copy.
 
 ## Next
-- Ask Brice: what goes on the 6 empty pedestals, and what opens the hall's walls (his 5th photo, 2026-10-13: a
-  "Time Left" countdown on the glass and a "Take" prompt: playtime, like the reference).
+- Ask Brice: what goes on the 6 empty pedestals (hall: the fly swatter once it's made in Blender), and whether the
+  hall's playtime times (5 / 10 / 15 / 20 min, picked by the agent from his 5th photo) and a skip product suit him.
 - Outfit room: 26 placeholder outfits (Shared/Outfits.luau) for Brice to swap; podium spacing (4 apart: mannequins
   stand shoulder to shoulder) is his call.
 - Then: Brice's 2-player test (also how your own fall looks to the other player); make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +

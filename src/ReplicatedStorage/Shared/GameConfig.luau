@@ -74,4 +74,9 @@ GameConfig.Balloons = { -- the group room's balloons: a hotbar item (press 1 to 
 	Lift = 40000, -- the most force they pull and keep you upright with (plenty for any avatar)
 }
 
+GameConfig.Playtime = { -- the playtime hall's see-through walls open as you play this visit (back to closed when you
+	-- rejoin, like the reference's "lost on leave"); Brice's 5th photo: a "Time Left" countdown on the glass
+	Unlocks = { 300, 600, 900, 1200 }, -- seconds after joining: the entrance wall, then the walls between the rooms
+}
+
 return GameConfig

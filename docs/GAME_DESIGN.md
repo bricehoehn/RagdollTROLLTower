@@ -55,7 +55,9 @@ re-check each with him as its part comes back.
   grabbing while you hold them.
 - Pedestal layout (Brice, same day, drawn on screenshots): a row of 4 evenly spaced along the green platform north
   of the spawn (like the reference's KILL EVERYONE / Rainbow Carpet / BAN HAMMER / Grapple Hook row); 4 down the
-  long east hall with a see-through wall between each and one at the beginning. What opens those walls: not decided.
+  long east hall with a see-through wall between each and one at the beginning. Agent's pick (from his 5th photo,
+  the reference's "Time Left" glass): playtime this visit, 5 / 10 / 15 / 20 minutes, a countdown on the next wall,
+  each player's walls open for them only; rejoining starts again.
 - Outfit room (Brice, same day, reference photos): mannequins on brown studded podiums with green BUY signs along
   both walls and the back; BUY puts every item of that outfit into one Roblox purchase; E = Try On. Agent's picks:
   26 podiums 4 apart (whole tiles), placeholder outfits from the catalog (themes like All Black, Angel, Ocean, Cozy

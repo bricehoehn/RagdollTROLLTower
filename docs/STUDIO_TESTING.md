@@ -20,6 +20,7 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   in Studio (the Escape product's Id is 0). Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
   `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it, wherever
   it is; both take the target's spawn bubble off first: nobody can be grabbed inside one), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevEscapes` = n,
+  `DevPlaytime` = n (seconds: everyone's JoinedAt moves n earlier, so the playtime hall's walls open sooner),
   `DevGroup` = "in" / "out" (you as a member of Brice's group or not: the group room's wall and balloons). Roblox's
   group join prompt is CoreGui: screen_capture can't see it; a second PromptJoinAsync says "already in progress".
 

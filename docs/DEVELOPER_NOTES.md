@@ -162,7 +162,13 @@
   Brice (2026-10-13): 4 rooms of 20 (x 40-60 / 60-80 / 80-100 / 100-120), a pedestal in each middle, see-through walls
   at the entrance and between the rooms: PlaytimeRoom.Walls.Wall1-4 at x 40.5 (in the lobby wall's doorway, like the
   group door), 60, 80, 100; each a Glass (the group door's glass) + a Blocker (invisible, collides, tag PlaytimeWall,
-  attribute Step 1-4). Nothing opens them yet.
+  attribute Step 1-4). They open by playtime this visit (GameConfig.Playtime.Unlocks 300 / 600 / 900 / 1200 s):
+  `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join; `StarterPlayerScripts/
+  Playtime.local.luau` (every 0.2 s) opens each wall on your own screen when its time comes (glass
+  LocalTransparencyModifier 1, blocker CanCollide off) and shows "Time Left m:ss" (a SurfaceGui it makes, Face Left:
+  the side you come from) on the next closed wall only (the ones behind showed through and overlapped). Tested in
+  Play: closed, walking in stopped at x 39.5; DevPlaytime 300 -> wall 1 gone, walked to x 51, wall 2 counting.
+  The hall's pedestals are still empty (no items yet; a Take prompt comes with them).
   Base.GroupRoom (the reference's group-reward nook): the next east doorway, 4 studs of wall after the playtime one
   (z -12..8, 20 wide, 20 high; WallEast is now 5 parts), floor 20 x 20 (x 40..60), walls around it from y = -1, roof
   20 x 20 (top y = 21) on the back wall. The cutout (the way out to a future outside obby, like the reference's lava
