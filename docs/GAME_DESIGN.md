@@ -21,7 +21,20 @@ re-check each with him as its part comes back.
 - Picked by the agent (Brice can change any): a tap throws ~30% of the farthest distance (~20 studs), a full charge
   takes 1.2 s; the grabbed body is yanked into your arms with a little hop; while carrying, the walk bob is halved and
   the body bobs with your arms; you lean back while charging and shake a little at full power; the throw is a quick
-  two-handed heave up and forward; the THROW button fills with a light bar while charging; SUPER throws stay.
+  two-handed heave up and forward; SUPER throws stay.
+- Controls (Brice, 2026-10-13, after trying it: "it looks nice but..."): click to grab: both arms swing out to grab;
+  with nobody close it grabs nothing. The arms come down to grab ("looks like a throw" when they came up). Click
+  and hold, let go to throw. No Q / E keys, no Grab prompt, no THROW button.
+  (Agent: touch = tap / hold the screen, gamepad = R2.)
+- Being held (Brice, same day): you can't get out for 120 seconds except by paying 19 R$ (an ESCAPE button for the
+  held player; free while testing, products added when the game is done); no resetting to get out. Only the holder
+  sees the timer. After a hold, those two can't grab each other for 5 seconds; everyone else can (this replaced v1's
+  3 s "nobody can grab you").
+
+## Group balloons (Brice, 2026-10-13): queued after the grab / throw controls
+- A see-through, studded wall section in the lobby (the spot he circled: the right-hand wall past the shop) with the
+  Balloons pedestal, like the reference's "Balloons GROUP" stand. Locked until you join his group bbrriicceeWorks
+  (id 564265): "basically a way to get them to join my group". Balloons raise you very slowly to the top.
 
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.
@@ -73,16 +86,14 @@ re-check each with him as its part comes back.
 - A throw count above your head.
 
 ## Decided by the agent overnight (2026-10-12, Brice asleep: "assume what you think I'd decide"; Brice can change any)
-- Grab: walk up to a player, press E / tap the Grab prompt / gamepad X. Carry poses: Classic (a hug, lifted off the
-  ground, kicking and waving), Drag, Barrel, Overhead, Hoverboard (you ride them), Pizza (on one hand). 4 s spawn
-  bubble; after being let go or getting up from a throw nobody can grab you for 3 s.
+- Grab (v2 controls above): carry poses: Classic (a hug, lifted off the ground, kicking and waving), Drag, Barrel,
+  Overhead, Hoverboard (you ride them), Pizza (on one hand). 4 s spawn bubble.
 - Throw: Q / the big THROW button / gamepad R2, a high arc up to ~65 studs on flat ground (v2: hold to charge,
   toward where your character faces, above). Funny extras, all of them: tumble spin, flailing limbs, a rainbow trail, bouncy until you get up, BONK
   + circling stars on hard hits, flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET /
   GOTCHA / ESCAPED pop-ups. Throw count above every head ("12 Throws"), colored by tier (10 / 50 / 100 / 500).
-- Escape: the carried player's button turns into ESCAPE (E / gamepad X / tap); it spends one escape (Starter Pack
-  gives 3; the Escape product sells more) and knocks the carrier over. No free struggle: the 1-minute cap is the
-  free way out.
+- Escape (v2: the 19 R$ ESCAPE button above, gamepad X): it knocks the carrier over. No free struggle: the
+  2-minute cap is the free way out. (v1 also had escapes from a Starter Pack: not decided for v2.)
 - Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then sends you to your
   checkpoint.
 

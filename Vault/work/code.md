@@ -1,4 +1,4 @@
-# Code: v2 map + obby + top room; item pedestals; grab / throw feel pass done (2026-10-13)
+# Code: v2 map + obby + top room; item pedestals; grab / throw reworked (2026-10-13)
 Detail: docs/DEVELOPER_NOTES.md "State" (every part's size and place), CLAUDE.md building rules,
 archive/game-v1/README.md (v1's parts to bring back)
 
@@ -7,13 +7,15 @@ archive/game-v1/README.md (v1's parts to bring back)
   levels, tower obby (tools/studio/build_tower_obby.luau) with a spiral up to the aqua top room + confetti.
 - Item pedestals (Shared/ShopItems + Server/Shop.server.luau): Workspace.Shop has balloons (free), magic carpet
   (pass), bomb (product); pass / product Ids are 0. The items don't do anything yet.
-- Ragdoll + grab / carry / throw back from v1 (no store: escapes start at 0). Studio test noob by the spawn.
-- Grab / throw feel pass (Brice's list, docs/archive/GRAB_THROW_PROMPT.md) built and Play-tested with the noob:
-  grab lunge + body glides in, carry walk calmer (hands and body bob together), hold Q / THROW / R2 to charge and
-  let go to throw, the way the character faces, plain aim line, throw swing, no limb snap at release.
+- Ragdoll + grab / carry / throw back from v1, reworked with Brice (2026-10-13; docs/GAME_DESIGN.md "Grab and
+  throw, v2"), Play-tested with the Studio noob: click / tap / R2 swing (arms up, then down to clamp; nothing close =
+  just the swing), body glides in, calmer carry walk, hold + let go throws where the character faces, plain aim line,
+  throw swing, no limb snap at release; 120 s holds, holder-only timer, ESCAPE R$ 19 (free in Studio), no reset
+  while held, 5 s pair block. No Q / E / prompt / THROW button.
 
 ## Next
-- Brice looks at the feel pass in Play (hold Q, tap Q, walk while carrying) and tunes numbers (GameConfig).
+- NOW: the group balloon wall (queued by Brice).
+  Spec: docs/GAME_DESIGN.md "Group balloons" (group bbrriicceeWorks = 564265).
 - Then: Brice's 2-player test; make the shop items work (carpet flight, balloons lift, bomb = ragdoll everyone),
   saves + progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
