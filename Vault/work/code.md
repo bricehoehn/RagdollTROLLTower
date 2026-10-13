@@ -14,16 +14,19 @@ archive/game-v1/README.md (v1's parts to bring back)
   while held, 5 s pair block. No Q / E / prompt / THROW button.
 - Getting up: you stay limp until you jump (once resting 1.5 s); limbs redraw at once; no throw trail.
 - Reach 6, throws ~49 max (Brice: "too strong"); smooth flail waves; smoothed camera while limp (measured).
+- Group room (Brice's group bbrriicceeWorks): see-through door opens for members only (join prompt otherwise), the
+  Balloons pedestal inside: balloons float you to the top. Door + moved pedestal built in Edit: needs his Ctrl+S.
+  1 s grab cooldown.
 
 ## Next
-- Brice looks at the smoother ragdolls; left: server-owned bodies reach other screens in network steps (fixing that
-  for your own body = your game runs it while limp: breaks the "server-owned" hard rule, only if he says so).
-- The group balloon wall: plan sent, waiting for his "go" (docs/GAME_DESIGN.md "Group balloons"; group 564265).
-- Then: Brice's 2-player test; make the shop items work (carpet flight, balloons lift, bomb = ragdoll everyone),
-  saves + progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
+- Brice looks at the group room + balloons and the smoother ragdolls. Open picks: re-center the 2 pedestals left by
+  the spawn (Magic Carpet x 0, Nuke x 10)? Left: server-owned bodies reach other screens in network steps (your own
+  body run by your game while limp = breaks the "server-owned" hard rule, only if he says so).
+- Then: Brice's 2-player test; make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +
+  progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
 ## Waiting on Brice
-- Ctrl+S in Studio (map, obby, pedestals live only in the open place until saved).
+- Ctrl+S in Studio (map, obby, pedestals, the group room's door live only in the open place until saved).
 - Pass / product Ids for the shop items (Creator Hub), when he wants them buyable live.
 - His call: the thrower's screen can still hold the body still ~0.1-0.25 s right after release (the body goes from
   the thrower's physics to the server's). Removing it fully means letting the thrower's game run the first moment of
