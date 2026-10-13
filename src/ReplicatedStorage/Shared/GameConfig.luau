@@ -79,4 +79,12 @@ GameConfig.Playtime = { -- the playtime hall's see-through walls open as you pla
 	Unlocks = { 300, 600, 900, 1200 }, -- seconds after joining: the entrance wall, then the walls between the rooms
 }
 
+GameConfig.Nuke = { -- KILL EVERYONE (ShopItems.Nuke): a giant nuke falls on the tower's middle and blasts everyone else
+	Fall = 2.6, -- seconds from the sky to the ground
+	From = 420, -- it starts this high (the tower's top is 320)
+	Scale = 5, -- times the pedestal model (~29 studs long)
+	Up = 100, -- studs/s up (~25 studs high)...
+	Out = 45, -- ...and away from the middle, for everyone it hits (75 / 40 only lifted the noob 14 studs)
+}
+
 return GameConfig

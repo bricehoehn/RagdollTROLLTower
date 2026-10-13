@@ -127,6 +127,16 @@
   tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
   click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E
   again put my own look back.
+- KILL EVERYONE (ShopItems.Nuke, product, 99): `Server/Nuke.server.luau` on ItemGranted "Nuke" sends Fx "Nuke"
+  (buyer, name, landAt = server time + GameConfig.Nuke.Fall) and copies ServerStorage.Art.Nuke to
+  ReplicatedStorage.NukeFx (anchored, no collide) for the clients; at landAt: Fx "Boom" (Troll.local's flash + camera
+  shake) and every TrollCharacter but the buyer, a carried body (it drops with its carrier) or one in a bubble goes
+  limp (Floppiness 0.85) and is flung away from the lobby's middle (Out 45) and up (Up 100), flung again the next
+  frame after a claim, "OOF!". `StarterPlayerScripts/Nuke.local.luau`: banner "💣 NAME NUKED EVERYONE!" (top middle,
+  clear of PC chat / player list), the nuke x5 (29 long) falling nose first from y 420 to the ground on server time
+  (accelerating, turning), then an Explosion (look + sound only), a fireball and a 150-stud shockwave ring. Tested in
+  Play (free in Studio: Id 0): banner shown, the nuke fell 420 -> 19 smoothly and the shockwave played; the noob was
+  flung 17 up and 28 out (before Up 75 -> 100), the buyer untouched.
 - `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) kills players who touch it; tag
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
 - Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,

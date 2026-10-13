@@ -62,6 +62,9 @@ re-check each with him as its part comes back.
   both walls and the back; BUY puts every item of that outfit into one Roblox purchase; E = Try On. Agent's picks:
   26 podiums 4 apart (whole tiles), placeholder outfits from the catalog (themes like All Black, Angel, Ocean, Cozy
   Teddy, Baddie, Pink Y2K...), F / ButtonY = Buy for keyboard and gamepad, Try On again = Take Off.
+- KILL EVERYONE (agent's picks while Brice was away, 2026-10-13): a giant copy of the nuke falls down the tower's
+  middle in ~2.6 s with a banner naming the buyer, then a flash, shake, fireball and shockwave; everyone else goes
+  limp and flies up and outward (off the obby if they're on it); the buyer and anyone in a spawn bubble are spared.
 - Spawn bubble (Brice, same day: "where the clear globe is around you, you shouldn't be allowed to be picked up"):
   nobody can grab or knock you while any bubble is on you. 5 s bubble, 5 s safe (Brice; Grab.SpawnProtection): one
   bubble, ours; the game turns the spawn point's own off (it lasted 10 s while the protection lasted 4 s). A grab
