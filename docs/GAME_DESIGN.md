@@ -23,8 +23,8 @@ re-check each with him as its part comes back.
   the body bobs with your arms; you lean back while charging and shake a little at full power; the throw is a quick
   two-handed heave up and forward; SUPER throws stay.
 - Controls (Brice, 2026-10-13, after trying it: "it looks nice but..."): click to grab: both arms swing out to grab;
-  with nobody close it grabs nothing. The arms come down to grab ("looks like a throw" when they came up). Click
-  and hold, let go to throw. No Q / E keys, no Grab prompt, no THROW button.
+  with nobody close it grabs nothing. The arms come down to grab ("looks like a throw" when they came up), and the
+  body leans in and pushes off the legs (a lunge pose; the character doesn't move). Click and hold, let go to throw. No Q / E keys, no Grab prompt, no THROW button.
   (Agent: touch = tap / hold the screen, gamepad = R2.)
 - Being held (Brice, same day): you can't get out for 120 seconds except by paying 19 R$ (an ESCAPE button for the
   held player; free while testing, products added when the game is done); no resetting to get out. Only the holder

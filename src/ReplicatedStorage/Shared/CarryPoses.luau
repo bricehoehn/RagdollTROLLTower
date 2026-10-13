@@ -8,6 +8,9 @@
 -- Joint angles: degrees, applied as CFrame.fromEulerAnglesYXZ(x, y, z) in the joint's parent frame:
 --   x > 0 swings a limb forward (arms up in front, legs up in front); elbows x > 0 curl the forearm, knees x < 0
 --   bend the knee; z swings sideways (left arm out = negative z, right arm out = positive z); y twists / yaws.
+--   Torso joints (Root, Waist, Neck): x > 0 leans back / tips the head back, x < 0 leans forward.
+--   An optional 4th-6th number moves the joint (studs, the parent part's axes): e.g. Root { x, 0, 0, 0, -0.3, 0 } drops
+--   the hips 0.3.
 local CarryPoses = {}
 
 -- the order the Animations menu lists them in; Classic is everyone's free default
@@ -143,8 +146,8 @@ CarryPoses.Poses = {
 		Target = function(t: number)
 			local wiggle = sin(t * 10) * 8
 			return {
-				Waist = { 30, 0, 0 },
-				Neck = { 25, 0, 0 },
+				Waist = { -30, 0, 0 },
+				Neck = { -25, 0, 0 },
 				LeftHip = { 115 + wiggle, 0, -10 },
 				RightHip = { 115 - wiggle, 0, 10 },
 				LeftKnee = { -135, 0, 0 },
@@ -215,7 +218,8 @@ CarryPoses.Poses = {
 function CarryPoses.transforms(angles: { [string]: { number } }): { [string]: CFrame }
 	local out = {}
 	for joint, a in angles do
-		out[joint] = CFrame.fromEulerAnglesYXZ(rad(a[1]), rad(a[2]), rad(a[3]))
+		local turn = CFrame.fromEulerAnglesYXZ(rad(a[1]), rad(a[2]), rad(a[3]))
+		out[joint] = if a[4] then CFrame.new(a[4], a[5] or 0, a[6] or 0) * turn else turn
 	end
 	return out
 end

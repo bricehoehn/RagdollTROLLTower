@@ -111,12 +111,20 @@ local function smooth(x: number): number
 end
 
 local function mix(a: { number }, b: { number }, k: number): { number }
-	return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k }
+	local out = { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k }
+	if a[4] or b[4] then -- (a joint moved as well as turned)
+		for i = 4, 6 do
+			out[i] = (a[i] or 0) + ((b[i] or 0) - (a[i] or 0)) * k
+		end
+	end
+	return out
 end
 
--- the grab swing (Brice: the arms "come down to try to grab", not up like a throw): both arms flick up and apart
--- (RAISE_TIME), slam down and in to clamp in front with a lean (by CLAMP_TIME), then settle into the carry pose if
--- they caught someone, else back down (by G.Lunge)
+-- the grab swing (Brice: the arms "come down to try to grab", not up like a throw; the body pushes off the legs and
+-- leans in, a pose only: the character doesn't move): both arms flick up and apart with a small lean back
+-- (RAISE_TIME), then slam down and in to clamp in front while the body lunges (lean forward, front leg bent forward,
+-- back leg pushing; by CLAMP_TIME), then settle into the carry pose if they caught someone, else back to standing (by
+-- G.Lunge). (Torso joints: x < 0 leans forward; the hips make up for the root's lean.)
 local RAISE_TIME = 0.08
 local CLAMP_TIME = 0.2
 local RAISED = {
@@ -124,14 +132,19 @@ local RAISED = {
 	RightShoulder = { 160, 0, 22 },
 	LeftElbow = { 15, 0, 0 },
 	RightElbow = { 15, 0, 0 },
-	Waist = { -6, 0, 0 },
+	Waist = { 6, 0, 0 },
 }
 local CLAMPED = {
 	LeftShoulder = { 62, -18, 0 },
 	RightShoulder = { 62, 18, 0 },
 	LeftElbow = { 20, 0, 0 },
 	RightElbow = { 20, 0, 0 },
-	Waist = { 16, 0, 0 },
+	Waist = { -14, 0, 0 },
+	Root = { -14, 0, 0, 0, -0.3, -0.2 }, -- (hips drop a little and come forward, so the feet stay down)
+	RightHip = { 52, 0, 0 },
+	RightKnee = { -50, 0, 0 },
+	LeftHip = { -10, 0, 0 },
+	LeftKnee = { -8, 0, 0 },
 }
 -- the throw swing: from the hold up and out until the body leaves the hands (T.Swing), then the arms come down
 local SWUNG = {
@@ -139,7 +152,7 @@ local SWUNG = {
 	RightShoulder = { 120, 14, 0 },
 	LeftElbow = REST,
 	RightElbow = REST,
-	Waist = { 12, 0, 0 },
+	Waist = { -12, 0, 0 },
 }
 local FOLLOW = 0.3
 
@@ -223,7 +236,7 @@ local function windUp(out: { [string]: { number } }, amount: number)
 		local e = out[side .. "Elbow"] or REST
 		out[side .. "Elbow"] = { e[1] + 25 * amount, e[2], e[3] }
 	end
-	out.Waist = { -10 * amount, 0, 0 }
+	out.Waist = { 10 * amount, 0, 0 } -- (a lean back)
 end
 
 -- the arms: the grab swing (into the hold if it caught someone, else back down), your wind-up, the throw swing
@@ -242,13 +255,13 @@ local function moveArms(
 		local target = if holding then out else {} -- (the carry pose, read before it's written over)
 		if lunge < RAISE_TIME then
 			local k = smooth(lunge / RAISE_TIME)
-			for name, a in RAISED do
-				out[name] = mix(REST, a, k)
+			for name in CLAMPED do
+				out[name] = mix(REST, RAISED[name] or REST, k)
 			end
 		elseif lunge < CLAMP_TIME then
 			local k = ((lunge - RAISE_TIME) / (CLAMP_TIME - RAISE_TIME)) ^ 2 -- speeds up on the way down
-			for name, a in RAISED do
-				out[name] = mix(a, CLAMPED[name], k)
+			for name, a in CLAMPED do
+				out[name] = mix(RAISED[name] or REST, a, k)
 			end
 		else
 			local k = smooth((lunge - CLAMP_TIME) / (G.Lunge - CLAMP_TIME))
