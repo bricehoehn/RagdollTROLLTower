@@ -1,4 +1,4 @@
--- Throwing a carried player: a tumbling, bouncy, flailing ragdoll with a rainbow trail. While it flies it knocks
+-- Throwing a carried player: a tumbling, bouncy, flailing ragdoll (no trail: Brice). While it flies it knocks
 -- over anyone it hits, and hard hits BONK (stars around the head, drawn by the clients). Every throw adds one to
 -- the thrower's throw count (player attribute Throws, shown above their head).
 local CollectionService = game:GetService("CollectionService")
@@ -18,14 +18,6 @@ local Throw = {}
 local fx = Remotes.event("Fx")
 local rng = Random.new()
 
-local RAINBOW = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)),
-	ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 220, 80)),
-	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(110, 235, 120)),
-	ColorSequenceKeypoint.new(0.75, Color3.fromRGB(90, 170, 255)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 120, 255)),
-})
-
 local function torsoOf(character: Model): BasePart?
 	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
 	return if torso and torso:IsA("BasePart") then torso else nil
@@ -39,28 +31,6 @@ local function bodyParts(character: Model): { BasePart }
 		end
 	end
 	return list
-end
-
-local function trailOn(torso: BasePart): { Instance }
-	local top = Instance.new("Attachment")
-	top.Name = "ThrowTrailTop"
-	top.Position = Vector3.new(0, 0.8, 0)
-	top.Parent = torso
-	local bottom = Instance.new("Attachment")
-	bottom.Name = "ThrowTrailBottom"
-	bottom.Position = Vector3.new(0, -0.8, 0)
-	bottom.Parent = torso
-	local trail = Instance.new("Trail")
-	trail.Name = "ThrowTrail"
-	trail.Attachment0 = top
-	trail.Attachment1 = bottom
-	trail.Color = RAINBOW
-	trail.Lifetime = 0.45
-	trail.LightEmission = 0.4
-	trail.Transparency = NumberSequence.new(0.15, 1)
-	trail.FaceCamera = true
-	trail.Parent = torso
-	return { top, bottom, trail }
 end
 
 -- knock over every other character this flying body passes close to
@@ -90,8 +60,8 @@ local function knockNear(target: Model, thrower: Model?, velocity: Vector3, sinc
 	end
 end
 
--- send `target` flying as a funny ragdoll (throws, slaps, the hammer, products): tumbling, flailing, bouncy, a
--- rainbow trail, BONK on hard hits, knocking over whoever it hits. `by` (the thrower / hitter) can't be knocked over
+-- send `target` flying as a funny ragdoll (throws, slaps, the hammer, products): tumbling, flailing, bouncy, BONK
+-- on hard hits, knocking over whoever it hits. `by` (the thrower / hitter) can't be knocked over
 -- in the first moment. opts: Fx (pop-up kind for the clients, default "Throw"), Text (pop-up text), Fire (burn for a
 -- bit), Spin (rad/s, default T.Spin). Already flying: just pushed again.
 function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string]: any }?)
@@ -135,7 +105,6 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 		local current = part.CurrentPhysicalProperties
 		part.CustomPhysicalProperties = PhysicalProperties.new(current.Density, 0.3, T.Bounce, 1, 60)
 	end
-	local trail = trailOn(torso)
 
 	local started = os.clock()
 	local lastSpeed = velocity.Magnitude
@@ -154,9 +123,6 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 			if part.Parent then
 				part.CustomPhysicalProperties = props
 			end
-		end
-		for _, inst in trail do
-			inst:Destroy()
 		end
 		if target.Parent then
 			target:SetAttribute("Thrown", nil)

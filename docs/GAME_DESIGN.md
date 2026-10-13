@@ -31,6 +31,9 @@ re-check each with him as its part comes back.
   sees the timer. After a hold, those two can't grab each other for 5 seconds; everyone else can (this replaced v1's
   3 s "nobody can grab you").
 
+- Getting up (Brice, same day): you stay ragdolled until you jump, and only once your body has stopped moving for a
+  moment (1.5 s after it comes to rest). Thrown bodies leave no trail. (NPCs get up by themselves.)
+
 ## Group balloons (Brice, 2026-10-13): queued after the grab / throw controls
 - A see-through, studded wall section in the lobby (the spot he circled: the right-hand wall past the shop) with the
   Balloons pedestal, like the reference's "Balloons GROUP" stand. Locked until you join his group bbrriicceeWorks
@@ -88,10 +91,11 @@ re-check each with him as its part comes back.
 ## Decided by the agent overnight (2026-10-12, Brice asleep: "assume what you think I'd decide"; Brice can change any)
 - Grab (v2 controls above): carry poses: Classic (a hug, lifted off the ground, kicking and waving), Drag, Barrel,
   Overhead, Hoverboard (you ride them), Pizza (on one hand). 4 s spawn bubble.
-- Throw: Q / the big THROW button / gamepad R2, a high arc up to ~65 studs on flat ground (v2: hold to charge,
-  toward where your character faces, above). Funny extras, all of them: tumble spin, flailing limbs, a rainbow trail, bouncy until you get up, BONK
-  + circling stars on hard hits, flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET /
-  GOTCHA / ESCAPED pop-ups. Throw count above every head ("12 Throws"), colored by tier (10 / 50 / 100 / 500).
+- Throw: a high arc up to ~65 studs on flat ground (v2: hold the click and let go, toward where your character faces,
+  above). Funny extras: tumble spin, flailing limbs, bouncy until you get up, BONK + circling stars on hard hits,
+  flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET / GOTCHA / ESCAPED pop-ups (no
+  trail: Brice removed v1's rainbow trail, 2026-10-13). Throw count above every head ("12 Throws"), colored by tier
+  (10 / 50 / 100 / 500).
 - Escape (v2: the 19 R$ ESCAPE button above, gamepad X): it knocks the carrier over. No free struggle: the
   2-minute cap is the free way out. (v1 also had escapes from a Starter Pack: not decided for v2.)
 - Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then sends you to your

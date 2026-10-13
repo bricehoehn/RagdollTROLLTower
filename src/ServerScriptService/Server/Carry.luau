@@ -359,7 +359,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 		if alive(carrier) then
 			-- the escape knocks the carrier over
 			local carrierRoot = rootOf(carrier)
-			Ragdoll.start(carrier, { Duration = 1.6 })
+			Ragdoll.start(carrier, { Settle = true, MinTime = 1 }) -- (down until they jump, like every knock)
 			launch(carrier, -carrierRoot.CFrame.LookVector * 30 + Vector3.new(0, 25, 0))
 		end
 	end

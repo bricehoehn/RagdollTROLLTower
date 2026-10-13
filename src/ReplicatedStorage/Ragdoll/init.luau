@@ -8,7 +8,10 @@
 -- Server:
 --   Ragdoll.start(character, options?)   go limp. options:
 --       Duration = n        stand up after n seconds
---       Settle = true       stand up once the body comes to rest (after MinTime, at the latest MaxTime)
+--       Settle = true       get up once the body has come to rest (after MinTime) and stayed still GetUpDelay more:
+--                           NPCs stand up then; players (Settings.JumpToGetUp) stay limp until they jump (the
+--                           character gets CanGetUp = true; the client's jump asks the server). MaxTime: ready to get
+--                           up by then even if the body never settles.
 --       MinTime, MaxTime    for Settle (defaults 1.2 / 8)
 --       Floppiness = 0..1   how loose the joints are (default Ragdoll.Settings.Floppiness)
 --     With neither Duration nor Settle the body stays limp until Ragdoll.stop.
@@ -18,12 +21,16 @@
 --       them for that frame; Ragdoll.start claims it back)
 --   Ragdoll.isRagdolled(character)        also works on clients (reads the "Ragdolled" attribute)
 --   Ragdoll.Changed:Connect(fn(character, on))  server signal
--- Client (optional, one LocalScript): Ragdoll.startClient() helps the local character get up cleanly.
+-- Client (one LocalScript): Ragdoll.startClient() sends your jump as a get-up request (RemoteEvent GetUp, made in
+-- this folder by the server), helps your character get up cleanly, and redraws every body's limbs the moment it
+-- gets up (a client doesn't re-pose a body it doesn't simulate: without this an NPC kept its limp arms for ~0.5 s).
 --
 -- While limp, the server simulates the whole body (network owner = server), so every player sees the same fall and
--- a client can't wriggle out of it. The character model gets the attribute Ragdolled = true.
+-- a client can't wriggle out of it. The character model gets the attribute Ragdolled = true and the tag Ragdolled.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Ragdoll = {}
 
@@ -31,6 +38,8 @@ Ragdoll.Settings = {
 	Floppiness = 0.6, -- 0 = Roblox's stiff joints, 1 = no joint friction at all
 	SettleSpeed = 4, -- studs/s: below this the body counts as resting
 	SettleHold = 0.5, -- seconds it must stay below SettleSpeed
+	GetUpDelay = 1.5, -- then this much longer still before you can get up (Brice: "a 1-2 second delay")
+	JumpToGetUp = true, -- players stay limp until they jump (NPCs get up by themselves)
 }
 
 -- ball socket limits for classic Motor6D rigs (joint upgrade rigs bring their own): cone angle, twist range
@@ -234,6 +243,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			part.CanCollide = part ~= root
 		end
 		character:SetAttribute("Ragdolled", true)
+		character:AddTag("Ragdolled")
 		watchOwners()
 		task.spawn(function()
 			RunService.Heartbeat:Wait()
@@ -255,6 +265,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 	end
 	state.token += 1
 	local token = state.token
+	character:SetAttribute("CanGetUp", nil)
 	if opts.Duration then
 		task.delay(opts.Duration, function()
 			if active[character] == state and state.token == token then
@@ -264,6 +275,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 	elseif opts.Settle then
 		local minTime = opts.MinTime or 1.2
 		local maxTime = opts.MaxTime or 8
+		local byJump = Ragdoll.Settings.JumpToGetUp and Players:GetPlayerFromCharacter(character) ~= nil
 		task.spawn(function()
 			local started = os.clock()
 			local still = 0
@@ -273,11 +285,17 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 				if speedOf(character) < Ragdoll.Settings.SettleSpeed then
 					still += dt
 				else
-					still = 0
+					still = 0 -- moving again (hit, slid, fell): wait for it to rest again
 				end
-				if still >= Ragdoll.Settings.SettleHold or os.clock() - started >= maxTime then
-					Ragdoll.stop(character)
-					break
+				local ready = still >= Ragdoll.Settings.SettleHold + Ragdoll.Settings.GetUpDelay
+					or os.clock() - started >= maxTime
+				if not byJump then
+					if ready then
+						Ragdoll.stop(character)
+						break
+					end
+				elseif ready ~= (character:GetAttribute("CanGetUp") == true) then
+					character:SetAttribute("CanGetUp", if ready then true else nil)
 				end
 			end
 		end)
@@ -338,6 +356,8 @@ function Ragdoll.stop(character: Model)
 		part.CanCollide = canCollide
 	end
 	character:SetAttribute("Ragdolled", nil)
+	character:SetAttribute("CanGetUp", nil)
+	character:RemoveTag("Ragdolled")
 	if humanoid and root and humanoid.Health > 0 then
 		humanoid.RequiresNeck = state.requiresNeck
 		root.CFrame = standUpCFrame(character, humanoid, root)
@@ -377,9 +397,62 @@ function Ragdoll.fling(character: Model, velocity: Vector3, spin: Vector3?)
 	end
 end
 
--- client: when the server hands the body back, make the local humanoid get up from wherever its state was
+-- server: a player's jump while they lie limp and CanGetUp is true stands them up
+if RunService:IsServer() then
+	local getUp = Instance.new("RemoteEvent")
+	getUp.Name = "GetUp"
+	getUp.Parent = script
+	getUp.OnServerEvent:Connect(function(player)
+		local character = player.Character
+		if character and active[character] and character:GetAttribute("CanGetUp") == true then
+			Ragdoll.stop(character)
+		end
+	end)
+end
+
+-- a client doesn't re-pose the limbs of a body it doesn't simulate when its joints come back on: set every joint a
+-- hair off for one frame, then back
+local function redraw(character: Instance)
+	local joints = {}
+	for _, d in character:GetDescendants() do
+		if (d:IsA("AnimationConstraint") or d:IsA("Motor6D")) and not isRoot(d) then
+			local joint = d :: any
+			if joint.Transform == CFrame.identity then
+				joint.Transform = CFrame.Angles(0.001, 0, 0)
+				table.insert(joints, joint)
+			end
+		end
+	end
+	RunService.PreSimulation:Once(function()
+		for _, joint in joints do
+			if joint.Transform == CFrame.Angles(0.001, 0, 0) then
+				joint.Transform = CFrame.identity
+			end
+		end
+	end)
+end
+
+-- client: your jump asks to get up (when the server says you can); when the server hands the body back, make the
+-- local humanoid get up from wherever its state was; redraw every body that gets up
 function Ragdoll.startClient()
 	local player = Players.LocalPlayer
+	local getUp = script:WaitForChild("GetUp") :: RemoteEvent
+	local lastAsk = 0
+	UserInputService.JumpRequest:Connect(function()
+		local character = player.Character
+		if character and Ragdoll.isRagdolled(character) and character:GetAttribute("CanGetUp") == true then
+			if os.clock() - lastAsk > 0.3 then
+				lastAsk = os.clock()
+				getUp:FireServer()
+			end
+		end
+	end)
+	CollectionService:GetInstanceRemovedSignal("Ragdolled"):Connect(function(character)
+		RunService.PreSimulation:Wait()
+		if character.Parent then
+			redraw(character)
+		end
+	end)
 	local function watch(character: Model)
 		character:GetAttributeChangedSignal("Ragdolled"):Connect(function()
 			local humanoid = character:FindFirstChildOfClass("Humanoid")

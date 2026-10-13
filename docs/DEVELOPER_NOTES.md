@@ -44,6 +44,12 @@
   (a tap) to the full throw over ChargeTime. Clients draw the swing (the thrower's own starts at release, predicted)
   and, for you, a wind-up while charging; the aim line is one white Beam (attachments in Terrain, curve sizes = the
   exact parabola) to where the throw lands, from ThrowPath.
+- Getting up (`ReplicatedStorage/Ragdoll`): a Settle ragdoll waits for the body to rest (SettleHold) plus
+  Settings.GetUpDelay; then NPCs stand up and players get CanGetUp = true and stay limp until they jump
+  (Ragdoll.startClient sends UserInputService.JumpRequest to the folder's GetUp RemoteEvent; the server checks
+  CanGetUp). The escape knock-over is a Settle ragdoll too. Troll.local shows "Press Space / Tap jump / Press A to get
+  up". Ragdolled bodies also carry the tag Ragdolled: when it goes, every client nudges the body's joints for one frame
+  (a client doesn't re-pose a body it doesn't simulate: the noob kept its limp arms ~0.5 s after getting up).
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
   there). Measured in Play, 2026-10-13.

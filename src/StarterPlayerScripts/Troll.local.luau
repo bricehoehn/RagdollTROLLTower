@@ -615,6 +615,7 @@ end, false, G.ActionPad)
 -- bottom middle ------------------------------------------------------------------------------------------------------
 -- While you hold someone: how long you can keep them (only the holder sees it: Brice) and how to throw. While you're
 -- held: ESCAPE for R$ 19 (Shared/ShopItems Escape; free in Studio until the product exists), and no reset button.
+-- Lying limp: once the body has rested (Ragdoll GetUpDelay), how to get up (jump: Ragdoll.startClient sends it).
 local holder = Instance.new("Frame")
 holder.Name = "TrollHolder"
 holder.BackgroundTransparency = 1
@@ -650,6 +651,15 @@ local padHint = app:Label(holder, {
 	Color = Color3.fromRGB(110, 235, 90),
 	Position = UDim2.fromOffset(0, 0),
 	Size = UDim2.new(1, 0, 0, 40),
+	Visible = false,
+})
+local getUpHint = app:Label(holder, {
+	Text = "",
+	TextScaled = true,
+	Alignment = Enum.TextXAlignment.Center,
+	Color = Color3.fromRGB(255, 255, 255),
+	Position = UDim2.fromOffset(0, 100),
+	Size = UDim2.new(1, 0, 0, 44),
 	Visible = false,
 })
 local escapeButton = app:Button(holder, {
@@ -705,6 +715,16 @@ local function throwText(): string
 	return "Hold click, let go to throw"
 end
 
+local function getUpText(): string
+	local kind = UI.Style.inputKind()
+	if kind == "gamepad" then
+		return "Press A to get up"
+	elseif kind == "touch" then
+		return "Tap jump to get up"
+	end
+	return "Press Space to get up"
+end
+
 local function heldBody(me: Model): Model?
 	local name = me:GetAttribute("Carrying")
 	for _, c in CollectionService:GetTagged("TrollCharacter") do
@@ -735,6 +755,11 @@ local function refresh()
 	end
 	timerLabel.Visible = untilTime ~= nil
 	throwHint.Visible = untilTime ~= nil
+	local canGetUp = me ~= nil and Ragdoll.isRagdolled(me) and me:GetAttribute("CanGetUp") == true
+	if canGetUp then
+		getUpHint.Text = getUpText()
+	end
+	getUpHint.Visible = canGetUp
 end
 
 local function layout()

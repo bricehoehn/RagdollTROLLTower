@@ -16,7 +16,8 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 ## Dev switches (Studio-gated, cleared after every test)
 - `Server/DevTools.luau` (Studio only): a test noob (classic noob colours, Workspace.DevDummies.Noob) stands south of
   the spawn at (0, 3, 10) whenever you Play; click it to grab, hold the click and let go to throw; it comes back if
-  it dies or falls below y -60. ESCAPE while held is free in Studio (the Escape product's Id is 0). Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
+  it dies or falls below y -60 and gets up by itself; you stay limp until you press Space. ESCAPE while held is free
+  in Studio (the Escape product's Id is 0). Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
   `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it, wherever
   it is), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevEscapes` = n.
 
