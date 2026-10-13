@@ -53,7 +53,8 @@ re-check each with him as its part comes back.
   grabbing while you hold them.
 - Spawn bubble (Brice, same day: "where the clear globe is around you, you shouldn't be allowed to be picked up"):
   nobody can grab or knock you while any bubble is on you. The spawn point's bubble lasts 10 s (its Duration); ours
-  (Grab.SpawnProtection, 4 s) covers spawns away from it. Before, you could be grabbed from 4 s to 10 s.
+  (Grab.SpawnProtection, 4 s) covers spawns away from it. Before, you could be grabbed from 4 s to 10 s. A grab
+  at someone in a bubble is just a swing at nothing, no words (Brice: "leave it wordless").
 - Falls (Brice, same day: "when you fall a certain amount of studs you'll always ragdoll ... maybe 20 studs, test
   and see"): 20 studs below your highest point since leaving the ground. Measured: a standing jump rises 7.5, drops
   of 15 and 19 don't ragdoll, 23 and 40 do (limp after 20.8); a jump off an 8-high block falls ~15.5.

@@ -21,7 +21,7 @@
 - Grabbing: a click (tap, R2) fires Grab(target?) with the nearest player the client sees within Grab.GrabRange and
   not behind (a protected one only if nobody else is there) and plays the swing at once (predicted). Server: swing
   cooldown, then `Carry.grab` if `refusal` allows (range ServerRange, cooldown, states, the spawn bubble: ProtectedUntil
-  or any ForceField on the target, so the SpawnLocation's 10 s bubble counts too; the pair block), else just GrabAt (a swing at nobody; "protected" / "apart" get a toast). `Carry.grab` welds the body where
+  or any ForceField on the target, so the SpawnLocation's 10 s bubble counts too; the pair block), else just GrabAt (a swing at nobody; "apart" gets a toast, a protected target no words: Brice). `Carry.grab` welds the body where
   it stands (CarryWeld attributes From / Hold = its C0 there / in the arms) and sets GrabAt; every client plays the
   swing (arms shoot out, settle into the hold by Grab.Lunge, or back down on a miss) and glides a caught body in with
   a little hop (Grab.PullIn, timed from when that client first sees the weld); the server sets C0 = Hold after PullIn.

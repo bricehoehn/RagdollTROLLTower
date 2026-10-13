@@ -524,8 +524,6 @@ function Carry.Start()
 			if why == nil then
 				Carry.grab(character, target)
 				return
-			elseif why == "protected" then
-				Remotes.notify(player, "They're protected for a moment!")
 			elseif why == "apart" then
 				Remotes.notify(player, "Wait a moment before grabbing them again!")
 			end
