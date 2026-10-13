@@ -2,3 +2,4 @@
 - [No obby bot tests](no-obby-bot-tests.md) — map changes: screenshots + spot checks only, no bots, no new test tools (preset ones exist)
 - [Emulator off after tests](emulator-off-after-tests.md) — StopSimulationAsync right after any device-emulator test; never leave it on his screen
 - [Stop his Play to test](stop-his-play-to-test.md) — a Play session left running may be stopped / restarted for your own tests
+- [Blender from his references](blender-from-his-references.md) — new models wait for his reference photos; his Blender chat makes them
