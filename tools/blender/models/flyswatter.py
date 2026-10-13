@@ -1,135 +1,101 @@
-"""Fly swatter: a giant cartoon fly swatter, the hall's playtime item (Brice, 2026-10-13: "a fly swatter sized larger
-like the 5th photo", the reference's slap hand: held up, about as tall as a character). A held item (Tool).
-Origin = the grip: where the hand closes on the handle; +Z up (the paddle on top). The paddle is 2.5 wide and 2.7
-tall with a grid of square holes; the whole swatter is 5.6 long (a character is 5.2).
-Pieces: Swatter_Body (red: paddle frame + grid, its neck and the flat handle, one mesh: a stand-alone round handle
-with a knob end is a shape Roblox moderation flags, so the handle is flat and merged), Swatter_Grip (yellow: a
-flat rubber sleeve where the hand goes, with a hang hole at the end), Swatter_Fly (black: a squashed fly stuck on
-the paddle: body, head, legs), Swatter_Wings (white: its two wings).
+"""Fly swatter, remade from Brice's photo (2026-10-13: a black plastic swatter; "the swatter should only be like
+2.5 studs ... or 3 studs"): 3.0 long. A held item (Tool).
+Origin = the grip: where the hand closes on the handle, 0.45 from its end; +Z up (the paddle on top), the paddle lies
+flat in the X-Z plane (faces +-Y).
+Shape: a paddle 0.95 tall, 0.86 wide at the top tapering to 0.62 at the bottom, rounded top corners, a rim, and a
+grid of narrow slots in 5 rows (4 cross ribs, upright bars between them); a short neck; a long flat handle ending
+in a flat tab with a hang hole.
+Pieces: Swatter_Body (black, everything in one mesh: a stand-alone round handle is a shape Roblox moderation flags,
+so the handle is flat and merged with the paddle).
 """
 import math
 
 import bmesh
-from mathutils import Matrix, Vector
 
-PREVIEW = {"target": (0, 0, 2.3), "angle_dist": 10, "side_scale": 7,
-           "closeups": [("paddle", (0, 0, 4.0), 20, 10, 3.2)]}
+PREVIEW = {"target": (0, 0, 1.05), "angle_dist": 5, "side_scale": 4,
+           "closeups": [("paddle", (0, 0, 2.07), 90, 4, 1.9)]}
 
-RED = (232, 48, 52)
-YELLOW = (250, 205, 45)
-BLACK = (28, 28, 32)
-WHITE = (240, 244, 250)
+BLACK = (30, 31, 36)
 
-T = 0.12  # paddle thickness
-PADDLE_W, PADDLE_H = 2.5, 2.7
-PADDLE_Z0 = 2.85  # paddle bottom edge (z)
-CORNER = 0.42  # paddle corner radius
-BAND = 0.16  # paddle frame width
-BAR = 0.075  # grid bar width
-HOLE = 0.24  # grid pitch (bar centre to bar centre)
-HANDLE_W, HANDLE_T = 0.34, 0.14  # flat handle: width, thickness
-HANDLE_Z0, HANDLE_Z1 = -0.75, 2.45  # handle bottom, top (the neck widens into the paddle from here)
+T = 0.045                               # plastic thickness
+Z0, Z1 = 1.6, 2.55                      # paddle bottom, top
+WB, WT = 0.31, 0.43                     # half widths at the bottom, top
+R = 0.09                                # top corner radius
+RIM = 0.045                             # rim width
+ROWS, RIB = 5, 0.03                     # slot rows, cross rib width
+PITCH, BAR = 0.055, 0.02                # upright bars: spacing, width
+HANDLE_W, HANDLE_T = 0.1, 0.05
+HANDLE_END = -0.45                      # handle end (z); the grip (origin) is 0.45 up from it
+NECK_Z = 1.38                           # where the neck meets the handle
 
 
-def _rounded_rect(cx, cz, w, h, r, steps=8):
-    """Outline (x, z) of a rounded rectangle, counter-clockwise."""
-    pts = []
-    for qx, qz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
-        ox, oz = cx + qx * (w / 2 - r), cz + qz * (h / 2 - r)
+def _outline(wb, wt, z0, z1, r, steps=8):
+    """(x, z) outline, counter-clockwise from the bottom right: tapered sides, square bottom corners, rounded top
+    corners. Same point count for any size (so a rim can join two of them)."""
+    pts = [(wb, z0)]
+    for sx, a0 in ((1, 0), (-1, 90)):  # top right corner, then top left
+        cx, cz = sx * (wt - r), z1 - r
         for s in range(steps + 1):
             a = math.radians(a0 + 90 * s / steps)
-            pts.append((ox + r * math.cos(a), oz + r * math.sin(a)))
+            pts.append((cx + r * math.cos(a), cz + r * math.sin(a)))
+    pts.append((-wb, z0))
     return pts
 
 
-def _band(bm, outer, inner, y0, y1):
-    """Flat ring between two outlines with the same point count, from y0 to y1 (thickness along Y)."""
+def _half_width(z, wb, wt, z0, z1):
+    return wb + (wt - wb) * (z - z0) / (z1 - z0)
+
+
+def _rim(bm, outer, inner, y0, y1):
     n = len(outer)
-    rings = []
-    for (pts, y) in ((outer, y0), (outer, y1), (inner, y1), (inner, y0)):
-        rings.append([bm.verts.new((x, y, z)) for x, z in pts])
+    rings = [[bm.verts.new((x, y, z)) for x, z in pts] for pts, y in ((outer, y0), (outer, y1), (inner, y1), (inner, y0))]
     for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
-        la, lb = rings[a], rings[b]
         for i in range(n):
             j = (i + 1) % n
-            bm.faces.new((la[i], la[j], lb[j], lb[i]))
+            bm.faces.new((rings[a][i], rings[a][j], rings[b][j], rings[b][i]))
 
 
-def _prism(bm, outline, y0, y1):
-    """Flat plate with the given (x, z) outline (convex, counter-clockwise), from y0 to y1."""
+def _plate(bm, outline, y0, y1):
+    """Flat plate with a convex (x, z) outline, counter-clockwise."""
     a = [bm.verts.new((x, y0, z)) for x, z in outline]
     b = [bm.verts.new((x, y1, z)) for x, z in outline]
     bm.faces.new(list(reversed(a)))
     bm.faces.new(b)
-    n = len(outline)
-    for i in range(n):
-        j = (i + 1) % n
+    for i in range(len(outline)):
+        j = (i + 1) % len(outline)
         bm.faces.new((a[i], a[j], b[j], b[i]))
 
 
 def build(kit, coll, ghosts):
-    red = kit.material("Swatter_Red", kit.rgb(*RED), 0.45)
-    yellow = kit.material("Swatter_Yellow", kit.rgb(*YELLOW), 0.7)
-    black = kit.material("Swatter_Black", kit.rgb(*BLACK), 0.5)
-    white = kit.material("Swatter_White", kit.rgb(*WHITE), 0.35)
+    black = kit.material("Swatter_Black", kit.rgb(*BLACK), 0.45)
     y0, y1 = -T / 2, T / 2
-    cz = PADDLE_Z0 + PADDLE_H / 2
+    bm = bmesh.new()
 
-    # paddle: rounded frame + a grid of bars inside (real square holes)
-    body = bmesh.new()
-    outer = _rounded_rect(0, cz, PADDLE_W, PADDLE_H, CORNER)
-    inner = _rounded_rect(0, cz, PADDLE_W - 2 * BAND, PADDLE_H - 2 * BAND, CORNER - BAND * 0.8)
-    _band(body, outer, inner, y0, y1)
-    iw, ih = PADDLE_W - 2 * BAND, PADDLE_H - 2 * BAND
-    nx, nz = int(iw / HOLE), int(ih / HOLE)
-    for i in range(1, nx):
-        x = -iw / 2 + iw * i / nx
-        # a vertical bar stops where it meets the rounded inner corner
-        room = ih / 2 - max(0.0, abs(x) - (iw / 2 - (CORNER - BAND * 0.8))) * 0.9
-        kit.beam(body, (x, 0, cz - room + 0.02), (x, 0, cz + room - 0.02), BAR, T * 0.8, up=(0, 1, 0))
-    for k in range(1, nz):
-        z = cz - ih / 2 + ih * k / nz
-        room = iw / 2 - max(0.0, abs(z - cz) - (ih / 2 - (CORNER - BAND * 0.8))) * 0.9
-        kit.beam(body, (-room + 0.02, 0, z), (room - 0.02, 0, z), BAR, T * 0.8, up=(0, 1, 0))
-    # neck: the flat handle widens into the paddle's bottom edge
-    _prism(body, [(-HANDLE_W / 2, HANDLE_Z1 - 0.3), (HANDLE_W / 2, HANDLE_Z1 - 0.3), (0.62, PADDLE_Z0 + 0.12),
-                  (-0.62, PADDLE_Z0 + 0.12)], -HANDLE_T / 2, HANDLE_T / 2)
-    # flat handle (rectangular, no knob)
-    kit.box(body, (0, 0, (HANDLE_Z0 + HANDLE_Z1) / 2), (HANDLE_W, HANDLE_T, HANDLE_Z1 - HANDLE_Z0))
-    kit.finish("Swatter_Body", body, coll, red, smooth="auto", angle=40, bevel=0.025, segs=2)
+    # paddle rim
+    _rim(bm, _outline(WB, WT, Z0, Z1, R), _outline(WB - RIM, WT - RIM, Z0 + RIM, Z1 - RIM, R - RIM * 0.6), y0, y1)
 
-    # grip sleeve: a flat rubber sleeve around the handle's lower end, ribbed, with a hang hole at the end
-    grip = bmesh.new()
-    g0, g1 = -0.95, 0.85
-    sleeve_w, sleeve_t = HANDLE_W + 0.12, HANDLE_T + 0.1
-    kit.box(grip, (0, 0, (g0 + 0.25 + g1) / 2), (sleeve_w, sleeve_t, g1 - g0 - 0.25))
-    for k in range(6):
-        z = g0 + 0.45 + k * 0.24
-        kit.box(grip, (0, 0, z), (sleeve_w + 0.05, sleeve_t + 0.05, 0.08))
-    # the end: a flat tab with a round hang hole (a ring, flat, wider than it is long: not a knob)
-    kit.ring(grip, (0, 0, g0 + 0.12), (0, 1, 0), 0.26, 0.11, sleeve_t, seg=24)
-    kit.finish("Swatter_Grip", grip, coll, yellow, smooth="auto", angle=40, bevel=0.02, segs=2)
+    # cross ribs split the inside into ROWS rows; upright bars in each row leave narrow slots
+    iz0, iz1 = Z0 + RIM, Z1 - RIM
+    row_h = (iz1 - iz0) / ROWS
+    for k in range(1, ROWS):
+        z = iz0 + k * row_h
+        hw = _half_width(z, WB, WT, Z0, Z1) - RIM
+        kit.box(bm, (0, 0, z), (2 * hw + 0.01, T * 0.9, RIB))
+    for k in range(ROWS):
+        a, b = iz0 + k * row_h, iz0 + (k + 1) * row_h
+        hw = _half_width(a, WB, WT, Z0, Z1) - RIM  # the row's narrow (bottom) end: bars never poke out the sides
+        n = int(2 * hw / PITCH)
+        for i in range(1, n):
+            x = -hw + 2 * hw * i / n
+            kit.box(bm, (x, 0, (a + b) / 2), (BAR, T * 0.8, b - a + 0.01))
 
-    # the fly: squashed flat on the front of the paddle, a little off centre, legs splayed
-    fly = bmesh.new()
-    front = y0 - 0.02  # the paddle's front face is -Y
-    fx, fz = 0.42, cz + 0.38
-    kit.sphere(fly, (fx, front - 0.04, fz), 0.2, seg=20, rings=10, scale=(1.0, 0.45, 1.35))       # body
-    kit.sphere(fly, (fx, front - 0.05, fz + 0.32), 0.13, seg=16, rings=8, scale=(1.0, 0.6, 0.9))  # head
-    for side in (-1, 1):
-        for k, (dz, ang) in enumerate(((0.12, 35), (-0.02, 0), (-0.16, -35))):
-            a = math.radians(ang)
-            p0 = Vector((fx + side * 0.12, front - 0.03, fz + dz))
-            mid = p0 + Vector((side * 0.2 * math.cos(a), 0, 0.2 * math.sin(a)))
-            tip = mid + Vector((side * 0.12, 0, -0.1 if k == 2 else 0.08 if k == 0 else -0.04))
-            kit.beam(fly, p0, mid, 0.035, 0.03, up=(0, 1, 0))
-            kit.beam(fly, mid, tip, 0.03, 0.03, up=(0, 1, 0))
-    kit.finish("Swatter_Fly", fly, coll, black, smooth=True)
-    wings = bmesh.new()
-    for side in (-1, 1):
-        kit.sphere(wings, (fx + side * 0.27, front - 0.02, fz + 0.12), 0.2, seg=20, rings=8, scale=(1.3, 0.12, 0.6))
-    bmesh.ops.rotate(wings, verts=wings.verts, cent=(fx, front, fz + 0.12),
-                     matrix=Matrix.Rotation(math.radians(8), 3, "Y"))
-    kit.finish("Swatter_Wings", wings, coll, white, smooth=True)
+    # neck: from the paddle's bottom edge down into the handle
+    _plate(bm, [(HANDLE_W / 2, NECK_Z), (WB - 0.02, Z0 + 0.03), (-WB + 0.02, Z0 + 0.03), (-HANDLE_W / 2, NECK_Z)],
+           y0 * 0.95, y1 * 0.95)
+    # flat handle, a little wider toward the end, then a flat tab with a hang hole
+    _plate(bm, [(HANDLE_W / 2, NECK_Z + 0.02), (-HANDLE_W / 2, NECK_Z + 0.02), (-0.065, HANDLE_END + 0.12),
+                (0.065, HANDLE_END + 0.12)], -HANDLE_T / 2, HANDLE_T / 2)
+    kit.ring(bm, (0, 0, HANDLE_END + 0.075), (0, 1, 0), 0.075, 0.03, HANDLE_T, seg=24)
+    kit.finish("Swatter_Body", bm, coll, black, smooth="auto", angle=40, bevel=0.006, segs=1)
 
     kit.robloxian("Scale_Robloxian", ghosts, at=(-2.6, 0, -2.0))  # hand height = the grip

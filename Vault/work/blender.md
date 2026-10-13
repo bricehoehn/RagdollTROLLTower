@@ -1,18 +1,16 @@
-# Blender: fly swatter + grapple hook to be remade from Brice's references; nuke, carpet, balloons, pedestal in the game (2026-10-13)
+# Blender: fly swatter + grapple hook remade from Brice's photos, exported; waiting for his import (2026-10-13)
 How-to, style, model list, import state: docs/BLENDER.md.
 
 ## Now
 - Blender 5.1 open with the live link; every model shows side by side, each with a stand-in character.
 - In Studio: masters in ServerStorage.Art (live only in the open place until Brice saves). Nuke, carpet and balloons
   float on working item pedestals in Workspace.Shop.
-
-## Next
-- Fly swatter and grapple hook: Brice is sending his reference photos to the Blender chat to remake both (2026-10-13).
-  The first drafts (models/flyswatter.py, grapplehook.py, exported, never imported) were made without references:
-  rebuild from his photos; overwrite or replace them freely. Studio names stay Art.FlySwatter / Art.GrappleHook.
+- Fly swatter (black, 3.0 long) and grapple hook (black gun, red rings, three arrow-tipped prongs) rebuilt from his
+  photos, exported (tools/blender/export), not in Studio yet. Studio names: Art.FlySwatter, Art.GrappleHook.
 
 ## Waiting on Brice
-- His reference photos for the fly swatter and the grapple hook.
+- Import flyswatter.fbx + grapplehook.fbx (File > Import 3D, Studs, Merge Meshes off, Anchored on); then run
+  studio_setup.py's luau to colour them and park them in ServerStorage.Art.
 - Boulder trap (button + rolling boulder on a ramp out the west cutout, plan in this chat: step-on pad, ball
   almost ramp-wide, kills on touch): paused after "dont make a step on in blender"; nothing built. Ask whether to
   build it in Studio.
