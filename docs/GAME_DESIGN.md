@@ -53,6 +53,9 @@ re-check each with him as its part comes back.
   them; never get stuck under something (you slide out to open sky, then keep rising). Agent: no auto-pop any more
   (you hang at the top until you press 1); grabbed, grabbing or limp = you let go (they stay in the hotbar); no
   grabbing while you hold them.
+- Pedestal layout (Brice, same day, drawn on screenshots): a row of 4 evenly spaced along the green platform north
+  of the spawn (like the reference's KILL EVERYONE / Rainbow Carpet / BAN HAMMER / Grapple Hook row); 4 down the
+  long east hall with a see-through wall between each and one at the beginning. What opens those walls: not decided.
 - Spawn bubble (Brice, same day: "where the clear globe is around you, you shouldn't be allowed to be picked up"):
   nobody can grab or knock you while any bubble is on you. 5 s bubble, 5 s safe (Brice; Grab.SpawnProtection): one
   bubble, ours; the game turns the spawn point's own off (it lasted 10 s while the protection lasted 4 s). A grab

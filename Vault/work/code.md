@@ -5,9 +5,10 @@ archive/game-v1/README.md (v1's parts to bring back)
 ## Now
 - Map built into the place by hand-run Studio scripts (Brice saves with Ctrl+S): lobby box + rooms, 10 rainbow
   levels, tower obby (tools/studio/build_tower_obby.luau) with a spiral up to the aqua top room + confetti.
-- Item pedestals (Shared/ShopItems + Server/Shop.server.luau): Workspace.Shop has magic carpet (pass) and bomb
-  (product) by the spawn, balloons (group) in the group room; pass / product Ids are 0. Carpet and bomb don't do
-  anything yet.
+- Item pedestals (Shared/ShopItems + Server/Shop.server.luau): a row of 4 by the green platform (bomb, magic
+  carpet, 2 empty), balloons (group) in the group room, 4 empty ones in the playtime hall behind see-through walls
+  (entrance + between rooms; nothing opens them yet); pass / product Ids are 0. Carpet and bomb don't do anything yet.
+  Pedestal row + hall built in Edit: needs his Ctrl+S.
 - Ragdoll + grab / carry / throw back from v1, reworked with Brice (2026-10-13; docs/GAME_DESIGN.md "Grab and
   throw, v2"), Play-tested with the Studio noob: click / tap / R2 swing (arms up, then down to clamp; nothing close =
   just the swing), body glides in, calmer carry walk, hold + let go throws where the character faces, plain aim line,
@@ -25,7 +26,7 @@ archive/game-v1/README.md (v1's parts to bring back)
   flail / fly, examples; has the own-falls change). Not a git repo; the game keeps its own copy.
 
 ## Next
-- Later: re-center the two spawn pedestals (Magic Carpet x 0, KILL EVERYONE x 10; Brice: "we can move them later").
+- Ask Brice: what goes on the 6 empty pedestals, and what opens the hall's walls (the reference: playtime).
 - Then: Brice's 2-player test (also how your own fall looks to the other player); make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +
   progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 

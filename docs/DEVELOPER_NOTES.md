@@ -104,9 +104,11 @@
   gives it free as a test, live says "coming soon". This script owns MarketplaceService.ProcessReceipt (no saved
   receipt history yet). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
   client and shows ReplicatedStorage.ShopNotice messages as Roblox notifications (the HUD look is another chat's).
-  Workspace.Shop: pedestals (Art.Pedestal) north of the spawn at z -17: MagicCarpet (x 0, pass 399), Nuke "KILL
-  EVERYONE" (x 10, product 99); Balloons (Kind Group) moved into the group room's middle (50, 0.3, -2). Tested in Play: all three float + turn, E takes the
-  balloons, gives the carpet (Studio test), buys the nuke (ItemGranted fired).
+  Workspace.Shop (Brice's layout, 2026-10-13; built in Edit): a row of 4 along the green platform's east side, x -24,
+  z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), MagicCarpet (pass 399), LobbyPedestal3 and 4
+  (empty); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
+  rooms, x 50 / 70 / 90 / 110, z -26. A pedestal with no Item attribute stays empty (no warning) until it gets one.
+  Tested in Play: the items float + turn, E takes the balloons, gives the carpet (Studio test), buys the nuke.
 - `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) kills players who touch it; tag
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
 - Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,
@@ -139,6 +141,10 @@
   the east wall (4 studs from the north corner, z -36..-16, 20 wide, 20 high; WallEast is 3 parts), floor 80 deep x
   20 wide (x 40..120, base grid), side walls z -37..-36 and -16..-15 and a back wall at x 120..121 alongside it from
   y = -1, roof 80 x 20 (top y = 21, own grid from the tower's outer face x = 41, resting on the back wall).
+  Brice (2026-10-13): 4 rooms of 20 (x 40-60 / 60-80 / 80-100 / 100-120), a pedestal in each middle, see-through walls
+  at the entrance and between the rooms: PlaytimeRoom.Walls.Wall1-4 at x 40.5 (in the lobby wall's doorway, like the
+  group door), 60, 80, 100; each a Glass (the group door's glass) + a Blocker (invisible, collides, tag PlaytimeWall,
+  attribute Step 1-4). Nothing opens them yet.
   Base.GroupRoom (the reference's group-reward nook): the next east doorway, 4 studs of wall after the playtime one
   (z -12..8, 20 wide, 20 high; WallEast is now 5 parts), floor 20 x 20 (x 40..60), walls around it from y = -1, roof
   20 x 20 (top y = 21) on the back wall. The cutout (the way out to a future outside obby, like the reference's lava

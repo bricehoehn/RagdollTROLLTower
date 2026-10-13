@@ -134,7 +134,10 @@ local function setup(pedestal: Instance)
 		end
 	end
 	local key = pedestal:GetAttribute("Item")
-	local item = key and ShopItems[key]
+	if key == nil then
+		return -- an empty pedestal, waiting for its item
+	end
+	local item = ShopItems[key]
 	local art = item and ServerStorage:FindFirstChild("Art") and ServerStorage.Art:FindFirstChild(item.Art)
 	if not art then
 		warn("[Shop] pedestal " .. pedestal:GetFullName() .. ": no item / art for Item = " .. tostring(key))
