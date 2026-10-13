@@ -15,8 +15,8 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   says Equip for you and puts it in your hand; kept until you die (Brice: grab them from the pedestal). Grabbing works
   on the carpet and with the grapple (a click next to someone); a slap that lands: no more slaps ~4.7 s; the
   grapple in hand = no fall ragdolls. Carpet: fly where the camera looks at 120 studs/s, tips with it, jump rises,
-  smoke trail. Coils (Roblox's classic, 8 R$ each) on two pedestals in the lobby's southeast: red Speed (run 32),
-  blue Jump (jump 18). Group room: balloons (members only,
+  smoke trail. Coils (Roblox's classic, 8 R$ each) on two pedestals against the lobby's east wall by the group room's
+  doorway: red Speed (run 32), blue Jump (jump 18). Group room: balloons (members only,
   the glass and sign vanish for members). Pass / product Ids are 0 (free in Studio, "coming soon" live).
 - Outfit room: 26 podiums, mannequins in placeholder catalog outfits (Shared/Outfits.luau); BUY (click / F) = one
   Roblox purchase of every item, E = Try On / Take Off.
@@ -25,6 +25,9 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Ragdoll package for other games: Documents/RBLX_Creations/RBLX_Ragdoll (not git; has the own-falls change).
 
 ## Next
+- NEXT UP (Brice, 2026-10-13, after the context reset): a grab teleports the body into your arms instead of a smooth
+  grab. Look at Carry.grab's weld (starts where the target stood, server sets the hold after G.PullIn) and
+  Troll.local holdBody's client glide; find why it isn't smooth (test with the noob, measure frame by frame).
 - Brice's look: outfits, podium spacing (4 apart), playtime times, nuke / carpet / swatter / grapple feel (numbers
   in GameConfig Swatter / Grapple; a yanked player slides a few studs past you).
 - Items for the 4 empty playtime pedestals; a hotbar icon for the carpet; saves + progress; look polish (colors, lava sea).

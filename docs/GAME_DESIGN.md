@@ -84,7 +84,8 @@ re-check each with him as its part comes back.
   from a pedestal in the middle of the box at the top of the tower (you have to get there); 3x faster (120
   studs/s); a little smoke trail behind it.
 - Coils (Brice, same day): Roblox's classic coil, the red Speed Coil (run 2x) and the blue Jump Coil (jump 2.5x: 18
-  studs), 8 R$ each, on their own pair of pedestals on the ground floor (spot: agent's pick, southeast side).
+  studs), 8 R$ each, on their own pair of pedestals on the ground floor, against the lobby's east wall by the group
+  room's doorway (Brice drew the spot).
 - Grapple hook (Brice, same day): with it in your hand a fall never makes you limp, so you can grapple out of it.
 - Magic Carpet (agent's picks while Brice was away, 2026-10-13): a hotbar item (press its number to sit on it, again
   to get off, like the balloons); fly toward where the camera looks while you move (look up to climb, down to dive),

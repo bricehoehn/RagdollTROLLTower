@@ -134,8 +134,8 @@
   FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the reference's Ban
   Hammer); MagicCarpetTopPedestal (ShopItems MagicCarpetTop, Kind Free: one press grants it and puts the same carpet
   in your hand) centered in the top room, pivot (0, 346, 0) (Brice: buy it in the lobby for good, or "claim it for
-  free but u have to get to the top"); SpeedCoilPedestal (24, 0, 16) and JumpCoilPedestal (24, 0, 23) (passes 8) on
-  the lobby's open southeast side (agent's spot: Brice said "somewhere on the bottom"); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
+  free but u have to get to the top"); SpeedCoilPedestal (36, 0, 12) and JumpCoilPedestal (36, 0, 19) (passes 8)
+  against the lobby's east wall, just south of the group room's doorway (Brice drew the spot, 2026-10-13); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
   rooms, x 50 / 70 / 90 / 110, z -26. A pedestal with no Item attribute stays empty (no warning) until it gets one.
   Tested in Play: the items float + turn, E takes the balloons, buys the nuke; E on the grapple's pedestal bought it
   (Studio test) and relabelled it Equip / OWNED, E again put it in the hand; again with it held: no copy; put away,
