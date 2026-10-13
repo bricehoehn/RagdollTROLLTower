@@ -3,10 +3,10 @@
 -- on its pedestal (Shared/ShopItems Balloons, Kind "Group"; Brice: "basically a way to get them to join my group").
 -- Player attribute InGroup: checked on join, and again fresh from Roblox when the client says it just joined with the
 -- in-game join prompt (IsInGroup keeps its first answer for the whole session).
--- Balloons: you hold a bunch over your head and float up at Balloons.Rise to Balloons.TopY (the top room's floor
--- level), held there Balloons.Hover seconds; they pop when you land up there, jump (let go), get grabbed, grab
--- someone, go limp or die. Character attribute Balloons = true while you have them (every client raises your arm).
--- Remotes: GroupJoined() (client -> server), GroupPrompt (server -> client: show the join prompt), BalloonsLetGo().
+-- Balloons: a hotbar Tool from the pedestal (lost when you die). Equipped, you float up at Balloons.Rise to
+-- Balloons.TopY (the top room's floor level) and hang there; unequip to drop. Grabbed, grabbing or limp: you let go.
+-- Character attribute Balloons = true while floating (every client poses you holding them up).
+-- Remotes: GroupJoined() (client -> server), GroupPrompt (server -> client: show the join prompt).
 local GroupService = game:GetService("GroupService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -64,48 +64,30 @@ Remotes.event("GroupJoined").OnServerEvent:Connect(function(player)
 end)
 
 -- the balloons -----------------------------------------------------------------------------------------------------
-type Held = {
-	model: Model,
-	weld: Weld,
-	lift: LinearVelocity,
-	attachment: Attachment,
-	since: number,
-	topAt: number?,
-}
-local held: { [Model]: Held } = {}
-local fx = Remotes.event("Fx")
+-- A Tool in your hotbar (Brice: "press 1 to use the balloons and press 1 again to fall"; gone when you die: take
+-- them again in the group room). Equipped, every client raises your right arm straight up with the bunch on top and
+-- hangs your body straight under it (Troll.local.luau, character attribute Balloons); the server lifts you.
+local CollectionService = game:GetService("CollectionService")
 
-local function pop(character: Model)
-	local h = held[character]
-	if not h then
-		return
-	end
-	held[character] = nil
-	h.model:Destroy()
-	h.lift:Destroy()
-	h.attachment:Destroy()
-	if character.Parent then
-		character:SetAttribute("Balloons", nil)
-		fx:FireAllClients("Pop", character)
-	end
-end
-
-local function give(player: Player)
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local hand = character and (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")) :: BasePart?
+-- the bunch of balloons as a Tool: the strings are the Handle, the balloons welded to them; the grip holds it upside
+-- down in the hand, which the raised arm turns right way up
+local function makeTool(character: Model): Tool?
 	local art = ServerStorage:FindFirstChild("Art") and ServerStorage.Art:FindFirstChild("Balloons")
-	if not character or not humanoid or humanoid.Health <= 0 or not root or not hand or not art or held[character] then
-		return
-	end
-	if character:GetAttribute("Carried") or character:GetAttribute("Carrying") or character:GetAttribute("Ragdolled") then
-		return
+	local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+	local gripAt = hand and hand:FindFirstChild("RightGripAttachment")
+	if not art or not hand or not gripAt or not gripAt:IsA("Attachment") then
+		return nil
 	end
 	local model = art:Clone() :: Model
-	model.Name = "HeldBalloons"
-	local strings = model:FindFirstChild("Balloons_Strings") :: BasePart?
-	local anchor = strings or model:FindFirstChildWhichIsA("BasePart") :: BasePart
+	local handle = model:FindFirstChild("Balloons_Strings") or model:FindFirstChildWhichIsA("BasePart")
+	if not handle or not handle:IsA("BasePart") then
+		return nil
+	end
+	local tool = Instance.new("Tool")
+	tool.Name = "Balloons"
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool.ToolTip = "Float up (press again to drop)"
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = false
@@ -113,32 +95,71 @@ local function give(player: Player)
 			d.CanQuery = false
 			d.CanTouch = false
 			d.Massless = true
-			if d ~= anchor then
-				-- a Weld with its offset written down (a WeldConstraint records it when it turns on, which can be after
-				-- the grip has moved the strings: one balloon was left 45 studs behind)
+			if d ~= handle then
+				-- a Weld with its offset written down (a WeldConstraint records it only when it turns on)
 				local glue = Instance.new("Weld")
-				glue.Part0 = anchor
+				glue.Part0 = handle
 				glue.Part1 = d
-				glue.C0 = anchor.CFrame:ToObjectSpace(d.CFrame)
+				glue.C0 = handle.CFrame:ToObjectSpace(d.CFrame)
 				glue.Parent = d
 			end
 		end
 	end
-	-- the strings' bottom in the hand; every client raises that arm straight up (Troll.local.luau), which turns the
-	-- hand upside down, so the bunch is held upside down in the hand's own frame: it then floats upright overhead
+	-- where the strings sit in the hand: their bottom at the fingertips, the bunch along the arm (upside down in the
+	-- hand's frame); Roblox puts the Handle at hand * RightGripAttachment * Grip:Inverse()
 	local cf, size = model:GetBoundingBox()
 	local bottom = CFrame.new(cf.Position - Vector3.new(0, size.Y / 2, 0))
-	local weld = Instance.new("Weld")
-	weld.Name = "BalloonGrip"
-	weld.Part0 = hand
-	weld.Part1 = anchor
-	weld.C0 = CFrame.new(0, -0.45, 0) * CFrame.Angles(math.pi, 0, 0) * bottom:ToObjectSpace(anchor.CFrame)
-	weld.Parent = anchor
-	model.Parent = character
+	local inHand = CFrame.new(0, -0.45, 0) * CFrame.Angles(math.pi, 0, 0) * bottom:ToObjectSpace(handle.CFrame)
+	tool.Grip = inHand:Inverse() * (gripAt :: Attachment).CFrame
+	for _, d in model:GetChildren() do
+		d.Parent = tool
+	end
+	handle.Name = "Handle"
+	model:Destroy()
+	return tool
+end
 
-	-- the lift: only the up-down speed is held (you can still steer)
+local function hasBalloons(player: Player): boolean
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	local character = player.Character
+	return (backpack ~= nil and backpack:FindFirstChild("Balloons") ~= nil)
+		or (character ~= nil and character:FindFirstChild("Balloons") ~= nil)
+end
+
+-- floating: a LinearVelocity holds your up-down speed (you still steer), an AlignOrientation keeps you upright; under
+-- something, you drift sideways to the nearest open sky (Brice: don't get stuck), then rise again
+type Float = {
+	attachment: Attachment,
+	lift: LinearVelocity,
+	upright: AlignOrientation,
+	nextCheck: number,
+	driftTo: Vector3?,
+}
+local floating: { [Model]: Float } = {}
+
+local function stopFloating(character: Model)
+	local f = floating[character]
+	if not f then
+		return
+	end
+	floating[character] = nil
+	f.lift:Destroy()
+	f.upright:Destroy()
+	f.attachment:Destroy()
+	if character.Parent then
+		character:SetAttribute("Balloons", nil)
+	end
+end
+
+local function startFloating(character: Model)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root or floating[character] then
+		return
+	end
 	local attachment = Instance.new("Attachment")
 	attachment.Name = "BalloonLift"
+	attachment.Axis = Vector3.yAxis -- (the attachment's main axis: the body's up, kept pointing up)
+	attachment.SecondaryAxis = -Vector3.zAxis
 	attachment.Parent = root
 	local lift = Instance.new("LinearVelocity")
 	lift.Name = "BalloonLift"
@@ -149,9 +170,50 @@ local function give(player: Player)
 	lift.LineVelocity = B.Rise
 	lift.MaxForce = B.Lift
 	lift.Parent = root
-
-	held[character] = { model = model, weld = weld, lift = lift, attachment = attachment, since = os.clock() }
+	local upright = Instance.new("AlignOrientation")
+	upright.Name = "BalloonUpright"
+	upright.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	upright.Attachment0 = attachment
+	upright.AlignType = Enum.AlignType.PrimaryAxisParallel
+	upright.PrimaryAxis = Vector3.yAxis
+	upright.MaxTorque = B.Lift
+	upright.Responsiveness = 20
+	upright.Parent = root
+	floating[character] = { attachment = attachment, lift = lift, upright = upright, nextCheck = 0 }
 	character:SetAttribute("Balloons", true)
+end
+
+local function watchTool(tool: Instance)
+	if not tool:IsA("Tool") or tool.Name ~= "Balloons" or tool:GetAttribute("Watched") then
+		return
+	end
+	tool:SetAttribute("Watched", true)
+	tool.Equipped:Connect(function()
+		local character = tool.Parent
+		if character and character:IsA("Model") then
+			startFloating(character)
+		end
+	end)
+	tool.Unequipped:Connect(function()
+		for character in floating do
+			if not character:FindFirstChild("Balloons") then
+				stopFloating(character) -- (the tool went back to the backpack)
+			end
+		end
+	end)
+end
+
+local function give(player: Player)
+	local character = player.Character
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if not character or not backpack or hasBalloons(player) then
+		return
+	end
+	local tool = makeTool(character)
+	if tool then
+		watchTool(tool)
+		tool.Parent = backpack
+	end
 end
 
 task.spawn(function()
@@ -163,16 +225,30 @@ task.spawn(function()
 	end)
 end)
 
-Remotes.event("BalloonsLetGo").OnServerEvent:Connect(function(player)
-	local character = player.Character
-	if character and held[character] then
-		pop(character)
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+local DIRECTIONS = {}
+for i = 0, 7 do
+	local a = i * math.pi / 4
+	table.insert(DIRECTIONS, Vector3.new(math.cos(a), 0, math.sin(a)))
+end
+
+-- the nearest spot around `from` with open sky above it that you can drift to in a straight line
+local function openSky(from: Vector3): Vector3?
+	for _, distance in { 6, 12, 18, 24, 30 } do
+		for _, dir in DIRECTIONS do
+			local spot = from + dir * distance
+			if not workspace:Raycast(from, spot - from, rayParams) and not workspace:Raycast(spot, Vector3.new(0, 30, 0), rayParams) then
+				return spot
+			end
+		end
 	end
-end)
+	return nil
+end
 
 RunService.Heartbeat:Connect(function()
 	local now = os.clock()
-	for character, h in held do
+	for character, f in floating do
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if
@@ -180,22 +256,49 @@ RunService.Heartbeat:Connect(function()
 			or not humanoid
 			or humanoid.Health <= 0
 			or not root
-			or not h.model.Parent
-			or character:GetAttribute("Carried")
-			or character:GetAttribute("Carrying")
-			or character:GetAttribute("Ragdolled")
-			or now - h.since > B.MaxTime
+			or not character:FindFirstChild("Balloons")
 		then
-			pop(character)
+			stopFloating(character)
 			continue
 		end
-		-- rise, slowing into TopY and holding there
-		h.lift.LineVelocity = math.clamp((B.TopY - root.Position.Y) * 2, -B.Rise, B.Rise)
-		if not h.topAt and root.Position.Y >= B.TopY - 1 then
-			h.topAt = now
+		if character:GetAttribute("Carried") or character:GetAttribute("Carrying") or character:GetAttribute("Ragdolled") then
+			humanoid:UnequipTools() -- (grabbed, grabbing or limp: you let go; they stay in your hotbar)
+			stopFloating(character)
+			continue
 		end
-		if h.topAt and (humanoid.FloorMaterial ~= Enum.Material.Air or now - h.topAt > B.Hover) then
-			pop(character) -- landed up top (or held there long enough)
+		if now >= f.nextCheck then
+			f.nextCheck = now + 0.1
+			local exclude: { Instance } = { character }
+			local player = Players:GetPlayerFromCharacter(character)
+			if player and player:GetAttribute("InGroup") then
+				for _, wall in CollectionService:GetTagged("GroupWall") do
+					table.insert(exclude, wall) -- (a member's own client lets them through the group room's wall)
+				end
+			end
+			rayParams.FilterDescendantsInstances = exclude
+			local head = root.Position + Vector3.new(0, 2.5, 0)
+			local blocked = root.Position.Y < B.TopY - 1 and workspace:Raycast(head, Vector3.new(0, 4, 0), rayParams) ~= nil
+			if not blocked then
+				f.driftTo = nil
+			elseif not f.driftTo or (Vector3.new(f.driftTo.X, 0, f.driftTo.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude < 1 then
+				f.driftTo = openSky(root.Position)
+				if not f.driftTo then
+					humanoid:UnequipTools() -- nowhere to go: let go
+					stopFloating(character)
+					continue
+				end
+			end
+		end
+		local target = f.driftTo
+		if target then
+			-- slide sideways out from under it
+			local flat = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+			f.lift.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+			f.lift.VectorVelocity = if flat.Magnitude > 0.1 then flat.Unit * B.Drift else Vector3.zero
+		else
+			-- rise, slowing into TopY and holding there
+			f.lift.VelocityConstraintMode = Enum.VelocityConstraintMode.Line
+			f.lift.LineVelocity = math.clamp((B.TopY - root.Position.Y) * 2, -B.Rise, B.Rise)
 		end
 	end
 end)

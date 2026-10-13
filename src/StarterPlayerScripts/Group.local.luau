@@ -1,19 +1,17 @@
 -- Brice's group on the client (Server/Group.server.luau): the group room's see-through wall (parts tagged GroupWall)
 -- lets your own character through when you're in his group (player attribute InGroup; Brice: joining "unlocks that
 -- wall for that specific character"). Otherwise bumping it opens Roblox's join prompt (the server can ask for it too:
--- GroupPrompt), and joining unlocks it at once. Jumping lets go of your balloons.
+-- GroupPrompt), and joining unlocks it at once.
 local CollectionService = game:GetService("CollectionService")
 local GroupService = game:GetService("GroupService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local joinedRemote = remotes:WaitForChild("GroupJoined") :: RemoteEvent
 local promptRemote = remotes:WaitForChild("GroupPrompt") :: RemoteEvent
-local letGoRemote = remotes:WaitForChild("BalloonsLetGo") :: RemoteEvent
 
 local player = Players.LocalPlayer
 
@@ -68,14 +66,4 @@ end
 player:GetAttributeChangedSignal("InGroup"):Connect(refreshWalls)
 promptRemote.OnClientEvent:Connect(function()
 	task.spawn(promptJoin)
-end)
-
--- jump: let go of the balloons
-local lastLetGo = 0
-UserInputService.JumpRequest:Connect(function()
-	local character = player.Character
-	if character and character:GetAttribute("Balloons") and os.clock() - lastLetGo > 0.5 then
-		lastLetGo = os.clock()
-		letGoRemote:FireServer()
-	end
 end)

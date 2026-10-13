@@ -60,8 +60,11 @@ local function use(player: Player, key: string)
 		if not player:GetAttribute("InGroup") then
 			tell(player, "Join " .. GameConfig.Group.Name .. " to use the " .. item.Name .. "!")
 			Remotes.event("GroupPrompt"):FireClient(player)
-		elseif character and character:GetAttribute(key) then
-			tell(player, "You already have " .. item.Name)
+		elseif
+			(character and character:FindFirstChild(item.Name))
+			or (player:FindFirstChildOfClass("Backpack") and player.Backpack:FindFirstChild(item.Name))
+		then
+			tell(player, "You already have " .. item.Name) -- (a hotbar item: kept until you die)
 		else
 			grant(player, key)
 		end

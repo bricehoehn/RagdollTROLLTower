@@ -50,6 +50,13 @@
   CanGetUp). The escape knock-over is a Settle ragdoll too. Troll.local shows "Press Space / Tap jump / Press A to get
   up". Ragdolled bodies also carry the tag Ragdolled: when it goes, every client nudges the body's joints for one frame
   (a client doesn't re-pose a body it doesn't simulate: the noob kept its limp arms ~0.5 s after getting up).
+- Falls (`Server/Ragdolls` fallLoop + `StarterPlayerScripts/Falls.local.luau`, GameConfig.Falls): limp mid-air once
+  you've dropped RagdollHeight (20) studs below your highest point since leaving the ground while falling faster
+  than FallingSpeed (40). Your client watches its own fall (exact) and fires FallRagdoll(cframe, velocity); the server
+  checks it (within 40 studs of its view, falling), moves the body there, ragdolls and flings it at that velocity.
+  The server also checks on its own as a backstop (it sees you ~16 studs late; its humanoid state is useless for a
+  player's character: it read "Climbing" all the way down). Known: a ~0.24 s mid-air pause when you go limp (the
+  server taking over your body).
 - Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls wave their limbs smoothly
   (`Server/Ragdolls` flail: every Heartbeat each limb's spin eases toward a sine wave, GameConfig.Flail; the old random
   22 rad/s kicks every 0.12 s doubled the limb twitch). Your camera follows a smoothed point while you're limp
@@ -63,12 +70,15 @@
   Edit, 2026-10-13): GroupWall (the see-through studded glass, x 40-41, y 0-20, z -12..8, like WallSouth: T 0.5, no
   collide / query), GroupWallBlocker (invisible, collides, tag GroupWall), GroupSign (SurfaceGui on the glass, y 12-19).
   `Server/Group.server.luau`: player attribute InGroup (IsInGroup on join; GetGroupsAsync again on GroupJoined),
-  Balloons (ItemGranted "Balloons": the Art.Balloons clone welded upside down in the RightHand with Welds, a
-  LinearVelocity Line lift on the root at GameConfig.Balloons.Rise, eased to TopY and held; pops on landing up there /
-  Hover / MaxTime / BalloonsLetGo / Carried / Carrying / Ragdolled / death; character attribute Balloons; Fx "Pop").
-  `StarterPlayerScripts/Group.local.luau`: GroupWall parts CanCollide off on members' own clients; a non-member's
-  touch or the server's GroupPrompt opens GroupService:PromptJoinAsync, Joined -> GroupJoined; jump -> BalloonsLetGo.
-  Troll.local raises the right arm while Balloons is set. Shop: Kind "Group" items are free for InGroup players
+  Balloons (ItemGranted "Balloons": a Tool "Balloons" in the Backpack, not StarterGear, so it's gone on death; the
+  Art.Balloons clone with the strings as Handle, the rest Welded to it, Grip = upside down in the hand. Equipped: a
+  LinearVelocity on the root (Line: up at GameConfig.Balloons.Rise, eased to TopY and held; Vector: sliding out at
+  Balloons.Drift toward the nearest spot with 30 studs of open sky when something is within 4 studs over your head)
+  and an AlignOrientation keeping you upright; character attribute Balloons. Unequipped / Carried / Carrying /
+  Ragdolled: lift off (UnequipTools). No grabbing while floating (Troll.local and Carry). Members' rays ignore the
+  GroupWall). `StarterPlayerScripts/Group.local.luau`: GroupWall parts CanCollide off on members' own clients; a
+  non-member's touch or the server's GroupPrompt opens GroupService:PromptJoinAsync, Joined -> GroupJoined.
+  Troll.local poses a floating body: right arm straight up, body straight, legs dangling. Shop: Kind "Group" items are free for InGroup players
   (label GROUP; others get a toast + the join prompt). Studio: DevGroup = "in" / "out" fakes it.
 - Item pedestals (reusable: sell or give any item): `Shared/ShopItems.luau` lists the items (Kind Free / Pass /
   Product, Id from Creator Hub, 0 until created; Art = model in ServerStorage.Art; Price; optional Tilt). Any Model

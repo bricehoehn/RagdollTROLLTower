@@ -347,8 +347,9 @@ local function holdBody(character: Model, m: Moves, clock: number)
 	end
 end
 
--- short code animations on top of everything: item swings, sitting on a flying carpet, aiming the grapple, holding
--- balloons up (Server/Group.server.luau welds them into the hand, upside down: this arm points straight up)
+-- short code animations on top of everything: item swings, sitting on a flying carpet, aiming the grapple, hanging
+-- from balloons (Server/Group.server.luau holds the Tool upside down in the hand: this arm points straight up; the
+-- body hangs straight under it instead of the falling animation's lean)
 local SWING_TIME = 0.4
 local function overlay(character: Model, angles: { [string]: { number } }?): { [string]: { number } }?
 	local out = angles
@@ -382,8 +383,17 @@ local function overlay(character: Model, angles: { [string]: { number } }?): { [
 	end
 	if character:GetAttribute("Balloons") then
 		out = out or {}
-		out.RightShoulder = { 172, 0, 6 }
+		out.RightShoulder = { 180, 0, 4 }
 		out.RightElbow = { 0, 0, 0 }
+		out.LeftShoulder = { 12, 0, -10 }
+		out.LeftElbow = { 18, 0, 0 }
+		out.Root = { 0, 0, 0 }
+		out.Waist = { 0, 0, 0 }
+		out.Neck = { 8, 0, 0 } -- (looking up a little)
+		out.LeftHip = { -4, 0, -4 }
+		out.RightHip = { -4, 0, 4 }
+		out.LeftKnee = { -14, 0, 0 }
+		out.RightKnee = { -10, 0, 0 }
 	end
 	local grappleAt = character:GetAttribute("GrappleAt")
 	if typeof(grappleAt) == "number" and serverNow() - grappleAt < 1.2 then
@@ -529,6 +539,9 @@ local function grabSwing()
 	local humanoid = me and me:FindFirstChildOfClass("Humanoid")
 	if not me or not humanoid or humanoid.Health <= 0 or Ragdoll.isRagdolled(me) or carriedNow() or carryingNow() then
 		return
+	end
+	if me:GetAttribute("Balloons") then
+		return -- (hands full: floating)
 	end
 	if os.clock() - lastSwing < G.SwingCooldown then
 		return
@@ -1117,8 +1130,6 @@ fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance, text:
 		popText(character, "ESCAPED!", Color3.fromRGB(120, 255, 140), 6)
 	elseif kind == "Grab" then
 		popText(character, "GOTCHA!", Color3.fromRGB(255, 170, 230), 4.5)
-	elseif kind == "Pop" then
-		popText(character, "POP!", Color3.fromRGB(255, 120, 200), 4)
 	elseif kind == "Burn" then
 		popText(character, "HOT HOT HOT!", Color3.fromRGB(255, 140, 40), 6)
 	end

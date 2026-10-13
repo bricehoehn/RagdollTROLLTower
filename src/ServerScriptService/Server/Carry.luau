@@ -505,6 +505,9 @@ function Carry.Start()
 		if Ragdoll.isRagdolled(character) or os.clock() - (lastSwing[character] or 0) < G.SwingCooldown * 0.8 then
 			return
 		end
+		if character:GetAttribute("Balloons") then
+			return -- (hands full: floating on the group room's balloons)
+		end
 		lastSwing[character] = os.clock()
 		if typeof(target) == "Instance" and target:IsA("Model") then
 			local why = refusal(character, target)

@@ -1,0 +1,57 @@
+-- Big falls, on your own screen (Server/Ragdolls.luau decides): your game knows your fall exactly, so it spots the
+-- moment you've dropped Falls.RagdollHeight studs below your highest point since your feet left the ground (falling
+-- faster than Falls.FallingSpeed) and asks the server to ragdoll you right there, with where you are and how fast you
+-- fall. (The server's view of you lags: on its own it caught a fall ~16 studs late.) Standing, climbing, swimming,
+-- sitting, being carried, flying, floating on balloons or being limp start the count again.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
+local fallRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FallRagdoll") :: RemoteEvent
+
+local F = GameConfig.Falls
+local player = Players.LocalPlayer
+
+local RESTING_STATES = {
+	[Enum.HumanoidStateType.Climbing] = true,
+	[Enum.HumanoidStateType.Swimming] = true,
+	[Enum.HumanoidStateType.Seated] = true,
+	[Enum.HumanoidStateType.Physics] = true,
+	[Enum.HumanoidStateType.Dead] = true,
+}
+
+local tracked: Model? = nil
+local peak = 0
+local lastY = 0
+
+RunService.Heartbeat:Connect(function()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not character or not humanoid or not root or humanoid.Health <= 0 then
+		tracked = nil
+		return
+	end
+	local y = root.Position.Y
+	if tracked ~= character then
+		tracked, peak, lastY = character, y, y
+	end
+	local resting = humanoid.FloorMaterial ~= Enum.Material.Air
+		or RESTING_STATES[humanoid:GetState()]
+		or character:GetAttribute("Ragdolled")
+		or character:GetAttribute("Carried")
+		or character:GetAttribute("Flying")
+		or character:GetAttribute("Balloons")
+		or math.abs(y - lastY) > 40 -- teleported
+	lastY = y
+	if resting then
+		peak = y
+		return
+	end
+	peak = math.max(peak, y)
+	if peak - y > F.RagdollHeight and root.AssemblyLinearVelocity.Y < -F.FallingSpeed then
+		peak = y
+		fallRemote:FireServer(root.CFrame, root.AssemblyLinearVelocity)
+	end
+end)

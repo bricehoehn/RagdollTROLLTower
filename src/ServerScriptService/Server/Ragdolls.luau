@@ -1,5 +1,5 @@
 -- This game's uses of the reusable ragdoll (ReplicatedStorage/Ragdoll):
---   * big falls: falling fast turns you into a ragdoll mid-air; you get up wherever you land
+--   * big falls: dropping Falls.RagdollHeight studs turns you into a ragdoll mid-air; you get up wherever you land
 --   * lava: it throws you up limp and on fire, then calls `respawn` (Ragdolls.burn; no lava in the map yet)
 --   * flail: flying ragdolls wave their arms and legs (falls, lava, throws)
 local Players = game:GetService("Players")
@@ -62,25 +62,80 @@ local function flailLoop()
 	end)
 end
 
--- falling fast: go limp in the air
+-- falling: go limp in the air once you've dropped Falls.RagdollHeight studs below the highest point since your feet
+-- left the ground (Brice: a fall of a certain height always ragdolls you, e.g. letting go of the balloons up high).
+-- Standing (a short ray down from the root), sitting, being carried, flying, floating on balloons or a teleport (a
+-- big jump between two frames) start the count again. It only counts while you really fall (faster than
+-- Falls.FallingSpeed): climbing down or walking down steps never gets there. (The server can't use the humanoid's
+-- state: for a player's character it read "Climbing" all the way down a fall.)
 local function fallLoop()
 	local F = GameConfig.Falls
+	local tracks: { [Player]: { character: Model, peak: number, lastY: number } } = {}
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	Players.PlayerRemoving:Connect(function(player)
+		tracks[player] = nil
+	end)
+
+	-- your own game asks at the right height (StarterPlayerScripts/Falls.local.luau): checked against the server's view,
+	-- then limp right where it says you are, falling as fast as it says (your own body: the same trust as walking)
+	local lastAsk: { [Player]: number } = {}
+	Remotes.event("FallRagdoll").OnServerEvent:Connect(function(player, cf, velocity)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if typeof(cf) ~= "CFrame" or typeof(velocity) ~= "Vector3" or not character or not humanoid or not root then
+			return
+		end
+		if humanoid.Health <= 0 or Ragdoll.isRagdolled(character) or burning[player] or os.clock() - (lastAsk[player] or 0) < 1 then
+			return
+		end
+		if character:GetAttribute("Carried") or character:GetAttribute("Flying") or character:GetAttribute("Balloons") then
+			return
+		end
+		if (cf.Position - root.Position).Magnitude > 40 or velocity.Y > -F.FallingSpeed * 0.5 or velocity.Magnitude > 400 then
+			return
+		end
+		lastAsk[player] = os.clock()
+		character:PivotTo(cf * root.CFrame:ToObjectSpace(character:GetPivot()))
+		Ragdoll.start(character, { Settle = true, MinTime = F.MinTime, MaxTime = F.MaxTime })
+		Ragdoll.fling(character, velocity)
+	end)
 	RunService.Heartbeat:Connect(function()
 		for _, player in Players:GetPlayers() do
 			local character = player.Character
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			if
-				humanoid
-				and root
-				and humanoid.Health > 0
-				and not burning[player]
-				and not Ragdoll.isRagdolled(character)
-				and not character:GetAttribute("Carried")
-				and not character:GetAttribute("Flying")
-				and root.AssemblyLinearVelocity.Y < -F.RagdollSpeed
-			then
-				Ragdoll.start(character, { Settle = true, MinTime = F.MinTime, MaxTime = F.MaxTime })
+			if not character or not humanoid or not root or humanoid.Health <= 0 then
+				tracks[player] = nil
+				continue
+			end
+			local y = root.Position.Y
+			local track = tracks[player]
+			if not track or track.character ~= character then
+				track = { character = character, peak = y, lastY = y }
+				tracks[player] = track
+			end
+			params.FilterDescendantsInstances = { character }
+			local reach = humanoid.HipHeight + root.Size.Y / 2 + 1.5
+			local standing = workspace:Raycast(root.Position, Vector3.new(0, -reach, 0), params) ~= nil
+			local resting = standing
+				or humanoid.Sit
+				or burning[player]
+				or Ragdoll.isRagdolled(character)
+				or character:GetAttribute("Carried")
+				or character:GetAttribute("Flying")
+				or character:GetAttribute("Balloons")
+				or math.abs(y - track.lastY) > 40 -- teleported
+			track.lastY = y
+			if resting then
+				track.peak = y
+			else
+				track.peak = math.max(track.peak, y)
+				if track.peak - y > F.RagdollHeight and root.AssemblyLinearVelocity.Y < -F.FallingSpeed then
+					track.peak = y
+					Ragdoll.start(character, { Settle = true, MinTime = F.MinTime, MaxTime = F.MaxTime })
+				end
 			end
 		end
 	end)

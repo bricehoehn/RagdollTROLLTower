@@ -46,6 +46,14 @@ re-check each with him as its part comes back.
   floor level and hold you there to drift in; they pop when you land up there, after 30 s up there, or when you jump
   (let go), get grabbed, grab someone or go limp; you hold them overhead in your right hand.
 - Grab cooldown (Brice): 1 second between grab swings, no spamming.
+- Balloons, second pass (Brice, same day): a hotbar item ("press 1 to use the balloons and press 1 again to fall");
+  lost when you die (take them again in the group room); rise a little slower (2.5 studs/s); hang straight under
+  them; never get stuck under something (you slide out to open sky, then keep rising). Agent: no auto-pop any more
+  (you hang at the top until you press 1); grabbed, grabbing or limp = you let go (they stay in the hotbar); no
+  grabbing while you hold them.
+- Falls (Brice, same day: "when you fall a certain amount of studs you'll always ragdoll ... maybe 20 studs, test
+  and see"): 20 studs below your highest point since leaving the ground. Measured: a standing jump rises 7.5, drops
+  of 15 and 19 don't ragdoll, 23 and 40 do (limp after 20.8); a jump off an 8-high block falls ~15.5.
 
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.

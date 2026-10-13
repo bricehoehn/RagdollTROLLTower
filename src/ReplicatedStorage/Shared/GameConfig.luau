@@ -3,7 +3,8 @@
 local GameConfig = {}
 
 GameConfig.Falls = {
-	RagdollSpeed = 95, -- falling faster than this (about a 23-stud drop) turns you into a ragdoll mid-air
+	RagdollHeight = 20, -- dropping this far below your highest point since leaving the ground ragdolls you mid-air
+	FallingSpeed = 40, -- ...while falling faster than this (a 20-stud drop reaches ~88; climbing down never does)
 	MinTime = 1.2, -- limp at least this long, then up once the body comes to rest
 	MaxTime = 7,
 }
@@ -64,12 +65,11 @@ GameConfig.Group = { -- Brice's group: joining it unlocks the group room's see-t
 	Name = "bbrriicceeWorks",
 }
 
-GameConfig.Balloons = { -- the group room's balloons (Brice: "they should very slowly raise you to the top")
-	Rise = 3, -- studs/s up (about 2 minutes from the lobby to the top)
+GameConfig.Balloons = { -- the group room's balloons: a hotbar item (press 1 to float, 1 again to drop)
+	Rise = 2.5, -- studs/s up (Brice: "very slowly", then "slow it a little": ~2.3 minutes from the lobby to the top)
 	TopY = 349.5, -- they lift you to here (feet at the top room's floor, top y 346; its west side is open) and hold you
-	Hover = 30, -- seconds they hold you up there before they pop (they pop at once when you land on something)
-	MaxTime = 240, -- they pop after this long anyway (stuck under something)
-	Lift = 40000, -- the most force they pull up with (plenty for any avatar)
+	Drift = 6, -- studs/s sideways out from under something overhead, to open sky (Brice: don't get stuck)
+	Lift = 40000, -- the most force they pull and keep you upright with (plenty for any avatar)
 }
 
 return GameConfig
