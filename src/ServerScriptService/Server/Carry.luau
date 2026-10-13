@@ -459,6 +459,13 @@ function Carry.unprotect(character: Model)
 end
 
 function Carry.Start()
+	-- one spawn bubble, ours (G.SpawnProtection): a SpawnLocation's own lasts its Duration (it was 10 s while the
+	-- protection was 4 s: grabbable inside the bubble)
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("SpawnLocation") then
+			d.Duration = 0
+		end
+	end
 	pcall(PhysicsService.RegisterCollisionGroup, PhysicsService, CARRIED_GROUP)
 	for _, group in PhysicsService:GetRegisteredCollisionGroups() do
 		PhysicsService:CollisionGroupSetCollidable(CARRIED_GROUP, group.name, false)

@@ -52,8 +52,8 @@ re-check each with him as its part comes back.
   (you hang at the top until you press 1); grabbed, grabbing or limp = you let go (they stay in the hotbar); no
   grabbing while you hold them.
 - Spawn bubble (Brice, same day: "where the clear globe is around you, you shouldn't be allowed to be picked up"):
-  nobody can grab or knock you while any bubble is on you. The spawn point's bubble lasts 10 s (its Duration); ours
-  (Grab.SpawnProtection, 4 s) covers spawns away from it. Before, you could be grabbed from 4 s to 10 s. A grab
+  nobody can grab or knock you while any bubble is on you. 5 s bubble, 5 s safe (Brice; Grab.SpawnProtection): one
+  bubble, ours; the game turns the spawn point's own off (it lasted 10 s while the protection lasted 4 s). A grab
   at someone in a bubble is just a swing at nothing, no words (Brice: "leave it wordless").
 - Falls (Brice, same day: "when you fall a certain amount of studs you'll always ragdoll ... maybe 20 studs, test
   and see"): 20 studs below your highest point since leaving the ground. Measured: a standing jump rises 7.5, drops

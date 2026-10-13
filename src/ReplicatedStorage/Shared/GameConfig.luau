@@ -28,9 +28,9 @@ GameConfig.Grab = {
 	Cooldown = 1, -- after a throw or a let-go before you can grab again
 	SwingCooldown = 1, -- between grab swings (Brice: a 1 second cooldown, no spamming)
 	PairCooldown = 5, -- Brice: after a hold, those two can't grab each other for this long (others can)
-	SpawnProtection = 4, -- seconds of our bubble after spawning. Nobody can grab or knock you while any bubble
-	-- (ForceField) is on you: ours, or the SpawnLocation's (its Duration, 10 s) (Brice: "where the clear globe is
-	-- around you, you shouldn't be allowed to be picked up")
+	SpawnProtection = 5, -- seconds of the spawn bubble (Brice: 5 s bubble, 5 s safe). Nobody can grab or knock you
+	-- while a bubble (ForceField) is on you (Brice: "where the clear globe is around you, you shouldn't be allowed to
+	-- be picked up"). The only spawn bubble is ours: Carry turns the SpawnLocations' own off.
 	Lunge = 0.4, -- the grab: both arms lunge forward, then settle into the hold (Brice: "both your arms lunge to grab")
 	PullIn = 0.25, -- the grabbed body glides into your arms this fast (it starts where it stood)
 	CarryBob = 0.5, -- while carrying, the walk animation's torso bob and rock are softened to this much
