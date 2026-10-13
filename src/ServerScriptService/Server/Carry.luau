@@ -1,16 +1,19 @@
--- Grab and carry (server-owned). A player walks up to another and grabs them (the client's Grab prompt asks; the
--- server checks range, cooldowns and both players' state). The carried player is welded to the carrier in the
--- carrier's equipped carry pose (Shared/CarryPoses) for up to GameConfig.Grab.MaxSeconds, then let go. The carrier
--- throws (Carry.throw: a short swing, then Throw.launch); the carried player can spend an escape. Remotes: Grab(target
--- Model), Throw(power 0..1: how long the button was held), Escape(). Attributes: carrier character Carrying = target
--- name, CarryPose, GrabAt / ThrowAt (server time: every client draws the grab lunge / throw swing); carried character
--- Carried = true, CarriedPose, CarriedUntil (server time); CarryWeld From / Hold (its C0 where the grab started / in
--- the arms: the clients glide the body in); characters ProtectedUntil / ImmuneUntil (server time); player Escapes,
--- EquippedPose (the carry pose they use; default Classic).
+-- Grab and carry (server-owned). A click swings both arms (Grab remote, with the nearest player the client saw, or
+-- none): the server grabs that player if they're close and free (range, cooldowns, both players' state), else it's
+-- just a swing. The carried player is welded to the carrier in the carrier's equipped carry pose (Shared/CarryPoses)
+-- for up to GameConfig.Grab.MaxSeconds, then let go; the only other way out is the Escape product (19 R$; Studio: a
+-- free test) and they can't reset meanwhile (the client turns the reset button off). The carrier throws (Carry.throw:
+-- a short swing, then Throw.launch). After a hold those two can't grab each other for PairCooldown.
+-- Remotes: Grab(target Model?), Throw(power 0..1: how long the click was held), Escape(). Attributes: carrier
+-- character Carrying = target name, CarryPose, GrabAt / ThrowAt (server time: every client draws the grab swing /
+-- throw swing); carried character Carried = true, CarriedPose, CarriedUntil (server time); CarryWeld From / Hold (its
+-- C0 where the grab started / in the arms: the clients glide the body in); characters ProtectedUntil (server time);
+-- player Escapes (bought, not used yet), EquippedPose (the carry pose they use; default Classic).
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local CarryPoses = require(ReplicatedStorage.Shared.CarryPoses)
@@ -40,6 +43,8 @@ local carrying: { [Model]: Model } = {} -- carrier -> carried
 local carriedBy: { [Model]: Model } = {} -- carried -> carrier
 local saved: { [Model]: Saved } = {} -- carried -> what to put back
 local lastLetGo: { [Model]: number } = {} -- carrier -> os.clock() of their last throw / let-go
+local lastSwing: { [Model]: number } = {} -- os.clock() of a character's last grab swing
+local apart: { [Model]: { [Model]: number } } = {} -- two who just held / were held: os.clock() until they can again
 local lastRequest: { [Player]: number } = {}
 local token = 0
 
@@ -136,6 +141,28 @@ local function holdFrame(carrier: Model, pose: any): (BasePart, CFrame)
 	return root, pose.Offset
 end
 
+-- after a hold, those two can't grab each other for a moment (Brice: "only between those 2")
+local function keepApart(a: Model, b: Model)
+	local untilTime = os.clock() + G.PairCooldown
+	apart[a] = apart[a] or {}
+	apart[a][b] = untilTime
+	apart[b] = apart[b] or {}
+	apart[b][a] = untilTime
+end
+
+local function keptApart(a: Model, b: Model): boolean
+	local untilTime = apart[a] and apart[a][b]
+	return untilTime ~= nil and os.clock() < untilTime
+end
+
+local function forgetApart(character: Model)
+	apart[character] = nil
+	for _, others in apart do
+		others[character] = nil
+	end
+end
+Carry.forgetApart = forgetApart -- (Studio tests)
+
 function Carry.isCarrying(character: Model): boolean
 	return carrying[character] ~= nil
 end
@@ -165,8 +192,11 @@ local function refusal(carrier: Model, target: Model): string?
 	if os.clock() - (lastLetGo[carrier] or -math.huge) < G.Cooldown then
 		return "cooldown"
 	end
-	if (target:GetAttribute("ProtectedUntil") or 0) > now() or (target:GetAttribute("ImmuneUntil") or 0) > now() then
+	if (target:GetAttribute("ProtectedUntil") or 0) > now() then
 		return "protected"
+	end
+	if keptApart(carrier, target) then
+		return "apart"
 	end
 	if (rootOf(carrier).Position - rootOf(target).Position).Magnitude > G.ServerRange then
 		return "far"
@@ -266,6 +296,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	carriedBy[target] = nil
 	saved[target] = nil
 	lastLetGo[carrier] = os.clock()
+	keepApart(carrier, target)
 	if entry then
 		entry.weld:Destroy()
 		for part, old in entry.parts do
@@ -305,7 +336,6 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	if how == "Drop" then
 		Ragdoll.start(target, { Settle = true, MinTime = 1, MaxTime = 6 })
 		launch(target, Vector3.new(0, 20, 0))
-		target:SetAttribute("ImmuneUntil", now() + G.Immunity + 2)
 		if entry then
 			unpose(entry)
 		end
@@ -324,7 +354,6 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	targetRoot.AssemblyLinearVelocity = Vector3.zero
 	targetRoot.AssemblyAngularVelocity = Vector3.zero
 	giveBody(target)
-	target:SetAttribute("ImmuneUntil", now() + G.Immunity)
 	if how == "Escape" then
 		fx:FireAllClients("Escape", target)
 		if alive(carrier) then
@@ -363,6 +392,19 @@ function Carry.free(character: Model, how: string?)
 	end
 end
 
+-- a held player uses one of their escapes (bought) to get out; false if they aren't held or have none
+local function spendEscape(player: Player): boolean
+	local character = player.Character
+	local carrier = character and carriedBy[character]
+	local escapes = player:GetAttribute("Escapes") or 0
+	if not carrier or escapes <= 0 then
+		return false
+	end
+	player:SetAttribute("Escapes", escapes - 1)
+	Carry.letGo(carrier, "Escape")
+	return true
+end
+
 local function throttled(player: Player): boolean
 	local t = os.clock()
 	if t - (lastRequest[player] or 0) < 0.15 then
@@ -393,6 +435,8 @@ local function onCharacter(character: Model)
 			Carry.letGo(character, "Gone")
 			Carry.free(character, "Gone")
 			lastLetGo[character] = nil
+			lastSwing[character] = nil
+			forgetApart(character)
 		end
 	end)
 end
@@ -452,22 +496,28 @@ function Carry.Start()
 		end
 	end)
 
+	-- a click: both arms swing out (GrabAt); `target` (the nearest player the client saw, or nil) is grabbed if allowed
 	Remotes.event("Grab").OnServerEvent:Connect(function(player, target)
-		if throttled(player) or typeof(target) ~= "Instance" or not target:IsA("Model") then
-			return
-		end
 		local character = player.Character
-		if not character then
+		if not character or not alive(character) or carrying[character] or carriedBy[character] then
 			return
 		end
-		local why = refusal(character, target)
-		if why == "protected" then
-			Remotes.notify(player, "They're protected for a moment!")
-		elseif why == "cooldown" then
+		if Ragdoll.isRagdolled(character) or os.clock() - (lastSwing[character] or 0) < G.SwingCooldown * 0.8 then
 			return
-		elseif why == nil then
-			Carry.grab(character, target)
 		end
+		lastSwing[character] = os.clock()
+		if typeof(target) == "Instance" and target:IsA("Model") then
+			local why = refusal(character, target)
+			if why == nil then
+				Carry.grab(character, target)
+				return
+			elseif why == "protected" then
+				Remotes.notify(player, "They're protected for a moment!")
+			elseif why == "apart" then
+				Remotes.notify(player, "Wait a moment before grabbing them again!")
+			end
+		end
+		character:SetAttribute("GrabAt", now()) -- a swing at nobody
 	end)
 
 	Remotes.event("Throw").OnServerEvent:Connect(function(player, power)
@@ -483,24 +533,30 @@ function Carry.Start()
 		Carry.throw(character, p)
 	end)
 
+	-- the ESCAPE button: an escape bought earlier, else buy one (Shared/ShopItems Escape, 19 R$; Studio: a free test
+	-- while the product Id is 0); it's used as soon as it's granted
 	Remotes.event("Escape").OnServerEvent:Connect(function(player)
 		if throttled(player) then
 			return
 		end
 		local character = player.Character
-		local carrier = character and carriedBy[character]
-		if not carrier then
+		if not character or not carriedBy[character] or spendEscape(player) then
 			return
 		end
-		local escapes = player:GetAttribute("Escapes") or 0
-		if escapes > 0 then
-			player:SetAttribute("Escapes", escapes - 1)
-			Carry.letGo(carrier, "Escape")
-		else
-			Remotes.event("NeedEscape"):FireClient(player) -- the client offers the Escape product
+		local shopUse = ServerStorage:WaitForChild("ShopUse", 5) :: BindableEvent?
+		if shopUse then
+			shopUse:Fire(player, "Escape")
 		end
 	end)
-
+	task.spawn(function()
+		local granted = ServerStorage:WaitForChild("ItemGranted") :: BindableEvent
+		granted.Event:Connect(function(player: Player, key: string)
+			if key == "Escape" then
+				player:SetAttribute("Escapes", (player:GetAttribute("Escapes") or 0) + 1)
+				spendEscape(player) -- (still held: out now; else it's kept for next time)
+			end
+		end)
+	end)
 end
 
 return Carry

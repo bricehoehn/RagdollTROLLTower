@@ -1,12 +1,13 @@
--- Troll gameplay on the client: Grab prompts on other players, the big THROW button ("Hold Q": hold to charge, let
--- go to throw; changes color) that turns into ESCAPE while you're carried, the aim line, carry poses + the grab lunge
--- and throw swing on every carrying / carried body, throw counts above heads, and the BONK / YEET pop-ups. The server
+-- Troll gameplay on the client: click / tap / R2 to grab (both arms swing out), hold and let go to throw, the timer
+-- for the holder, ESCAPE (R$ 19) and no reset for the held player, the aim line, carry poses + the grab swing and
+-- throw swing on every carrying / carried body, throw counts above heads, and the BONK / YEET pop-ups. The server
 -- decides everything (Server/Carry, Server/Throw).
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -15,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
 local CarryPoses = require(Shared:WaitForChild("CarryPoses"))
 local ThrowPath = require(Shared:WaitForChild("ThrowPath"))
+local ShopItems = require(Shared:WaitForChild("ShopItems"))
 local UI = require(ReplicatedStorage:WaitForChild("RBLX_UI"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -23,7 +25,6 @@ local throwRemote = remotes:WaitForChild("Throw") :: RemoteEvent
 local escapeRemote = remotes:WaitForChild("Escape") :: RemoteEvent
 local fxRemote = remotes:WaitForChild("Fx") :: RemoteEvent
 local notifyRemote = remotes:WaitForChild("Notify") :: RemoteEvent
-local needEscapeRemote = remotes:WaitForChild("NeedEscape") :: RemoteEvent
 
 local G = GameConfig.Grab
 local T = GameConfig.Throw
@@ -41,11 +42,6 @@ notifyRemote.OnClientEvent:Connect(function(text: string)
 	end
 end)
 
--- out of escapes (escapes come back with the store: Starter Pack, Escape product)
-needEscapeRemote.OnClientEvent:Connect(function()
-	app:Notify({ Text = "No escapes left! You're let go after a minute.", Duration = 2.5 })
-end)
-
 local function serverNow(): number
 	return workspace:GetServerTimeNow()
 end
@@ -54,7 +50,7 @@ local function myCharacter(): Model?
 	return player.Character
 end
 
--- your throw charge: os.clock() when you started holding the throw button (nil = not holding)
+-- your throw charge: os.clock() when you started holding the click (screen / R2) to throw (nil = not holding)
 local chargeStart: number? = nil
 local function chargeAmount(): number
 	return if chargeStart then ThrowPath.power(os.clock() - chargeStart) else 0
@@ -63,8 +59,8 @@ end
 -- carry poses ----------------------------------------------------------------------------------------------------
 -- Every client poses every carrying / carried body itself, after Roblox's animations each frame. The kicking and
 -- waving run on server time, so every client (and the server: Server/Carry) shows the same moment. On top: the grab
--- lunge (GrabAt: both arms shoot out, the body glides into them), the throw swing (ThrowAt: arms and body swing up and
--- out, then the body flies) and, for your own throw, the wind-up while you hold the button. While carrying, the walk
+-- swing (GrabAt: both arms flick up and slam down to clamp, a body they catch glides in), the throw swing (ThrowAt: arms and body swing up and
+-- out, then the body flies) and, for your own throw, the wind-up while you hold the click. While carrying, the walk
 -- animation's torso bob is softened (G.CarryBob); the body in your arms is welded to your torso and bobs with it.
 local jointCache: { [Model]: { [string]: any } } = {}
 local jointsBuilt: { [Model]: number } = {}
@@ -118,14 +114,24 @@ local function mix(a: { number }, b: { number }, k: number): { number }
 	return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k }
 end
 
--- the grab lunge: both arms shoot forward with a lean (REACH_TIME), then settle into the carry pose (by G.Lunge)
-local REACH_TIME = 0.12
-local REACH = {
-	LeftShoulder = { 100, -10, 0 },
-	RightShoulder = { 100, 10, 0 },
-	LeftElbow = REST,
-	RightElbow = REST,
-	Waist = { 14, 0, 0 },
+-- the grab swing (Brice: the arms "come down to try to grab", not up like a throw): both arms flick up and apart
+-- (RAISE_TIME), slam down and in to clamp in front with a lean (by CLAMP_TIME), then settle into the carry pose if
+-- they caught someone, else back down (by G.Lunge)
+local RAISE_TIME = 0.08
+local CLAMP_TIME = 0.2
+local RAISED = {
+	LeftShoulder = { 160, 0, -22 },
+	RightShoulder = { 160, 0, 22 },
+	LeftElbow = { 15, 0, 0 },
+	RightElbow = { 15, 0, 0 },
+	Waist = { -6, 0, 0 },
+}
+local CLAMPED = {
+	LeftShoulder = { 62, -18, 0 },
+	RightShoulder = { 62, 18, 0 },
+	LeftElbow = { 20, 0, 0 },
+	RightElbow = { 20, 0, 0 },
+	Waist = { 16, 0, 0 },
 }
 -- the throw swing: from the hold up and out until the body leaves the hands (T.Swing), then the arms come down
 local SWUNG = {
@@ -137,11 +143,14 @@ local SWUNG = {
 }
 local FOLLOW = 0.3
 
--- grab lunges and throw swings start when this client first sees GrabAt / ThrowAt change; your own throw starts at
--- the button (predicted), not when the server answers
+-- grab swings and throw swings start when this client first sees GrabAt / ThrowAt change; your own start at the click
+-- (predicted), not when the server answers
 type Moves = {
 	grab: any,
 	grabStart: number,
+	grabPredicted: number,
+	pullWeld: Weld?, -- the CarryWeld whose body is gliding in (from pullStart)
+	pullStart: number,
 	throw: any,
 	throwStart: number,
 	predicted: number,
@@ -156,13 +165,19 @@ local moves: { [Model]: Moves } = {}
 local function movesOf(character: Model): Moves
 	local m = moves[character]
 	if not m then
-		m = { grabStart = -math.huge, throwStart = -math.huge, predicted = -math.huge }
+		m = {
+			grabStart = -math.huge,
+			grabPredicted = -math.huge,
+			pullStart = -math.huge,
+			throwStart = -math.huge,
+			predicted = -math.huge,
+		}
 		moves[character] = m
 	end
 	local grabAt = character:GetAttribute("GrabAt")
 	if grabAt ~= m.grab then
 		m.grab = grabAt
-		if typeof(grabAt) == "number" and serverNow() - grabAt < 1 then
+		if typeof(grabAt) == "number" and serverNow() - grabAt < 1 and os.clock() - m.grabPredicted > 0.6 then
 			m.grabStart = os.clock()
 		end
 	end
@@ -187,11 +202,18 @@ local function predictThrow(character: Model)
 	m.fromC0 = m.lastC0
 end
 
+-- your grab: the arms swing out on your screen right away
+local function predictGrab(character: Model)
+	local m = movesOf(character)
+	m.grabStart = os.clock()
+	m.grabPredicted = m.grabStart
+end
+
 local function swinging(m: Moves, clock: number): boolean
 	return clock - m.throwStart < T.Swing + FOLLOW
 end
 
--- your wind-up while you hold the throw button (amount 0..1): the arms pull the body up and back, a lean back, a
+-- your wind-up while you hold the click to throw (amount 0..1): the arms pull the body up and back, a lean back, a
 -- little shake once it's full
 local function windUp(out: { [string]: { number } }, amount: number)
 	local shake = if amount >= 1 then math.sin(os.clock() * 45) * 2 else 0
@@ -204,7 +226,8 @@ local function windUp(out: { [string]: { number } }, amount: number)
 	out.Waist = { -10 * amount, 0, 0 }
 end
 
--- the carrier's arms: the grab lunge, your wind-up, the throw swing (holding = they carry someone right now)
+-- the arms: the grab swing (into the hold if it caught someone, else back down), your wind-up, the throw swing
+-- (holding = they carry someone right now)
 local function moveArms(
 	character: Model,
 	m: Moves,
@@ -214,17 +237,23 @@ local function moveArms(
 ): { [string]: { number } }?
 	local out = angles
 	local lunge = clock - m.grabStart
-	if holding and lunge < G.Lunge then
+	if lunge < G.Lunge then
 		out = out or {}
-		if lunge < REACH_TIME then
-			local k = smooth(lunge / REACH_TIME)
-			for name, reach in REACH do
-				out[name] = mix(REST, reach, k)
+		local target = if holding then out else {} -- (the carry pose, read before it's written over)
+		if lunge < RAISE_TIME then
+			local k = smooth(lunge / RAISE_TIME)
+			for name, a in RAISED do
+				out[name] = mix(REST, a, k)
+			end
+		elseif lunge < CLAMP_TIME then
+			local k = ((lunge - RAISE_TIME) / (CLAMP_TIME - RAISE_TIME)) ^ 2 -- speeds up on the way down
+			for name, a in RAISED do
+				out[name] = mix(a, CLAMPED[name], k)
 			end
 		else
-			local k = smooth((lunge - REACH_TIME) / (G.Lunge - REACH_TIME))
-			for name, reach in REACH do
-				out[name] = mix(reach, out[name] or REST, k)
+			local k = smooth((lunge - CLAMP_TIME) / (G.Lunge - CLAMP_TIME))
+			for name, a in CLAMPED do
+				out[name] = mix(a, target[name] or REST, k)
 			end
 		end
 	end
@@ -271,12 +300,19 @@ local function holdBody(character: Model, m: Moves, clock: number)
 	local hold = weld and weld:GetAttribute("Hold")
 	if not weld or typeof(hold) ~= "CFrame" then
 		m.wrote = nil
+		m.pullWeld = nil
 		return
+	end
+	if weld ~= m.pullWeld then
+		-- a new hold: glide the body in if the grab just happened
+		m.pullWeld = weld
+		local grabAt = character:GetAttribute("GrabAt")
+		m.pullStart = if typeof(grabAt) == "number" and serverNow() - grabAt < 1 then clock else -math.huge
 	end
 	local from = weld:GetAttribute("From")
 	local c0: CFrame? = nil
 	local swing = clock - m.throwStart
-	local pull = clock - m.grabStart
+	local pull = clock - m.pullStart
 	if swing < T.Swing + FOLLOW then
 		local release = CFrame.new(T.SwingMove) * hold
 		c0 = if swing < T.Swing then (m.fromC0 or hold):Lerp(release, (swing / T.Swing) ^ 2) else release
@@ -410,93 +446,164 @@ CollectionService:GetInstanceRemovedSignal("TrollCharacter"):Connect(function(ch
 	moves[character] = nil
 end)
 
--- grab prompts ---------------------------------------------------------------------------------------------------
-local prompts: { [Model]: ProximityPrompt } = {}
+-- grab and throw: click / tap / R2 ----------------------------------------------------------------------------------
+-- Brice: click to grab (both arms swing out: it grabs the nearest player close in front, or nothing), then click and
+-- hold to charge a throw, let go to throw (a longer hold throws farther). Touch: tap to grab, hold the screen and let
+-- go to throw (a finger that moves turns the camera instead). Gamepad: R2 the same. No keys, no prompts, no THROW
+-- button. The server decides (Server/Carry).
+local lastSwing = 0
+local lastRelease = 0
 
-local function canGrab(target: Model): boolean
+local function carryingNow(): boolean
 	local me = myCharacter()
-	if not me or me == target or Ragdoll.isRagdolled(me) or me:GetAttribute("Carrying") or me:GetAttribute("Carried") then
-		return false
+	return me ~= nil and me:GetAttribute("Carrying") ~= nil
+end
+
+local function carriedNow(): boolean
+	local me = myCharacter()
+	return me ~= nil and me:GetAttribute("Carried") == true
+end
+
+-- the nearest player you could grab: close, not behind you (a protected one only when nobody else is there, so the
+-- server can say so)
+local function grabTarget(): Model?
+	local me = myCharacter()
+	local root = me and me:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not me or not root then
+		return nil
 	end
-	if target:GetAttribute("Carried") or target:GetAttribute("Carrying") or target:GetAttribute("Thrown") then
-		return false
-	end
+	local look = root.CFrame.LookVector
 	local now = serverNow()
-	if (target:GetAttribute("ProtectedUntil") or 0) > now or (target:GetAttribute("ImmuneUntil") or 0) > now then
-		return false
-	end
-	local humanoid = target:FindFirstChildOfClass("Humanoid")
-	return humanoid ~= nil and humanoid.Health > 0
-end
-
-local function displayName(character: Model): string
-	local owner = Players:GetPlayerFromCharacter(character)
-	return if owner then owner.DisplayName else character.Name
-end
-
-local function addPrompt(character: Instance)
-	if not character:IsA("Model") or character == myCharacter() or prompts[character] then
-		return
-	end
-	local root = character:WaitForChild("HumanoidRootPart", 10)
-	if not root or not character.Parent or character == myCharacter() then
-		return
-	end
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "GrabPrompt"
-	prompt.ActionText = "Grab"
-	prompt.ObjectText = displayName(character)
-	prompt.KeyboardKeyCode = Enum.KeyCode.E
-	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = G.PromptRange
-	prompt.RequiresLineOfSight = false
-	prompt.Enabled = false
-	prompt:SetAttribute("RBLX_UI", true)
-	prompt.Parent = root
-	prompt.Triggered:Connect(function()
-		if canGrab(character) then
-			grabRemote:FireServer(character)
+	local best, bestDistance = nil, math.huge
+	local protected, protectedDistance = nil, math.huge
+	for _, other in CollectionService:GetTagged("TrollCharacter") do
+		if other == me or not other:IsA("Model") or Ragdoll.isRagdolled(other) then
+			continue
 		end
-	end)
-	prompts[character] = prompt
-end
-
-CollectionService:GetInstanceAddedSignal("TrollCharacter"):Connect(function(character)
-	task.spawn(addPrompt, character)
-end)
-CollectionService:GetInstanceRemovedSignal("TrollCharacter"):Connect(function(character)
-	local prompt = prompts[character]
-	if prompt then
-		prompt:Destroy()
-		prompts[character] = nil
-	end
-end)
-for _, character in CollectionService:GetTagged("TrollCharacter") do
-	task.spawn(addPrompt, character)
-end
-
-task.spawn(function()
-	while true do
-		task.wait(0.2)
-		for character, prompt in prompts do
-			if not character.Parent then
-				prompt:Destroy()
-				prompts[character] = nil
-			else
-				prompt.Enabled = canGrab(character)
+		if other:GetAttribute("Carried") or other:GetAttribute("Carrying") or other:GetAttribute("Thrown") then
+			continue
+		end
+		local humanoid = other:FindFirstChildOfClass("Humanoid")
+		local otherRoot = other:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not humanoid or humanoid.Health <= 0 or not otherRoot then
+			continue
+		end
+		local offset = otherRoot.Position - root.Position
+		local flat = Vector3.new(offset.X, 0, offset.Z)
+		local distance = offset.Magnitude
+		if distance > G.GrabRange or (flat.Magnitude > 1 and flat.Unit:Dot(look) < -0.3) then
+			continue
+		end
+		if (other:GetAttribute("ProtectedUntil") or 0) > now then
+			if distance < protectedDistance then
+				protected, protectedDistance = other, distance
 			end
+		elseif distance < bestDistance then
+			best, bestDistance = other, distance
+		end
+	end
+	return best or protected
+end
+
+local function grabSwing()
+	local me = myCharacter()
+	local humanoid = me and me:FindFirstChildOfClass("Humanoid")
+	if not me or not humanoid or humanoid.Health <= 0 or Ragdoll.isRagdolled(me) or carriedNow() or carryingNow() then
+		return
+	end
+	if os.clock() - lastSwing < G.SwingCooldown then
+		return
+	end
+	lastSwing = os.clock()
+	predictGrab(me)
+	grabRemote:FireServer(grabTarget())
+end
+
+-- a press: grab, or (holding someone) start charging a throw
+local function press()
+	if carriedNow() then
+		return
+	end
+	if carryingNow() then
+		if os.clock() - lastRelease > 0.4 then -- (not right after a throw, before the server has let go)
+			chargeStart = chargeStart or os.clock()
+		end
+	else
+		grabSwing()
+	end
+end
+
+-- the press ends: throw as hard as it was held
+local function release()
+	if not chargeStart then
+		return
+	end
+	local power = chargeAmount()
+	chargeStart = nil
+	local me = myCharacter()
+	if me and carryingNow() then
+		lastRelease = os.clock()
+		throwRemote:FireServer(power)
+		predictThrow(me)
+	end
+end
+
+local TAP_MOVE = 24 -- px: a touch that moves farther is a camera drag, not a grab / throw
+local TAP_TIME = 0.35 -- s: a longer touch isn't a tap
+local touch: { input: InputObject, start: Vector3, at: number, moved: boolean }? = nil
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return -- a button, the thumbstick, chat...
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		press()
+	elseif input.UserInputType == Enum.UserInputType.Touch and not touch then
+		touch = { input = input, start = input.Position, at = os.clock(), moved = false }
+		if carryingNow() then
+			press()
 		end
 	end
 end)
 
--- THROW / ESCAPE button -----------------------------------------------------------------------------------------
--- Hold Q / the THROW button / R2 to charge, let go to throw (Brice: "throw on release", a longer hold throws
--- farther). The button fills up while you charge; the server gets how long you held (Shared/ThrowPath power 0..1).
-local THROW_COLORS = { "blue", "gold", "red", "purple", "equip", "sky" }
+UserInputService.InputChanged:Connect(function(input)
+	local t = touch
+	if t and input == t.input and not t.moved and (input.Position - t.start).Magnitude > TAP_MOVE then
+		t.moved = true
+		chargeStart = nil -- turning the camera, not throwing
+	end
+end)
 
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		release()
+	elseif touch and input == touch.input then
+		local t = touch
+		touch = nil
+		if chargeStart then
+			release()
+		elseif not t.moved and os.clock() - t.at < TAP_TIME and not carryingNow() then
+			grabSwing()
+		end
+	end
+end)
+
+ContextActionService:BindAction("TrollAction", function(_, state)
+	if state == Enum.UserInputState.Begin then
+		press()
+	elseif state == Enum.UserInputState.End then
+		release()
+	elseif state == Enum.UserInputState.Cancel then
+		chargeStart = nil
+	end
+	return Enum.ContextActionResult.Sink
+end, false, G.ActionPad)
+
+-- bottom middle ------------------------------------------------------------------------------------------------------
+-- While you hold someone: how long you can keep them (only the holder sees it: Brice) and how to throw. While you're
+-- held: ESCAPE for R$ 19 (Shared/ShopItems Escape; free in Studio until the product exists), and no reset button.
 local holder = Instance.new("Frame")
-holder.Name = "ThrowHolder"
+holder.Name = "TrollHolder"
 holder.BackgroundTransparency = 1
 holder.AnchorPoint = Vector2.new(0.5, 1)
 holder.Position = UDim2.new(0.5, 0, 1, -18)
@@ -510,142 +617,44 @@ local timerLabel = app:Label(holder, {
 	TextScaled = true,
 	Alignment = Enum.TextXAlignment.Center,
 	Color = Color3.fromRGB(255, 255, 255),
-	Position = UDim2.fromOffset(0, -34),
-	Size = UDim2.new(1, 0, 0, 30),
+	Position = UDim2.fromOffset(0, 66),
+	Size = UDim2.new(1, 0, 0, 44),
 	Visible = false,
 })
-local hint = app:Label(holder, {
-	Text = "Hold Q",
+local throwHint = app:Label(holder, {
+	Text = "",
+	TextScaled = true,
+	Alignment = Enum.TextXAlignment.Center,
+	Color = Color3.fromRGB(110, 235, 90),
+	Position = UDim2.fromOffset(0, 112),
+	Size = UDim2.new(1, 0, 0, 32),
+	Visible = false,
+})
+local padHint = app:Label(holder, {
+	Text = "Press X",
 	TextScaled = true,
 	Alignment = Enum.TextXAlignment.Center,
 	Color = Color3.fromRGB(110, 235, 90),
 	Position = UDim2.fromOffset(0, 0),
 	Size = UDim2.new(1, 0, 0, 40),
+	Visible = false,
 })
-
-local mode = "throw" -- or "escape"
-local lastNudge = 0
-local lastRelease = 0
-local heldInput: InputObject? = nil -- the mouse button / finger holding the THROW button
-
-local function carryingNow(): boolean
-	local me = myCharacter()
-	return me ~= nil and me:GetAttribute("Carrying") ~= nil
-end
-
-local function throwNow(power: number)
-	local me = myCharacter()
-	if me and carryingNow() then
-		lastRelease = os.clock()
-		throwRemote:FireServer(power)
-		predictThrow(me)
-	end
-end
-
-local function startCharge()
-	if mode ~= "throw" then
-		return
-	end
-	if carryingNow() then
-		chargeStart = chargeStart or os.clock()
-	elseif os.clock() - lastNudge > 3 then
-		lastNudge = os.clock()
-		app:Notify({ Text = "Grab someone first: walk up to a player and press E!", Duration = 2.5 })
-	end
-end
-
-local function releaseCharge()
-	if not chargeStart then
-		return
-	end
-	local power = chargeAmount()
-	chargeStart = nil
-	if mode == "throw" then
-		throwNow(power)
-	end
-end
-
-local function cancelCharge()
-	chargeStart = nil
-	heldInput = nil
-end
-
--- a click or tap that ends on the button (mouse and touch throw on release below; this is ESCAPE, the nudge, and a
--- gamepad pressing A on the selected button: a quick throw)
-local function activated()
-	if mode == "escape" then
-		escapeRemote:FireServer()
-		return
-	end
-	if chargeStart or heldInput or os.clock() - lastRelease < 0.5 then
-		return
-	end
-	if carryingNow() then
-		throwNow(0)
-	end
-end
-
-local button = app:Button(holder, {
-	Text = "THROW",
-	Color = "blue",
+local escapeButton = app:Button(holder, {
+	Text = "ESCAPE  R$ " .. ShopItems.Escape.Price,
+	Color = "red",
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 1, 0),
 	Size = UDim2.fromOffset(300, 104),
-	OnActivated = activated,
+	OnActivated = function()
+		escapeRemote:FireServer()
+	end,
 })
-UI.Style.setFont(button, Enum.Font.FredokaOne)
-local buttonLabel = UI.Style.part(button, "Label")
-if buttonLabel and buttonLabel:IsA("TextLabel") then
-	buttonLabel.TextScaled = true
+UI.Style.setFont(escapeButton, Enum.Font.FredokaOne)
+local escapeLabel = UI.Style.part(escapeButton, "Label")
+if escapeLabel and escapeLabel:IsA("TextLabel") then
+	escapeLabel.TextScaled = true
 end
-
--- the charge: a light bar filling the button from the left (a tap already throws MinPower of the way)
-local chargeBar = Instance.new("Frame")
-chargeBar.Name = "Charge"
-chargeBar.BackgroundColor3 = Color3.new(1, 1, 1)
-chargeBar.BackgroundTransparency = 0.35
-chargeBar.BorderSizePixel = 0
-chargeBar.Size = UDim2.fromScale(0, 1)
-chargeBar.Visible = false
-local chargeCorner = Instance.new("UICorner")
-chargeCorner.CornerRadius = UDim.new(0, 12)
-chargeCorner.Parent = chargeBar
-chargeBar.Parent = UI.Style.part(button, "Fill") or button
-
-button.InputBegan:Connect(function(input)
-	local kind = input.UserInputType
-	if (kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch) and mode == "throw" then
-		startCharge()
-		if chargeStart then
-			heldInput = input
-		end
-	end
-end)
-UserInputService.InputEnded:Connect(function(input)
-	local held = heldInput
-	if not held then
-		return
-	end
-	local mouse = Enum.UserInputType.MouseButton1
-	if input == held or (input.UserInputType == mouse and held.UserInputType == mouse) then
-		heldInput = nil
-		releaseCharge()
-	end
-end)
-
-ContextActionService:BindAction("TrollThrow", function(_, state)
-	if mode ~= "throw" then
-		return Enum.ContextActionResult.Pass
-	end
-	if state == Enum.UserInputState.Begin then
-		startCharge()
-	elseif state == Enum.UserInputState.End then
-		releaseCharge()
-	elseif state == Enum.UserInputState.Cancel then
-		cancelCharge()
-	end
-	return Enum.ContextActionResult.Sink
-end, false, G.ThrowKey, G.ThrowPad)
+escapeButton.Visible = false
 
 local escapeBound = false
 local function bindEscape(on: boolean)
@@ -657,82 +666,62 @@ local function bindEscape(on: boolean)
 		ContextActionService:BindAction("TrollEscape", function(_, state)
 			if state == Enum.UserInputState.Begin then
 				escapeRemote:FireServer()
-				return Enum.ContextActionResult.Sink
 			end
-			return Enum.ContextActionResult.Pass
-		end, false, G.EscapeKey, G.EscapePad)
+			return Enum.ContextActionResult.Sink
+		end, false, G.EscapePad)
 	else
 		ContextActionService:UnbindAction("TrollEscape")
 	end
 end
 
-local function keyText(verb: string, keyboard: string, pad: string): string
-	local kind = UI.Style.inputKind()
-	if kind == "gamepad" then
-		return verb .. " " .. pad
-	elseif kind == "touch" then
-		return ""
+-- Brice: while you're held you can't reset to get out (pay or wait)
+local resetAllowed = true
+local function allowReset(on: boolean)
+	if on ~= resetAllowed and pcall(StarterGui.SetCore, StarterGui, "ResetButtonCallback", on) then
+		resetAllowed = on -- (SetCore fails until Roblox's scripts are ready: tried again next frame)
 	end
-	return verb .. " " .. keyboard
 end
 
-local colorIndex = 1
-local lastColor = 0
+local function throwText(): string
+	local kind = UI.Style.inputKind()
+	if kind == "gamepad" then
+		return "Hold R2, let go to throw"
+	elseif kind == "touch" then
+		return "Hold the screen, let go to throw"
+	end
+	return "Hold click, let go to throw"
+end
+
+local function heldBody(me: Model): Model?
+	local name = me:GetAttribute("Carrying")
+	for _, c in CollectionService:GetTagged("TrollCharacter") do
+		if c.Name == name and c:GetAttribute("Carried") then
+			return c
+		end
+	end
+	return nil
+end
+
 local function refresh()
 	local me = myCharacter()
-	local carried = me ~= nil and me:GetAttribute("Carried") == true
+	local carried = carriedNow()
 	local carrying = carryingNow()
-	local newMode = if carried then "escape" else "throw"
-	if newMode ~= mode then
-		mode = newMode
-		bindEscape(mode == "escape")
-		if mode == "escape" then
-			UI.Style.setColor(button, "red")
-		else
-			UI.Style.setColor(button, THROW_COLORS[colorIndex])
-		end
+	if carried or not carrying then
+		chargeStart = nil
 	end
-	if mode ~= "throw" or not carrying then
-		cancelCharge()
-	end
-	chargeBar.Visible = chargeStart ~= nil
-	if chargeStart then
-		chargeBar.Size = UDim2.fromScale(ThrowPath.reach(chargeAmount()), 1)
-	end
-	if mode == "escape" then
-		local left = player:GetAttribute("Escapes") or 0
-		UI.Style.setText(button, "ESCAPE")
-		local keys = keyText("Press", "E", "X")
-		local extra = "(" .. left .. " left)"
-		hint.Text = keys .. (if keys ~= "" then "  " else "") .. extra
-	else
-		UI.Style.setText(button, "THROW")
-		hint.Text = keyText("Hold", "Q", "R2")
-		if not chargeStart and os.clock() - lastColor > (if carrying then 0.35 else 1.6) then
-			lastColor = os.clock()
-			colorIndex = colorIndex % #THROW_COLORS + 1
-			UI.Style.setColor(button, THROW_COLORS[colorIndex])
-		end
-	end
-	local holderOf = if carried then me else nil
-	if carrying and me then
-		local target = nil
-		for _, c in CollectionService:GetTagged("TrollCharacter") do
-			if c.Name == me:GetAttribute("Carrying") and c:GetAttribute("Carried") then
-				target = c
-			end
-		end
-		holderOf = target
-	end
-	local untilTime = holderOf and holderOf:GetAttribute("CarriedUntil")
+	allowReset(not carried)
+	bindEscape(carried)
+	escapeButton.Visible = carried
+	padHint.Visible = carried and UI.Style.inputKind() == "gamepad"
+	local target = if me and carrying then heldBody(me) else nil
+	local untilTime = target and target:GetAttribute("CarriedUntil")
 	if untilTime then
 		local left = math.max(0, math.ceil(untilTime - serverNow()))
-		timerLabel.Text = string.format(if carried then "Free in %d:%02d" else "%d:%02d left", left // 60, left % 60)
-		timerLabel.Visible = true
-	else
-		timerLabel.Visible = false
+		timerLabel.Text = string.format("%d:%02d", left // 60, left % 60)
+		throwHint.Text = throwText()
 	end
-	hint.Visible = hint.Text ~= ""
+	timerLabel.Visible = untilTime ~= nil
+	throwHint.Visible = untilTime ~= nil
 end
 
 local function layout()

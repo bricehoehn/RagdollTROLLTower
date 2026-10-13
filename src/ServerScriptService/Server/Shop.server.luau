@@ -3,6 +3,7 @@
 -- prompt and a name + price label. Changing a pedestal's Item attribute swaps what it shows.
 -- Getting an item: player attribute Owns<Key> = true (Free and Pass items) and ServerStorage.ItemGranted fires
 -- (player, key, item) for gameplay code to hook into (products too). This script owns MarketplaceService.ProcessReceipt.
+-- Other server code buys / takes an item the same way by firing ServerStorage.ShopUse (player, key).
 -- Basic on purpose: the HUD / UI look is another chat's job (prompt + label + a Roblox notification for now).
 local CollectionService = game:GetService("CollectionService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -67,6 +68,11 @@ local function use(player: Player, key: string)
 		MarketplaceService:PromptProductPurchase(player, item.Id)
 	end
 end
+
+local useEvent = Instance.new("BindableEvent")
+useEvent.Name = "ShopUse"
+useEvent.Event:Connect(use)
+useEvent.Parent = ServerStorage
 
 local function label(parent: Instance, adornee: Attachment, item)
 	local gui = Instance.new("BillboardGui")

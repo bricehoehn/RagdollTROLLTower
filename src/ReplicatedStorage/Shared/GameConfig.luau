@@ -20,26 +20,26 @@ GameConfig.Flail = {
 }
 
 GameConfig.Grab = {
-	PromptRange = 9, -- the Grab prompt shows this close to another player
+	-- Brice: click (tap / R2) to grab: both arms swing out and grab the nearest player this close, or nothing
+	GrabRange = 9, -- (in front or to the side, not behind)
 	ServerRange = 14, -- the server allows a little more (lag)
-	MaxSeconds = 60, -- Brice: a grab lasts one minute at most, then you're let go
+	MaxSeconds = 120, -- Brice: held two minutes at most; the only other way out is the Escape product (no reset)
 	Cooldown = 1, -- after a throw or a let-go before you can grab again
-	Immunity = 3, -- after being let go or getting up from a throw, nobody can grab you for this long
+	SwingCooldown = 0.45, -- between grab swings
+	PairCooldown = 5, -- Brice: after a hold, those two can't grab each other for this long (others can)
 	SpawnProtection = 4, -- seconds of bubble after spawning: can't be grabbed
 	Lunge = 0.4, -- the grab: both arms lunge forward, then settle into the hold (Brice: "both your arms lunge to grab")
 	PullIn = 0.25, -- the grabbed body glides into your arms this fast (it starts where it stood)
 	CarryBob = 0.5, -- while carrying, the walk animation's torso bob and rock are softened to this much
-	ThrowKey = Enum.KeyCode.Q,
-	ThrowPad = Enum.KeyCode.ButtonR2,
-	EscapeKey = Enum.KeyCode.E, -- (the Grab prompts are hidden while you're carried)
-	EscapePad = Enum.KeyCode.ButtonX,
+	ActionPad = Enum.KeyCode.ButtonR2, -- gamepad: grab, hold to charge a throw (mouse: click / hold, touch: tap / hold)
+	EscapePad = Enum.KeyCode.ButtonX, -- gamepad: the ESCAPE button while you're held
 }
 
 GameConfig.Throw = {
 	-- the farthest throw (Brice: "the max should be about what it is now"); Shared/ThrowPath has the formula
 	Speed = 80, -- forward, the way the thrower's character faces (not the camera)
 	Up = 78, -- plus this much up (a high arc: about 0.8 s in the air on flat ground, ~65 studs)
-	ChargeTime = 1.2, -- hold Q / THROW / R2 this long for the farthest throw; let go to throw
+	ChargeTime = 1.2, -- hold the click (screen / R2) this long for the farthest throw; let go to throw
 	MinPower = 0.3, -- a quick tap throws this share of the farthest distance (~20 studs)
 	Swing = 0.14, -- the throw swing: arms and body swing up and forward, the body leaves the hands after this long
 	SwingMove = Vector3.new(0, 1.4, -0.8), -- how far the body moves in the swing (up, forward from the hold)

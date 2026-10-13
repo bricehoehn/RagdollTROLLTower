@@ -1,11 +1,11 @@
 -- Studio-only test tools (harmless if published: nothing runs outside Studio).
--- A test noob stands by the spawn whenever you Play in Studio: grab it (E), throw it (Q). It gets back up after a
--- throw and comes back by the spawn if it dies or falls out of the map.
+-- A test noob stands by the spawn whenever you Play in Studio: click it to grab it, hold and let go to throw it. It
+-- gets back up after a throw and comes back by the spawn if it dies or falls out of the map.
 -- Switches: set an attribute on Workspace during Play (Server); each one clears itself:
 --   DevDummies = n          spawn n more R15 dummies around the spawn
 --   DevDummyGrab = "Noob"   that dummy grabs you (test being carried, the escape button, the timer)
 --   DevDummyThrow = "Noob"  that dummy throws whoever it carries
---   DevEscapes = n          sets your Escapes
+--   DevEscapes = n          sets your Escapes (bought escapes not used yet)
 --   DevPlayerGrab = "Noob"  you grab that dummy, wherever it is
 --   DevPlayerLetGo = how    you let go ("Throw", "Drop", "Timeout")
 local Players = game:GetService("Players")
@@ -119,7 +119,7 @@ function DevTools.Start()
 		local character = player and player.Character
 		if d and character then
 			character:SetAttribute("ProtectedUntil", nil)
-			character:SetAttribute("ImmuneUntil", nil)
+			Carry.forgetApart(character)
 			d:PivotTo(character:GetPivot() * CFrame.new(0, 0, -4) * CFrame.Angles(0, math.pi, 0))
 			workspace:SetAttribute("DevResult", tostring(Carry.grab(d, character)))
 		end
@@ -135,8 +135,8 @@ function DevTools.Start()
 		local player = Players:GetPlayers()[1]
 		local character = player and player.Character
 		if d and character then
-			d:SetAttribute("ImmuneUntil", nil)
 			d:SetAttribute("ProtectedUntil", nil)
+			Carry.forgetApart(d)
 			d:PivotTo(character:GetPivot() * CFrame.new(0, 0, -4) * CFrame.Angles(0, math.pi, 0))
 			workspace:SetAttribute("DevResult", tostring(Carry.grab(character, d)))
 		end

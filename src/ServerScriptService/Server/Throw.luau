@@ -12,7 +12,6 @@ local ThrowPath = require(ReplicatedStorage.Shared.ThrowPath)
 local Remotes = require(script.Parent.Remotes)
 
 local T = GameConfig.Throw
-local G = GameConfig.Grab
 
 local Throw = {}
 
@@ -161,7 +160,6 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 		end
 		if target.Parent then
 			target:SetAttribute("Thrown", nil)
-			target:SetAttribute("ImmuneUntil", workspace:GetServerTimeNow() + G.Immunity)
 		end
 	end
 	beat = RunService.Heartbeat:Connect(function()
