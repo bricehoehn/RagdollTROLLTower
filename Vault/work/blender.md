@@ -6,7 +6,8 @@ How-to, style, model list, import state: docs/BLENDER.md.
 - In Studio: masters in ServerStorage.Art (live only in the open place until Brice saves). Nuke, carpet and balloons
   float on working item pedestals in Workspace.Shop.
 - Fly swatter (black, 3.5 long) and grapple hook (black gun, red rings, three arrow-tipped prongs) rebuilt from his
-  photos and imported: ServerStorage.Art.FlySwatter / Art.GrappleHook (no game code uses them yet).
+  photos and imported: ServerStorage.Art.FlySwatter / Art.GrappleHook, on the lobby shop pedestals 3 + 4 for sale
+  (passes, R$ 199 placeholders); their item code is the code chat's (Vault/work/code.md Next).
 
 ## Waiting on Brice
 - Ctrl+S in Studio (Art lives only in the open place until saved).
