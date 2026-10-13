@@ -9,6 +9,13 @@ GameConfig.Falls = {
 	MaxTime = 7,
 }
 
+GameConfig.Obby = { -- the tower's pieces (Server/Obby.server.luau)
+	StripDamage = 0.35, -- share of your full health a glowing white strip takes per touch (Brice, 2026-10-13: "33
+	-- percent dmg when u touch it not 100"; 35 so three quick touches kill: health grows back ~1 a second, and 3 x 34
+	-- a second apart left 1)
+	StripEvery = 1, -- seconds before the strips can hurt the same body again (a touch fires many times)
+}
+
 GameConfig.Lava = { -- (no lava in the map yet: Ragdolls.burn is ready for when it comes back)
 	Launch = 75, -- lava throws you up this fast...
 	Time = 1.3, -- ...and you're back on your checkpoint this long after touching it
@@ -107,7 +114,9 @@ GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) sl
 	Push = 12, -- studs/s away from you...
 	Up = 18, -- ...and up: a few studs, limp, sliding included (Brice: "push them a few studs ragdolling them"; a
 	-- dummy went 19 studs at 30 / 22, 7.6 at 15 / 20, 6 at 12 / 18)
-	Cooldown = 0.8,
+	Cooldown = 0.8, -- between swings that miss
+	AfterGetUp = 1, -- a hit: no more slaps until the one you hit could get up, plus this long (Brice: "1 second
+	-- longer than the time it takes for someone to get up ... so u arent abused by it"; the grapple's yank too)
 	HitDelay = 0.18, -- the hit lands this long after the click (the slap sweeping across your front)
 }
 
@@ -121,7 +130,8 @@ GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) f
 	YankTime = 0.35, -- hooked a player: they fly limp to land YankLand studs in front of you, in this long...
 	YankSpeed = 150, -- ...plus a second per this many studs away
 	YankLand = 6, -- (they slide on a few studs: aimed 4 in front, a dummy hooked 40 studs away ended 5 behind you)
-	Cooldown = 1,
+	Cooldown = 1, -- between shots (a yank: no more yanks until the one you yanked could get up + Swatter.AfterGetUp;
+	-- walls still work)
 }
 
 return GameConfig

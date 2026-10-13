@@ -7,11 +7,13 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Grab / carry / throw / ragdoll reworked with Brice (click / tap / R2, hold to throw, 120 s holds, ESCAPE R$ 19,
   5 s pair block, stay limp until jump); falls of 20 studs ragdoll (own falls on your own client: no pause); limp
   bodies flying through the air flail scared; falling out of the map kills you; 5 s spawn bubble = can't be grabbed
-  or knocked (no words). Above heads: "N Trolls" = players who died because of you this life (hidden at 0).
+  or knocked (no words). Above heads: "N Trolls" = players who died because of you this life (hidden at 0). The
+  obby's white strips take 35% health per touch (Brice: 33%, not a kill).
 - Shop row of 4 by the green platform: KILL EVERYONE (a giant nuke falls, everyone else blasted limp), Magic Carpet
   (sit and fly where the camera looks, tips with it, jump rises), Fly Swatter (right-to-left slap: ~6 studs, limp),
   Grapple Hook (100 studs: a wall pulls you to it, a player gets yanked to you limp). Held items: bought, the pedestal
-  says Equip for you and puts it in your hand; kept until you die (Brice: grab them from the pedestal). Group room: balloons (members only,
+  says Equip for you and puts it in your hand; kept until you die (Brice: grab them from the pedestal). Grabbing works
+  on the carpet and with the grapple (a click next to someone); a slap / yank that lands: no more hits ~4.7 s. Group room: balloons (members only,
   the glass and sign vanish for members). Pass / product Ids are 0 (free in Studio, "coming soon" live).
 - Outfit room: 26 podiums, mannequins in placeholder catalog outfits (Shared/Outfits.luau); BUY (click / F) = one
   Roblox purchase of every item, E = Try On / Take Off.

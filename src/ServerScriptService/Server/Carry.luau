@@ -525,8 +525,10 @@ function Carry.Start()
 		if Ragdoll.isRagdolled(character) or os.clock() - (lastSwing[character] or 0) < G.SwingCooldown * 0.8 then
 			return
 		end
-		if character:GetAttribute("Balloons") or character:GetAttribute("Flying") or character:FindFirstChildOfClass("Tool") then
-			return -- (hands full: holding an item, floating on the group room's balloons, or flying the magic carpet)
+		local tool = character:FindFirstChildOfClass("Tool")
+		if character:GetAttribute("Balloons") or (tool and not tool:GetAttribute("CanGrab")) then
+			return -- (hands full: floating on the group room's balloons, or holding the swatter; the carpet and the
+			-- grapple hook leave a hand free: Brice, 2026-10-13)
 		end
 		lastSwing[character] = os.clock()
 		if typeof(target) == "Instance" and target:IsA("Model") then

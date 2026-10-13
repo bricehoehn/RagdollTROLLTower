@@ -4,7 +4,8 @@
 -- (ServerStorage.Art.MagicCarpet) is welded under you, facing the way you face (GameConfig.Carpet.Seat), and your
 -- character gets the attribute Flying: your own game flies you (StarterPlayerScripts/Carpet.local.luau) and every
 -- client sits you on it (Troll.local's overlay: legs straight out, arms at your sides). Unequip (the key again) to get
--- off: you fall (a big fall goes limp, like letting go of the balloons). Grabbed, grabbing or limp: you get off.
+-- off: you fall (a big fall goes limp, like letting go of the balloons). You can grab and throw people while flying
+-- (Brice, 2026-10-13: the Tool has CanGrab); grabbed or limp: you get off.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -63,6 +64,7 @@ local function makeTool(): Tool
 	tool.RequiresHandle = false
 	tool.CanBeDropped = false
 	tool.ToolTip = "Fly (press again to get off)"
+	tool:SetAttribute("CanGrab", true) -- (click / tap / R2 still grabs: Troll.local, Carry)
 	tool.Equipped:Connect(function()
 		local character = tool.Parent
 		if character and character:IsA("Model") then
@@ -109,8 +111,8 @@ RunService.Heartbeat:Connect(function()
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		if not character.Parent or not humanoid or humanoid.Health <= 0 or not character:FindFirstChild(TOOL) then
 			getOff(character)
-		elseif character:GetAttribute("Carried") or character:GetAttribute("Carrying") or character:GetAttribute("Ragdolled") then
-			humanoid:UnequipTools() -- (grabbed, grabbing or limp: off the carpet; it stays in the hotbar)
+		elseif character:GetAttribute("Carried") or character:GetAttribute("Ragdolled") then
+			humanoid:UnequipTools() -- (grabbed or limp: off the carpet; it stays in the hotbar)
 			getOff(character)
 		end
 	end

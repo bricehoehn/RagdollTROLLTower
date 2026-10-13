@@ -8,7 +8,8 @@ re-check each with him as its part comes back.
 - Built step by step with Brice (sizes and rules: docs/DEVELOPER_NOTES.md "State", CLAUDE.md building rules): an
   80 x 80 lobby box with a see-through camera side, 10 rainbow pastel levels 32 high, rooms off the lobby, the
   cutout, and the tower obby (one lap per level: checker-topped pieces in each level's color, vanishing white
-  stairs, glowing white kill strips, trusses, hanging platforms on a bar). Brice: "the obby is good, I like the
+  stairs, glowing white strips that take a third of your health per touch, trusses, hanging platforms on a bar;
+  Brice, 2026-10-13: 33% per touch, not a kill). Brice: "the obby is good, I like the
   tower". Open: stronger colors / brighter walls and a lava sea outside (offered, his call), the top, the outside
   obby past the cutout.
 
@@ -69,6 +70,10 @@ re-check each with him as its part comes back.
 - Fly Swatter (Brice, same day): hold it; a slap from right to left (click / tap / R2) with a bit more reach, whoever
   it hits goes limp and is pushed a few studs; smooth back into the hold. Agent's picks: held out at 45 degrees, 9
   studs reach in front and to the sides, ~6 studs push away and to your left, 0.8 s between swings, "SWAT!".
+- Grabbing with items (Brice, same day): on the magic carpet you can still click to grab and throw people; holding
+  the grapple hook, a click next to someone grabs them (otherwise it fires); the fly swatter always slaps.
+- No stun-locking (Brice, same day): after a slap or a grapple yank lands, that item can't hit anyone again until
+  the one hit could get up, plus 1 second (~4.7 s; the grapple still pulls you to walls).
 - Falling limp (Brice, same day): arms and legs flail like someone scared while flying through the air (arms flung
   up and windmilling, legs kicking), still a ragdoll; limp again once landed.
 - Grapple Hook (Brice, same day: "both"): fire where you aim; a player gets yanked to you limp; a wall pulls you up

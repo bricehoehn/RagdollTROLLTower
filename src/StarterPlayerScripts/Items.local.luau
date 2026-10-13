@@ -1,6 +1,7 @@
 -- Held items on your screen (Server/Items.server.luau owns them): the fly swatter and the grapple hook. Their Tools
 -- activate only from the game's click / tap / R2 (Troll.local calls Activate instead of grabbing).
--- Swatter: tells the server and swings your arm at once (SwingAt: the time the server uses too).
+-- Swatter: tells the server and swings your arm at once (SwingAt: the time the server uses too); not until the Tool's
+-- HitReadyAt after a hit (the server's: until the one you hit could get up, plus a second).
 -- Grapple: aims where you click / tap (gamepad: the screen's middle), GameConfig.Grapple.Range from you. A player on
 -- that line: the server yanks them to you, limp. Else the first solid thing on the way: the hook catches it and your
 -- own game pulls you there (it simulates your body, like the carpet), stopping just off it (standing on top of a floor
@@ -271,7 +272,7 @@ end)
 local lastUse = 0
 
 local function swat(tool: Tool, me: Model)
-	if os.clock() - lastUse < S.Cooldown then
+	if os.clock() - lastUse < S.Cooldown or serverNow() < (tool:GetAttribute("HitReadyAt") or 0) then
 		return
 	end
 	lastUse = os.clock()
@@ -291,6 +292,7 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 	end
 	local ray = aimRay()
 	local characters = CollectionService:GetTagged("TrollCharacter")
+	local canYank = serverNow() >= (tool:GetAttribute("HitReadyAt") or 0) -- (just yanked someone: walls only)
 	solid.FilterDescendantsInstances = characters -- (players never block the hook; you're one of them)
 	-- what you aim at: the first solid thing along the aim
 	local reach = R.Range + (ray.Origin - root.Position).Magnitude
@@ -300,7 +302,7 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 	local victim: Model? = nil
 	local nearest = if seen then seen.Distance + 2 else reach
 	for _, other in characters do
-		if not catchable(other, me) then
+		if not canYank or not catchable(other, me) then
 			continue
 		end
 		local position = (rootOf(other) :: BasePart).Position

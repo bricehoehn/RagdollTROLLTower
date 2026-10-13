@@ -5,7 +5,8 @@
 -- Using one: the client fires UseItem(toolName, at, ...); the server checks the Tool is held, owned, and the cooldown:
 --   Swat (GameConfig.Swatter): every client swings your arm in a slap from right to left (SwingAt / SwingKind "Swat");
 --     as it sweeps across, whoever is closest in front or beside you within Range is knocked a few studs away and to
---     your left, limp (Throw.fly; "SWAT!").
+--     your left, limp (Throw.fly; "SWAT!"). A hit: no more slaps until they could get up + Swatter.AfterGetUp (Tool
+--     attribute HitReadyAt, server time; Brice: not abused by it). The grapple's yank the same (walls still work).
 --   Grapple (GameConfig.Grapple; UseItem(name, at, kind, point, victim)): kind "Wall" (the hook caught something
 --     solid: your own game pulls you there; the server only marks you Grappling so falls don't count, and shows it to
 --     everyone), "Miss" (nothing in range: out and back) or "Player" (checked here: in range, in sight, not bubbled or
@@ -38,10 +39,17 @@ local ITEMS = {
 		Tip = "Slap players away",
 		Hold = CFrame.Angles(math.rad(-45), 0, 0) * CFrame.Angles(0, math.rad(90), 0),
 	},
-	GrappleHook = { Handle = "Grapple_Body", Use = "Grapple", Tip = "Hook a wall to fly to it, or a player to pull them in" },
+	GrappleHook = {
+		Handle = "Grapple_Body",
+		Use = "Grapple",
+		Tip = "Hook a wall to fly to it, or a player to pull them in",
+		CanGrab = true, -- (a click near someone grabs them instead: Troll.local, Carry)
+	},
 }
 
 local fx = Remotes.event("Fx")
+-- how long until someone you hit can get up at the earliest (limp at least Throw.MinTime, then still for GetUpDelay)
+local GET_UP = GameConfig.Throw.MinTime + Ragdoll.Settings.GetUpDelay
 local lastUse: { [Player]: number } = {}
 local grappleToken: { [Model]: number } = {}
 
@@ -80,6 +88,7 @@ local function makeTool(key: string): Tool?
 	tool.ToolTip = def.Tip
 	tool:SetAttribute("Item", key)
 	tool:SetAttribute("Use", def.Use)
+	tool:SetAttribute("CanGrab", def.CanGrab)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
@@ -182,7 +191,12 @@ local function swatTarget(character: Model): Model?
 	return best
 end
 
-local function swat(character: Model, at: number)
+-- a hit landed: no more hits with this Tool until the one hit could get up, plus a moment
+local function hitLanded(tool: Tool)
+	tool:SetAttribute("HitReadyAt", now() + GET_UP + S.AfterGetUp)
+end
+
+local function swat(tool: Tool, character: Model, at: number)
 	character:SetAttribute("SwingAt", at)
 	character:SetAttribute("SwingKind", "Swat")
 	task.delay(math.max(0, at + S.HitDelay - now()), function()
@@ -199,12 +213,13 @@ local function swat(character: Model, at: number)
 		away = if away.Magnitude > 0.1 then away.Unit else root.CFrame.LookVector
 		local push = away - root.CFrame.RightVector -- (away, and along with the slap: to your left)
 		push = if push.Magnitude > 0.1 then push.Unit else root.CFrame.LookVector
+		hitLanded(tool)
 		Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
 	end)
 end
 
 -- the yank: limp, in an arc that lands just in front of the hooker
-local function yank(character: Model, victim: Model)
+local function yank(tool: Tool, character: Model, victim: Model)
 	local root, victimRoot = rootOf(character), rootOf(victim)
 	if not root or not victimRoot or not character.Parent or busy(character) or not hittable(victim, character) then
 		return
@@ -214,6 +229,7 @@ local function yank(character: Model, victim: Model)
 	local flat = Vector3.new(offset.X, 0, offset.Z)
 	local time = R.YankTime + flat.Magnitude / R.YankSpeed
 	local velocity = flat / time + Vector3.new(0, offset.Y / time + workspace.Gravity * time / 2, 0)
+	hitLanded(tool)
 	Throw.fly(victim, velocity, character, { Fx = "Hit", Text = "YOINK!", Spin = 6, SpareBy = true })
 end
 
@@ -225,7 +241,7 @@ local function finite(v: any): boolean
 	return typeof(v) == "Vector3" and v == v and v.Magnitude < 1e6
 end
 
-local function grapple(character: Model, at: number, kind: any, point: any, victim: any)
+local function grapple(tool: Tool, character: Model, at: number, kind: any, point: any, victim: any)
 	local root = rootOf(character)
 	if not root or not finite(point) or (kind ~= "Wall" and kind ~= "Miss" and kind ~= "Player") then
 		return
@@ -237,7 +253,7 @@ local function grapple(character: Model, at: number, kind: any, point: any, vict
 	local travel = offset.Magnitude / R.HookSpeed
 	local hold = 0
 	if kind == "Player" then
-		if typeof(victim) ~= "Instance" or not hittable(victim, character) then
+		if typeof(victim) ~= "Instance" or not hittable(victim, character) or now() < (tool:GetAttribute("HitReadyAt") or 0) then
 			return
 		end
 		local victimRoot = rootOf(victim) :: BasePart
@@ -253,7 +269,7 @@ local function grapple(character: Model, at: number, kind: any, point: any, vict
 		point = victimRoot.Position
 		travel = toVictim.Magnitude / R.HookSpeed
 		hold = R.YankTime + Vector3.new(toVictim.X, 0, toVictim.Z).Magnitude / R.YankSpeed
-		task.delay(math.max(0, at + travel - now()), yank, character, victim)
+		task.delay(math.max(0, at + travel - now()), yank, tool, character, victim)
 	elseif kind == "Wall" then
 		hold = math.min(offset.Magnitude / R.Pull + 0.3, R.MaxPull)
 		-- pulled through the air: not a fall (Server/Ragdolls)
@@ -297,9 +313,12 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 	lastUse[player] = os.clock()
 	at = math.clamp(at, now() - 0.5, now()) -- (when the client used it: its swing and hook stay in step with ours)
 	if def.Use == "Swat" then
-		swat(character, at)
+		if now() < (tool:GetAttribute("HitReadyAt") or 0) then
+			return -- (just hit someone)
+		end
+		swat(tool :: Tool, character, at)
 	else
-		grapple(character, at, kind, point, victim)
+		grapple(tool :: Tool, character, at, kind, point, victim)
 	end
 end)
 

@@ -166,7 +166,9 @@
   from Roblox's controls, so keys, thumbstick and touch stick all work), stopping going down ~0.4 above the floor
   under the carpet, and an AlignOrientation turning you (and the welded carpet) the way the camera looks, tipped up
   / down with it (Brice: "if u look up u and the carpet looks up"; at most Carpet.Pitch 50), Responsiveness
-  Carpet.Turn 50 (12 couldn't keep up with sharp turns). No grabbing while Flying (Troll.local + Carry). Tested in
+  Carpet.Turn 50 (12 couldn't keep up with sharp turns). You grab and throw from the carpet as usual (Brice,
+  2026-10-13; its Tool has CanGrab; grabbed or limp gets you off, grabbing doesn't): tested, a click grabbed the noob
+  in front while flying (the hug pose on the carpet), hold + let go threw it 44 studs, still flying. Tested in
   Play: W flew 40 studs/s toward the camera, Space rose 22, no input hovered; along the floor the root stayed at 1.9
   (it dove to 0.6 before the floor stop); getting off at y 58 went limp at 36; camera 30 up / 35 down tipped the
   carpet 30 / -35; a sharp 90-degree camera turn: within 10 degrees after 0.17 s.
@@ -182,9 +184,17 @@
   SwingKind "Swat" (Troll.local's overlay: the arm swings out right, sweeps across to the left with the waist
   twisting, then eases back, blended in and out of the hold animation with weights); HitDelay 0.18 later the
   closest hittable character within Range 9, in front or beside you, gets Throw.fly((away - your right) x Push + up
-  x Up, Fx "Hit" "SWAT!"): knocked away and to your left. Overlay weights: Troll.local mixes a weighted joint from
-  the animation's pose this frame; a joint it stops posing goes back to rest only if no animation wrote it this
-  frame (the old reset to rest showed one frame of it: the arm snapped back after the swing). Grapple (GameConfig.Grapple): the client aims (mouse / last unprocessed tap / screen middle on gamepad),
+  x Up, Fx "Hit" "SWAT!"): knocked away and to your left. A hit sets the Tool's HitReadyAt (server time) to when
+  the one hit could get up at the earliest (Throw.MinTime + Ragdoll GetUpDelay) + Swatter.AfterGetUp 1 s (Brice: "so
+  u arent abused by it"); no slaps till then (client and server); a miss waits only Cooldown 0.8. The grapple's
+  yank sets it too: no yanks till then, walls still work (the client skips players). Tested: 3 R2 presses over 2.6 s
+  after a hit = 1 swing. Overlay weights: Troll.local mixes a weighted joint from the animation's pose this frame.
+  A joint it stops posing goes back to rest only on a body with no animation playing (a noob): animations rewrite
+  every joint each frame (resetting a player's showed one frame of the rest pose: the arm snapped back after the
+  swing). It can't compare the joint with what it wrote: a Transform reads back rounded (0.001 rad came back
+  0.000977), and an exact compare left a thrown noob standing in its carried pose (Brice's screenshot); the
+  Ragdoll's get-up redraw nudge compares by angle now for the same reason. Tested: after a grab + throw the noob's
+  joints on the client were back to rest (0.00 degrees; before: 130 / 174). Grapple (GameConfig.Grapple): the client aims (mouse / last unprocessed tap / screen middle on gamepad),
   takes a player within 3.5 studs of the aim line, in Range and in sight, else the first solid thing (RespectCanCollide,
   players excluded) on the line from the root toward the aim, else a miss at Range. "Player": the server re-checks
   (in range, nothing solid between, no bubble, not carried) and at hook arrival Throw.fly's the victim in an arc that
@@ -194,7 +204,10 @@
   Grappling (server, set for the pull's length: Server/Ragdolls' fall backstop and FallRagdoll ignore it). Every
   client draws the hook flying out on a Beam rope and back (a clone of Grapple_Hook; the gun's own hides meanwhile)
   from Fx "Grapple" (character, kind, point, victim, at, hold); GrappleAt / GrappleTo / GrappleFor point the arm at it
-  (Troll.local). Limp / held / holding: UnequipTools. Throw.fly opts gained SpareBy. Tested in Play: the grapple
+  (Troll.local). Limp / held / holding: UnequipTools. Throw.fly opts gained SpareBy. Holding the grapple, a click
+  with someone grabbable close in front (Troll.local grabTarget) grabs them instead of firing (Tool CanGrab; Brice,
+  2026-10-13; the swatter has no CanGrab: always slaps): tested, the noob 4 in front got grabbed, the grapple went
+  back to the hotbar. Tested in Play: the grapple
   held level pointing forward; hooking a wall 17 studs away pulled me up 15 studs at 110 studs/s (hook out in 0.06 s,
   back after), hop, dropped 16.5 without going limp; hooking the noob 40 studs away: limp at once, flew in an arc and
   landed ~1 stud short of the aim point, then slid 8.5 past me (aim was 4 in front then; now YankLand 6); the slap:
@@ -212,7 +225,10 @@
   (accelerating, turning), then an Explosion (look + sound only), a fireball and a 150-stud shockwave ring. Tested in
   Play (free in Studio: Id 0): banner shown, the nuke fell 420 -> 19 smoothly and the shockwave played; the noob was
   flung 17 up and 28 out (before Up 75 -> 100), the buyer untouched.
-- `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) kills players who touch it; tag
+- `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) takes GameConfig.Obby.StripDamage
+  (35%) of a player's full health per touch, once per StripEvery (1 s) per body (character attribute StripHitAt;
+  TakeDamage, so a spawn bubble blocks it; Brice, 2026-10-13: 33%, not 100; 35 so three quick touches kill: tested
+  65 -> 31 -> 0, at 34 the third left 1); tag
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
 - Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,
   one lap per level counter-clockwise from the NW corner (level 1, the lobby band: from a start block in the SW

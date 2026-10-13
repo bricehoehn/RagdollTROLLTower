@@ -463,21 +463,27 @@ if RunService:IsServer() then
 end
 
 -- a client doesn't re-pose the limbs of a body it doesn't simulate when its joints come back on: set every joint a
--- hair off for one frame, then back
+-- hair off for one frame, then back. (A Transform reads back rounded: 0.001 radians came back 0.000977, so an exact
+-- compare left the nudge on; compared by angle instead.)
+local NUDGE = CFrame.Angles(0.001, 0, 0)
+local function near(a: CFrame, b: CFrame): boolean
+	local _, angle = a:ToObjectSpace(b):ToAxisAngle()
+	return angle < 0.0003
+end
 local function redraw(character: Instance)
 	local joints = {}
 	for _, d in character:GetDescendants() do
 		if (d:IsA("AnimationConstraint") or d:IsA("Motor6D")) and not isRoot(d) then
 			local joint = d :: any
-			if joint.Transform == CFrame.identity then
-				joint.Transform = CFrame.Angles(0.001, 0, 0)
+			if near(joint.Transform, CFrame.identity) then
+				joint.Transform = NUDGE
 				table.insert(joints, joint)
 			end
 		end
 	end
 	RunService.PreSimulation:Once(function()
 		for _, joint in joints do
-			if joint.Transform == CFrame.Angles(0.001, 0, 0) then
+			if near(joint.Transform, NUDGE) then
 				joint.Transform = CFrame.identity
 			end
 		end

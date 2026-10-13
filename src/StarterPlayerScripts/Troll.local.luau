@@ -89,10 +89,18 @@ local function recheckJoints(character: Model)
 	end
 end
 
--- a joint this script stops posing goes back to its rest pose, unless an animation has already written its own pose
--- this frame (resetting that showed the rest pose for a frame: the arm snapped back after a swing)
-local function release(joint: any, wrote: CFrame)
-	if joint and joint.Parent and joint.Transform == wrote then
+-- a joint this script stops posing goes back to its rest pose, unless the body plays animations: they write every
+-- joint fresh each frame, before this script (resetting that showed the rest pose for a frame: the arm snapped back
+-- after a swing). A body with none (a noob) keeps whatever was written last, so it's reset. (Comparing the joint with
+-- what was written can't tell: a Transform reads back rounded, ~0.001.)
+local function animated(character: Model): boolean
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	return animator ~= nil and #animator:GetPlayingAnimationTracks() > 0
+end
+
+local function rest(joint: any)
+	if joint and joint.Parent then
 		joint.Transform = CFrame.identity
 	end
 end
@@ -100,9 +108,11 @@ end
 local function unpose(character: Model)
 	local wrote = posed[character]
 	if wrote then
-		local joints = jointsOf(character)
-		for name, cf in wrote do
-			release(joints[name], cf)
+		if not animated(character) then
+			local joints = jointsOf(character)
+			for name in wrote do
+				rest(joints[name])
+			end
 		end
 		posed[character] = nil
 	end
@@ -469,9 +479,16 @@ RunService.PreSimulation:Connect(function()
 			end
 			local wrote = posed[character]
 			if wrote then
-				for name, cf in wrote do
+				local stale: { string }? = nil
+				for name in wrote do
 					if not now[name] then
-						release(joints[name], cf)
+						stale = stale or {}
+						table.insert(stale :: { string }, name)
+					end
+				end
+				if stale and not animated(character) then
+					for _, name in stale do
+						rest(joints[name])
 					end
 				end
 			end
@@ -570,13 +587,17 @@ local function grabSwing()
 	if not me or not humanoid or humanoid.Health <= 0 or Ragdoll.isRagdolled(me) or carriedNow() or carryingNow() then
 		return
 	end
+	-- holding an item: the fly swatter always slaps; the grapple hook grabs someone close, else fires (Items.local.luau);
+	-- on the magic carpet you grab as usual (Brice, 2026-10-13: "when using the carpet u should be able to click and
+	-- grab someone. same with using the grapple hook. not the fly swatter")
 	local tool = me:FindFirstChildOfClass("Tool")
-	if tool and tool:GetAttribute("Use") then
-		tool:Activate() -- holding the fly swatter or the grapple hook: use it (Items.local.luau)
+	local use = tool and tool:GetAttribute("Use")
+	if use == "Swat" or (use == "Grapple" and not grabTarget()) then
+		(tool :: Tool):Activate()
 		return
 	end
-	if tool or me:GetAttribute("Balloons") or me:GetAttribute("Flying") then
-		return -- (hands full: holding something, floating, or flying the magic carpet)
+	if me:GetAttribute("Balloons") or (tool and not tool:GetAttribute("CanGrab")) then
+		return -- (hands full: floating on balloons, or holding something else)
 	end
 	if os.clock() - lastSwing < G.SwingCooldown then
 		return
