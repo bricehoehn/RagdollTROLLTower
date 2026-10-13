@@ -6,6 +6,10 @@ How-to, style, model list, import state: docs/BLENDER.md.
 - In Studio: masters in ServerStorage.Art (live only in the open place until Brice saves). The Showcase is gone:
   nuke, carpet and balloons now float on working item pedestals in Workspace.Shop (code chat).
 
+## Next (Brice, 2026-10-13: "i will have u make ... soon": wait for his go)
+- A grapple hook, and a fly swatter sized big like the reference's playtime Slap hand (a held item about as tall as
+  the character, raised overhead on its pedestal): ours is a fly swatter instead of the hand.
+
 ## Waiting on Brice
 - Code for the items (carpet ride + straight-leg sit, balloons lift, nuke, pedestal displays) when he asks.
 - Boulder trap (button + rolling boulder on a ramp out the west cutout, plan in this chat: step-on pad, ball

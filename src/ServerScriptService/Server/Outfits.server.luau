@@ -1,0 +1,275 @@
+-- Outfit podiums (the outfit room: Workspace.Base.OutfitRoom.Podiums, Models tagged OutfitPodium with a Slot
+-- attribute): each shows a mannequin wearing Shared/Outfits[Slot] (Brice, 2026-10-13: "clicking them adds the buyable
+-- items all in one"). Buy (click the podium or the mannequin, or F / ButtonY at it) opens Roblox's bulk purchase of
+-- every item in the outfit (MarketplaceService:PromptBulkPurchase: server only, at most 20 items). Try On (E /
+-- ButtonX) dresses your character in it (your body, head, face and skin stay; clothes and accessories swap) until you
+-- press it again, try another one or respawn. A podium with no outfit shows nothing (its BUY sign is turned off).
+local CollectionService = game:GetService("CollectionService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Outfits = require(ReplicatedStorage.Shared.Outfits)
+
+local MAX_ITEMS = 20 -- (PromptBulkPurchase's limit)
+local IDLE = "rbxassetid://507766666" -- Roblox's R15 idle: the mannequins stand in its pose (a bare rig is a T-pose)
+local PROMPT_REACH = 5 -- studs from the prompt (above the podium's middle): the podiums are 4 apart, so only the one
+-- you stand in front of answers E / F (at 8 its neighbour's did)
+
+-- item kind (Shared/Outfits) -> HumanoidDescription property
+local FIELD = {
+	Shirt = "Shirt",
+	Pants = "Pants",
+	TShirt = "GraphicTShirt",
+	Face = "Face",
+	HairAccessory = "HairAccessory",
+	Hat = "HatAccessory",
+	FaceAccessory = "FaceAccessory",
+	NeckAccessory = "NeckAccessory",
+	ShoulderAccessory = "ShouldersAccessory",
+	FrontAccessory = "FrontAccessory",
+	BackAccessory = "BackAccessory",
+	WaistAccessory = "WaistAccessory",
+}
+local LISTS = { -- the properties that hold a comma-separated list of ids
+	HairAccessory = true,
+	HatAccessory = true,
+	FaceAccessory = true,
+	NeckAccessory = true,
+	ShouldersAccessory = true,
+	FrontAccessory = true,
+	BackAccessory = true,
+	WaistAccessory = true,
+}
+
+-- the outfit as a description: on top of `base` (a player's own: everything worn is replaced), or a mannequin's
+-- (skin colored)
+local function describe(outfit: Outfits.Outfit, base: HumanoidDescription?, skin: Color3?): HumanoidDescription
+	local d = if base then base:Clone() else Instance.new("HumanoidDescription")
+	d:SetAccessories({}, true) -- (layered clothing too)
+	d.Shirt, d.Pants, d.GraphicTShirt = 0, 0, 0
+	if skin then
+		d.HeadColor, d.TorsoColor = skin, skin
+		d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = skin, skin, skin, skin
+	end
+	local lists: { [string]: { string } } = {}
+	for _, item in outfit.Items do
+		local field = FIELD[item[2]]
+		if field and LISTS[field] then
+			lists[field] = lists[field] or {}
+			table.insert(lists[field], tostring(item[1]))
+		elseif field then
+			(d :: any)[field] = item[1]
+		end
+	end
+	for field, ids in lists do
+		(d :: any)[field] = table.concat(ids, ",")
+	end
+	return d
+end
+
+local function outfitOf(podium: Instance): (Outfits.Outfit?, number?)
+	local slot = podium:GetAttribute("Slot")
+	if typeof(slot) ~= "number" then
+		return nil
+	end
+	return Outfits.List[slot], slot
+end
+
+-- Buy: every item in one Roblox prompt
+local lastBuy: { [Player]: number } = {}
+local function buy(player: Player, podium: Instance)
+	local outfit = outfitOf(podium)
+	if not outfit or os.clock() - (lastBuy[player] or 0) < 1 then
+		return
+	end
+	lastBuy[player] = os.clock()
+	local items = {}
+	for _, item in outfit.Items do
+		if #items < MAX_ITEMS then
+			table.insert(items, { Type = Enum.MarketplaceProductType.AvatarAsset, Id = tostring(item[1]) })
+		end
+	end
+	local ok, err = pcall(MarketplaceService.PromptBulkPurchase, MarketplaceService, player, items, {})
+	if not ok then
+		warn("[Outfits] bulk purchase prompt failed: " .. tostring(err))
+	end
+end
+
+-- Try On: your own look is kept (per character) to put back
+local own: { [Player]: { character: Model, description: HumanoidDescription } } = {}
+local busy: { [Player]: boolean } = {}
+local function tryOn(player: Player, podium: Instance)
+	local outfit, slot = outfitOf(podium)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not outfit or not character or not humanoid or humanoid.Health <= 0 or busy[player] then
+		return
+	end
+	if character:GetAttribute("Ragdolled") or character:GetAttribute("Carried") or character:GetAttribute("Carrying") then
+		return
+	end
+	busy[player] = true
+	local saved = own[player]
+	if not saved or saved.character ~= character then
+		saved = { character = character, description = humanoid:GetAppliedDescription() }
+		own[player] = saved
+	end
+	local wearing = player:GetAttribute("TryingOn") == slot
+	local description = if wearing then saved.description else describe(outfit, saved.description)
+	local ok, err = pcall(humanoid.ApplyDescription, humanoid, description)
+	if ok then
+		player:SetAttribute("TryingOn", if wearing then nil else slot)
+	else
+		warn("[Outfits] try on failed: " .. tostring(err))
+	end
+	busy[player] = nil
+end
+
+-- stand in the idle's pose: clients didn't show animations on an anchored body (the server played the idle, every
+-- screen still showed the T-pose), so the server takes the idle's pose after a few frames and builds it into the
+-- joints (child attachment / C1 = itself * pose⁻¹), then sends the mannequin to the clients again
+local function standIdle(model: Model, humanoid: Humanoid, podium: Model)
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animator.Parent = humanoid
+	local animation = Instance.new("Animation")
+	animation.AnimationId = IDLE
+	local ok, track = pcall(animator.LoadAnimation, animator, animation)
+	if not ok then
+		warn("[Outfits] idle pose failed: " .. tostring(track))
+		return
+	end
+	track:Play(0)
+	for _ = 1, 4 do
+		RunService.Heartbeat:Wait()
+	end
+	local poses: { [Instance]: CFrame } = {}
+	for _, joint in model:GetDescendants() do
+		if (joint:IsA("AnimationConstraint") or joint:IsA("Motor6D")) and joint.Name ~= "Root" then
+			poses[joint] = joint.Transform
+		end
+	end
+	track:Stop(0)
+	track:Destroy()
+	animator:Destroy()
+	for joint, pose in poses do
+		if joint:IsA("Motor6D") then
+			joint.Transform = CFrame.identity
+			joint.C1 *= pose:Inverse()
+		elseif joint:IsA("AnimationConstraint") and joint.Attachment1 then
+			joint.Transform = CFrame.identity
+			joint.Attachment1.CFrame *= pose:Inverse()
+		end
+	end
+	model.Parent = nil
+	model.Parent = podium
+end
+
+local function mannequin(podium: Model, outfit: Outfits.Outfit, slot: number)
+	local base = podium.PrimaryPart
+	if not base then
+		return
+	end
+	local skin = outfit.Skin or Outfits.Skins[(slot - 1) % #Outfits.Skins + 1]
+	local ok, model =
+		pcall(Players.CreateHumanoidModelFromDescription, Players, describe(outfit, nil, skin), Enum.HumanoidRigType.R15)
+	if not ok or not podium.Parent then
+		warn("[Outfits] mannequin for " .. outfit.Name .. " failed: " .. tostring(model))
+		return
+	end
+	model.Name = "Mannequin"
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.BreakJointsOnDeath = false
+	root.Anchored = true
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CanTouch = false
+		end
+	end
+	-- standing on the podium, facing the way it faces
+	local top = base.Position + Vector3.new(0, base.Size.Y / 2 + humanoid.HipHeight + root.Size.Y / 2, 0)
+	local look = base.CFrame.LookVector
+	model:PivotTo(CFrame.lookAt(top, top + Vector3.new(look.X, 0, look.Z)))
+	local click = Instance.new("ClickDetector")
+	click.MaxActivationDistance = 24
+	click.MouseClick:Connect(function(player)
+		buy(player, podium)
+	end)
+	click.Parent = model
+	model.Parent = podium
+	standIdle(model, humanoid, podium)
+end
+
+local function setup(podium: Instance)
+	if not podium:IsA("Model") or not podium.PrimaryPart then
+		return
+	end
+	local base = podium.PrimaryPart
+	local outfit, slot = outfitOf(podium)
+	local sign = base:FindFirstChild("BuySign")
+	if sign and sign:IsA("SurfaceGui") then
+		sign.Enabled = outfit ~= nil
+	end
+	if not outfit then
+		return
+	end
+	-- prompts at chest height: Try On (E), Buy (F); clicking the podium or the mannequin buys too
+	local at = Instance.new("Attachment")
+	at.Name = "PromptPoint"
+	at.Position = Vector3.new(0, 3.5, 0)
+	at.Parent = base
+	local try = Instance.new("ProximityPrompt")
+	try.Name = "TryOn"
+	try.ActionText = "Try On"
+	try.ObjectText = outfit.Name
+	try.KeyboardKeyCode = Enum.KeyCode.E
+	try.GamepadKeyCode = Enum.KeyCode.ButtonX
+	try.MaxActivationDistance = PROMPT_REACH
+	try.RequiresLineOfSight = false
+	try.UIOffset = Vector2.new(0, -40)
+	try.Triggered:Connect(function(player)
+		tryOn(player, podium)
+	end)
+	try.Parent = at
+	local purchase = Instance.new("ProximityPrompt")
+	purchase.Name = "Buy"
+	purchase.ActionText = "Buy outfit"
+	purchase.ObjectText = outfit.Name
+	purchase.KeyboardKeyCode = Enum.KeyCode.F
+	purchase.GamepadKeyCode = Enum.KeyCode.ButtonY
+	purchase.MaxActivationDistance = PROMPT_REACH
+	purchase.RequiresLineOfSight = false
+	purchase.UIOffset = Vector2.new(0, 40)
+	purchase.Triggered:Connect(function(player)
+		buy(player, podium)
+	end)
+	purchase.Parent = at
+	local click = Instance.new("ClickDetector")
+	click.MaxActivationDistance = 24
+	click.MouseClick:Connect(function(player)
+		buy(player, podium)
+	end)
+	click.Parent = base
+	task.spawn(mannequin, podium, outfit, slot)
+end
+
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function()
+		player:SetAttribute("TryingOn", nil) -- (a new character wears the player's own avatar)
+		own[player] = nil
+	end)
+end)
+Players.PlayerRemoving:Connect(function(player)
+	own[player] = nil
+	busy[player] = nil
+	lastBuy[player] = nil
+end)
+
+for _, podium in CollectionService:GetTagged("OutfitPodium") do
+	task.spawn(setup, podium)
+end
+CollectionService:GetInstanceAddedSignal("OutfitPodium"):Connect(setup)

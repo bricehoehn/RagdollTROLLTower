@@ -109,6 +109,24 @@
   (empty); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
   rooms, x 50 / 70 / 90 / 110, z -26. A pedestal with no Item attribute stays empty (no warning) until it gets one.
   Tested in Play: the items float + turn, E takes the balloons, gives the carpet (Studio test), buys the nuke.
+- Outfit room (Brice, 2026-10-13: podiums like the reference's, "clicking them adds the buyable items all in one"):
+  Workspace.Base.OutfitRoom.Podiums (built in Edit): 26 Podium01-26 Models, each a 4 x 1 x 4 studded brown Base
+  (two shades on the tile grid) with a green "BUY 🛍️" SurfaceGui on its front face, tag OutfitPodium, attribute
+  Slot (1-10 west wall from the entrance, 11-16 back wall, 17-26 east wall from the back; the entrance row is free).
+  `Shared/Outfits.luau`: List[slot] = { Name, Skin?, Items = { { catalog asset id, kind } } } (26 placeholders picked
+  by catalog search, paid items, no brand / film names). `Server/Outfits.server.luau`: a mannequin per podium
+  (Players:CreateHumanoidModelFromDescription, anchored, no name / health, facing out); it stands in the R15 idle's
+  pose: anchored bodies didn't show animations on clients (the server played it; screens kept the T-pose), so the
+  server plays the idle for 4 frames, builds each joint's Transform into Attachment1 / C1 and re-parents the model.
+  Buy: ClickDetector on the base and on the mannequin, or the "Buy outfit" prompt (F / ButtonY) ->
+  MarketplaceService:PromptBulkPurchase (server only, max 20 items, 1 s cooldown). Try On (E / ButtonX): your own
+  description (GetAppliedDescription, kept per character) with every accessory / shirt / pants replaced by the
+  outfit's (body, head, face, skin stay); again = back to yours (player attribute TryingOn = slot; cleared on
+  respawn); not while limp / carried / carrying. Prompts reach 5 studs (podiums are 4 apart: at 8 the neighbour's
+  answered). `StarterPlayerScripts/Outfits.local.luau`: the worn outfit's prompt says Take Off. Troll.local: a click /
+  tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
+  click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E
+  again put my own look back.
 - `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) kills players who touch it; tag
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
 - Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,

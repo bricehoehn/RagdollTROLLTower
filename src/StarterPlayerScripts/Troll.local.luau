@@ -580,6 +580,29 @@ local function release()
 	end
 end
 
+-- a click / tap on something clickable (an outfit podium's BUY: a ClickDetector in reach) isn't a grab swing
+local function onClickable(screen: Vector3): boolean
+	local me = myCharacter()
+	local root = me and me:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not me or not root then
+		return false
+	end
+	local ray = workspace.CurrentCamera:ScreenPointToRay(screen.X, screen.Y)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { me }
+	local hit = workspace:Raycast(ray.Origin, ray.Direction * 200, params)
+	local node: Instance? = hit and hit.Instance
+	while hit and node and node ~= workspace do
+		local detector = node:FindFirstChildOfClass("ClickDetector")
+		if detector then
+			return (root.Position - hit.Position).Magnitude <= detector.MaxActivationDistance
+		end
+		node = node.Parent
+	end
+	return false
+end
+
 local TAP_MOVE = 24 -- px: a touch that moves farther is a camera drag, not a grab / throw
 local TAP_TIME = 0.35 -- s: a longer touch isn't a tap
 local touch: { input: InputObject, start: Vector3, at: number, moved: boolean }? = nil
@@ -589,7 +612,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return -- a button, the thumbstick, chat...
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		press()
+		if carryingNow() or not onClickable(input.Position) then
+			press()
+		end
 	elseif input.UserInputType == Enum.UserInputType.Touch and not touch then
 		touch = { input = input, start = input.Position, at = os.clock(), moved = false }
 		if carryingNow() then
@@ -614,7 +639,7 @@ UserInputService.InputEnded:Connect(function(input)
 		touch = nil
 		if chargeStart then
 			release()
-		elseif not t.moved and os.clock() - t.at < TAP_TIME and not carryingNow() then
+		elseif not t.moved and os.clock() - t.at < TAP_TIME and not carryingNow() and not onClickable(t.start) then
 			grabSwing()
 		end
 	end

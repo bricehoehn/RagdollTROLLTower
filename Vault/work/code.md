@@ -9,6 +9,8 @@ archive/game-v1/README.md (v1's parts to bring back)
   carpet, 2 empty), balloons (group) in the group room, 4 empty ones in the playtime hall behind see-through walls
   (entrance + between rooms; nothing opens them yet); pass / product Ids are 0. Carpet and bomb don't do anything yet.
   Pedestal row + hall built in Edit: needs his Ctrl+S.
+- Outfit room: 26 podiums (built in Edit: Ctrl+S) with mannequins in catalog outfits; BUY (click / F) = Roblox's
+  buy-everything prompt, Try On (E) dresses you, again takes it off. Tested in Play.
 - Ragdoll + grab / carry / throw back from v1, reworked with Brice (2026-10-13; docs/GAME_DESIGN.md "Grab and
   throw, v2"), Play-tested with the Studio noob: click / tap / R2 swing (arms up, then down to clamp; nothing close =
   just the swing), body glides in, calmer carry walk, hold + let go throws where the character faces, plain aim line,
@@ -26,7 +28,10 @@ archive/game-v1/README.md (v1's parts to bring back)
   flail / fly, examples; has the own-falls change). Not a git repo; the game keeps its own copy.
 
 ## Next
-- Ask Brice: what goes on the 6 empty pedestals, and what opens the hall's walls (the reference: playtime).
+- Ask Brice: what goes on the 6 empty pedestals, and what opens the hall's walls (his 5th photo, 2026-10-13: a
+  "Time Left" countdown on the glass and a "Take" prompt: playtime, like the reference).
+- Outfit room: 26 placeholder outfits (Shared/Outfits.luau) for Brice to swap; podium spacing (4 apart: mannequins
+  stand shoulder to shoulder) is his call.
 - Then: Brice's 2-player test (also how your own fall looks to the other player); make the other shop items work (carpet flight, bomb = ragdoll everyone), saves +
   progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
