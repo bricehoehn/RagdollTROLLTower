@@ -15,10 +15,10 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 
 ## Dev switches (Studio-gated, cleared after every test)
 - `Server/DevTools.luau` (Studio only): a test noob (classic noob colours, Workspace.DevDummies.Noob) stands south of
-  the spawn at (0, 3, 10) whenever you Play; grab it (E), throw it (Q); it comes back if it dies or falls below
-  y -60. Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
-  `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it),
-  `DevPlayerLetGo` = "Throw" / "Drop" / "Timeout", `DevEscapes` = n.
+  the spawn at (0, 3, 10) whenever you Play; grab it (E), throw it (hold Q, let go); it comes back if it dies or falls
+  below y -60. Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
+  `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it, wherever
+  it is), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevEscapes` = n.
 
 ## Test profiles and Brice's test data
 - Disposable profiles: none yet (no save data).
@@ -44,4 +44,11 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   screen_capture; StopSimulationAsync afterwards (setters fail during Play).
 - 2-player checks (grab, throw, how ragdolls look to others): Studio MCP is single-client; give Brice exact steps for
   Test tab > Clients and Servers > 2 Players > Start.
+- Grab / throw feel: hold-to-throw = user_keyboard_input keyDown Q in one call, keyUp Q in a later one (a
+  screen_capture in between shows the charge). To catch a twitch, first start a Client recorder in task.spawn
+  (RenderStepped: the body's position step, a limb's angle to its torso, ReceiveAge; keep a short ring buffer until
+  the Ragdolled attribute turns on, then ~0.5 s more, into a workspace attribute), then trigger the throw in the next
+  call (tool calls run one after another, ~1 s apart). A grab lets go after 60 s: re-grab with DevPlayerGrab when a
+  check runs long. Server physics reaches the client only ~15 times a second in Studio Play solo: judge a flight's
+  smoothness by eye in a normal Play, not from these numbers.
 - (add each reusable test recipe here; scripts in tools/studio/)

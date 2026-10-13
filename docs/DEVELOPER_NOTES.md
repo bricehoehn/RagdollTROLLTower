@@ -3,7 +3,7 @@
 > Living-notes rule: any change to architecture, remotes, save data, config or tooling updates this file in the same
 > change. Describe the current state only; this is not a changelog (history lives in git).
 
-## State (2026-10-12)
+## State (2026-10-13)
 - No game code from v1. Brice scrapped game v1 (the whole game + map) to start over and bring parts back one at a time.
   Everything is in `archive/game-v1/` (README: each part, its files, what it needs; v1's full code map:
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
@@ -16,10 +16,29 @@
   ragdoll you mid-air, flailing; `burn` kept for when lava comes back), `Server/Carry`, `Server/Throw`,
   `Server/DevTools` (Studio: the test noob + switches, docs/STUDIO_TESTING.md), `Server/Main.server.luau` (starts
   Ragdolls, Carry, DevTools), `StarterPlayerScripts/Troll.local.luau` (grab prompts, THROW / ESCAPE button on
-  Brice's RBLX_UI kit, carry poses, aim arc, throw counts over heads, pop-ups). Changed from v1: no store, so
+  Brice's RBLX_UI kit, carry poses, aim line, throw counts over heads, pop-ups). Changed from v1: no store, so
   escapes start at 0 and running out shows "No escapes left" (the Escape product / Starter Pack come back with the
-  store); throw counts aren't saved yet. Tested in Play: E grabs the noob (Classic hug), Q throws it (rose 20, flew
-  67, ragdolled, back up after 2.7 s), throw count 1, no errors.
+  store); throw counts aren't saved yet; the grab / throw feel below.
+- Grab / throw feel (Brice, 2026-10-13; numbers in GameConfig Grab + Throw):
+  - Grab lunge: `Carry.grab` welds the body where it stands (CarryWeld attributes From / Hold = its C0 there / in the
+    arms) and sets the carrier's GrabAt; every client plays the lunge (arms shoot out, settle by Grab.Lunge) and glides
+    the body into the arms with a little hop (Grab.PullIn); the server sets C0 = Hold after PullIn.
+  - Carrying: arm-held poses (CarryPoses Torso = true) weld the body to the carrier's UpperTorso (C0 from the rig's
+    rest attachments), so it moves with the arms; clients soften the carrier's Root + Waist walk animation to
+    Grab.CarryBob. Pose loops run on server time on every client, and the server poses carried bodies too
+    (Carry's PreSimulation loop), so a throw / drop goes limp from the pose everyone saw (it used to snap to the
+    standing pose: the server never saw the client-side pose).
+  - Throwing: hold Q / THROW / R2 to charge, let go to throw (CAS Begin / End; the button tracks the mouse / finger
+    until it lifts; a gamepad A-press on the button = a tap). Remote Throw(power 0..1) -> `Carry.throw`: ThrowAt on
+    the carrier, C0 jumps to the swing's end (Throw.SwingMove), `letGo("Throw")` after Throw.Swing ->
+    `Throw.launch(target, thrower, power)`: `Shared/ThrowPath.velocity` toward the thrower's HumanoidRootPart facing
+    (not the camera), distance from MinPower (a tap) to the full throw over ChargeTime. Clients draw the swing (the
+    thrower's own starts at release, predicted) and, for you, a wind-up while charging; the button fills with the
+    charge; the aim line is one white Beam (attachments in Terrain, curve sizes = the exact parabola) to where the
+    throw lands, from ThrowPath.
+  - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
+    thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
+    there). Measured in Play, 2026-10-13.
 - Item pedestals (reusable: sell or give any item): `Shared/ShopItems.luau` lists the items (Kind Free / Pass /
   Product, Id from Creator Hub, 0 until created; Art = model in ServerStorage.Art; Price; optional Tilt). Any Model
   tagged ItemPedestal with an Item attribute (a ShopItems key) is set up by `Server/Shop.server.luau`: a floating

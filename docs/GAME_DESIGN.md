@@ -12,12 +12,16 @@ re-check each with him as its part comes back.
   tower". Open: stronger colors / brighter walls and a lava sea outside (offered, his call), the top, the outside
   obby past the cutout.
 
-## Grab and throw, v2 (Brice, 2026-10-13; work order: docs/GRAB_THROW_PROMPT.md)
+## Grab and throw, v2 (Brice, 2026-10-13; work order: docs/archive/GRAB_THROW_PROMPT.md): built, waiting for his look
 - Grabbing: both arms lunge forward to grab, then you hold them. Walking while carrying must look smooth (arms and the
   held body move together).
 - Throwing: toward where your character faces, not the camera. Hold to charge, throw on release: a longer hold
   throws farther, the max = v1's throw. The aim guide is a plain, almost clear line along the path (not rainbow dots).
   The release must read as one smooth motion out of your hands (no twitch).
+- Picked by the agent (Brice can change any): a tap throws ~30% of the farthest distance (~20 studs), a full charge
+  takes 1.2 s; the grabbed body is yanked into your arms with a little hop; while carrying, the walk bob is halved and
+  the body bobs with your arms; you lean back while charging and shake a little at full power; the throw is a quick
+  two-handed heave up and forward; the THROW button fills with a light bar while charging; SUPER throws stay.
 
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.
@@ -72,8 +76,8 @@ re-check each with him as its part comes back.
 - Grab: walk up to a player, press E / tap the Grab prompt / gamepad X. Carry poses: Classic (a hug, lifted off the
   ground, kicking and waving), Drag, Barrel, Overhead, Hoverboard (you ride them), Pizza (on one hand). 4 s spawn
   bubble; after being let go or getting up from a throw nobody can grab you for 3 s.
-- Throw: Q / the big THROW button / gamepad R2, toward where the camera looks, a high arc (~65 studs on flat
-  ground). Funny extras, all of them: tumble spin, flailing limbs, a rainbow trail, bouncy until you get up, BONK
+- Throw: Q / the big THROW button / gamepad R2, a high arc up to ~65 studs on flat ground (v2: hold to charge,
+  toward where your character faces, above). Funny extras, all of them: tumble spin, flailing limbs, a rainbow trail, bouncy until you get up, BONK
   + circling stars on hard hits, flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET /
   GOTCHA / ESCAPED pop-ups. Throw count above every head ("12 Throws"), colored by tier (10 / 50 / 100 / 500).
 - Escape: the carried player's button turns into ESCAPE (E / gamepad X / tap); it spends one escape (Starter Pack

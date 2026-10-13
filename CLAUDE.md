@@ -36,7 +36,6 @@ TROLL Ragdoll Tower only.
 | Any code change | docs/DEVELOPER_NOTES.md: the living code map. Update it in place (replace stale lines) when code changes |
 | Testing in Studio | studio-testing skill + docs/STUDIO_TESTING.md |
 | Gameplay (tower, grab and throw, falling, ragdoll) | docs/GAME_DESIGN.md |
-| The grab / throw feel pass (in progress) | docs/GRAB_THROW_PROMPT.md |
 | Blender models | docs/BLENDER.md |
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
