@@ -12,10 +12,11 @@ archive/game-v1/README.md (v1's parts to bring back)
   just the swing), body glides in, calmer carry walk, hold + let go throws where the character faces, plain aim line,
   throw swing, no limb snap at release; 120 s holds, holder-only timer, ESCAPE R$ 19 (free in Studio), no reset
   while held, 5 s pair block. No Q / E / prompt / THROW button.
+- Getting up: you stay limp until you jump (once resting 1.5 s); limbs redraw at once; no throw trail.
 
 ## Next
-- NOW: the group balloon wall (queued by Brice).
-  Spec: docs/GAME_DESIGN.md "Group balloons" (group bbrriicceeWorks = 564265).
+- NOW (Brice: "come back to me"): smooth the ragdoll physics ("a bit stuttery"). Ask him what he sees first.
+- The group balloon wall: plan sent, waiting for his "go" (docs/GAME_DESIGN.md "Group balloons"; group 564265).
 - Then: Brice's 2-player test; make the shop items work (carpet flight, balloons lift, bomb = ragdoll everyone),
   saves + progress, room contents (outfits, playtime rewards), look polish (colors, lava sea).
 
