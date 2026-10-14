@@ -139,7 +139,9 @@ end
 -- leans in, a pose only: the character doesn't move): both arms flick up and apart with a small lean back
 -- (RAISE_TIME), then slam down and in to clamp in front while the body lunges (lean forward, front leg bent forward,
 -- back leg pushing; by CLAMP_TIME), then settle into the carry pose if they caught someone, else back to standing (by
--- G.Lunge). (Torso joints: x < 0 leans forward; the hips make up for the root's lean.)
+-- G.Lunge). (Torso joints: x < 0 leans forward; the hips make up for the root's lean.) While the body moves, the legs
+-- and hips are left to the walk animation (Brice: "the legs stop walking when ur going to grab someone"): only the
+-- arms and the waist swing.
 local RAISE_TIME = 0.08
 local CLAMP_TIME = 0.2
 local RAISED = {
@@ -170,6 +172,17 @@ local SWUNG = {
 	Waist = { -12, 0, 0 },
 }
 local FOLLOW = 0.3
+local LEGS = { Root = true, LeftHip = true, RightHip = true, LeftKnee = true, RightKnee = true }
+local WALKING = 2 -- studs/s across the ground: faster than this, the grab swing leaves the legs alone
+
+local function walking(character: Model): boolean
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	local v = root.AssemblyLinearVelocity
+	return Vector3.new(v.X, 0, v.Z).Magnitude > WALKING
+end
 
 -- grab swings and throw swings start when this client first sees GrabAt / ThrowAt change; your own start at the click
 -- (predicted), not when the server answers
@@ -268,20 +281,27 @@ local function moveArms(
 	if lunge < G.Lunge then
 		out = out or {}
 		local target = if holding then out else {} -- (the carry pose, read before it's written over)
+		local moving = walking(character)
 		if lunge < RAISE_TIME then
 			local k = smooth(lunge / RAISE_TIME)
 			for name in CLAMPED do
-				out[name] = mix(REST, RAISED[name] or REST, k)
+				if not (moving and LEGS[name]) then
+					out[name] = mix(REST, RAISED[name] or REST, k)
+				end
 			end
 		elseif lunge < CLAMP_TIME then
 			local k = ((lunge - RAISE_TIME) / (CLAMP_TIME - RAISE_TIME)) ^ 2 -- speeds up on the way down
 			for name, a in CLAMPED do
-				out[name] = mix(RAISED[name] or REST, a, k)
+				if not (moving and LEGS[name]) then
+					out[name] = mix(RAISED[name] or REST, a, k)
+				end
 			end
 		else
 			local k = smooth((lunge - CLAMP_TIME) / (G.Lunge - CLAMP_TIME))
 			for name, a in CLAMPED do
-				out[name] = mix(a, target[name] or REST, k)
+				if not (moving and LEGS[name]) then
+					out[name] = mix(a, target[name] or REST, k)
+				end
 			end
 		end
 	end
