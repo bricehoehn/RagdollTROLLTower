@@ -397,7 +397,7 @@
   floor 80 x 80 (x / z -40..40), walls 1 thick alongside it (x / z +-40..41: 82 x 82 outside) from y = -1 (beside
   the floor) to 32, no roof, studs on every face, anchored; colors: see Level02 below. Base.Floor: 400 whole checker
   tiles (4 x 1 x 4, top y = 0), the two shades = the wall green lerped 8% to white / 7% to black (then every pastel in Base, the Level walls, the
-  Obby, the arena walkway and the coil course's start went one pieceColor step darker, Brice 2026-10-13: "darken the
+  Obby, the arena walkway and the coil course's green start tiles (not its purple hop tiles) went one pieceColor step darker, Brice 2026-10-13: "darken the
   pastels a little", walls / floors now the pieces' old colors), on the 4-stud grid
   from x / z = -40 (whole tiles only: CLAUDE.md building rule). The north wall (z -41..-40, the see-through
   side) has two doorways, 20 high, measured from the inner corners: from the east, 4 studs of wall, the exit (x
