@@ -31,7 +31,7 @@
   (Brice: "a red line around the curves of ur body when u get 5 trolls"; outline only, OutlineColor red, DepthMode
   Occluded: not seen through walls; Roblox's outline width is fixed, thin); removed below 5, so dying (count 0)
   takes it off. Tested: 4 none, 5 on, 6 still one, 0 off, died at 5: off, the new body has none.
-- Grabbing: a click (tap, R2) fires Grab(target?) with the nearest player the client sees within Grab.GrabRange (7,
+- Grabbing: a click (tap, R2) fires Grab(target?) with the nearest player the client sees within Grab.GrabRange (8,
   root to root; Brice: "about a stud further than the length of the arms"; measured: the lunge's fingertips reach 2.66
   in front of the root, and 6 already grabbed at 5.8; tested: grabbed at 6.8) and
   not behind (a protected one only if nobody else is there) and plays the swing at once (predicted). Moving faster

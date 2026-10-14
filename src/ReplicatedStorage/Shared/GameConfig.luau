@@ -53,9 +53,10 @@ GameConfig.Flail = { -- limp bodies flying through the air flail like they're sc
 
 GameConfig.Grab = {
 	-- Brice: click (tap / R2) to grab: both arms swing out and grab the nearest player this close, or nothing
-	GrabRange = 7, -- root to root (in front or to the side, not behind; Brice: 9 was "a little too strong", then 6
+	GrabRange = 8, -- root to root (in front or to the side, not behind; Brice: 9 was "a little too strong", then 6
 	-- "increase the range a bit, about a stud further than the length of the arms": the lunge's fingertips reach 2.66
-	-- in front of the root, a body's front is 0.5 in front of its root; 6 already grabbed at 5.8)
+	-- in front of the root, a body's front is 0.5 in front of its root; 6 already grabbed at 5.8; 7, then 2026-10-13
+	-- "give it another stud of reach": 8)
 	ServerRange = 14, -- the server allows a little more (lag)
 	MaxSeconds = 120, -- Brice: held two minutes at most; the only other way out is the Escape product (no reset)
 	Cooldown = 1, -- after a throw or a let-go before you can grab again

@@ -32,7 +32,8 @@ re-check each with him as its part comes back.
   sees the timer. After a hold, those two can't grab each other for 3 seconds from the let-go (Brice: 2 s to stand up,
   then about 1 s like any grab; was 5 s); everyone else can (this replaced v1's 3 s "nobody can grab you").
 
-- Reach and distance (Brice, same day: "the range is a little too strong", both): grab reach 6 studs (was 9), the
+- Reach and distance (Brice, same day: "the range is a little too strong", both): grab reach 6 studs (was 9; 2026-10-13 a stud
+  past the arms: 7, then "another stud of reach": 8), the
   farthest throw ~49 studs (was ~65; a tap ~15). Ragdolls should look smooth, not stuttery (his ask: keep refining).
 - Getting up (Brice, same day): you stay ragdolled until you jump, and only once your body has stopped moving for a
   moment: 2 seconds after going limp at the earliest (Brice, same day: "make it like 2 seconds"; it was 3-4.5 s).
