@@ -280,17 +280,27 @@
   carpet 30 / -35; a sharp 90-degree camera turn: within 10 degrees after 0.17 s.
 - Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
   Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
-  Grip = the model's origin in the hand, front -Z where the arm points, turned by ITEMS Hold: the swatter is held out
-  at 45 degrees, flat side facing sideways; the grapple's Handle gets a Muzzle attachment
+  Grip = the model's origin in the hand, front -Z where the arm points, turned by ITEMS Hold: the swatter points along
+  the arm, 10 degrees down (Brice, 2026-10-14: "it needs aimed down more"; it was 45 up, over people's heads), flat
+  side facing sideways, and gets an invisible HitBox welded over its net (ITEMS HitBox, model space 0, 2.3, 0, size
+  1.3 x 1.5 x 1.2, thick along the sweep); the grapple's Handle gets a Muzzle attachment
   where its hook sits), attributes Item and Use ("Swat" / "Grapple"), ManualActivationOnly: Troll.local's click / tap
   / R2 calls Activate instead of a grab swing when a Use tool is held (any other tool = hands full; Carry refuses grabs
   from a character holding a Tool). `StarterPlayerScripts/Items.local.luau` answers Activated and fires UseItem(name,
   at, ...); the server checks the Tool is held and owned, the holder isn't limp / held / holding, and the cooldown.
   Swat (GameConfig.Swatter; Brice: "more of a slap, from right to left so it has a bit more range"): SwingAt /
   SwingKind "Swat" (Troll.local's overlay: the arm swings out right, sweeps across to the left with the waist
-  twisting, then eases back, blended in and out of the hold animation with weights); HitDelay 0.18 later the
-  closest hittable character within Range 9, in front or beside you, gets Throw.fly((away - your right) x Push + up
-  x Up, Fx "Hit" "SWAT!"): knocked away and to your left. A hit sets the Tool's HitReadyAt (server time) to when
+  twisting, then eases back, blended in and out of the hold animation with weights). Only the head hits (Brice,
+  2026-10-14: "only the tip part ... not the handle"): for Swatter.HitWindow 0.3 s after the click, Items.local checks
+  the HitBox where the swing puts it (PostSimulation, after Troll.local's PreSimulation pose) with
+  GetPartBoundsInBox and reports the first catchable player: UseItem(name, at, "Hit", nil, victim). The server
+  (swatHit) takes it only for that player's last swing, unhit, within HitWindow + 0.4 s, the victim hittable, within
+  Range 9 (root to root) and not behind (facing >= -0.3); then Throw.fly((away - your right) x Push + up x Up, Fx "Hit"
+  "SWAT!"): knocked away and to your left. Measured: idle, the net sits 4.4 in front, 1.2 right, 0.3 up; the swing
+  takes it out to 5.3 right by 0.13 s, across to 3.0 left by 0.27 s, back by 0.45 s. Tested on the noob: in front
+  at 4 and front-left at 4.1: hit (0.24 s); 1.6 in front (only the handle passes): two swings, no hit. A Tool given
+  free (a playtime room's: Tool attribute Free) works like a bought one: UseItem took only owners before (Brice and a
+  friend's swats never landed: the suspected cause, a free swatter). A hit sets the Tool's HitReadyAt (server time) to when
   the one hit could get up at the earliest (Throw.MinTime + Ragdoll SettleHold + GetUpDelay = 2 s) + Swatter.AfterGetUp 1 s (Brice: "so
   u arent abused by it"); no slaps till then (client and server); a miss waits only Cooldown 0.8. Not the grapple's
   yank: Brice took that back (2026-10-13), it keeps its 1 s between shots. Tested: 3 R2 presses over 2.6 s after a

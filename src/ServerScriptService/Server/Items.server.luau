@@ -5,8 +5,10 @@
 -- from the game's own click / tap / R2 (ManualActivationOnly: Troll.local calls Activate instead of grabbing).
 -- Using one: the client fires UseItem(toolName, at, ...); the server checks the Tool is held, owned, and the cooldown:
 --   Swat (GameConfig.Swatter): every client swings your arm in a slap from right to left (SwingAt / SwingKind "Swat");
---     as it sweeps across, whoever is closest in front or beside you within Range is knocked a few studs away and to
---     your left, limp (Throw.fly; "SWAT!"). A hit: no more slaps until they could get up + Swatter.AfterGetUp (Tool
+--     only the swatter's head hits (Brice, 2026-10-14: "only the tip part ... not the handle"): the Tool's invisible
+--     HitBox over the net; your own game watches it during the sweep (HitWindow) and reports the first player it
+--     touches (UseItem(name, at, "Hit", nil, victim)); the server checks that swing, the time, Range and that they're
+--     in front or beside you, then knocks them a few studs away and to your left, limp (Throw.fly; "SWAT!"). A hit: no more slaps until they could get up + Swatter.AfterGetUp (Tool
 --     attribute HitReadyAt, server time; Brice: not abused by it). Not the grapple's yank (Brice took that back).
 --   Grapple (GameConfig.Grapple; UseItem(name, at, kind, point, victim)): kind "Wall" (the hook caught something
 --     solid: your own game pulls you there; the server only marks you Grappling so falls don't count, and shows it to
@@ -41,14 +43,18 @@ local BOOSTS = {
 local R = GameConfig.Grapple
 
 -- each item: its model's main part (the Tool's Handle), how it's used, and how the model sits in the hand (Hold: its
--- turn from "front -Z along where the arm points, top +Y up"; the swatter is held out at 45 degrees with its flat side
--- facing sideways, so the slap hits flat and reaches further)
+-- turn from "front -Z along where the arm points, top +Y up"; the swatter points along the arm, a little down, with
+-- its flat side facing sideways, so the slap hits flat)
 local ITEMS = {
 	FlySwatter = {
 		Handle = "Swatter_Body",
 		Use = "Swat",
 		Tip = "Slap players away",
-		Hold = CFrame.Angles(math.rad(-45), 0, 0) * CFrame.Angles(0, math.rad(90), 0),
+		-- (Brice, 2026-10-14: "it needs aimed down more": held up at 45 degrees its head passed over people's heads)
+		Hold = CFrame.Angles(math.rad(-100), 0, 0) * CFrame.Angles(0, math.rad(90), 0),
+		-- the part that hits: the net (model space from its origin in the hand: the swatter runs up +Y to 3, the net is
+		-- its top ~1.4), thick along the sweep (the net's face) so a fast swing can't pass someone between two frames
+		HitBox = { At = Vector3.new(0, 2.3, 0), Size = Vector3.new(1.3, 1.5, 1.2) },
 	},
 	GrappleHook = {
 		Handle = "Grapple_Body",
@@ -162,6 +168,23 @@ local function makeTool(key: string): Tool?
 			end
 		end
 	end
+	if def.HitBox then
+		local box = Instance.new("Part")
+		box.Name = "HitBox"
+		box.Transparency = 1
+		box.CanCollide = false
+		box.CanQuery = false
+		box.CanTouch = false
+		box.Massless = true
+		box.Size = def.HitBox.Size
+		box.CFrame = model:GetPivot() * CFrame.new(def.HitBox.At)
+		local weld = Instance.new("Weld")
+		weld.Part0 = handle
+		weld.Part1 = box
+		weld.C0 = handle.CFrame:ToObjectSpace(box.CFrame)
+		weld.Parent = box
+		box.Parent = model
+	end
 	-- Roblox puts the Handle at RightGripAttachment * Grip:Inverse(): the model's origin goes in the hand, its front
 	-- (-Z) where the arm points, its top (+Y) up (the hold animation holds the arm out in front), turned by Hold
 	tool.Grip = ((def.Hold or CFrame.identity) * model:GetPivot():ToObjectSpace(handle.CFrame)):Inverse()
@@ -229,6 +252,9 @@ local function give(player: Player, key: string, free: boolean)
 	end
 	local tool = makeTool(key)
 	if tool then
+		if free then
+			tool:SetAttribute("Free", true) -- (a playtime room's: it works like a bought one until you die)
+		end
 		tool.Parent = backpack
 		humanoid:EquipTool(tool)
 	end
@@ -255,59 +281,46 @@ local function hittable(other: Instance, me: Model): boolean
 	return humanoid ~= nil and humanoid.Health > 0 and rootOf(other :: Model) ~= nil
 end
 
--- the swatter: whoever is closest in front of you or beside you within Range (the slap sweeps from your right to your
--- left)
-local function swatTarget(character: Model): Model?
-	local root = rootOf(character)
-	if not root then
-		return nil
-	end
-	local look = root.CFrame.LookVector
-	local best, bestScore = nil, math.huge
-	for _, other in CollectionService:GetTagged("TrollCharacter") do
-		if not hittable(other, character) then
-			continue
-		end
-		local offset = (rootOf(other) :: BasePart).Position - root.Position
-		local distance = offset.Magnitude
-		local flat = Vector3.new(offset.X, 0, offset.Z)
-		local facing = if flat.Magnitude > 0.1 then look:Dot(flat.Unit) else 1
-		if distance > S.Range or facing < -0.2 then
-			continue
-		end
-		local score = distance * (2 - facing)
-		if score < bestScore then
-			best, bestScore = other, score
-		end
-	end
-	return best
-end
-
 -- a hit landed: no more hits with this Tool until the one hit could get up, plus a moment
 local function hitLanded(tool: Tool)
 	tool:SetAttribute("HitReadyAt", now() + GET_UP + S.AfterGetUp)
 end
 
-local function swat(tool: Tool, character: Model, at: number)
+-- each player's last swing (the one a "Hit" report belongs to)
+local swings: { [Player]: { at: number, tool: Tool, hit: boolean } } = {}
+local LAG = 0.4 -- seconds a hit report may arrive after the sweep ends
+
+local function swat(player: Player, tool: Tool, character: Model, at: number)
 	character:SetAttribute("SwingAt", at)
 	character:SetAttribute("SwingKind", "Swat")
-	task.delay(math.max(0, at + S.HitDelay - now()), function()
-		local root = rootOf(character)
-		if not character.Parent or not root or busy(character) then
-			return
-		end
-		local victim = swatTarget(character)
-		if not victim then
-			return
-		end
-		local away = (rootOf(victim) :: BasePart).Position - root.Position
-		away = Vector3.new(away.X, 0, away.Z)
-		away = if away.Magnitude > 0.1 then away.Unit else root.CFrame.LookVector
-		local push = away - root.CFrame.RightVector -- (away, and along with the slap: to your left)
-		push = if push.Magnitude > 0.1 then push.Unit else root.CFrame.LookVector
-		hitLanded(tool)
-		Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
-	end)
+	swings[player] = { at = at, tool = tool, hit = false }
+end
+
+-- the swinging player's game saw the swatter's head touch `victim`: check it could have, then knock them away
+local function swatHit(player: Player, tool: Tool, character: Model, victim: any)
+	local swing = swings[player]
+	if not swing or swing.hit or swing.tool ~= tool or now() > swing.at + S.HitWindow + LAG then
+		return
+	end
+	if typeof(victim) ~= "Instance" or not victim:IsA("Model") or not CollectionService:HasTag(victim, "TrollCharacter") then
+		return
+	end
+	local root = rootOf(character)
+	if not root or not hittable(victim, character) then
+		return
+	end
+	local offset = (rootOf(victim) :: BasePart).Position - root.Position
+	local flat = Vector3.new(offset.X, 0, offset.Z)
+	local facing = if flat.Magnitude > 0.1 then root.CFrame.LookVector:Dot(flat.Unit) else 1
+	if offset.Magnitude > S.Range or facing < -0.3 then
+		return -- (too far, or behind you)
+	end
+	swing.hit = true
+	local away = if flat.Magnitude > 0.1 then flat.Unit else root.CFrame.LookVector
+	local push = away - root.CFrame.RightVector -- (away, and along with the slap: to your left)
+	push = if push.Magnitude > 0.1 then push.Unit else root.CFrame.LookVector
+	hitLanded(tool)
+	Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
 end
 
 -- the yank: limp, in an arc that lands just in front of the hooker
@@ -391,10 +404,15 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 	local key = tool and tool:IsA("Tool") and tool:GetAttribute("Item")
 	local def = key and ITEMS[key]
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not character or not def or not player:GetAttribute("Owns" .. key) or not humanoid or humanoid.Health <= 0 then
+	local owned = def ~= nil and (player:GetAttribute("Owns" .. key) or (tool :: Tool):GetAttribute("Free")) -- (Free: a playtime room's)
+	if not character or not def or not owned or not humanoid or humanoid.Health <= 0 then
 		return
 	end
 	if busy(character) then
+		return
+	end
+	if def.Use == "Swat" and kind == "Hit" then
+		swatHit(player, tool :: Tool, character, victim)
 		return
 	end
 	local cooldown = if def.Use == "Swat" then S.Cooldown else R.Cooldown
@@ -407,7 +425,7 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 		if now() < (tool:GetAttribute("HitReadyAt") or 0) then
 			return -- (just hit someone)
 		end
-		swat(tool :: Tool, character, at)
+		swat(player, tool :: Tool, character, at)
 	else
 		grapple(character, at, kind, point, victim)
 	end
@@ -415,6 +433,7 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
 	lastUse[player] = nil
+	swings[player] = nil
 end)
 
 -- grabbed, grabbing or limp: hands empty (the item stays in the hotbar)

@@ -162,9 +162,9 @@ GameConfig.JumpCoil = { -- the Jump Coil pass (8 R$, the blue coil): while it's 
 	-- never ragdolls you)
 }
 
-GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) slaps right to left: whoever is closest
-	-- in front of you or to your sides gets knocked away and to your left
-	Range = 9, -- studs from you (Brice: "a bit more range"; the swatter is 3.5 long, held out at an angle)
+GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) slaps right to left: whoever the
+	-- swatter's head touches during the sweep gets knocked away and to your left (only the head: Brice, 2026-10-14)
+	Range = 9, -- studs, root to root: the farthest hit the server accepts (the head reaches ~4.5; the rest is lag slack)
 	Push = 12, -- studs/s away from you...
 	Up = 18, -- ...and up: a few studs, limp, sliding included (Brice: "push them a few studs ragdolling them"; a
 	-- dummy went 19 studs at 30 / 22, 7.6 at 15 / 20, 6 at 12 / 18)
@@ -172,7 +172,8 @@ GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) sl
 	AfterGetUp = 1, -- a hit: no more slaps until the one you hit could get up, plus this long (Brice: "1 second
 	-- longer than the time it takes for someone to get up ... so u arent abused by it"; not the grapple: Brice took
 	-- that back)
-	HitDelay = 0.18, -- the hit lands this long after the click (the slap sweeping across your front)
+	HitWindow = 0.3, -- seconds after the click while the head can hit (the sweep across your front; Troll.local's
+	-- swing lasts 0.45, the sweep ends at 0.27)
 }
 
 GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) fires the hook where you aim

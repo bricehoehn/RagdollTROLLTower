@@ -1,7 +1,9 @@
 -- Held items on your screen (Server/Items.server.luau owns them): the fly swatter and the grapple hook. Their Tools
 -- activate only from the game's click / tap / R2 (Troll.local calls Activate instead of grabbing).
 -- Swatter: tells the server and swings your arm at once (SwingAt: the time the server uses too); not until the Tool's
--- HitReadyAt after a hit (the server's: until the one you hit could get up, plus a second).
+-- HitReadyAt after a hit (the server's: until the one you hit could get up, plus a second). Only its head hits (Brice,
+-- 2026-10-14): during the sweep (Swatter.HitWindow) your game checks the Tool's HitBox (over the net) where your
+-- swinging arm really has it, after each physics step, and reports the first player inside it; the server checks it.
 -- Grapple: aims where you click / tap (gamepad: the screen's middle), GameConfig.Grapple.Range from you. A player on
 -- that line: the server yanks them to you, limp. Else the first solid thing on the way: the hook catches it and your
 -- own game pulls you there (it simulates your body, like the carpet), stopping just off it (standing on top of a floor
@@ -271,6 +273,8 @@ end)
 -- using them ----------------------------------------------------------------------------------------------------------
 local lastUse = 0
 
+local swing: { tool: Tool, at: number }? = nil
+
 local function swat(tool: Tool, me: Model)
 	if os.clock() - lastUse < S.Cooldown or serverNow() < (tool:GetAttribute("HitReadyAt") or 0) then
 		return
@@ -280,7 +284,47 @@ local function swat(tool: Tool, me: Model)
 	me:SetAttribute("SwingAt", at) -- (your arm swings now; the server sets the same time for everyone)
 	me:SetAttribute("SwingKind", "Swat")
 	useRemote:FireServer(tool.Name, at)
+	swing = { tool = tool, at = at }
 end
+
+-- the swatter's head during the sweep: the first player inside its HitBox (the arm's swing is posed before physics:
+-- Troll.local, PreSimulation, so after it the box is where the swing put it)
+local inBox = OverlapParams.new()
+inBox.FilterType = Enum.RaycastFilterType.Include
+local function characterOf(part: Instance): Model?
+	local model = part:FindFirstAncestorOfClass("Model")
+	while model and not CollectionService:HasTag(model, "TrollCharacter") do
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	return model
+end
+RunService.PostSimulation:Connect(function()
+	local current = swing
+	if not current then
+		return
+	end
+	local me = player.Character
+	local box = current.tool:FindFirstChild("HitBox")
+	if not me or current.tool.Parent ~= me or not box or not box:IsA("BasePart") or serverNow() > current.at + S.HitWindow then
+		swing = nil
+		return
+	end
+	local others = {}
+	for _, character in CollectionService:GetTagged("TrollCharacter") do
+		if character ~= me then
+			table.insert(others, character)
+		end
+	end
+	inBox.FilterDescendantsInstances = others
+	for _, part in workspace:GetPartBoundsInBox(box.CFrame, box.Size, inBox) do
+		local victim = characterOf(part)
+		if victim and catchable(victim, me) then
+			swing = nil
+			useRemote:FireServer(current.tool.Name, current.at, "Hit", nil, victim)
+			return
+		end
+	end
+end)
 
 local solid = RaycastParams.new()
 solid.FilterType = Enum.RaycastFilterType.Exclude
