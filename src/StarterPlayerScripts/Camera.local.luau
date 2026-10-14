@@ -1,18 +1,19 @@
 --!strict
 -- The camera's lens (Brice, 2026-10-14: "make it 50mm or 55mm view", then after trying 50 mm: "way too strong try
--- 35mm", then "try 30mm"): a 30 mm lens on a full-frame camera sees 44 degrees top to bottom (Roblox's default 70 is
--- about a 17 mm lens). To keep your character the same size on screen the camera starts PULL_BACK times farther back
--- than Roblox's 12.5 studs, and may zoom PULL_BACK times farther out than the place's limit. Change the lens: LENS_MM.
+-- 35mm", then 30 mm, then "try 23"): a 23 mm lens on a full-frame camera sees 55 degrees top to bottom (Roblox's
+-- default 70 is about a 17 mm lens). To keep your character the same size on screen the camera starts PULL_BACK times
+-- farther back than Roblox's 12.5 studs, and may zoom PULL_BACK times farther out than the place's limit. Change the
+-- lens: LENS_MM.
 -- Zoomed all the way in (first person) the view widens back to Roblox's 70 (a long lens there feels like binoculars).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local LENS_MM = 30
-local FOV = math.deg(2 * math.atan(12 / LENS_MM)) -- (a 24 mm tall frame behind the lens: 30 mm = 43.6 degrees)
+local LENS_MM = 23
+local FOV = math.deg(2 * math.atan(12 / LENS_MM)) -- (a 24 mm tall frame behind the lens: 23 mm = 55.1 degrees)
 local FIRST_PERSON_FOV = 70
-local PULL_BACK = math.tan(math.rad(70 / 2)) / math.tan(math.rad(FOV / 2)) -- (1.75: same size on screen)
-local START = 12.5 * PULL_BACK -- (studs from the camera to your head when you spawn: 21.9)
+local PULL_BACK = math.tan(math.rad(70 / 2)) / math.tan(math.rad(FOV / 2)) -- (1.34: same size on screen)
+local START = 12.5 * PULL_BACK -- (studs from the camera to your head when you spawn: 16.8)
 
 local player = Players.LocalPlayer
 player.CameraMaxZoomDistance = math.floor(player.CameraMaxZoomDistance * PULL_BACK + 0.5)

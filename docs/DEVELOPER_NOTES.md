@@ -32,9 +32,9 @@
   tile (client PlatformContent/pc/textures/studs.dds, tile 0: 2 x 2 studs) made into a light / shadow overlay
   (flat grey 128 = clear; darker = black, lighter = white, alpha = the difference): marketing/ui-icons/StudsOverlay.png.
   Text: Fredoka One, white, outline 0.2 of the box height (fills the holes in a / o / e).
-- `src/StarterPlayerScripts/Camera.local.luau`: the lens (Brice, 2026-10-14): LENS_MM 30 = FieldOfView 43.6 (Roblox's
-  70 is ~17 mm); the camera starts 1.75x farther back than Roblox's 12.5 studs (21.9, by pushing CameraMinZoomDistance
-  out for 0.1 s on each spawn when it sits closer) and may zoom out 1.75x the place's 128 (224). First person (head
+- `src/StarterPlayerScripts/Camera.local.luau`: the lens (Brice, 2026-10-14): LENS_MM 23 = FieldOfView 55.1 (Roblox's
+  70 is ~17 mm); the camera starts 1.34x farther back than Roblox's 12.5 studs (16.8, by pushing CameraMinZoomDistance
+  out for 0.1 s on each spawn when it sits closer) and may zoom out 1.34x the place's 128 (172). First person (head
   hidden) eases back to 70.
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
