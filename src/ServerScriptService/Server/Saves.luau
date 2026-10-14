@@ -9,6 +9,10 @@
 --   won on the wheel (each makes player attribute Owns<key> true on join, like a pass).
 --   Trolls = every death ever credited to you (Brice, 2026-10-14: "trolls are remembered between all visits"): the
 --   player list's Trolls column (leaderstats.Trolls, Server/Trolls.luau adds to it) starts at the saved count.
+--   Settings = { Music = 0..1, Sounds = bool, Aim = bool }: the Settings window's choices (Brice, 2026-10-14: "add
+--   function to remember music options etc"): set back on the player on join (attributes SettingMusicVolume /
+--   SettingSounds / SettingAim, the ones Shared/SettingsUI reads); the client sends a change with remote
+--   SaveSettings(music, sounds, aim) and it's written with the next save (the last choice wins, not added up).
 -- Like playtime, a save only ADDS what changed (UpdateAsync on the stored table), so two servers can't overwrite each
 -- other: the Escapes and Spins attributes and the Trolls column are watched, their change since the last save is added
 -- every few seconds, on leaving and when the server closes. A daily claim and a forever win are written at once, checked inside the same
@@ -16,6 +20,8 @@
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+
+local Remotes = require(script.Parent.Remotes)
 
 local STORE = if RunService:IsStudio() then "PlayerData_Studio_v1" else "PlayerData_v1"
 local SAVE_EVERY = 10 -- seconds between saves of a change
@@ -33,6 +39,8 @@ end
 local savedEscapes: { [Player]: number } = {} -- the Escapes the save already holds (as this server knows it)
 local savedSpins: { [Player]: number } = {} -- the same for Spins
 local savedTrolls: { [Player]: number } = {} -- and for the Trolls column
+local newSettings: { [Player]: { Music: number, Sounds: boolean, Aim: boolean } } = {} -- changed, not saved yet
+local lastSettings: { [Player]: number } = {}
 local loaded: { [Player]: boolean } = {}
 local busy: { [Player]: boolean } = {}
 local sessionStarter: { [Player]: boolean } = {} -- (no saves here: Studio with API access off)
@@ -93,6 +101,18 @@ local function load(player: Player)
 				if column then
 					column.Value += trolls
 				end
+				local s = t.Settings
+				if typeof(s) == "table" and not newSettings[player] then
+					if typeof(s.Music) == "number" and s.Music == s.Music then
+						player:SetAttribute("SettingMusicVolume", math.clamp(s.Music, 0, 1))
+					end
+					if s.Sounds == false then
+						player:SetAttribute("SettingSounds", false) -- (nil = on)
+					end
+					if s.Aim == false then
+						player:SetAttribute("SettingAim", false)
+					end
+				end
 				player:SetAttribute("DailyAt", tonumber(t.DailyAt) or 0)
 				player:SetAttribute("Streak", tonumber(t.Streak) or 0)
 				if typeof(t.Won) == "table" then
@@ -123,7 +143,8 @@ local function save(player: Player)
 		local addSpins = (player:GetAttribute("Spins") or 0) - (savedSpins[player] or 0)
 		local column = trollsColumn(player)
 		local addTrolls = if column then column.Value - (savedTrolls[player] or 0) else 0
-		if add == 0 and addSpins == 0 and addTrolls == 0 then
+		local settings = newSettings[player]
+		if add == 0 and addSpins == 0 and addTrolls == 0 and not settings then
 			return
 		end
 		local ok, err = pcall((store :: DataStore).UpdateAsync, store, key(player), function(old)
@@ -131,9 +152,15 @@ local function save(player: Player)
 			data.Escapes = math.max(0, (tonumber(data.Escapes) or 0) + add)
 			data.Spins = math.max(0, (tonumber(data.Spins) or 0) + addSpins)
 			data.Trolls = math.max(0, (tonumber(data.Trolls) or 0) + addTrolls)
+			if settings then
+				data.Settings = { Music = settings.Music, Sounds = settings.Sounds, Aim = settings.Aim }
+			end
 			return data
 		end)
 		if ok then
+			if settings and newSettings[player] == settings then
+				newSettings[player] = nil -- (saved; a newer change waits for the next save)
+			end
 			savedEscapes[player] = (savedEscapes[player] or 0) + add
 			savedSpins[player] = (savedSpins[player] or 0) + addSpins
 			savedTrolls[player] = (savedTrolls[player] or 0) + addTrolls
@@ -267,6 +294,18 @@ function Saves.giveStarterEscapes(player: Player, count: number): boolean
 end
 
 function Saves.start()
+	-- the Settings window's choices (Shared/SettingsUI): kept until the next save writes them
+	Remotes.event("SaveSettings").OnServerEvent:Connect(function(player, music, sounds, aim)
+		if typeof(music) ~= "number" or music ~= music or typeof(sounds) ~= "boolean" or typeof(aim) ~= "boolean" then
+			return
+		end
+		local t = os.clock()
+		if t - (lastSettings[player] or 0) < 0.25 then
+			return
+		end
+		lastSettings[player] = t
+		newSettings[player] = { Music = math.clamp(math.round(music * 20) / 20, 0, 1), Sounds = sounds, Aim = aim }
+	end)
 	local function joined(player: Player)
 		task.spawn(load, player)
 	end
@@ -279,6 +318,8 @@ function Saves.start()
 		savedEscapes[player] = nil
 		savedSpins[player] = nil
 		savedTrolls[player] = nil
+		newSettings[player] = nil
+		lastSettings[player] = nil
 		loaded[player] = nil
 		sessionStarter[player] = nil
 	end)

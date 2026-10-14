@@ -41,7 +41,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 ## Waiting on Brice
 - His 2-player test (grab / throw, Trolls column, troll pads, arena, admin powers on someone else, wheel buys).
 - Outfit room: swap the heart tiara (podium 12) and punk hair (podium 19)? Some clients can't read their meshes
-  ("unknown version" in his error report). His picks: save Settings between visits (a new save field: needs his OK); a TROLL pad warning sound or not; rewarded ads: turn on Rewarded Video with Unlock Now in Creator Hub once eligible.
+  ("unknown version" in his error report). His picks: a TROLL pad warning sound or not; rewarded ads: turn on Rewarded Video with Unlock Now in Creator Hub once eligible.
 
 ## Watch out
 - Hard rule: copy the trend, never the games. Study his reference photos element by element first

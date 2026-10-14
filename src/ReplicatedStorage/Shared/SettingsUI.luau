@@ -1,8 +1,10 @@
 --!strict
 -- The HUD's Settings window (client; StarterPlayerScripts/Hud.local.luau fills it; Brice, 2026-10-14: music, sound
 -- effects, the throw's aim line). Each row: a name and a studded ON / OFF bar (the music: a volume slider). The choices
--- live on your own player as attributes only your game sees (nil = on): SettingSounds (Shared/Sounds' effects and every button click: StudUI and the RBLX_UI kit), SettingAim (Troll.local's
--- aim line). This visit only: not saved.
+-- live on your own player as attributes (nil = on): SettingSounds (Shared/Sounds' effects and every button click:
+-- StudUI and the RBLX_UI kit), SettingAim (Troll.local's aim line). Saved between visits (Brice, 2026-10-14: "add
+-- function to remember music options etc"): each change is sent to the server (remote SaveSettings), which writes it
+-- in your save and sets the attributes back when you join (Server/Saves).
 -- Music volume (Brice, 2026-10-14: "add the music slider", then "remove music button since there is a slider": no
 -- Music ON / OFF row, no corner button; 0% = off): a studded slider, 0-100%; attribute SettingMusicVolume 0..1 (nil =
 -- 0.5, the volume Brice set: GameConfig.Music.Volume; 100% is twice that; Music.local). Drag or tap along it (mouse /
@@ -28,6 +30,24 @@ local ROWS = {
 }
 
 local SettingsUI = {}
+
+-- a change made in the window: sent to the server (once the slider rests: 0.6 s after the last move)
+local saveRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SaveSettings") :: RemoteEvent
+local saveToken = 0
+local function remember()
+	saveToken += 1
+	local mine = saveToken
+	task.delay(0.6, function()
+		if mine == saveToken then
+			local v = player:GetAttribute("SettingMusicVolume")
+			saveRemote:FireServer(
+				if typeof(v) == "number" then v else 0.5,
+				player:GetAttribute("SettingSounds") ~= false,
+				player:GetAttribute("SettingAim") ~= false
+			)
+		end
+	end)
+end
 
 function SettingsUI.on(key: string): boolean
 	return player:GetAttribute(key) ~= false
@@ -104,6 +124,7 @@ local function slider(content: Frame, x: number, y: number, w: number, h: number
 	local function setFrom(screenX: number)
 		local v = (screenX - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1)
 		player:SetAttribute("SettingMusicVolume", math.clamp(math.round(v * 20) / 20, 0, 1)) -- (steps of 5%)
+		remember()
 	end
 	track.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -158,6 +179,7 @@ function SettingsUI.fill(content: Frame, _color: Color3)
 				Aspect = w * BOX / h,
 				OnClick = function()
 					player:SetAttribute(row.key, not SettingsUI.on(row.key))
+					remember()
 				end,
 			})
 			b.Position = UDim2.fromScale(x, y)

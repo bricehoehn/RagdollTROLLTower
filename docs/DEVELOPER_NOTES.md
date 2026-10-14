@@ -784,7 +784,13 @@
   claim in one store call), Won = { [item] = true } (markWon, written at once; each sets Owns<item> on join), and
   Trolls (2026-10-14, Brice's OK: the leaderstats Trolls column's change is added like Spins; on join the column
   starts at the saved count plus any this visit already got). Trolls tested: +3 -> autosave stored 3; +2 then a kick
-  -> 5; rejoined -> the column shows the saved count. Studio's Stop ends the server ~0.1 s into BindToClose, so a save
+  -> 5; rejoined -> the column shows the saved count. Settings = { Music 0..1, Sounds, Aim } (2026-10-14, Brice: "add
+  function to remember music options etc"): Shared/SettingsUI sends remote SaveSettings(music, sounds, aim) 0.6 s
+  after a change in the window (throttled 0.25 s on the server, music in 5% steps); the next save writes the whole
+  table (the last choice wins, not added up); on join the server sets SettingMusicVolume / SettingSounds /
+  SettingAim on the player. Tested: real clicks set the aim line OFF and music 25% -> the autosave stored
+  Settings {Music 0.25, Sounds true, Aim false}; rejoined -> both attributes back and the window showed 25% / OFF
+  (test field removed from his Studio save after). Studio's Stop ends the server ~0.1 s into BindToClose, so a save
   made at Stop lands only sometimes (seen both ways): test saves by kicking, not by Stop. Tested: bought the pack -> Escapes 3, save
   StarterGiven / Escapes 3; bought again -> still 3; spent one -> saved 2; rejoined -> 2. Playtime tested: an empty test key, 19 s played then Stop -> 20; next Play PlaytimeBefore 20, the autosave stored 79,
   Stop -> 100 (20 + the 80 s visit: no double count).
