@@ -341,12 +341,21 @@
   gives it free as a test, live says "coming soon". This script owns MarketplaceService.ProcessReceipt (no saved
   receipt history yet). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
   client and shows ReplicatedStorage.ShopNotice messages as Roblox notifications (the HUD look is another chat's).
-  Held items (ShopItems Equip: MagicCarpet, FlySwatter, GrappleHook; Brice 2026-10-13: "u simply grab them from the
-  pedistool to equipt"): nothing is handed out on spawn. A pass's label (Shop.server `label`) has a red PERMANENT line
-  between its name and price (Brice, 2026-10-14; not the nuke, a product). Bought, the prompt says Equip, PERMANENT
-  hides and the price says OWNED (moved up under the name), for the owner only (Pedestals.local: the prompt's part PromptPoint is tagged ShopPrompt with the Item attribute); pressing it
-  equips the Tool from the hotbar, else fires ServerStorage.ItemTake (player, key) and the item's script makes it and
-  equips it. Tools live in the Backpack (not StarterGear): gone on death, taken again from the pedestal.
+  Held items (ShopItems Equip: MagicCarpet, FlySwatter, GrappleHook, SpeedCoil, JumpCoil). An owned pass's item is in
+  the hotbar every life, never put in the hand (Brice, 2026-10-14: "when owned rather than equip can it just go to
+  hotbar? not equipped in hand"; it was "grab them from the pedistool to equipt"): Shop.server `stock` fires
+  ServerStorage.ItemTake (player, key, free, stow = true) for each owned one in Store.Order (one at a time: the hotbar
+  keeps arrival order) on every spawn, once the join check sets PassesChecked, and when an Owns<Key> turns on after
+  that (purchase, Starter Pack); Items / Carpet `give` with stow parent the Tool to the Backpack without EquipTool;
+  Analytics skips stow (no "Took" per spawn). A pass's label (Shop.server `label`) has a red PERMANENT line between its
+  name and price (Brice, 2026-10-14; not the nuke, a product). Owned: the pedestal's prompt is hidden (Enabled false),
+  PERMANENT hides and the price says OWNED (moved up under the name), for the owner only (Pedestals.local: the
+  prompt's part PromptPoint is tagged ShopPrompt with the Item attribute); a press anyway (ShopUse) only restocks the
+  hotbar. Free held items (MagicCarpetTop, PoorCarpet, the playtime rooms, the daily wheel) still go straight into the
+  hand. Tools live in the Backpack (not StarterGear): gone on death. Tested in Play 2026-10-14: all 5 owned passes in
+  the hotbar on join and after each respawn (Carpet, Grapple, Swatter, Speed, Jump), none in hand, ShopUse on an owned
+  grapple left the hand empty, owned pedestals' prompts off, free ones on. Known: the very first join of a fresh server
+  can stock the carpet after the grapple (its script is still starting).
   Workspace.Shop (Brice's layout, 2026-10-13; built in Edit): a row of 4 along the green platform's east side, x -24,
   z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), MagicCarpetPedestal (pass 399),
   FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the reference's Ban
@@ -376,9 +385,13 @@
   server plays the idle for 4 frames, builds each joint's Transform into Attachment1 / C1 and re-parents the model.
   Buy: ClickDetector on the base and on the mannequin, or the "Buy outfit" prompt (F / ButtonY) ->
   MarketplaceService:PromptBulkPurchase (server only, max 20 items, 1 s cooldown). Try On (E / ButtonX): your own
-  description (GetAppliedDescription, kept per character) with every accessory / shirt / pants replaced by the
-  outfit's (body, head, face, skin stay); again = back to yours (player attribute TryingOn = slot; cleared on
-  respawn); not while limp / carried / carrying. Prompts reach 5 studs (podiums are 4 apart: at 8 the neighbour's
+  description (GetAppliedDescription, taken before your first try-on and kept per player) with every accessory /
+  shirt / pants replaced by the outfit's (body, head, face, skin stay); again or RESET = back to yours (player
+  attribute TryingOn = slot); not while limp / carried / carrying. It stays on through death (Brice, 2026-10-14: "when
+  u die u keep ur clothes ur wearing? but u can still use the reset button"): on CharacterAdded `respawned` applies the
+  outfit again once the body is in Workspace (TryingOn stays set, so Analytics logs no new try-on). Tested in Play
+  2026-10-14: Goth Angel on, died, came back in it (same head / shirt / torso / hair), grabbed + thrown by the noob:
+  limp and got up fine; RESET -> own look; died -> own look. Prompts reach 5 studs (podiums are 4 apart: at 8 the neighbour's
   answered). `StarterPlayerScripts/Outfits.local.luau`: the worn outfit's prompt says Take Off. Troll.local: a click /
   tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
   click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E

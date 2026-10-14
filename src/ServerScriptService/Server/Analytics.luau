@@ -393,8 +393,8 @@ function Analytics.Start()
 		local granted = ServerStorage:WaitForChild("ItemGranted") :: BindableEvent
 		granted.Event:Connect(bought)
 		local take = ServerStorage:WaitForChild("ItemTake") :: BindableEvent
-		take.Event:Connect(function(player: Player, key: string)
-			if typeof(key) == "string" then
+		take.Event:Connect(function(player: Player, key: string, _free: boolean?, stow: boolean?)
+			if typeof(key) == "string" and not stow then -- (stow: an owned pass's item stocked on spawn, not a take)
 				Analytics.action(player, "Took " .. key)
 			end
 		end)

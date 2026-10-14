@@ -1,8 +1,7 @@
 -- The held items sold on pedestals (Shared/ShopItems FlySwatter, GrappleHook, SpeedCoil, JumpCoil: passes, Equip): an
--- owner takes
--- one from its pedestal (the shop fires ServerStorage.ItemTake) straight into their hand, a hotbar Tool kept until they
--- die. The Tools are made from their models (ServerStorage.Art: origin = where the hand holds it) and only activate
--- from the game's own click / tap / R2 (ManualActivationOnly: Troll.local calls Activate instead of grabbing).
+-- owner has each in their hotbar every life (the shop fires ServerStorage.ItemTake with stow on each spawn:
+-- Server/Shop), a Tool kept until they die; a free one (playtime room, daily wheel) goes straight into the hand. The
+-- Tools are made from their models (ServerStorage.Art: origin = where the hand holds it) and only activate from the game's own click / tap / R2 (ManualActivationOnly: Troll.local calls Activate instead of grabbing).
 -- Using one: the client fires UseItem(toolName, at, ...); the server checks the Tool is held, owned, and the cooldown:
 --   Swat (GameConfig.Swatter): every client swings your arm in a slap from right to left (SwingAt / SwingKind "Swat");
 --     the whole swatter hits, handle and net (Brice, 2026-10-14: "make the entire thing slap not just the top"; it was
@@ -263,8 +262,9 @@ local function makeTool(key: string): Tool?
 	return tool
 end
 
--- taken from the pedestal: into the hand (the shop checked it's owned and not already in the hotbar)
-local function give(player: Player, key: string, free: boolean)
+-- taken from the pedestal: into the hand (the shop checked it's owned and not already in the hotbar); stow = into the
+-- hotbar only (an owned pass's, on spawn)
+local function give(player: Player, key: string, free: boolean, stow: boolean)
 	local item = ShopItems[key]
 	local backpack = player:FindFirstChildOfClass("Backpack")
 	local character = player.Character
@@ -281,15 +281,17 @@ local function give(player: Player, key: string, free: boolean)
 			tool:SetAttribute("Free", true) -- (a playtime room's: it works like a bought one until you die)
 		end
 		tool.Parent = backpack
-		humanoid:EquipTool(tool)
+		if not stow then
+			humanoid:EquipTool(tool)
+		end
 	end
 end
 
 task.spawn(function()
 	local take = ServerStorage:WaitForChild("ItemTake") :: BindableEvent
-	take.Event:Connect(function(player: Player, key: string, free: boolean?)
+	take.Event:Connect(function(player: Player, key: string, free: boolean?, stow: boolean?)
 		if ITEMS[key] then
-			give(player, key, free == true) -- (free: a playtime room's item, Shop checked the wall)
+			give(player, key, free == true, stow == true) -- (free: a playtime room's item, Shop checked the wall)
 		end
 	end)
 end)

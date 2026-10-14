@@ -2,7 +2,9 @@
 -- attribute): each shows a mannequin wearing Shared/Outfits[Slot] (Brice, 2026-10-13: "clicking them adds the buyable
 -- items all in one"). Buy (click the podium or the mannequin, or F / ButtonY at it) opens Roblox's bulk purchase of
 -- the outfit: its bundle and every item (MarketplaceService:PromptBulkPurchase: server only, at most 20). Try On (E /
--- ButtonX) puts it on you until you press it again, try another one or respawn: a bundle outfit is its whole look
+-- ButtonX) puts it on you until you press it again, try another one or press RESET; it stays on when you die and
+-- respawn (Brice, 2026-10-14: "when u die u keep ur clothes ur wearing? but u can still use the reset button"): a
+-- bundle outfit is its whole look
 -- (body, head and all: the bundle's own outfit, AssetService:GetBundleDetailsAsync -> its UserOutfit ->
 -- Players:GetHumanoidDescriptionFromOutfitId); an items-only one swaps clothes and accessories (your body, head, face
 -- and skin stay). A podium with no outfit shows nothing (its BUY sign is turned off).
@@ -163,8 +165,8 @@ local function buy(player: Player, podium: Instance)
 	end
 end
 
--- Try On: your own look is kept (per character) to put back
-local own: { [Player]: { character: Model, description: HumanoidDescription } } = {}
+-- Try On: your own look is kept to put back (taken before your first try-on: every new body comes in your own look)
+local own: { [Player]: HumanoidDescription } = {}
 local busy: { [Player]: boolean } = {}
 local function tryOn(player: Player, podium: Instance)
 	local outfit, slot = outfitOf(podium)
@@ -178,12 +180,12 @@ local function tryOn(player: Player, podium: Instance)
 	end
 	busy[player] = true
 	local saved = own[player]
-	if not saved or saved.character ~= character then
-		saved = { character = character, description = humanoid:GetAppliedDescription() }
+	if not saved then
+		saved = humanoid:GetAppliedDescription()
 		own[player] = saved
 	end
 	local wearing = player:GetAttribute("TryingOn") == slot
-	local description = if wearing then saved.description else describe(outfit, saved.description)
+	local description = if wearing then saved else describe(outfit, saved)
 	local ok, err = pcall(humanoid.ApplyDescription, humanoid, description)
 	if ok then
 		player:SetAttribute("TryingOn", if wearing then nil else slot)
@@ -328,14 +330,14 @@ local function reset(player: Player)
 	local saved = own[player]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not saved or saved.character ~= character or not humanoid or humanoid.Health <= 0 or busy[player] then
+	if not saved or not humanoid or humanoid.Health <= 0 or busy[player] then
 		return
 	end
 	if player:GetAttribute("TryingOn") == nil then
 		return
 	end
 	busy[player] = true
-	local ok, err = pcall(humanoid.ApplyDescription, humanoid, saved.description)
+	local ok, err = pcall(humanoid.ApplyDescription, humanoid, saved)
 	if ok then
 		player:SetAttribute("TryingOn", nil)
 	else
@@ -369,10 +371,33 @@ for _, model in CollectionService:GetTagged("OutfitReset") do
 end
 CollectionService:GetInstanceAddedSignal("OutfitReset"):Connect(setupReset)
 
+-- a new body comes in your own look: the outfit you were trying on goes back on (TryingOn stays set meanwhile)
+local function respawned(player: Player, character: Model)
+	local slot = player:GetAttribute("TryingOn")
+	local outfit = typeof(slot) == "number" and Outfits.List[slot]
+	local saved = own[player]
+	if not outfit or not saved then
+		player:SetAttribute("TryingOn", nil)
+		return
+	end
+	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+	while humanoid and not character:IsDescendantOf(workspace) and player.Character == character do
+		task.wait()
+	end
+	if not humanoid or player.Character ~= character or busy[player] then
+		return
+	end
+	busy[player] = true
+	local ok, err = pcall(humanoid.ApplyDescription, humanoid, describe(outfit, saved))
+	if not ok then
+		player:SetAttribute("TryingOn", nil)
+		warn("[Outfits] outfit back on after a respawn failed: " .. tostring(err))
+	end
+	busy[player] = nil
+end
 Players.PlayerAdded:Connect(function(player)
-	player.CharacterAdded:Connect(function()
-		player:SetAttribute("TryingOn", nil) -- (a new character wears the player's own avatar)
-		own[player] = nil
+	player.CharacterAdded:Connect(function(character)
+		respawned(player, character)
 	end)
 end)
 Players.PlayerRemoving:Connect(function(player)

@@ -26,6 +26,8 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   Trolls count / ADMIN tag follow a swapped head and die with the body, Admin panel = player list left (scrolls) +
   buttons right, analytics (Server/Analytics.luau: Visit journey, onboarding / Tower climb / Shop funnels, custom
   events; Studio only logs to workspace AnalyticsLog), Studio music muted (Workspace DevMusicOff: leave it on).
+- Owned passes' items sit in the hotbar every life (not in the hand; owned pedestals have no prompt); a tried-on
+  outfit stays on through death (RESET puts your own look back). Grapple re-hook: only its 1 s wait (tested 6/6).
 
 ## Next
 - NEXT TASK (Brice, 2026-10-14, asked right before a context reset): a SET DOWN button for the carrier: puts the
@@ -33,6 +35,8 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   reversed: body glides from the arms to standing in front). Controls on touch / keyboard / gamepad; the server owns it
   (Carry.letGo has a "Drop" how; check what it does today). Look at Troll.local holdBody / Carry.letGo first; UI
   look rules in Vault/work/ui.md. Show him a test before publishing.
+- Bug seen 2026-10-14 (old, not fixed yet): the ADMIN tag / Trolls count use StudsOffsetWorldSpace, which follows the
+  head's tilt: while you lie limp they slide sideways or into the floor. Fix offered to Brice (StudsOffset).
 - His list: controls hints for new players, lobby leaderboards (playtime, Trolls), badges, arena reward.
 - Sounds still open: TROLL pad warning, kill strips, top-of-tower win, coils, BONK / OOF (options: docs/SOUNDS.md).
 
