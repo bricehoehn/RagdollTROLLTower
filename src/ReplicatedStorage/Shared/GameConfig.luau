@@ -133,8 +133,8 @@ GameConfig.Carpet = { -- the Magic Carpet pass: a hotbar item; equipped, you sit
 	-- looks up)
 	Smoke = 80, -- puffs a second of its smoke trail at full speed (Brice: "a lil smoke trail"; none while hovering)
 	Seat = Vector3.new(0, -1.55, -0.6), -- the carpet's top middle from your HumanoidRootPart (under you, legs on it)
-	PoorScale = 0.4, -- the Poor Man's Carpet (the troll course's prize) flies this times as fast (Brice: "1/2 the speed",
-	-- then "a little slower": 32 studs/s)
+	PoorScale = 0.325, -- the Poor Man's Carpet (the troll course's prize) flies this times as fast (Brice: "1/2 the
+	-- speed", then "a little slower": 32, then "like 26 studs a s": 26 studs/s)
 }
 
 GameConfig.SpeedCoil = { -- the Speed Coil pass (8 R$, the red coil): a held item; while it's in your hand you run faster

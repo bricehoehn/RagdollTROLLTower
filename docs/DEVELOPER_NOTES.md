@@ -209,9 +209,9 @@
 - Poor Man's Carpet (ShopItems.PoorCarpet, Kind Free, in the troll course's end box; Brice, 2026-10-13): Carpet.server
   KINDS: its own Tool "Poor Man's Carpet" and model ServerStorage.Art.PoorCarpet (a copy of MagicCarpet in worn
   browns, Fabric, the gems torn off, 4 thin Patch parts on its top at the pivot's height), dusty brown smoke;
-  character attribute FlyScale = Carpet.PoorScale 0.4 (Brice: half, then "a little slower"), which Carpet.local
-  multiplies into Speed and Rise. Tested: taken from its pedestal (FREE): in hand, flying, top speed 32.0 (the magic
-  one 80).
+  character attribute FlyScale = Carpet.PoorScale 0.325 = 26 studs/s (Brice: half, "a little slower", then "like 26";
+  set without a test at his word, he was testing), which Carpet.local multiplies into Speed and Rise. Tested at 0.4:
+  taken from its pedestal (FREE): in hand, flying, top speed 32.0 (the magic one 80).
 - Magic Carpet (ShopItems.MagicCarpet pass 399 in the lobby, MagicCarpetTop free in the top room; player attributes
   OwnsMagicCarpet / OwnsMagicCarpetTop): `Server/Carpet.server.luau` makes
   a Tool "Magic Carpet" (no handle) when an owner takes it from its pedestal (ItemTake), straight into the hand (so

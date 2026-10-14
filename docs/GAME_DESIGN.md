@@ -93,7 +93,7 @@ re-check each with him as its part comes back.
   with a TROLL pad after them that pops them for 3 s, a kill-strip lane, a zigzag, a truss climb, pegs, white
   planks spread out to jump across with a TROLL pad after them that pops them, tiny cubes, studded balls, big blocks, white vanishing
   stairs, and a box the size of the top room with the Poor Man's Carpet: brown, raggedy, patched, free, slow (Brice:
-  half the magic carpet's speed, then "a little slower": 32 studs/s). TROLL pads (Brice): small, flat, sleek and studded, green, red while they wait (10 s); a
+  half the magic carpet's speed, then slower: 26 studs/s). TROLL pads (Brice): small, flat, sleek and studded, green, red while they wait (10 s); a
   sign names who pressed it; a death they cause is a Troll for the presser. About 3x the first version's obby
   (Brice). The floor under it (lava?) comes later (Brice).
 - Leaderboard (Brice, same day): the player list shows Playtime (minutes this visit), highest at the top.
