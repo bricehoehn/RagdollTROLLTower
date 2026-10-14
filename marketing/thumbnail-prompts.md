@@ -93,6 +93,53 @@ the distance, the orange-and-aqua square of the top room's floor seen from below
 platform where it is.
 ```
 
+### 4_swat.jpg
+```
+FIXES (only these):
+1. The bacon avatar holds a black fly swatter (long thin black handle, a wide flat black mesh paddle with a raised
+   rim and rows of narrow slots) in his outstretched hand. Make the WHOLE swatter clearly visible: the handle runs
+   from his hand to the noob's head, and the flat paddle is pressed flat against the side of the noob's face, right
+   at the moment of the hit. The paddle is not hidden behind the noob's head or arm.
+2. The noob's face: shocked and hurt, eyes wide, mouth open in a yell, his face squished a little where the paddle
+   hits.
+3. The noob is in the air, knocked off the edge of the platform like a limp ragdoll (keep his tilt and flailing
+   limbs); one foot just leaving the platform's edge, nothing standing.
+4. The bacon avatar's trollface grin fully visible.
+```
+
+### 5_can_you_escape.jpg
+```
+FIXES (only these):
+1. The bacon avatar holds the noob up off the floor by the waist, both hands gripping the noob's sides (not a hug:
+   his arms are out in front of him, the noob held beside his head). His full trollface grin shows.
+2. The noob's face: panicking, eyes wide, mouth open in a scream. His arm on the right side of the picture
+   reaches out to the right with an open hand, reaching for something; his other arm flails up; his legs kick in the
+   air.
+3. Leave the empty space on the right side of the picture empty (a button goes there later).
+```
+
+### 6_first_person.jpg
+```
+FIXES (only these):
+1. This is a first-person view: the two arms coming in from the left and right edges are the viewer's own arms
+   (black jacket sleeves, light grey Roblox hands). Make both hands clearly grip the noob's two raised wrists, one
+   hand on each wrist, holding him up over the drop.
+2. The noob's face looks straight UP at the viewer, terrified and begging: eyebrows raised high, huge eyes with
+   small pupils looking up at the camera, mouth wide open, one tear. His face must read as very scared instantly.
+3. Below him the tower's rainbow levels drop away deep down (keep them as they are).
+```
+
+### 7_carpet_jealous.jpg
+```
+FIXES (only these):
+1. The bacon avatar sits on the purple magic carpet (gold border, gold tassels, blue gems: keep it exactly) with
+   his legs straight out in front of him along the carpet and his arms CROSSED on his chest, smug, his trollface
+   grin aimed at the noob.
+2. The noob on the white stair: sweaty and jealous, frowning, eyebrows down, mouth in a pout, two sweat drops,
+   eyes looking at the carpet rider.
+3. The carpet floats level in the air beside the stairs (no shadow pole, nothing holding it up).
+```
+
 ## Step 2: the thumbnails, from the enhanced photos
 
 ### Shared block (paste first, every scene)
@@ -197,4 +244,81 @@ bright red.
 
 MAKE IT MAKE SENSE (this scene): left side he is in the air over a short gap between two platforms (not falling);
 right side he is lying on the floor, not floating; the troll at the top is far away, so he is small.
+```
+
+## 4. SWAT (attach 4_swat.jpg)
+```
+SCENE: a lime green obby platform high inside the tower (lime checker tiles with studs, a lime studded wall behind),
+the warm sunset sky above, the tower's open middle dropping away on the left.
+
+THE TROLL (right of center): standing on the platform, mid-swing, his arm stretched out holding a black fly
+swatter (long thin black handle, a wide flat black mesh paddle with a raised rim and rows of narrow slots). His
+trollface grin aimed at the camera.
+
+THE NOOB (left of center): at the exact moment of the hit: the flat swatter paddle is pressed against the side of
+his face, his face squished a little, eyes wide, mouth open in a yell. He is knocked off the edge like a ragdoll:
+body tilted far back, arms flung up, one leg kicked up, one foot just leaving the platform's edge, the open drop
+under him.
+
+TITLE (top center): "SWAT THEM OFF", "SWAT" in bright red.
+
+MAKE IT MAKE SENSE (this scene): the swatter is one rigid piece, held at the end of its handle in one hand; the
+paddle touches the noob's face; the noob is already in the air, past the edge, not standing.
+```
+
+## 5. Can You Escape? (attach 5_can_you_escape.jpg)
+```
+SCENE: the bright green lobby: green checker floor with studs, a green studded wall behind.
+
+THE TROLL (left of center): holds the noob up off the floor by the waist with both hands (arms out in front of
+him, not a hug), the noob held beside his head. Trollface grin at the camera.
+
+THE NOOB (center): lifted off the floor, panicking: eyes wide, mouth open screaming, legs kicking in the air, one
+arm flailing up, his other arm reaching out to the right with an open hand toward the button.
+
+THE BUTTON (right side, at the noob's hand height, just out of his reach): a big chunky red rounded-square game
+button with a thick darker red rim, square Roblox studs on its top face, a slight 3D bevel, and the word "ESCAPE" on
+it in chunky white letters with a black outline.
+
+TITLE (top center): "CAN YOU ESCAPE?", "ESCAPE?" in bright red.
+
+MAKE IT MAKE SENSE (this scene): the noob's whole weight is in the troll's two hands; his feet are off the floor;
+his fingertips are a hand's width short of the button.
+```
+
+## 6. Who Do I Throw? (attach 6_first_person.jpg)
+```
+SCENE: FIRST-PERSON view from the very top of the tower, looking straight down the tower's open middle: the square
+shaft drops away level after level (lime, yellow, peach, rose, pink, violet, blue, sky blue, aqua, green far at the
+bottom), obby platforms sticking out of every wall.
+
+THE VIEWER'S ARMS: two arms come in from the bottom-left and bottom-right edges (black jacket sleeves, light grey
+Roblox hands), each hand gripping one of the noob's wrists, holding him up over the drop.
+
+THE NOOB (center): hangs from his two raised wrists, looking straight UP at the viewer: terrified and begging,
+eyebrows raised high, huge eyes with tiny pupils, mouth wide open, one tear running down. His legs dangle over the
+drop.
+
+TITLE (top center): "WHO DO I THROW?", "THROW" in bright red.
+
+MAKE IT MAKE SENSE (this scene): no troll body or head shows (it's the viewer); the noob's arms go straight up into
+the viewer's hands; everything below him is far away and small.
+```
+
+## 7. Skip the Tower (attach 7_carpet_jealous.jpg)
+```
+SCENE: high inside the tower: floating white studded stair slabs, a lime platform behind, the warm sunset sky.
+
+THE RIDER (left of center): the bacon avatar sits on a flying purple magic carpet (gold border, gold tassels at the
+corners, small blue gems and red and teal diamonds), legs straight out in front of him along the carpet, arms
+crossed on his chest, leaning back relaxed, trollface grin aimed at the noob. The carpet floats level beside the
+stairs at the noob's eye level.
+
+THE NOOB (right of center): standing on a white stair slab, mid-climb, one foot up on the step, sweaty and
+jealous: frowning, eyebrows down, mouth in a pout, two sweat drops, eyes on the rider.
+
+TITLE (top center): "SKIP THE TOWER", "SKIP" in bright red.
+
+MAKE IT MAKE SENSE (this scene): the carpet is flat and floats on its own (nothing holds it up); the rider sits on
+it; the noob stands on the stair, not floating.
 ```
