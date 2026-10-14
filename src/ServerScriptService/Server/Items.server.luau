@@ -61,11 +61,14 @@ local ITEMS = {
 		HitBox = { At = Vector3.new(0, 1.55, 0), Size = Vector3.new(1.3, 3.1, 1.2) },
 	},
 	-- the playtime hall's room 4 (Brice, 2026-10-14): "a rusty grapple hook that only goes 50 studs and has a 5 second
-	-- cooldown"; its own rusty model (ServerStorage.Art.RustyGrapple: the grapple hook recolored)
+	-- cooldown"; the 5 s only after it caught something (Brice, 2026-10-14: "only have the delay when it successfully
+	-- grapples someone or something but if it misses u can click it as many times as you regularly would": a miss
+	-- waits GameConfig.Grapple.Cooldown); its own rusty model (ServerStorage.Art.RustyGrapple: the grapple hook
+	-- recolored)
 	RustyGrapple = {
 		Handle = "Grapple_Body",
 		Use = "Grapple",
-		Tip = "Hook a wall or a player (rusty: 50 studs, 5 s to reload)",
+		Tip = "Hook a wall or a player (rusty: 50 studs, 5 s to reload after a catch)",
 		CanGrab = true,
 		SafeFall = true,
 		Range = 50,
@@ -87,6 +90,7 @@ local fx = Remotes.event("Fx")
 -- GetUpDelay)
 local GET_UP = GameConfig.Throw.MinTime + Ragdoll.Settings.SettleHold + Ragdoll.Settings.GetUpDelay
 local lastUse: { [Player]: number } = {}
+local lastWait: { [Player]: number } = {} -- (what that use makes you wait: a grapple's miss waits less than a catch)
 local grappleToken: { [Model]: number } = {}
 
 local function now(): number
@@ -470,11 +474,15 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 		swatHit(player, tool :: Tool, character, victim)
 		return
 	end
-	local cooldown = if def.Use == "Swat" then S.Cooldown else ((tool :: Tool):GetAttribute("Cooldown") or R.Cooldown)
-	if os.clock() - (lastUse[player] or 0) < cooldown * 0.8 then -- (a little slack for lag)
+	if os.clock() - (lastUse[player] or 0) < (lastWait[player] or 0) * 0.8 then -- (a little slack for lag)
 		return
 	end
 	lastUse[player] = os.clock()
+	-- (a grapple's own wait, the rusty one's 5 s, only after it caught a wall or a player: a miss waits the normal one)
+	lastWait[player] = if def.Use == "Swat"
+		then S.Cooldown
+		elseif kind == "Miss" then R.Cooldown
+		else ((tool :: Tool):GetAttribute("Cooldown") or R.Cooldown)
 	at = math.clamp(at, now() - 0.5, now()) -- (when the client used it: its swing and hook stay in step with ours)
 	if def.Use == "Swat" then
 		if now() < (tool:GetAttribute("HitReadyAt") or 0) then
@@ -488,6 +496,7 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
 	lastUse[player] = nil
+	lastWait[player] = nil
 	swings[player] = nil
 end)
 

@@ -679,7 +679,10 @@
   month, questionnaire done; Creator Hub > Monetization > Ads > Settings: Rewarded Video "Serving enabled" with this
   product as the reward. Rooms (Brice, 2026-10-14): 1 the fly swatter, 2 the jump coil, 3 the speed coil, 4 the Rusty
   Grapple (ShopItems RustyGrapple; Items ITEMS.RustyGrapple: Range 50, Cooldown 5 as Tool attributes that both
-  Items.local and Items.server read before GameConfig.Grapple's; model ServerStorage.Art.RustyGrapple = the grapple
+  Items.local and Items.server read before GameConfig.Grapple's; the 5 s only after a catch (a wall or a player), a miss
+  waits GameConfig.Grapple.Cooldown (Brice, 2026-10-14: "if it misses u can click it as many times as you regularly
+  would"; both sides keep lastWait from the last shot's kind; tested: catch, refused at 1.7 / 3.4 s, fired at 5.1 s,
+  then misses fired every 1.4 s, server accepted each); model ServerStorage.Art.RustyGrapple = the grapple
   hook recolored rust brown, CorrodedMetal; PlaytimePedestal2-4 Item = PlaytimeJumpCoil / PlaytimeSpeedCoil /
   PlaytimeRustyGrapple). Tested in Play: room 4 refused before it opened; with DevPlaytime 1300 each room gave its
   item; the rusty grapple fired, refused 1.5 s later, fired again 6 s after. Room items: ShopItems Kind Playtime (Step, Gives): Take checks the wall on the server (a

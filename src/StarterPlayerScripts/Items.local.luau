@@ -290,6 +290,7 @@ end)
 
 -- using them ----------------------------------------------------------------------------------------------------------
 local lastUse = 0
+local lastWait = 0 -- (what the last grapple shot makes you wait: a miss the normal Cooldown, a catch the tool's own)
 
 local swing: { tool: Tool, at: number }? = nil
 
@@ -351,7 +352,7 @@ solid.RespectCanCollide = true
 local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid)
 	-- (a tool can carry its own reach and wait: the playtime hall's rusty grapple, Tool attributes Range / Cooldown)
 	local range = tool:GetAttribute("Range") or R.Range
-	if os.clock() - lastUse < (tool:GetAttribute("Cooldown") or R.Cooldown) or pull then
+	if os.clock() - lastUse < lastWait or pull then
 		return
 	end
 	local limp = Ragdoll.isRagdolled(me) -- (limp: walls and floors only, no yanking players)
@@ -394,6 +395,8 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 		end
 	end
 	lastUse = os.clock()
+	-- (the rusty grapple's 5 s only after it caught something; a miss: the normal wait. Brice, 2026-10-14)
+	lastWait = if kind == "Miss" then R.Cooldown else (tool:GetAttribute("Cooldown") or R.Cooldown)
 	local at = serverNow()
 	local offset = point - root.Position
 	local flat = Vector3.new(offset.X, 0, offset.Z)
