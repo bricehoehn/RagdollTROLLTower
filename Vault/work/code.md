@@ -21,19 +21,24 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   the glass and sign vanish for members). Pass / product Ids are 0 (free in Studio, "coming soon" live).
 - Outfit room: 26 podiums, mannequins in placeholder catalog outfits (Shared/Outfits.luau); BUY (click / F) = one
   Roblox purchase of every item, E = Try On / Take Off.
-- Playtime hall: 4 rooms behind see-through walls opening at 5 / 10 / 15 / 20 min played ("Time Left" countdown);
-  its 4 pedestals are empty (the swatter went to the lobby row for sale, Brice 2026-10-13).
+- Playtime hall: 4 rooms behind see-through walls opening at 5 / 10 / 15 / 20 min played; the next wall shows its
+  item, "Time Left to Unlock" and R$ 16 / WATCH AD (either opens it now; only rooms with an item). Room 1: the fly
+  swatter (free till you die); rooms 2-4 empty. Ads only show once Roblox allows them (see Waiting on Brice).
 - Ragdoll package for other games: Documents/RBLX_Creations/RBLX_Ragdoll (not git; has the own-falls change).
 
 ## Next
 - Brice's look: outfits, podium spacing (4 apart), playtime times, nuke / carpet / swatter / grapple feel (numbers
   in GameConfig Swatter / Grapple; a yanked player slides a few studs past you).
-- Items for the 4 empty playtime pedestals; a hotbar icon for the carpet; saves + progress; look polish (colors, lava sea).
+- Items for playtime rooms 2-4 (Brice: Blender, from his references); a hotbar icon for the carpet; saves + progress; look polish (colors, lava sea).
 
 ## Waiting on Brice
-- Ctrl+S in Studio (the map, obby, rooms, pedestal row, hall walls, outfit podiums live only in the open place).
-- Prices for the swatter + grapple (199 = placeholders); pass / product Ids (Creator Hub) when he wants them
-  buyable live; his 2-player test (also how falls look).
+- Ctrl+S in Studio (the map, obby, rooms, pedestal row, hall walls, outfit podiums, PlaytimePedestal1's item live
+  only in the open place).
+- Prices for the swatter + grapple (199 = placeholders) and the playtime skip (16); pass / product Ids (Creator Hub)
+  when he wants them buyable live; his 2-player test (also how falls look).
+- Ads: the WATCH AD button appears by itself once Roblox allows it: he's ID-verified + 2-step, the game is public
+  with ~2,000+ visitors a month, and Creator Hub > Monetization > Ads > Settings has Rewarded Video serving on with
+  the "Unlock Now" product (ShopItems PlaytimeSkip, its Id filled in).
 - His call: the thrower's screen can hold a thrown body still ~0.1-0.25 s right after release (throws only).
 
 ## Watch out

@@ -8,6 +8,8 @@
 -- else ServerStorage.ItemTake fires (player, key) and the item's own script makes the Tool and equips it. Each client
 -- relabels the prompt Equip and the price OWNED for its owner (StarterPlayerScripts/Pedestals.local.luau: the prompt's
 -- part is tagged ShopPrompt with the Item attribute).
+-- Playtime items (ShopItems Kind "Playtime"): Take works once that room's wall is open for you (Shared/Playtime.luau,
+-- checked here), then it's like an owned held item for Gives (ItemTake fires with free = true).
 -- Basic on purpose: the HUD / UI look is another chat's job (prompt + label + a Roblox notification for now).
 local CollectionService = game:GetService("CollectionService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -18,6 +20,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local ShopItems = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopItems"))
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local Playtime = require(ReplicatedStorage.Shared.Playtime)
 local Remotes = require(script.Parent.Remotes)
 
 local FLOAT = 1.2 -- gap between the pedestal's top and the item's bottom
@@ -52,8 +55,9 @@ local function grant(player: Player, key: string)
 	tell(player, (if item.Kind == "Free" or item.Kind == "Group" then "Got " else "Bought ") .. item.Name .. "!")
 end
 
--- an owner takes a held item from its pedestal into their hand (in it already: nothing happens)
-local function equip(player: Player, key: string)
+-- an owner takes a held item from its pedestal into their hand (in it already: nothing happens); free = not owned
+-- (a playtime room's item)
+local function equip(player: Player, key: string, free: boolean?)
 	local item = ShopItems[key]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -65,7 +69,7 @@ local function equip(player: Player, key: string)
 	if tool and tool:IsA("Tool") then
 		humanoid:EquipTool(tool)
 	else
-		take:Fire(player, key)
+		take:Fire(player, key, free == true)
 	end
 end
 
@@ -92,6 +96,13 @@ local function use(player: Player, key: string)
 			tell(player, "You already have " .. item.Name) -- (a hotbar item: kept until you die)
 		else
 			grant(player, key)
+		end
+	elseif item.Kind == "Playtime" then
+		local left = Playtime.timeLeft(player, item.Step)
+		if Playtime.isOpen(player, item.Step) then
+			equip(player, item.Gives, true)
+		else
+			tell(player, item.Name .. " unlocks in " .. (if left < math.huge then Playtime.clock(left) else "a bit"))
 		end
 	elseif item.Equip and player:GetAttribute("Owns" .. key) then
 		equip(player, key)
@@ -144,7 +155,7 @@ local function label(parent: Instance, adornee: Attachment, item)
 		stroke.Parent = l
 	end
 	line("Title", item.Name, 0, 0.6, Color3.new(1, 1, 1))
-	if item.Kind == "Free" then
+	if item.Kind == "Free" or item.Kind == "Playtime" then
 		line("Price", "FREE", 0.6, 0.4, Color3.fromRGB(110, 255, 120))
 	elseif item.Kind == "Group" then
 		line("Price", "GROUP", 0.6, 0.4, Color3.fromRGB(255, 210, 60))
@@ -209,7 +220,7 @@ local function setup(pedestal: Instance)
 	point:SetAttribute("Item", key)
 	point:AddTag("ShopPrompt")
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = if item.Kind == "Free" or item.Kind == "Group" then "Take" else "Buy"
+	prompt.ActionText = if item.Kind == "Free" or item.Kind == "Group" or item.Kind == "Playtime" then "Take" else "Buy"
 	prompt.ObjectText = item.Name
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX

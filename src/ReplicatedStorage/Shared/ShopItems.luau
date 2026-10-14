@@ -8,6 +8,9 @@
 -- Equip = a held item (a hotbar Tool named Name): bought, the pedestal's prompt turns to Equip for you, and pressing it
 -- puts the item in your hand (Brice, 2026-10-13: "u simply grab them from the pedistool to equipt"); kept until you
 -- die, then grabbed again. Nothing is handed out on spawn.
+-- Kind "Playtime" = a playtime hall room's item (Shared/Playtime.luau): free to take once wall Step is open for you
+-- (by playtime this visit, or skipped), Gives = the held item's key (its Tool); kept until you die, taken again while
+-- the wall stays open (Brice, 2026-10-13: "these only last until death ... it isnt perm like the buyable").
 -- Items with no Art are never on a pedestal (other code sells them through ServerStorage.ShopUse).
 local ShopItems = {
 	Nuke = { Name = "KILL EVERYONE", Kind = "Product", Id = 0, Price = 99, Art = "Nuke" },
@@ -23,6 +26,11 @@ local ShopItems = {
 	-- lobby pedestals 3 and 4 (Brice, 2026-10-13: "on pedestals for sale"); 199 = the reference's Ban Hammer for now
 	FlySwatter = { Name = "Fly Swatter", Kind = "Pass", Id = 0, Price = 199, Art = "FlySwatter", Equip = true },
 	GrappleHook = { Name = "Grapple Hook", Kind = "Pass", Id = 0, Price = 199, Art = "GrappleHook", Equip = true },
+	-- the playtime hall (Brice, 2026-10-13): room 1 (5 min) has the fly swatter; rooms 2-4 wait for new Blender items
+	PlaytimeSwatter = { Name = "Fly Swatter", Kind = "Playtime", Step = 1, Gives = "FlySwatter", Art = "FlySwatter" },
+	-- the R$ button (and the rewarded ad: the same product) on the playtime hall's next closed wall: opens it now
+	-- (16 = the reference's for now: Brice sets ours)
+	PlaytimeSkip = { Name = "Unlock Now", Kind = "Product", Id = 0, Price = 16 },
 	-- in the group room: they float you up to the top (Server/Group.server.luau)
 	Balloons = { Name = "Balloons", Kind = "Group", Art = "Balloons" },
 	-- the ESCAPE button while you're held (Brice: 19 R$; Server/Carry uses it right away)

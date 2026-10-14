@@ -58,7 +58,11 @@ re-check each with him as its part comes back.
   of the spawn (like the reference's KILL EVERYONE / Rainbow Carpet / BAN HAMMER / Grapple Hook row); 4 down the
   long east hall with a see-through wall between each and one at the beginning. Agent's pick (from his 5th photo,
   the reference's "Time Left" glass): playtime this visit, 5 / 10 / 15 / 20 minutes, a countdown on the next wall,
-  each player's walls open for them only; rejoining starts again.
+  each player's walls open for them only; rejoining starts again. Brice (2026-10-13, his reference's photos): the
+  next wall shows its room's item, "Time Left to Unlock" and two buttons, R$ 16 (placeholder: the reference's) and
+  WATCH AD, either one opens it now; only rooms with an item sell it. Room 1 = the fly swatter, free until you die
+  (not the lobby's buy-for-good one); rooms 2-4 wait for new Blender items. Nobody can take a room's item before
+  their own wall is open (Brice: "otherwise someone can throw them thru the 1 stud wall").
 - Outfit room (Brice, same day, reference photos): mannequins on brown studded podiums with green BUY signs along
   both walls and the back; BUY puts every item of that outfit into one Roblox purchase; E = Try On. Agent's picks:
   26 podiums 4 apart (whole tiles), placeholder outfits from the catalog (themes like All Black, Angel, Ocean, Cozy

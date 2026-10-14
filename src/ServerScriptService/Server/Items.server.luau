@@ -160,12 +160,12 @@ local function makeTool(key: string): Tool?
 end
 
 -- taken from the pedestal: into the hand (the shop checked it's owned and not already in the hotbar)
-local function give(player: Player, key: string)
+local function give(player: Player, key: string, free: boolean)
 	local item = ShopItems[key]
 	local backpack = player:FindFirstChildOfClass("Backpack")
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not player:GetAttribute("Owns" .. key) or not backpack or not humanoid or humanoid.Health <= 0 then
+	if not (free or player:GetAttribute("Owns" .. key)) or not backpack or not humanoid or humanoid.Health <= 0 then
 		return
 	end
 	if backpack:FindFirstChild(item.Name) or (character :: Model):FindFirstChild(item.Name) then
@@ -180,9 +180,9 @@ end
 
 task.spawn(function()
 	local take = ServerStorage:WaitForChild("ItemTake") :: BindableEvent
-	take.Event:Connect(function(player: Player, key: string)
+	take.Event:Connect(function(player: Player, key: string, free: boolean?)
 		if ITEMS[key] then
-			give(player, key)
+			give(player, key, free == true) -- (free: a playtime room's item, Shop checked the wall)
 		end
 	end)
 end)

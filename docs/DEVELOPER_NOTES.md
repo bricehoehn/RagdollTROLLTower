@@ -153,8 +153,8 @@
   Hammer); MagicCarpetTopPedestal (ShopItems MagicCarpetTop, Kind Free: one press grants it and puts the same carpet
   in your hand) centered in the top room, pivot (0, 346, 0) (Brice: buy it in the lobby for good, or "claim it for
   free but u have to get to the top"); SpeedCoilPedestal (36, 0, 12) and JumpCoilPedestal (36, 0, 19) (passes 8)
-  against the lobby's east wall, just south of the group room's doorway (Brice drew the spot, 2026-10-13); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 (empty) in the hall's
-  rooms, x 50 / 70 / 90 / 110, z -26. A pedestal with no Item attribute stays empty (no warning) until it gets one.
+  against the lobby's east wall, just south of the group room's doorway (Brice drew the spot, 2026-10-13); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 in the hall's
+  rooms, x 50 / 70 / 90 / 110, z -26 (1: PlaytimeSwatter; 2-4 empty). A pedestal with no Item attribute stays empty (no warning) until it gets one.
   Tested in Play: the items float + turn, E takes the balloons, buys the nuke; E on the grapple's pedestal bought it
   (Studio test) and relabelled it Equip / OWNED, E again put it in the hand; again with it held: no copy; put away,
   E took it from the hotbar; after dying the hotbar was empty and the items still owned.
@@ -310,12 +310,30 @@
   at the entrance and between the rooms: PlaytimeRoom.Walls.Wall1-4 at x 40.5 (in the lobby wall's doorway, like the
   group door), 60, 80, 100; each a Glass (the group door's glass) + a Blocker (invisible, collides, tag PlaytimeWall,
   attribute Step 1-4). They open by playtime this visit (GameConfig.Playtime.Unlocks 300 / 600 / 900 / 1200 s):
-  `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join; `StarterPlayerScripts/
-  Playtime.local.luau` (every 0.2 s) opens each wall on your own screen when its time comes (glass
-  LocalTransparencyModifier 1, blocker CanCollide off) and shows "Time Left m:ss" (a SurfaceGui it makes, Face Left:
-  the side you come from) on the next closed wall only (the ones behind showed through and overlapped). Tested in
-  Play: closed, walking in stopped at x 39.5; DevPlaytime 300 -> wall 1 gone, walked to x 51, wall 2 counting.
-  The hall's pedestals are still empty (no items yet; a Take prompt comes with them).
+  `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join; `Shared/Playtime.luau` says
+  which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened
+  early; both set only by the server, both gone when you leave); `StarterPlayerScripts/Playtime.local.luau` (every
+  0.2 s) opens each open wall on your own screen (glass LocalTransparencyModifier 1, blocker CanCollide off) and puts
+  a sign on the next closed wall only (the ones behind showed through and overlapped): "Time Left to Unlock:", the
+  room's item name (its pedestal's Item), m:ss, and when the room has an item (Brice, 2026-10-13, his reference's
+  buttons) an orange "R$ 16" button and a green "WATCH AD" button. The sign is a SurfaceGui in PlayerGui on the
+  wall's Blocker (Face Left: the side you come from; the blocker fills the glass's space and a click's ray hits it,
+  never the glass, so a gui on the glass got no clicks). Prompts at the wall do the same for keys and gamepads: F /
+  ButtonY = R$, E / ButtonX = ad. R$ = remote PlaytimeSkip -> ShopUse "PlaytimeSkip" (ShopItems Kind Product, Id 0:
+  a free test in Studio, "coming soon" live); WATCH AD = remote WatchAd -> AdService:ShowRewardedVideoAdAsync with a
+  reward made from that same product (CreateAdRewardFromDevProductId), granted by Roblox through Shop's
+  ProcessReceipt. The ad button shows only when AdService:GetAdAvailabilityNowAsync(RewardedVideo) says IsAvailable
+  (asked near the wall, every 30 s at most, again after an ad; never in Studio or while the product Id is 0). The
+  server sells a skip only for the next closed wall whose room has an item; a grant opens the next closed wall.
+  Ads need (Roblox, read 2026-10-13): Brice 13+, ID-verified, 2-step on; the game public, ~2,000+ unique visitors a
+  month, questionnaire done; Creator Hub > Monetization > Ads > Settings: Rewarded Video "Serving enabled" with this
+  product as the reward. Room items: ShopItems Kind Playtime (Step, Gives): Take checks the wall on the server (a
+  body carried or thrown past a closed wall can't take it; Brice) and hands the Gives item (ItemTake with free =
+  true): until you die, taken again while the wall's open. Tested in Play: the sign read Fly Swatter 4:44 with R$ 16
+  (no ad in Studio); an early Take gave nothing; a click on R$ opened wall 1 (no grab swing) and wall 2 showed only
+  its time (empty room); F at the wall did the same; Take put the swatter in hand, again: still one; died: gone,
+  wall still open, Take again: in hand; DevPlaytime 600: walls 1-2 open, wall 3 counting. Not tested: the ad (Studio
+  can't), a real purchase, the server refusing a skip for an empty room (code only: the client hides the button).
   Base.GroupRoom (the reference's group-reward nook): the next east doorway, 4 studs of wall after the playtime one
   (z -12..8, 20 wide, 20 high; WallEast is now 5 parts), floor 20 x 20 (x 40..60), walls around it from y = -1, roof
   20 x 20 (top y = 21) on the back wall. The cutout (the way out to a future outside obby, like the reference's lava
