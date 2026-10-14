@@ -8,3 +8,4 @@ require(Server.Trolls).Start()
 require(Server.Carry).Start()
 require(Server.Saves).start() -- (saved escapes and the Starter Pack's once-ever escapes; after Carry sets Escapes)
 require(Server.DevTools).Start() -- Studio only
+require(Server.Analytics).Start() -- (funnels, journeys, custom events: Creator Hub > Analytics; Studio only logs them)

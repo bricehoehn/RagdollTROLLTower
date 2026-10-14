@@ -24,6 +24,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ShopItems = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopItems"))
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Playtime = require(ReplicatedStorage.Shared.Playtime)
+local Analytics = require(script.Parent.Analytics)
 local Remotes = require(script.Parent.Remotes)
 local Saves = require(script.Parent.Saves)
 local Store = require(ReplicatedStorage.Shared.Store)
@@ -142,8 +143,10 @@ local function use(player: Player, key: string)
 			tell(player, item.Name .. ": coming soon")
 		end
 	elseif item.Kind == "Pass" then
+		Analytics.shopPrompted(player, key)
 		MarketplaceService:PromptGamePassPurchase(player, item.Id)
 	else
+		Analytics.shopPrompted(player, key)
 		MarketplaceService:PromptProductPurchase(player, item.Id)
 	end
 end

@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Outfits = require(ReplicatedStorage.Shared.Outfits)
+local Analytics = require(script.Parent.Analytics)
 
 local MAX_ITEMS = 20 -- (PromptBulkPurchase's limit)
 local IDLE = "rbxassetid://507766666" -- Roblox's R15 idle: the mannequins stand in its pose (a bare rig is a T-pose)
@@ -155,6 +156,7 @@ local function buy(player: Player, podium: Instance)
 			table.insert(items, { Type = Enum.MarketplaceProductType.AvatarAsset, Id = tostring(item[1]) })
 		end
 	end
+	Analytics.action(player, "Outfit buy prompt")
 	local ok, err = pcall(MarketplaceService.PromptBulkPurchase, MarketplaceService, player, items, {})
 	if not ok then
 		warn("[Outfits] bulk purchase prompt failed: " .. tostring(err))

@@ -154,6 +154,16 @@
   54), a real click on ROCKET launched me limp, x2 -> scale 2.00, SPIN turned me at 24 rad/s then I went limp, Night
   -> ClockTime 0, BOOM threw me limp (44 studs/s) and a second BOOM inside its cooldown was refused, FLOP answered.
   Not tested: on another player (2-player test), the time going back when its admin leaves.
+- Analytics (`Server/Analytics.luau`, started by Main; Brice 2026-10-14: first actions, where they leave, what they open):
+  journey "Visit" (places every 1 s after 2 s there: Lobby, Tower levels 2-4 / 5-7 / 8-10, Top room, the rooms, courses
+  and arena by per-piece boxes, Lava, Outside; plus actions, windows, buys, Left game; first 40 steps a visit), onboarding
+  funnel for new players (PlaytimeBefore 0: Joined, 1 / 5 / 10 / 15 / 20 / 30 min), funnel "Tower climb" per life
+  (Spawned, Level 2-10, Top room), funnel "Shop" (Looked: a store window or the first buy press; Buy prompt from
+  Shop.use; Bought from ItemGranted for passes / products), custom events Action / Window opened / Admin power /
+  Bought / Left game with the detail in CustomField01. Remote UiOpened(key) from Hud.local's toggle (whitelisted, 0.5 s).
+  Studio sends nothing: lines go to workspace attribute AnalyticsLog (last 40). Tested in Play: places, Grab, Throw,
+  Settings opened, shop Looked + Buy prompt (Nuke), Tried on outfit, Outfit buy prompt, Left game; no errors. Not
+  tested: a real purchase's Bought step, live data in Creator Hub.
 - Ragdoll + grab / carry / throw, back from v1 unchanged except where noted (how each works: v1's code map,
   archive/game-v1/docs/DEVELOPER_NOTES.md "Grab, carry, throw"): `ReplicatedStorage/Ragdoll` (the reusable ragdoll),
   `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations

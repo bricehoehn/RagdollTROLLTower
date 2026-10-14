@@ -102,6 +102,12 @@ local function toggle(item: Item)
 	else
 		fitWindow(w, item.spec.width)
 		w:open()
+		-- (Server/Analytics: which windows players open; never waits on it, the HUD works without it)
+		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+		local opened = remotes and remotes:FindFirstChild("UiOpened")
+		if opened and opened:IsA("RemoteEvent") then
+			opened:FireServer(item.spec.key)
+		end
 	end
 end
 
