@@ -3,6 +3,9 @@
 -- wall for that specific character") and disappears from your screen with its sign (Brice: "once you join the group
 -- the iridescent wall and words should disappear"): everything in the wall's model is hidden for you only. Otherwise
 -- bumping it opens Roblox's join prompt (the server can ask for it too: GroupPrompt), and joining unlocks it at once.
+-- Stuck inside without being in the group (thrown or yanked in; Brice, 2026-10-14: "allow someone to also join the
+-- group from INSIDE the balloons box, so if someone thrown in there they can get out by joining"): the door's sign
+-- shows on its inside face too, and bumping any of the room's walls from inside opens the join prompt.
 local CollectionService = game:GetService("CollectionService")
 local GroupService = game:GetService("GroupService")
 local Players = game:GetService("Players")
@@ -66,6 +69,78 @@ local function promptJoin()
 	end
 end
 
+-- inside the room (its parts' box, a little in from its walls)?
+local function insideRoom(room: Instance): boolean
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	local lo, hi = Vector3.new(math.huge, math.huge, math.huge), -Vector3.new(math.huge, math.huge, math.huge)
+	for _, d in room:GetDescendants() do
+		if d:IsA("BasePart") then
+			lo = lo:Min(d.Position - d.Size / 2)
+			hi = hi:Max(d.Position + d.Size / 2)
+		end
+	end
+	local p = root.Position
+	return p.X > lo.X + 1 and p.X < hi.X - 1 and p.Z > lo.Z + 1 and p.Z < hi.Z - 1 and p.Y > lo.Y and p.Y < hi.Y
+end
+
+-- from inside: the door's sign on the door's inside face (this client's own copy, in the door: hidden for members
+-- like the rest of it), and every wall of the room asks you to join when you bump it
+local rooms: { [Instance]: boolean } = {}
+local function insideSign(door: Model, wall: BasePart)
+	local sign = door:FindFirstChild("GroupSign")
+	if sign and sign:IsA("BasePart") and not door:FindFirstChild("GroupSignInside") then
+		local copy = sign:Clone()
+		copy.Name = "GroupSignInside"
+		-- (mirrored across the wall: the original sits outside its outer face, the copy just off its inner face)
+		local outward = (sign.Position - wall.Position) * Vector3.new(1, 0, 1)
+		copy.CFrame = sign.CFrame - outward * 2
+		for _, gui in copy:GetDescendants() do
+			if gui:IsA("TextLabel") then
+				gui.Text = string.gsub(gui.Text, "get in", "get out") -- ("Join ... to get out")
+			elseif gui:IsA("SurfaceGui") then
+				gui.Face = if gui.Face == Enum.NormalId.Left
+					then Enum.NormalId.Right
+					elseif gui.Face == Enum.NormalId.Right then Enum.NormalId.Left
+					elseif gui.Face == Enum.NormalId.Front then Enum.NormalId.Back
+					elseif gui.Face == Enum.NormalId.Back then Enum.NormalId.Front
+					else gui.Face
+			end
+		end
+		copy.Parent = door
+	end
+end
+local function watchRoom(door: Model, wall: BasePart)
+	local room = door.Parent
+	if not room or rooms[room] then
+		return
+	end
+	rooms[room] = true
+	-- (the map streams in: the sign and the walls may come after the door's blocker)
+	insideSign(door, wall)
+	door.ChildAdded:Connect(function(child)
+		if child.Name == "GroupSign" then
+			insideSign(door, wall)
+		end
+	end)
+	local function bumpToJoin(part: Instance)
+		if part:IsA("BasePart") then
+			part.Touched:Connect(function(hit)
+				local character = player.Character
+				if character and hit:IsDescendantOf(character) and not inGroup() and insideRoom(room) then
+					task.spawn(promptJoin)
+				end
+			end)
+		end
+	end
+	for _, part in room:GetChildren() do
+		bumpToJoin(part)
+	end
+	room.ChildAdded:Connect(bumpToJoin)
+end
+
 local function watchWall(wall: Instance)
 	if not wall:IsA("BasePart") then
 		return
@@ -76,6 +151,7 @@ local function watchWall(wall: Instance)
 		doors[door] = true
 		door.DescendantAdded:Connect(look) -- (parts stream in one by one)
 		showDoor(door)
+		watchRoom(door, wall)
 	end
 	wall.Touched:Connect(function(hit)
 		local character = player.Character

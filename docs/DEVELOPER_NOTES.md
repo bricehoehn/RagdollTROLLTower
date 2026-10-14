@@ -341,7 +341,16 @@
   Ragdolled: lift off (UnequipTools). No grabbing while floating (Troll.local and Carry). Members' rays ignore the
   GroupWall). `StarterPlayerScripts/Group.local.luau`: on members' own clients GroupWall parts CanCollide off and the wall's
   whole model (the Door) hidden (parts LocalTransparencyModifier 1, SurfaceGuis off; streamed-in parts too); a
-  non-member's touch or the server's GroupPrompt opens GroupService:PromptJoinAsync, Joined -> GroupJoined.
+  non-member's touch or the server's GroupPrompt opens GroupService:PromptJoinAsync, Joined -> GroupJoined. From
+  inside (Brice 2026-10-14: someone thrown in "can get out by joining"): each client copies the door's GroupSign to
+  the wall's inner face (GroupSignInside, faces flipped, "to get out"; hidden for members like the door; made when the
+  sign streams in), and a non-member inside the room's box bumping any of its parts gets the join prompt. Tested:
+  DevGroup "out", inside: the sign read "Join bbrriicceeWorks to get out"; walking into WallNorth opened the prompt (a
+  second PromptJoinAsync said "already in progress"). The server's grapple sight check looks past GroupWall parts for
+  InGroup players and past PlaytimeWall blockers a player has opened (Items.server `seeThrough`; Brice: through the
+  group wall "my grapple stops working": the yank was refused there while his screen showed the hook out). Tested:
+  from outside, hooked the noob inside the room -> accepted (Fx Player); a non-member body still stops at the wall
+  (the server's blocker stays solid: a member's thrown body would too).
   Troll.local poses a floating body: right arm straight up, body straight, legs dangling. Shop: Kind "Group" items are free for InGroup players
   (label GROUP; others get a toast + the join prompt). Studio: DevGroup = "in" / "out" fakes it.
 - Item pedestals (reusable: sell or give any item): `Shared/ShopItems.luau` lists the items (Kind Free / Pass /

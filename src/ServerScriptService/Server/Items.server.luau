@@ -31,6 +31,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local Playtime = require(ReplicatedStorage.Shared.Playtime)
 local ShopItems = require(ReplicatedStorage.Shared.ShopItems)
 local Remotes = require(script.Parent.Remotes)
 local Throw = require(script.Parent.Throw)
@@ -396,6 +397,26 @@ local sight = RaycastParams.new()
 sight.FilterType = Enum.RaycastFilterType.Exclude
 sight.RespectCanCollide = true
 
+-- what the hook's sight check looks past for `player`: every character, and the walls open for them only (the group
+-- room's for a member, the playtime hall's they've unlocked: each client makes those non-solid for itself, so on the
+-- shooter's screen the way is clear; the server's copy stays solid). Brice, 2026-10-14: through the group wall "my
+-- grapple stops working" (the yank was refused here while his screen showed the hook flying)
+local function seeThrough(player: Player): { Instance }
+	local list: { Instance } = CollectionService:GetTagged("TrollCharacter")
+	if player:GetAttribute("InGroup") then
+		for _, wall in CollectionService:GetTagged("GroupWall") do
+			table.insert(list, wall)
+		end
+	end
+	for _, wall in CollectionService:GetTagged("PlaytimeWall") do
+		local step = wall:GetAttribute("Step")
+		if typeof(step) == "number" and Playtime.isOpen(player, step) then
+			table.insert(list, wall)
+		end
+	end
+	return list
+end
+
 local function finite(v: any): boolean
 	return typeof(v) == "Vector3" and v == v and v.Magnitude < 1e6
 end
@@ -421,8 +442,9 @@ local function grapple(tool: Tool, character: Model, at: number, kind: any, poin
 		if toVictim.Magnitude > range + 8 then
 			return
 		end
-		-- nothing solid between you (players don't block)
-		sight.FilterDescendantsInstances = CollectionService:GetTagged("TrollCharacter")
+		-- nothing solid between you (players don't block, nor walls open for you)
+		local player = Players:GetPlayerFromCharacter(character)
+		sight.FilterDescendantsInstances = if player then seeThrough(player) else CollectionService:GetTagged("TrollCharacter")
 		if workspace:Raycast(root.Position, toVictim, sight) then
 			return
 		end
