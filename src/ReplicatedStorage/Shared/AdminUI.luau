@@ -91,7 +91,7 @@ end
 local function panel(content: Frame)
 	local target: Player = player
 	local readyAt: { [string]: number } = {}
-	local waits: { [string]: { frame: Frame, label: TextLabel } } = {}
+	local waits: { [string]: { frame: Frame, label: TextLabel, button: TextButton, word: GuiObject? } } = {}
 
 	-- the players: YOU, then everyone else by name
 	plain(content, "PICK A PLAYER", 0.02, 0.0, 0.5, 0.075)
@@ -150,19 +150,14 @@ local function panel(content: Frame)
 	end)
 	rebuild()
 
-	-- a power's countdown cover over its bar
+	-- a power's countdown cover over its whole bar; the bar is off meanwhile (no grow, no click: Brice, 2026-10-14)
 	local function cover(key: string, button: TextButton)
-		local frame = Instance.new("Frame")
+		local frame = StudUI.cover(button) -- (dark enough that the power's word under it doesn't show through)
 		frame.Name = "Wait"
-		frame.BackgroundColor3 = Color3.new(0, 0, 0)
-		frame.BackgroundTransparency = 0.15 -- (dark enough that the power's word under it doesn't show through)
-		frame.Size = UDim2.fromScale(1, 1 / (1 + StudUI.LIP))
-		frame.ZIndex = 8
-		frame.Visible = false
-		StudUI.round(frame, 0.22)
-		frame.Parent = button
-		local label = StudUI.text(frame, "", { Size = UDim2.fromScale(1, 0.7), Position = UDim2.fromScale(0, 0.15), ZIndex = 9 })
-		waits[key .. "#" .. button.Name] = { frame = frame, label = label } -- (every size / time bar shares one countdown)
+		local label = StudUI.text(frame, "", { Size = UDim2.fromScale(1, 0.62), Position = UDim2.fromScale(0, 0.14), ZIndex = 9 })
+		local face = button:FindFirstChild("Body") and (button :: any).Body:FindFirstChild("Face")
+		local word = face and face:FindFirstChild("Label") -- (hidden under the countdown: it showed through)
+		waits[key .. "#" .. button.Name] = { frame = frame, label = label, button = button, word = word } -- (time bars share one)
 	end
 
 	local function ask(power: string, value: any?)
@@ -181,14 +176,13 @@ local function panel(content: Frame)
 		end)
 		cover(power.key, button)
 	end
-	-- sizes
+	-- sizes (no countdown on them: Brice, 2026-10-14)
 	plain(content, "SIZE", 0.02, 0.555, 0.14, 0.075)
 	for i, size in A.Sizes do
 		local text = if size == 0.5 then "x½" elseif size == 0.75 then "x¾" elseif size == 1.5 then "x1½" else "x" .. size
-		local button = bar(content, "Size_" .. i, text, Color3.fromRGB(255, 197, 49), BOX, 0.17 + (i - 1) * 0.165, 0.535, 0.15, 0.13, function()
+		bar(content, "Size_" .. i, text, Color3.fromRGB(255, 197, 49), BOX, 0.17 + (i - 1) * 0.165, 0.535, 0.15, 0.13, function()
 			ask("Size", size)
 		end)
-		cover("Size", button)
 	end
 	-- time of day
 	plain(content, "TIME", 0.02, 0.77, 0.14, 0.075)
@@ -212,6 +206,10 @@ local function panel(content: Frame)
 				local power = string.split(id, "#")[1]
 				local left = (readyAt[power] or 0) - t
 				wait.frame.Visible = left > 0
+				wait.button:SetAttribute("Disabled", if left > 0 then true else nil)
+				if wait.word then
+					wait.word.Visible = left <= 0
+				end
 				if left > 0 then
 					wait.label.Text = tostring(math.ceil(left))
 				end

@@ -279,18 +279,27 @@ export type Button = { Holder: TextButton, Body: Frame, Face: Frame, Tag: Frame?
 
 -- the feel shared by every button: mouse hover / gamepad selection grows it with a soft tick (selection also whitens
 -- its outline), a press sinks the face onto the lip with a bright click, letting go springs it back
+-- (attribute Disabled = true on the holder: no grow, no sound, no click, e.g. while it cools down)
 local function feel(holder: GuiButton, scale: UIScale, press: (boolean) -> (), edge: UIStroke, onClick: () -> ())
 	local hovered, selected, pressed = false, false, false
 	local downAt = -math.huge
 	local normal = edge.Color
-	local function show(info: TweenInfo)
-		local target = if pressed then PRESS_SCALE elseif hovered or selected then HOVER_SCALE else 1
-		TweenService:Create(scale, info, { Scale = target }):Play()
-		press(pressed)
-		edge.Color = if selected then StudUI.WHITE else normal
+	local function off(): boolean
+		return holder:GetAttribute("Disabled") == true
 	end
+	local function show(info: TweenInfo)
+		local live = not off()
+		local target = if pressed and live then PRESS_SCALE elseif (hovered or selected) and live then HOVER_SCALE else 1
+		TweenService:Create(scale, info, { Scale = target }):Play()
+		press(pressed and live)
+		edge.Color = if selected and live then StudUI.WHITE else normal
+	end
+	holder:GetAttributeChangedSignal("Disabled"):Connect(function()
+		pressed = false
+		show(RELEASE_INFO)
+	end)
 	holder.MouseEnter:Connect(function()
-		if hovered or touchInput() then
+		if hovered or touchInput() or off() then
 			return -- (already over it: one tick; a finger has no hover)
 		end
 		hovered = true
@@ -304,13 +313,18 @@ local function feel(holder: GuiButton, scale: UIScale, press: (boolean) -> (), e
 	holder.SelectionGained:Connect(function()
 		selected = true
 		show(HOVER_INFO)
-		StudUI.play("hover")
+		if not off() then
+			StudUI.play("hover")
+		end
 	end)
 	holder.SelectionLost:Connect(function()
 		selected, pressed = false, false
 		show(RELEASE_INFO)
 	end)
 	holder.MouseButton1Down:Connect(function()
+		if off() then
+			return
+		end
 		pressed = true
 		downAt = os.clock()
 		show(PRESS_INFO)
@@ -321,6 +335,9 @@ local function feel(holder: GuiButton, scale: UIScale, press: (boolean) -> (), e
 		show(RELEASE_INFO)
 	end)
 	holder.Activated:Connect(function()
+		if off() then
+			return
+		end
 		if os.clock() - downAt > 1 then
 			-- (a gamepad press: no down / up came with it, so press and spring back here)
 			StudUI.play("click")
@@ -426,6 +443,26 @@ end
 -- A wide button (the playtime walls' R$ and WATCH AD: Brice, 2026-10-14, "the robux buttons to match"): the same tile,
 -- two rows of studs, text in the middle (an icon just left of it). `aspect` = the holder's width / height. Size and
 -- place the returned holder; it feels like every other button.
+-- a dark cover over a button's or bar's whole tile (a cooldown, say): its shape, and it grows and sinks with it
+function StudUI.cover(holder: GuiButton): Frame
+	local body = holder:FindFirstChild("Body") :: Frame
+	local lip = body:FindFirstChild("Lip") :: Frame
+	local frame = Instance.new("Frame")
+	frame.Name = "Cover"
+	frame.BackgroundColor3 = Color3.new(0, 0, 0)
+	frame.BackgroundTransparency = 0.15
+	frame.BorderSizePixel = 0
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.ZIndex = 8
+	frame.Visible = false
+	local corner = lip:FindFirstChildOfClass("UICorner")
+	if corner then
+		corner:Clone().Parent = frame
+	end
+	frame.Parent = body
+	return frame
+end
+
 export type BarProps = { Name: string, Color: Color3, Text: string, Icon: string?, Aspect: number, OnClick: () -> () }
 function StudUI.bar(props: BarProps): TextButton
 	local holder = Instance.new("TextButton")
@@ -564,6 +601,7 @@ end
 
 local WINDOW_W, WINDOW_H, BAR_H = 760, 500, 80 -- (design size; the window keeps this shape)
 local BAR_INSET = 8 -- (the title bar sits this far inside the window's edge)
+local CLOSE = 38 -- (the red X's size)
 
 function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Window
 	local root = Instance.new("Frame")
@@ -633,17 +671,19 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 		ZIndex = 5,
 	}, ON_COLOR)
 	local window: Window
+	-- the red X: small, at the title bar's right end (Brice, 2026-10-14: "about 1/2 the size", it was 66 on the corner)
 	local closeButton = StudUI.button({
 		Name = "Close",
 		Color = StudUI.RED,
 		Center = "X",
+		Studs = 2, -- (about the size of the other buttons' studs)
 		OnClick = function()
 			window:close()
 		end,
 	})
 	closeButton.Holder.AnchorPoint = Vector2.new(0.5, 0.5)
-	closeButton.Holder.Position = UDim2.fromScale(1 - 13 / WINDOW_W, 14 / WINDOW_H)
-	closeButton.Holder.Size = UDim2.fromScale(66 / WINDOW_W, 66 * (1 + LIP) / WINDOW_H)
+	closeButton.Holder.Position = UDim2.fromScale(1 - (BAR_INSET + 30) / WINDOW_W, (BAR_INSET + 38) / WINDOW_H)
+	closeButton.Holder.Size = UDim2.fromScale(CLOSE / WINDOW_W, CLOSE * (1 + LIP) / WINDOW_H)
 	closeButton.Holder.ZIndex = 6
 	closeButton.Holder.Parent = root
 	StudUI.text(content, "COMING SOON!", { -- (capitals: an i's dot made a lump in the thick outline: Brice)

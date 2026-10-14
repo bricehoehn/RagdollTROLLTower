@@ -15,8 +15,12 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   hand when thrown), coils worn on the arm, nuke, escape. All pass / product ids are in (marketing/store-items.md).
 - Playtime hall: 5 / 10 / 15 / 20 min walls, per player, reset on leave; rooms: swatter, jump coil, speed coil,
   Rusty Grapple (50 studs, 5 s); every closed wall shows its own timer; studded R$ / WATCH AD bars.
-- Admin pass (R$ 799, 2037182315): HUD ADMIN window, Rocket / Flop / Jail 10 s (1 min) / Spin / Boom / Size x0.5-2 /
-  time of day; rainbow ADMIN tag overhead and in chat. Outfit room RESET pillar. Player list: Playtime H:MM:SS.
+- Admin pass (R$ 799, 2037182315): HUD ADMIN window, Rocket / Flop / Jail 10 s / Spin / Boom (each 1 min cooldown,
+  Brice 2026-10-14) / Size x0.5-2 (no timer; walks at normal speed at every size) / time of day; rainbow ADMIN tag
+  overhead and in chat. Cooling bars: dark cover + countdown, can't be hovered or clicked. Outfit room RESET pillar.
+  Player list: Playtime H:MM:SS.
+- Pass pedestals (carpet, swatter, grapple, coils): a red PERMANENT line between name and price until owned.
+- Grapple: someone hooked from below arcs up over your head and lands behind you on your ledge (Grapple.YankOver).
 
 ## Next
 - Daily Rewards wheel: docs/DAILY_WHEEL_PROMPT.md section 1; ask Brice its 5 open picks first (both coils 3%? the
@@ -34,4 +38,5 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Hard rule: copy the trend, never the games. Study his reference photos element by element first
   (Vault/memory/study-his-reference-photos.md). No obby bot tests. Buttons: Vault/memory/studded-buttons.md.
 - Studio's ids change per session: list_roblox_studios. A Play he left running may be stopped for tests.
+- UI (HUD, windows, StudUI look) belongs to Vault/work/ui.md: read it before touching any button or window.
 - The ragdoll copy in Documents/RBLX_Creations/RBLX_Ragdoll lacks this game's later changes.

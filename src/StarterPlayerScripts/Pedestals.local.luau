@@ -62,9 +62,15 @@ local function relabel(point: Instance)
 	prompt.ActionText = if owned then "Equip" else "Buy"
 	local label = point:FindFirstChild("Label")
 	local price = label and label:FindFirstChild("Price")
+	local permanent = label and label:FindFirstChild("Permanent")
 	if price and price:IsA("TextLabel") then
 		price.Text = if owned then "OWNED" else "R$ " .. item.Price
 		price.TextColor3 = if owned then Color3.fromRGB(110, 255, 120) else Color3.fromRGB(255, 225, 80)
+		if permanent and permanent:IsA("TextLabel") then
+			-- (owned: PERMANENT goes, OWNED moves up under the name)
+			permanent.Visible = not owned
+			price.Position = if owned then permanent.Position else permanent.Position + UDim2.fromScale(0, permanent.Size.Y.Scale)
+		end
 	end
 end
 

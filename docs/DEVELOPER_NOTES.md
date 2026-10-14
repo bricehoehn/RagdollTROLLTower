@@ -74,14 +74,17 @@
   `Shared/AdminUI.luau` (fill): without the pass, what it gives + a studded R$ bar (ShopBuy "Admin"; Shop's `sold`
   allows it); with it (player attribute OwnsAdmin, set by Shop's pass check) a panel: a row of player bars (YOU
   first), five power bars (ROCKET / FLOP / JAIL / SPIN / BOOM), five size bars (x0.5-x2), four time bars (Morning
-  7 / Day 14 / Sunset 18 / Night 0); each power's bars dim with a countdown from the server's answer.
-  `Server/Admin.server.luau`: remote AdminUse(power, who, value): pass, per-power cooldown (Cooldown table; Jail 60,
-  Brice), a target in the server not in a spawn bubble or held / holding (yourself allowed). Rocket = Throw.fly up
+  7 / Day 14 / Sunset 18 / Night 0); while a power cools down its bar wears a dark StudUI.cover over the whole tile
+  with the countdown (its word hidden) and is off (holder attribute Disabled: no grow, sound or click); sizes have
+  no countdown. The player row has an 8 px / 7% UIPadding so YOU isn't clipped when it grows under the mouse.
+  `Server/Admin.server.luau`: remote AdminUse(power, who, value): pass, per-power cooldown (Cooldown table: the five
+  powers 60 s, Brice 2026-10-14; Size 0.5 only against spam; Time 10), a target in the server not in a spawn bubble or held / holding (yourself allowed). Rocket = Throw.fly up
   RocketUp 170; Ragdoll = Throw.fly 6 up ("FLOP!"); Jail = an anchored 18-part cage (floor, roof, 16 bars, scaled
   with the body) for JailTime 10, character attribute Jailed; Spin = an AngularVelocity on the root (the server makes
   it, the player's own game spins the body) for SpinTime 3, then Throw.fly ("DIZZY!"); Explode = an Explosion (looks
   only, BlastPressure 0) + Throw.fly sideways 70 + up 55 ("BOOM!", fire); Size = Model:ScaleTo (until death; not while
-  limp); Time = Lighting.ClockTime tweened, back to the place's own when the admin who set it leaves. Refusals: a
+  limp), then WalkSpeed put back (ScaleTo scales it: x0.5 walked 8, x2 32; Brice: every size walks like x1; tested
+  16 studs/s at x0.5 / x2 / x1; jump height still scales); Time = Lighting.ClockTime tweened, back to the place's own when the admin who set it leaves. Refusals: a
   toast (Remotes.notify). Throws blame the admin (Trolls). Troll.local: a rainbow ADMIN BillboardGui above the
   Trolls count, and TextChatService.OnIncomingMessage puts a rainbow [ADMIN] before an owner's chat messages.
   Tested in Play (Brice owns the pass as the creator): the window opens with the panel; JAIL caged me (the bar showed
@@ -256,8 +259,9 @@
   receipt history yet). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
   client and shows ReplicatedStorage.ShopNotice messages as Roblox notifications (the HUD look is another chat's).
   Held items (ShopItems Equip: MagicCarpet, FlySwatter, GrappleHook; Brice 2026-10-13: "u simply grab them from the
-  pedistool to equipt"): nothing is handed out on spawn. Bought, the prompt says Equip and the price OWNED for the
-  owner only (Pedestals.local: the prompt's part PromptPoint is tagged ShopPrompt with the Item attribute); pressing it
+  pedistool to equipt"): nothing is handed out on spawn. A pass's label (Shop.server `label`) has a red PERMANENT line
+  between its name and price (Brice, 2026-10-14; not the nuke, a product). Bought, the prompt says Equip, PERMANENT
+  hides and the price says OWNED (moved up under the name), for the owner only (Pedestals.local: the prompt's part PromptPoint is tagged ShopPrompt with the Item attribute); pressing it
   equips the Tool from the hotbar, else fires ServerStorage.ItemTake (player, key) and the item's script makes it and
   equips it. Tools live in the Backpack (not StarterGear): gone on death, taken again from the pedestal.
   Workspace.Shop (Brice's layout, 2026-10-13; built in Edit): a row of 4 along the green platform's east side, x -24,

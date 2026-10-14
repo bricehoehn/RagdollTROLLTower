@@ -201,10 +201,14 @@ Remotes.event("ShopBuy").OnServerEvent:Connect(function(player, key)
 end)
 
 local function label(parent: Instance, adornee: Attachment, item)
+	-- a pass says PERMANENT in red between its name and price until you own it (Brice, 2026-10-14; the client's
+	-- Pedestals.local hides it and shows OWNED)
+	local pass = item.Kind == "Pass"
+	local tall = if pass then 3.4 else 2.6
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Label"
 	gui.Adornee = adornee
-	gui.Size = UDim2.fromScale(8, 2.6) -- in studs
+	gui.Size = UDim2.fromScale(8, tall) -- in studs
 	gui.MaxDistance = 80
 	gui.LightInfluence = 0
 	gui.Parent = parent
@@ -223,13 +227,19 @@ local function label(parent: Instance, adornee: Attachment, item)
 		stroke.Thickness = 3
 		stroke.Parent = l
 	end
-	line("Title", item.Name, 0, 0.6, Color3.new(1, 1, 1))
+	-- (heights in studs: the name 1.56, PERMANENT 0.8, the price 1.04)
+	line("Title", item.Name, 0, 1.56 / tall, Color3.new(1, 1, 1))
+	local priceY = 1.56 / tall
+	if pass then
+		line("Permanent", "PERMANENT", priceY, 0.8 / tall, Color3.fromRGB(255, 70, 70))
+		priceY = 2.36 / tall
+	end
 	if item.Kind == "Free" or item.Kind == "Playtime" then
-		line("Price", "FREE", 0.6, 0.4, Color3.fromRGB(110, 255, 120))
+		line("Price", "FREE", priceY, 1.04 / tall, Color3.fromRGB(110, 255, 120))
 	elseif item.Kind == "Group" then
-		line("Price", "GROUP", 0.6, 0.4, Color3.fromRGB(255, 210, 60))
+		line("Price", "GROUP", priceY, 1.04 / tall, Color3.fromRGB(255, 210, 60))
 	else
-		line("Price", "R$ " .. item.Price, 0.6, 0.4, Color3.fromRGB(255, 225, 80))
+		line("Price", "R$ " .. item.Price, priceY, 1.04 / tall, Color3.fromRGB(255, 225, 80))
 	end
 end
 

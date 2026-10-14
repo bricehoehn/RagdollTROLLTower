@@ -52,8 +52,10 @@ GameConfig.Swings = { -- the troll course's swings (StarterPlayerScripts/Swings.
 }
 
 GameConfig.Admin = { -- the Admin pass's panel (Server/Admin.server.luau, Shared/AdminUI.luau; Brice, 2026-10-14)
-	-- seconds between uses of each power, per admin (Jail: Brice's "10 seconds with 1 min cooldown"; the rest agent's)
-	Cooldown = { Rocket = 30, Ragdoll = 20, Jail = 60, Spin = 30, Explode = 45, Size = 15, Time = 10 },
+	-- seconds between uses of each power, per admin (Brice, 2026-10-14: "rocket flip jail spin boom all have 1 min
+	-- timer. size changing has no timer"; Time is the agent's)
+	Cooldown = { Rocket = 60, Ragdoll = 60, Jail = 60, Spin = 60, Explode = 60, Size = 0.5, Time = 10 },
+	-- (Size: no timer, Brice 2026-10-14; the half second only stops spam, the panel shows no countdown for it)
 	JailTime = 10, -- (Brice)
 	RocketUp = 170, -- studs/s straight up (they come down limp)
 	SpinTime = 3, -- seconds spinning, then limp (Brice: "make a player spin then they ragdoll when spinning ends")
