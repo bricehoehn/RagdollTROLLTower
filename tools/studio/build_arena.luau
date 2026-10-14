@@ -64,6 +64,19 @@ part({ Name = "Ring", Shape = Enum.PartType.Cylinder, Size = V(1, RADIUS * 2, RA
 part({ Name = "Floor", Shape = Enum.PartType.Cylinder, Size = V(0.5, RADIUS * 2 - 8, RADIUS * 2 - 8), CFrame = CFrame.new(CENTER + V(0, -0.21, 0)) * up, Color = GREEN_D })
 part({ Name = "Mark", Shape = Enum.PartType.Cylinder, Size = V(0.3, 12, 12), CFrame = CFrame.new(CENTER + V(0, -0.07, 0)) * up, Color = RING, Smooth = true })
 
+-- studs on top (round parts show no stud surfaces; Brice, 2026-10-13: "can u make the top studded"): a Texture of a
+-- 1 x 1 stud image (Creator Store decal 7447638611 "Stud Texture", image 7447638591), tinted the part's color
+for _, name in { "Ring", "Floor", "Mark" } do
+	local p = root:FindFirstChild(name) :: BasePart
+	local t = Instance.new("Texture")
+	t.Name = "Studs"
+	t.Texture = "rbxassetid://7447638591"
+	t.Face = Enum.NormalId.Right -- (a stood-up cylinder's top)
+	t.StudsPerTileU, t.StudsPerTileV = 1, 1
+	t.Color3 = p.Color
+	t.Parent = p
+end
+
 -- the arch where the walkway meets the ring: two stone posts on its edges, a beam, ARENA on both faces
 local gate = CENTER.Z + RADIUS + 1
 part({ Name = "Post", Size = V(2, 14, 2), CFrame = CFrame.new(21, 7, gate), Color = STONE })
