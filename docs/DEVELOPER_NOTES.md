@@ -189,9 +189,12 @@
   above the floor under the carpet (the ray looks |down speed| / 12 further ahead; down speed capped at room x 12;
   tested: a 45-degree dive at 120 bottomed out at root y 1.88), and an AlignOrientation turning you (and the welded carpet) the way the camera looks, tipped up
   / down with it (Brice: "if u look up u and the carpet looks up"; at most Carpet.Pitch 50), Responsiveness
-  Carpet.Turn 50 (12 couldn't keep up with sharp turns). You grab and throw from the carpet as usual (Brice,
-  2026-10-13; its Tool has CanGrab; grabbed or limp gets you off, grabbing doesn't): tested, a click grabbed the noob
-  in front while flying (the hug pose on the carpet), hold + let go threw it 44 studs, still flying. Smoke trail
+  Carpet.Turn 50 (12 couldn't keep up with sharp turns). No grabbing while flying (Brice, 2026-10-13: "make it
+  where you cant grab someone"; its Tool has no CanGrab, so Troll.local grabSwing and the server's Grab refuse), but
+  someone you already hold stays held when you get on, and you throw them from the carpet (holding and throwing don't
+  look at the tool; the carpet isn't an Items tool, so holding doesn't put it away). Grabbed or limp gets you off.
+  Tested: grabbed the noob, took the carpet: flying and still holding; flew, hold + let go threw it ~45 studs, still
+  flying; flying 2.6 studs from the noob, two R2 presses: no swing sent, nobody grabbed. Smoke trail
   (Brice: "a lil smoke trail"): a ParticleEmitter CarpetSmoke on an attachment under the carpet's back edge (built-in
   smoke texture, pale grey puffs growing 1 -> 2.8 and fading, drifting up), tag RiddenCarpet; Carpet.local sets every
   carpet's Rate on each screen to its speed (Carpet.Smoke 80 a second at full speed, none under 4 studs/s): tested,

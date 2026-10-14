@@ -673,8 +673,8 @@ local function grabSwing()
 		return
 	end
 	-- holding an item: the fly swatter always slaps; the grapple hook grabs someone close, else fires (Items.local.luau);
-	-- on the magic carpet you grab as usual (Brice, 2026-10-13: "when using the carpet u should be able to click and
-	-- grab someone. same with using the grapple hook. not the fly swatter")
+	-- no grabbing on the magic carpet (Brice, 2026-10-13: "when riding the carpet make it where you cant grab someone",
+	-- but you can hold and throw someone you already had: press() throws before this)
 	local tool = me:FindFirstChildOfClass("Tool")
 	local use = tool and tool:GetAttribute("Use")
 	if use == "Swat" or (use == "Grapple" and not grabTarget()) then

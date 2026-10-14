@@ -527,8 +527,8 @@ function Carry.Start()
 		end
 		local tool = character:FindFirstChildOfClass("Tool")
 		if character:GetAttribute("Balloons") or (tool and not tool:GetAttribute("CanGrab")) then
-			return -- (hands full: floating on the group room's balloons, or holding the swatter; the carpet and the
-			-- grapple hook leave a hand free: Brice, 2026-10-13)
+			return -- (hands full: floating on the group room's balloons, riding the carpet, or holding the swatter;
+			-- the grapple hook and the coils leave a hand free: Brice, 2026-10-13)
 		end
 		lastSwing[character] = os.clock()
 		if typeof(target) == "Instance" and target:IsA("Model") then

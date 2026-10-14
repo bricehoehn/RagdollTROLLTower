@@ -5,8 +5,9 @@
 -- (ServerStorage.Art.MagicCarpet) is welded under you, facing the way you face (GameConfig.Carpet.Seat), and your
 -- character gets the attribute Flying: your own game flies you (StarterPlayerScripts/Carpet.local.luau) and every
 -- client sits you on it (Troll.local's overlay: legs straight out, arms at your sides). Unequip (the key again) to get
--- off: you fall (a big fall goes limp, like letting go of the balloons). You can grab and throw people while flying
--- (Brice, 2026-10-13: the Tool has CanGrab); grabbed or limp: you get off. A little smoke trail puffs out behind it
+-- off: you fall (a big fall goes limp, like letting go of the balloons). No grabbing while flying (the Tool has no
+-- CanGrab: Troll.local and Carry refuse), but someone you already hold stays in your arms when you get on, and you can
+-- throw them from the carpet (Brice, 2026-10-13). Grabbed or limp: you get off. A little smoke trail puffs out behind it
 -- (ParticleEmitter CarpetSmoke on its back edge; the carpet is tagged RiddenCarpet and every client sets the puffs
 -- to its speed: Carpet.local).
 local CollectionService = game:GetService("CollectionService")
@@ -96,7 +97,6 @@ local function makeTool(): Tool
 	tool.RequiresHandle = false
 	tool.CanBeDropped = false
 	tool.ToolTip = "Fly (press again to get off)"
-	tool:SetAttribute("CanGrab", true) -- (click / tap / R2 still grabs: Troll.local, Carry)
 	tool.Equipped:Connect(function()
 		local character = tool.Parent
 		if character and character:IsA("Model") then
