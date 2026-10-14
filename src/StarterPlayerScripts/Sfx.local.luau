@@ -6,7 +6,7 @@
 --   overall and more than half of it and LAND_LOST gone (hitting a wall).
 -- Round 2 (Brice's picks): Fx "Throw" / "SuperThrow" -> Throw on the one thrown; "Grab" -> Grab on the one grabbed;
 -- "Escape" -> Escape; "Hit" with "ROCKET!" (admin) -> Rocket; "AdminSpin" (character, seconds) -> Spin, looped that
--- long; "TrollPress" (the pad's cap) -> TrollPress; "Bought" (only the buyer gets it: Shop) -> Bought, everywhere.
+-- long; "AdminJail" -> Jail; "TrollPress" (the pad's cap) -> TrollPress; "Bought" (only the buyer gets it: Shop) -> Bought, everywhere.
 -- The grapple's sounds play with its hook (Items.local).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -56,6 +56,8 @@ fxRemote.OnClientEvent:Connect(function(kind: string, thing: Instance?, extra: a
 		Sounds.play("Grab", body)
 	elseif kind == "Escape" then
 		Sounds.play("Escape", body)
+	elseif kind == "AdminJail" then
+		Sounds.play("Jail", body)
 	elseif kind == "AdminSpin" and typeof(extra) == "number" then
 		Sounds.play("Spin", body, 1, extra)
 	end

@@ -83,6 +83,7 @@ local function jail(character: Model)
 	end
 	cage.Parent = workspace
 	character:SetAttribute("Jailed", true)
+	Remotes.event("Fx"):FireAllClients("AdminJail", character) -- (the slam: Sfx.local)
 	task.delay(A.JailTime, function()
 		cage:Destroy()
 		if character.Parent then

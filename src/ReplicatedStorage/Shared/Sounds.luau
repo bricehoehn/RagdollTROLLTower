@@ -8,7 +8,8 @@
 --   falling down stairs, silent for 0.09 s (measured: AudioAnalyzer RMS 0.003 until 0.09, the hit 0.11-0.26) with two
 --   more thumps at 0.83 and 1.45 s; Brice heard it "a bit late" (2026-10-14).
 --   Round 2 (Brice's picks, 2026-10-14): Throw (you're thrown), Grab (someone grabs you), Bought (a Robux buy: only
---   the buyer hears it), TrollPress (a TROLL pad pressed), Escape, Rocket (admin), Spin (admin: loops while you spin).
+--   the buyer hears it), TrollPress (a TROLL pad pressed), Escape, Rocket (admin), Spin (admin: loops while you spin),
+--   Jail (admin: the cage slams down).
 -- `from` / `to`: play only that part of the clip (seconds into it; each clip's silent start and quiet end measured
 -- with AudioAnalyzer RMS, 2026-10-14).
 local SoundService = game:GetService("SoundService")
@@ -28,6 +29,7 @@ Sounds.List = {
 	TrollPress = { id = 16480560696, volume = 1 }, -- Roblox_Pinball_Giant_Button_Press_02
 	Escape = { id = 9125640290, volume = 1.2, from = 0.05 }, -- Magic Poofs Short Breathy Bursts (SFX)
 	Rocket = { id = 12222065, volume = 0.9 }, -- Roblox's Launching rocket.wav
+	Jail = { id = 9116632772, volume = 1 }, -- Metal Gate Slam 1 (SFX): the admin's cage dropping
 	Spin = { id = 9125419776, volume = 1.2, from = 0.42, to = 0.8 }, -- Cable Swish, Thick Spinning (SFX): one swish, looped
 } :: { [string]: Def }
 
