@@ -15,7 +15,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   belt (its pad runs it backward) and a sweeper bar (its pad spins it fast); free Speed + Jump Coil in its end box.
   Coils are worn around the right arm (no hold pose).
 - Arena (tools/studio/build_arena.luau): a round sand floor 72 across north of the coil course's start, a green
-  walkway to it, an ARENA arch; fights are the normal grab / throw. Player list: Playtime minutes, highest first.
+  walkway to it, an ARENA arch; fights are the normal grab / throw. Player list: Playtime as H:MM:SS (text: may not rank by time).
 - Shop row: KILL EVERYONE, Magic Carpet (399; free in the top room; 80 studs/s, bobs at rest, no grabbing while
   flying but held people come along), Fly Swatter, Grapple Hook; coils (8 R$) by the group room; held items are
   taken from pedestals and kept till death. Pass / product Ids are 0 (free in Studio, "coming soon" live).

@@ -18,12 +18,13 @@ local ShopItems = require(ReplicatedStorage.Shared.ShopItems)
 
 local ASK_EVERY = 1 -- seconds between one player's skip / ad requests
 
--- the player list's Playtime column: minutes played this visit (Brice, 2026-10-13: "rank the leaderboard based on
--- playtime, highest at the top"; Roblox's player list sorts by the first leaderstats value, highest first, so keep
--- Playtime the first one)
-local function minutes(player: Player): number
+-- the player list's Playtime column: time played this visit as H:MM:SS (Brice, 2026-10-13: "X:XX:XX EXAMPLE
+-- 8:58:12"; it was whole minutes). Kept the first leaderstats value (Roblox's list sorts by it; Brice asked for
+-- highest at the top). A StringValue: Roblox ranks text as text, which Brice chose knowing it may not rank by time.
+local function clock(player: Player): string
 	local at = player:GetAttribute("JoinedAt")
-	return if typeof(at) == "number" then math.max(0, math.floor((workspace:GetServerTimeNow() - at) / 60)) else 0
+	local t = if typeof(at) == "number" then math.max(0, math.floor(workspace:GetServerTimeNow() - at)) else 0
+	return string.format("%d:%02d:%02d", t // 3600, t // 60 % 60, t % 60)
 end
 
 local function joined(player: Player)
@@ -33,9 +34,9 @@ local function joined(player: Player)
 	if not player:FindFirstChild("leaderstats") then
 		local stats = Instance.new("Folder")
 		stats.Name = "leaderstats"
-		local playtime = Instance.new("IntValue")
+		local playtime = Instance.new("StringValue")
 		playtime.Name = "Playtime"
-		playtime.Value = minutes(player)
+		playtime.Value = clock(player)
 		playtime.Parent = stats
 		stats.Parent = player
 	end
@@ -48,12 +49,12 @@ end
 
 task.spawn(function()
 	while true do
-		task.wait(5)
+		task.wait(1)
 		for _, player in Players:GetPlayers() do
 			local stats = player:FindFirstChild("leaderstats")
 			local playtime = stats and stats:FindFirstChild("Playtime")
-			if playtime and playtime:IsA("IntValue") then
-				playtime.Value = minutes(player)
+			if playtime and playtime:IsA("StringValue") then
+				playtime.Value = clock(player)
 			end
 		end
 	end

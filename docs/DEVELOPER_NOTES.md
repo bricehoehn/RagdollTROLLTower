@@ -412,8 +412,8 @@
   group door), 60, 80, 100; each a Glass (the group door's glass) + a Blocker (invisible, collides, tag PlaytimeWall,
   attribute Step 1-4). They open by playtime this visit (GameConfig.Playtime.Unlocks 300 / 600 / 900 / 1200 s):
   `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join and makes the player list's
-  leaderstats Playtime (IntValue, minutes this visit, updated every 5 s; the first stat, so Roblox's list sorts by it,
-  highest at the top: Brice, 2026-10-13; tested: DevPlaytime 600 -> 10); `Shared/Playtime.luau` says
+  leaderstats Playtime (a StringValue H:MM:SS this visit, updated every second; Brice, 2026-10-13: "8:58:12"; the
+  first stat, so Roblox's list sorts by it, but as text: he chose it knowing that; tested: DevPlaytime 8h58m -> 8:58:09); `Shared/Playtime.luau` says
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened
   early; both set only by the server, both gone when you leave); `StarterPlayerScripts/Playtime.local.luau` (every
   0.2 s) opens each open wall on your own screen (glass LocalTransparencyModifier 1, blocker CanCollide off) and puts
