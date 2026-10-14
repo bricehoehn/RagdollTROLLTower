@@ -15,7 +15,7 @@ libraries (APMOfficial music, ProSoundEffects), so none of them can be taken dow
   waiting on Brice ("i guess 5": the jail list has 4).
 
 ## Lobby music (Brice: "very slight, turn offable, fun energetic, won't get old")
-Plan: plays only in the lobby (Workspace.Base), at a low volume (~0.15), and fades out on the tower and courses. A
+Plan: plays only in the lobby (Workspace.Base), at a low volume (0.075: Brice halved 0.15), and fades out on the tower and courses. A
 MUSIC on/off switch goes in the HUD's Settings window.
 
 | # | Track | Length | Link |
