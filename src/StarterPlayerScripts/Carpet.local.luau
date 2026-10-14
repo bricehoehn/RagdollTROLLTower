@@ -104,9 +104,11 @@ RunService.PreSimulation:Connect(function()
 	flat = if flat.Magnitude > 0.01 then flat.Unit else (f.root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
 	local right = flat:Cross(Vector3.yAxis)
 	local move = f.humanoid.MoveDirection -- (already turned to the camera by Roblox's controls)
-	local velocity = (look * move:Dot(flat) + right * move:Dot(right)) * C.Speed
+	local scale = f.character:GetAttribute("FlyScale")
+	scale = if typeof(scale) == "number" then scale else 1 -- (the Poor Man's Carpet: Carpet.PoorScale)
+	local velocity = (look * move:Dot(flat) + right * move:Dot(right)) * C.Speed * scale
 	if f.humanoid.Jump then
-		velocity += Vector3.yAxis * C.Rise
+		velocity += Vector3.yAxis * C.Rise * scale
 	end
 	if move.Magnitude > 0.05 or f.humanoid.Jump then
 		f.restY = nil

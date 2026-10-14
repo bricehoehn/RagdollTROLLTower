@@ -19,6 +19,9 @@ local ShopItems = {
 	-- Both give the same Tool (Server/Carpet.server.luau).
 	MagicCarpet = { Name = "Magic Carpet", Kind = "Pass", Id = 0, Price = 399, Art = "MagicCarpet", Tilt = 20, Equip = true },
 	MagicCarpetTop = { Name = "Magic Carpet", Kind = "Free", Art = "MagicCarpet", Tilt = 20, Equip = true },
+	-- the troll course's prize, in the box at its end (Brice, 2026-10-13): "a poor mans carpet, make it brown, look
+	-- raggety, old. and make it 1/2 the speed" (GameConfig.Carpet.PoorScale)
+	PoorCarpet = { Name = "Poor Man's Carpet", Kind = "Free", Art = "PoorCarpet", Tilt = 20, Equip = true },
 	-- the coils (Brice: Roblox's classic coil, "red one for speed blue one for larger jump both 8 robux"), on their own
 	-- pair of pedestals on the ground floor; Tilt 90 stands the spring up
 	SpeedCoil = { Name = "Speed Coil", Kind = "Pass", Id = 0, Price = 8, Art = "SpeedCoil", Equip = true, Tilt = 90 },

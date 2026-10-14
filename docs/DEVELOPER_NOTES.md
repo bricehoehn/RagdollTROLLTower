@@ -206,6 +206,11 @@
   tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
   click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E
   again put my own look back.
+- Poor Man's Carpet (ShopItems.PoorCarpet, Kind Free, in the troll course's end box; Brice, 2026-10-13): Carpet.server
+  KINDS: its own Tool "Poor Man's Carpet" and model ServerStorage.Art.PoorCarpet (a copy of MagicCarpet in worn
+  browns, Fabric, the gems torn off, 4 thin Patch parts on its top at the pivot's height), dusty brown smoke;
+  character attribute FlyScale = Carpet.PoorScale 0.5, which Carpet.local multiplies into Speed and Rise. Tested:
+  taken from its pedestal (FREE): in hand, flying, top speed 40.0 (the magic one 80).
 - Magic Carpet (ShopItems.MagicCarpet pass 399 in the lobby, MagicCarpetTop free in the top room; player attributes
   OwnsMagicCarpet / OwnsMagicCarpetTop): `Server/Carpet.server.luau` makes
   a Tool "Magic Carpet" (no handle) when an owner takes it from its pedestal (ItemTake), straight into the hand (so
@@ -306,6 +311,25 @@
   TakeDamage, so a spawn bubble blocks it; Brice, 2026-10-13: 33%, not 100; 35 so three quick touches kill: tested
   65 -> 31 -> 0, at 34 the third left 1); tag
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
+- Workspace.TrollCourse (Brice, 2026-10-13, the trend from his reference's outside course, our own layout; built by
+  tools/studio/build_troll_course.luau in Edit, rebuilds from scratch; 205 parts): from the west cutout's landing
+  (x -52) out west in the air, sky blue whole 4 x 4 checker tiles 2 thick (s = studs west of x -52, d = south of z
+  -36): HopTiles (4 single tiles, tops 8-10), BoulderLane (12 x 12 start, a 48 x 8 lane, a 12 x 12 end with a
+  TrollButton; BoulderDrop = the lane spot it lands on, attribute Roll east), Bubbles (4 balls 5 across, tag PopBall
+  group Bubbles, then a 12 x 12 with the Pop TrollButton), StripBridge (32 x 4 with 3 Kill strips), TrussClimb (a
+  plank, a 12-high truss wall, a plank), WhiteStairs (4, tag Vanish), EndBox (the top room's size: 28 x 28 floor at
+  y 32, 20 high, walls N / S / W outside the floor, open east, ceiling sheet; x -292..-320). No floor under it yet
+  (Brice: lava later). Workspace.Shop.PoorCarpetPedestal (a copy of the top room's) in the box's middle (-306, 32,
+  -26). `Server/TrollButtons.server.luau`: Models tagged TrollButton (a dark Ring, a red Cap you step on; attributes
+  Effect, Target): a step by a living player (not limp or held) presses it; the cap sinks and dims for
+  TrollButtons.Cooldown 10 s, its sign (BillboardGui Sign) says "<name> trolled! n", then STEP ON ME. Boulder: an 11
+  across Slate ball from 60 above Target (a pulsing red circle marks the spot), each body it touches: Trolls.blame on
+  the presser, TakeDamage(MaxHealth x BoulderDamage 0.5), then Throw.fly away (Fx Hit "CRUSHED!"); on landing it
+  rolls along Roll at 22 and is gone after 9 s. Pop: every PopBall of group Target vanishes (no collide, invisible, a
+  sparkle burst) for PopTime 3 s; whoever stands on one is blamed on the presser. Tested in Play: the boulder hit the
+  noob on the lane 0.8 s after the press, 100 -> 50 health, the sign counted down; the pop: balls gone at once, back
+  after 3.1 s, the noob on one fell (died below the map: my Trolls went up). Not tested: a full run by a player (no
+  obby bot tests), two players.
 - Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,
   one lap per level counter-clockwise from the NW corner (level 1, the lobby band: from a start block in the SW
   corner over the doorways: S, E, N), 12 x 12 corner landings (tiles 2 thick), 56-stud wall runs of pieces up to 12
@@ -340,7 +364,9 @@
   at the entrance and between the rooms: PlaytimeRoom.Walls.Wall1-4 at x 40.5 (in the lobby wall's doorway, like the
   group door), 60, 80, 100; each a Glass (the group door's glass) + a Blocker (invisible, collides, tag PlaytimeWall,
   attribute Step 1-4). They open by playtime this visit (GameConfig.Playtime.Unlocks 300 / 600 / 900 / 1200 s):
-  `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join; `Shared/Playtime.luau` says
+  `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join and makes the player list's
+  leaderstats Playtime (IntValue, minutes this visit, updated every 5 s; the first stat, so Roblox's list sorts by it,
+  highest at the top: Brice, 2026-10-13; tested: DevPlaytime 600 -> 10); `Shared/Playtime.luau` says
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened
   early; both set only by the server, both gone when you leave); `StarterPlayerScripts/Playtime.local.luau` (every
   0.2 s) opens each open wall on your own screen (glass LocalTransparencyModifier 1, blocker CanCollide off) and puts

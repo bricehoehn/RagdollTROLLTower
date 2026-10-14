@@ -24,6 +24,18 @@ GameConfig.Trolls = { -- players who died because of you this life (Server/Troll
 	OutlineColor = Color3.fromRGB(255, 0, 0),
 }
 
+GameConfig.TrollButtons = { -- the troll course's red buttons (Server/TrollButtons.server.luau; Brice, 2026-10-13)
+	Cooldown = 10, -- seconds a button waits after a press
+	BoulderSize = 11, -- studs across: the boulder that drops onto the lane
+	BoulderHeight = 60, -- it starts this high above where it lands (a red circle marks the spot while it falls)
+	BoulderDamage = 0.5, -- share of max health it takes on impact (Brice: "50 percent dmg on impact and ragdolls you")
+	BoulderPush = 26, -- studs/s it knocks you away (plus Up)
+	BoulderUp = 22,
+	BoulderRoll = 22, -- studs/s it rolls along the lane after landing (Target's Roll attribute), then off the end
+	BoulderLife = 9, -- seconds before it's removed
+	PopTime = 3, -- seconds the stepping balls stay gone (Brice: they "completely disappear")
+}
+
 GameConfig.Lava = { -- (no lava in the map yet: Ragdolls.burn is ready for when it comes back)
 	Launch = 75, -- lava throws you up this fast...
 	Time = 1.3, -- ...and you're back on your checkpoint this long after touching it
@@ -121,6 +133,7 @@ GameConfig.Carpet = { -- the Magic Carpet pass: a hotbar item; equipped, you sit
 	-- looks up)
 	Smoke = 80, -- puffs a second of its smoke trail at full speed (Brice: "a lil smoke trail"; none while hovering)
 	Seat = Vector3.new(0, -1.55, -0.6), -- the carpet's top middle from your HumanoidRootPart (under you, legs on it)
+	PoorScale = 0.5, -- the Poor Man's Carpet (the troll course's prize) flies this times as fast (Brice: "1/2 the speed")
 }
 
 GameConfig.SpeedCoil = { -- the Speed Coil pass (8 R$, the red coil): a held item; while it's in your hand you run faster

@@ -10,6 +10,9 @@
 -- throw them from the carpet (Brice, 2026-10-13). Grabbed or limp: you get off. A little smoke trail puffs out behind it
 -- (ParticleEmitter CarpetSmoke on its back edge; the carpet is tagged RiddenCarpet and every client sets the puffs
 -- to its speed: Carpet.local).
+-- The Poor Man's Carpet (ShopItems PoorCarpet, free in the box at the troll course's end; Brice, 2026-10-13) is the
+-- same thing as its own Tool and model (ServerStorage.Art.PoorCarpet: brown, worn, patched, dusty smoke), flying at
+-- Carpet.PoorScale (character attribute FlyScale, read by Carpet.local).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,25 +21,31 @@ local ServerStorage = game:GetService("ServerStorage")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 
 local C = GameConfig.Carpet
-local TOOL = "Magic Carpet"
 
-local riding: { [Model]: Model } = {} -- character -> its carpet
+-- the carpets: Tool name, model (ServerStorage.Art), speed share, smoke color
+type Kind = { Tool: string, Art: string, Scale: number, Smoke: Color3 }
+local MAGIC: Kind = { Tool = "Magic Carpet", Art = "MagicCarpet", Scale = 1, Smoke = Color3.fromRGB(235, 232, 245) }
+local POOR: Kind = { Tool = "Poor Man's Carpet", Art = "PoorCarpet", Scale = C.PoorScale, Smoke = Color3.fromRGB(150, 128, 104) }
+local KINDS: { [string]: Kind } = { MagicCarpet = MAGIC, MagicCarpetTop = MAGIC, PoorCarpet = POOR }
+
+local riding: { [Model]: { carpet: Model, tool: string } } = {} -- character -> its carpet and the Tool's name
 
 local function getOff(character: Model)
-	local carpet = riding[character]
-	if not carpet then
+	local ride = riding[character]
+	if not ride then
 		return
 	end
 	riding[character] = nil
-	carpet:Destroy()
+	ride.carpet:Destroy()
 	if character.Parent then
 		character:SetAttribute("Flying", nil)
+		character:SetAttribute("FlyScale", nil)
 	end
 end
 
-local function getOn(character: Model)
+local function getOn(character: Model, kind: Kind)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local art = ServerStorage:FindFirstChild("Art") and ServerStorage.Art:FindFirstChild("MagicCarpet")
+	local art = ServerStorage:FindFirstChild("Art") and ServerStorage.Art:FindFirstChild(kind.Art)
 	if not root or not art or riding[character] then
 		return
 	end
@@ -68,7 +77,7 @@ local function getOn(character: Model)
 		local smoke = Instance.new("ParticleEmitter")
 		smoke.Name = "CarpetSmoke"
 		smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
-		smoke.Color = ColorSequence.new(Color3.fromRGB(235, 232, 245))
+		smoke.Color = ColorSequence.new(kind.Smoke)
 		smoke.LightEmission = 0.2
 		smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 2.8) })
 		smoke.Transparency = NumberSequence.new({
@@ -87,25 +96,26 @@ local function getOn(character: Model)
 	end
 	carpet:AddTag("RiddenCarpet")
 	carpet.Parent = character
-	riding[character] = carpet
+	riding[character] = { carpet = carpet, tool = kind.Tool }
+	character:SetAttribute("FlyScale", if kind.Scale ~= 1 then kind.Scale else nil)
 	character:SetAttribute("Flying", true)
 end
 
-local function makeTool(): Tool
+local function makeTool(kind: Kind): Tool
 	local tool = Instance.new("Tool")
-	tool.Name = TOOL
+	tool.Name = kind.Tool
 	tool.RequiresHandle = false
 	tool.CanBeDropped = false
 	tool.ToolTip = "Fly (press again to get off)"
 	tool.Equipped:Connect(function()
 		local character = tool.Parent
 		if character and character:IsA("Model") then
-			getOn(character)
+			getOn(character, kind)
 		end
 	end)
 	tool.Unequipped:Connect(function()
-		for character in riding do
-			if not character:FindFirstChild(TOOL) then
+		for character, ride in riding do
+			if not character:FindFirstChild(ride.tool) then
 				getOff(character) -- (the tool went back to the backpack)
 			end
 		end
@@ -115,16 +125,17 @@ end
 
 -- taken from a pedestal (`key`: the lobby's pass or the top's free one): into the hand
 local function give(player: Player, key: string)
+	local kind = KINDS[key]
 	local backpack = player:FindFirstChildOfClass("Backpack")
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not player:GetAttribute("Owns" .. key) or not backpack or not humanoid then
+	if not kind or not player:GetAttribute("Owns" .. key) or not backpack or not humanoid then
 		return
 	end
-	if backpack:FindFirstChild(TOOL) or (character :: Model):FindFirstChild(TOOL) then
+	if backpack:FindFirstChild(kind.Tool) or (character :: Model):FindFirstChild(kind.Tool) then
 		return
 	end
-	local tool = makeTool()
+	local tool = makeTool(kind)
 	tool.Parent = backpack
 	humanoid:EquipTool(tool)
 end
@@ -132,16 +143,16 @@ end
 task.spawn(function()
 	local take = ServerStorage:WaitForChild("ItemTake") :: BindableEvent
 	take.Event:Connect(function(player: Player, key: string)
-		if key == "MagicCarpet" or key == "MagicCarpetTop" then
+		if KINDS[key] then
 			give(player, key)
 		end
 	end)
 end)
 
 RunService.Heartbeat:Connect(function()
-	for character in riding do
+	for character, ride in riding do
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		if not character.Parent or not humanoid or humanoid.Health <= 0 or not character:FindFirstChild(TOOL) then
+		if not character.Parent or not humanoid or humanoid.Health <= 0 or not character:FindFirstChild(ride.tool) then
 			getOff(character)
 		elseif character:GetAttribute("Carried") or character:GetAttribute("Ragdolled") then
 			humanoid:UnequipTools() -- (grabbed or limp: off the carpet; it stays in the hotbar)

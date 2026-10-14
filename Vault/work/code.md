@@ -10,6 +10,9 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   or knocked (no words). Above heads: "N Trolls" = players who died because of you this life (hidden at 0); at 5, a
   red outline around your body till you die. The
   obby's white strips take 35% health per touch (Brice: 33%, not a kill).
+- Troll course (tools/studio/build_troll_course.luau, built in the place) out of the west cutout: boulder and pop
+  TROLL buttons, kill-strip bridge, truss, white stairs, an end box with the Poor Man's Carpet (free, half speed).
+  Player list: Playtime minutes, highest first.
 - Shop row of 4 by the green platform: KILL EVERYONE (a giant nuke falls, everyone else blasted limp), Magic Carpet
   (399, also free at the top room's middle), Fly Swatter (right-to-left slap: ~6 studs, limp),
   Grapple Hook (100 studs: a wall pulls you to it, a player gets yanked to you limp). Held items: bought, the pedestal
@@ -32,8 +35,9 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Items for playtime rooms 2-4 (Brice: Blender, from his references); a hotbar icon for the carpet; saves + progress; look polish (colors, lava sea).
 
 ## Waiting on Brice
-- Ctrl+S in Studio (the map, obby, rooms, pedestal row, hall walls, outfit podiums, PlaytimePedestal1's item live
-  only in the open place).
+- Ctrl+S in Studio (the map, obby, rooms, pedestal row, hall walls, outfit podiums, PlaytimePedestal1's item, the
+  troll course, PoorCarpetPedestal and Art.PoorCarpet live only in the open place).
+- The floor under the troll course (lava?): he decides later.
 - Prices for the swatter + grapple (199 = placeholders) and the playtime skip (16); pass / product Ids (Creator Hub)
   when he wants them buyable live; his 2-player test (also how falls look).
 - Ads: the WATCH AD button appears by itself once Roblox allows it: he's ID-verified + 2-step, the game is public

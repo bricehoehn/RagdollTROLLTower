@@ -18,9 +18,26 @@ local ShopItems = require(ReplicatedStorage.Shared.ShopItems)
 
 local ASK_EVERY = 1 -- seconds between one player's skip / ad requests
 
+-- the player list's Playtime column: minutes played this visit (Brice, 2026-10-13: "rank the leaderboard based on
+-- playtime, highest at the top"; Roblox's player list sorts by the first leaderstats value, highest first, so keep
+-- Playtime the first one)
+local function minutes(player: Player): number
+	local at = player:GetAttribute("JoinedAt")
+	return if typeof(at) == "number" then math.max(0, math.floor((workspace:GetServerTimeNow() - at) / 60)) else 0
+end
+
 local function joined(player: Player)
 	if player:GetAttribute("JoinedAt") == nil then
 		player:SetAttribute("JoinedAt", workspace:GetServerTimeNow())
+	end
+	if not player:FindFirstChild("leaderstats") then
+		local stats = Instance.new("Folder")
+		stats.Name = "leaderstats"
+		local playtime = Instance.new("IntValue")
+		playtime.Name = "Playtime"
+		playtime.Value = minutes(player)
+		playtime.Parent = stats
+		stats.Parent = player
 	end
 end
 
@@ -28,6 +45,19 @@ Players.PlayerAdded:Connect(joined)
 for _, player in Players:GetPlayers() do
 	joined(player)
 end
+
+task.spawn(function()
+	while true do
+		task.wait(5)
+		for _, player in Players:GetPlayers() do
+			local stats = player:FindFirstChild("leaderstats")
+			local playtime = stats and stats:FindFirstChild("Playtime")
+			if playtime and playtime:IsA("IntValue") then
+				playtime.Value = minutes(player)
+			end
+		end
+	end
+end)
 
 -- the wall a skip would open for `player` now: the next closed one, if its room has an item (an empty room isn't sold)
 local function skippable(player: Player): number?

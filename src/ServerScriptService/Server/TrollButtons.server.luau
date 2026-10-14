@@ -1,0 +1,230 @@
+-- Troll buttons (Brice, 2026-10-13, the trend from his reference's outside course): big red buttons on the troll course
+-- (Workspace.TrollCourse, tools/studio/build_troll_course.luau) that you step on to troll whoever is behind you. A
+-- Model tagged TrollButton with a Cap part (the part you step on) and attributes Effect and Target:
+--   "Boulder": a giant boulder drops onto the lane at the part named Target (a red circle marks the spot while it
+--   falls). Whoever it hits loses TrollButtons.BoulderDamage of their max health and is knocked limp (Throw.fly,
+--   blamed on the presser: a death from it is a Troll for them). It then rolls along Target's Roll attribute and off.
+--   "Pop": the stepping balls (tag PopBall, attribute Group = Target) vanish for TrollButtons.PopTime; whoever stood on
+--   them falls (blamed on the presser).
+-- After a press a button waits TrollButtons.Cooldown: its cap sinks and dims, and its sign says who pressed it and
+-- the seconds left (READY again after).
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local Ragdoll = require(ReplicatedStorage.Ragdoll)
+local Throw = require(script.Parent.Throw)
+local Trolls = require(script.Parent.Trolls)
+
+local B = GameConfig.TrollButtons
+local READY_COLOR = Color3.fromRGB(235, 40, 45)
+local USED_COLOR = Color3.fromRGB(110, 40, 42)
+local SINK = 0.35 -- studs the cap goes down while the button waits
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+-- the living player character a touching part belongs to
+local function characterOf(part: BasePart): Model?
+	local model = part:FindFirstAncestorOfClass("Model")
+	while model and not model:FindFirstChildOfClass("Humanoid") do
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+	if model and humanoid and humanoid.Health > 0 and model:HasTag("TrollCharacter") then
+		return model
+	end
+	return nil
+end
+
+-- the sign over a button: TROLL, then READY or who pressed it and the seconds left
+local function sign(button: Model, cap: BasePart): TextLabel
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Sign"
+	gui.Adornee = cap
+	gui.Size = UDim2.fromScale(7, 2.4) -- (studs)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 4, 0)
+	gui.MaxDistance = 90
+	gui.LightInfluence = 0
+	local function line(name: string, y: number, h: number, color: Color3): TextLabel
+		local label = Instance.new("TextLabel")
+		label.Name = name
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.fromScale(0, y)
+		label.Size = UDim2.fromScale(1, h)
+		label.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json")
+		label.TextScaled = true
+		label.TextColor3 = color
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 3
+		stroke.Color = Color3.fromRGB(25, 25, 25)
+		stroke.Parent = label
+		label.Parent = gui
+		return label
+	end
+	line("Title", 0, 0.58, READY_COLOR).Text = "TROLL"
+	local status = line("Status", 0.6, 0.4, Color3.new(1, 1, 1))
+	status.Text = "STEP ON ME"
+	gui.Parent = button
+	return status
+end
+
+-- a boulder onto `target` (a part on the lane's top), blamed on `by`
+local function boulder(target: BasePart, by: Model)
+	local spot = target.Position
+	local roll = target:GetAttribute("Roll")
+	roll = if typeof(roll) == "Vector3" and roll.Magnitude > 0 then roll.Unit else Vector3.xAxis
+	local folder = target.Parent
+	-- the warning circle on the lane while it falls
+	local mark = Instance.new("Part")
+	mark.Name = "BoulderMark"
+	mark.Shape = Enum.PartType.Cylinder
+	mark.Size = Vector3.new(0.1, B.BoulderSize, B.BoulderSize)
+	mark.CFrame = CFrame.new(spot + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	mark.Anchored = true
+	mark.CanCollide, mark.CanQuery, mark.CanTouch, mark.CastShadow = false, false, false, false
+	mark.Material = Enum.Material.Neon
+	mark.Color = READY_COLOR
+	mark.Transparency = 0.5
+	mark.Parent = folder
+	TweenService:Create(mark, TweenInfo.new(0.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.8 }):Play()
+
+	local ball = Instance.new("Part")
+	ball.Name = "TrollBoulder"
+	ball.Shape = Enum.PartType.Ball
+	ball.Size = Vector3.one * B.BoulderSize
+	ball.Material = Enum.Material.Slate
+	ball.Color = Color3.fromRGB(96, 88, 82)
+	ball.CustomPhysicalProperties = PhysicalProperties.new(3, 0.5, 0.1)
+	ball.CFrame = CFrame.new(spot + Vector3.new(0, B.BoulderHeight + B.BoulderSize / 2, 0))
+	ball.Parent = folder
+	pcall(ball.SetNetworkOwner, ball, nil)
+	local hit: { [Model]: boolean } = {}
+	local landed = false
+	ball.Touched:Connect(function(other: BasePart)
+		local victim = characterOf(other)
+		if victim then
+			if hit[victim] then
+				return
+			end
+			hit[victim] = true
+			Trolls.blame(victim, by) -- (before the damage: if it kills them, it's a Troll for the presser)
+			local humanoid = victim:FindFirstChildOfClass("Humanoid") :: Humanoid
+			humanoid:TakeDamage(humanoid.MaxHealth * B.BoulderDamage)
+			if humanoid.Health > 0 then
+				local root = victim:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local away = if root then root.Position - ball.Position else roll
+				away = Vector3.new(away.X, 0, away.Z)
+				away = if away.Magnitude > 0.1 then away.Unit else roll
+				Throw.fly(victim, away * B.BoulderPush + Vector3.new(0, B.BoulderUp, 0), by, { Fx = "Hit", Text = "CRUSHED!", Spin = 6 })
+			end
+		elseif not landed and other.Anchored and not other:IsDescendantOf(ball) then
+			landed = true -- (it hit the lane: roll on)
+			mark:Destroy()
+			ball.AssemblyLinearVelocity = roll * B.BoulderRoll + Vector3.new(0, ball.AssemblyLinearVelocity.Y * 0.2, 0)
+		end
+	end)
+	task.delay(B.BoulderLife, function()
+		ball:Destroy()
+		if mark.Parent then
+			mark:Destroy()
+		end
+	end)
+end
+
+-- the stepping balls of group `target` vanish for PopTime; whoever stands on one falls (blamed on `by`)
+local function pop(target: string, by: Model)
+	for _, ball in CollectionService:GetTagged("PopBall") do
+		if not ball:IsA("BasePart") or ball:GetAttribute("Group") ~= target then
+			continue
+		end
+		local reach = ball.Size.X / 2 + 3.5
+		for _, character in CollectionService:GetTagged("TrollCharacter") do
+			local root = character:IsA("Model") and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root and (root.Position - ball.Position).Magnitude < reach and root.Position.Y > ball.Position.Y then
+				Trolls.blame(character :: Model, by)
+			end
+		end
+		local burst = Instance.new("Attachment")
+		burst.Parent = ball
+		local bits = Instance.new("ParticleEmitter")
+		bits.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		bits.Color = ColorSequence.new(ball.Color)
+		bits.Size = NumberSequence.new(0.8, 0)
+		bits.Lifetime = NumberRange.new(0.4, 0.7)
+		bits.Speed = NumberRange.new(10, 18)
+		bits.SpreadAngle = Vector2.new(180, 180)
+		bits.Rate = 0
+		bits.Parent = burst
+		bits:Emit(24)
+		ball.CanCollide = false
+		ball.CanQuery = false
+		TweenService:Create(ball, TweenInfo.new(0.12), { Transparency = 1 }):Play()
+		task.delay(B.PopTime, function()
+			ball.CanCollide = true
+			ball.CanQuery = true
+			TweenService:Create(ball, TweenInfo.new(0.3), { Transparency = 0 }):Play()
+			burst:Destroy()
+		end)
+	end
+end
+
+local function setup(button: Instance)
+	if not button:IsA("Model") then
+		return
+	end
+	local cap = button:WaitForChild("Cap", 5)
+	if not cap or not cap:IsA("BasePart") then
+		return
+	end
+	local rest = cap.CFrame
+	local status = sign(button, cap)
+	local readyAt = 0
+	cap.Color = READY_COLOR
+	cap.Touched:Connect(function(other: BasePart)
+		if now() < readyAt then
+			return
+		end
+		local character = characterOf(other)
+		if not character or Ragdoll.isRagdolled(character) or character:GetAttribute("Carried") then
+			return
+		end
+		local player = Players:GetPlayerFromCharacter(character)
+		if not player then
+			return
+		end
+		readyAt = now() + B.Cooldown
+		local effect, target = button:GetAttribute("Effect"), button:GetAttribute("Target")
+		if effect == "Boulder" and typeof(target) == "string" then
+			local spot = button.Parent and button.Parent:FindFirstChild(target, true)
+			if spot and spot:IsA("BasePart") then
+				boulder(spot, character)
+			end
+		elseif effect == "Pop" and typeof(target) == "string" then
+			pop(target, character)
+		end
+		-- pressed: down and dim, the sign names the troll and counts down
+		cap.CFrame = rest - Vector3.new(0, SINK, 0)
+		cap.Color = USED_COLOR
+		local mine = readyAt
+		task.spawn(function()
+			while now() < mine and button.Parent do
+				status.Text = player.DisplayName .. " trolled! " .. math.ceil(mine - now())
+				task.wait(0.25)
+			end
+			if readyAt == mine then
+				cap.CFrame = rest
+				cap.Color = READY_COLOR
+				status.Text = "STEP ON ME"
+			end
+		end)
+	end)
+end
+
+CollectionService:GetInstanceAddedSignal("TrollButton"):Connect(setup)
+for _, button in CollectionService:GetTagged("TrollButton") do
+	task.spawn(setup, button)
+end
