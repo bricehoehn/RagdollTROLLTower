@@ -20,7 +20,10 @@
 --     your right arm (Brice, 2026-10-13: "the coil should cover the entire arm like the arm is wearing it not hold
 --     it"): a Tool with no Handle (so no arm-out hold pose), its coil a sleeve on the upper arm and one on the lower
 --     arm + hand (it bends at the elbow); out, you run faster / jump higher; put away, back to normal. Clicks grab.
--- Grabbed, grabbing or limp: the item goes back to your hotbar.
+-- Grabbed, grabbing or limp: the item goes back to your hotbar, except a grapple while you're limp (Brice,
+-- 2026-10-14: "you should be able to use grapple hook if ur ragdolled so even if someone throws u u can shoot it to
+-- save urself"): limp, it fires at walls and floors only (no yanking players), and when it catches you get up at once
+-- (Ragdoll.stop: you're yours again) and it pulls you there.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -98,6 +101,13 @@ local function busy(character: Model): boolean
 	return Ragdoll.isRagdolled(character)
 		or character:GetAttribute("Carried") ~= nil
 		or character:GetAttribute("Carrying") ~= nil
+end
+
+-- limp, but not held or holding: a grapple still works
+local function limpOnly(character: Model): boolean
+	return Ragdoll.isRagdolled(character)
+		and character:GetAttribute("Carried") == nil
+		and character:GetAttribute("Carrying") == nil
 end
 
 -- a worn coil: its main part (a classic coil mesh, its length along Z) cloned into a sleeve around each piece of the
@@ -415,6 +425,9 @@ local function grapple(tool: Tool, character: Model, at: number, kind: any, poin
 		task.delay(math.max(0, at + travel - now()), yank, character, victim)
 	elseif kind == "Wall" then
 		hold = math.min(offset.Magnitude / R.Pull + 0.3, R.MaxPull)
+		if Ragdoll.isRagdolled(character) then
+			Ragdoll.stop(character) -- (fired while limp: up at once and yours again, so your game can pull you)
+		end
 		-- pulled through the air: not a fall (Server/Ragdolls)
 		local token = (grappleToken[character] or 0) + 1
 		grappleToken[character] = token
@@ -447,7 +460,7 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 	if not character or not def or not owned or not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	if busy(character) then
+	if busy(character) and not (def.Use == "Grapple" and limpOnly(character) and (kind == "Wall" or kind == "Miss")) then
 		return
 	end
 	if def.Use == "Swat" and kind == "Hit" then
@@ -475,16 +488,35 @@ Players.PlayerRemoving:Connect(function(player)
 	swings[player] = nil
 end)
 
--- grabbed, grabbing or limp: hands empty (the item stays in the hotbar)
+-- grabbed, grabbing or limp: hands empty (the item stays in the hotbar); a grapple put away because you were grabbed
+-- comes back into your hand once you're thrown (limp, not held), so you can save yourself mid-air
+local reEquip: { [Player]: Tool } = {}
+Players.PlayerRemoving:Connect(function(player)
+	reEquip[player] = nil
+end)
 RunService.Heartbeat:Connect(function()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
-		local tool = character and character:FindFirstChildOfClass("Tool")
-		if tool and tool:GetAttribute("Item") and busy(character :: Model) then
-			local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
-			if humanoid then
-				humanoid:UnequipTools()
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not character or not humanoid then
+			reEquip[player] = nil
+			continue
+		end
+		local tool = character:FindFirstChildOfClass("Tool")
+		local grapple = tool and tool:GetAttribute("Use") == "Grapple"
+		if tool and tool:GetAttribute("Item") and busy(character) and not (grapple and limpOnly(character)) then
+			if grapple then
+				reEquip[player] = tool :: Tool
 			end
+			humanoid:UnequipTools()
+		elseif reEquip[player] and not tool and limpOnly(character) then
+			local back = reEquip[player]
+			reEquip[player] = nil
+			if back.Parent == player:FindFirstChildOfClass("Backpack") and humanoid.Health > 0 then
+				humanoid:EquipTool(back)
+			end
+		elseif reEquip[player] and not busy(character) then
+			reEquip[player] = nil -- (let go without a throw: it stays in the hotbar)
 		end
 	end
 	for character in grappleToken do

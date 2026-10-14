@@ -764,7 +764,15 @@ end
 local function grabSwing()
 	local me = myCharacter()
 	local humanoid = me and me:FindFirstChildOfClass("Humanoid")
-	if not me or not humanoid or humanoid.Health <= 0 or Ragdoll.isRagdolled(me) or carriedNow() or carryingNow() then
+	if not me or not humanoid or humanoid.Health <= 0 or carriedNow() or carryingNow() then
+		return
+	end
+	if Ragdoll.isRagdolled(me) then
+		-- limp: only a held grapple works, to save yourself (Brice, 2026-10-14; Items.local fires it at walls / floors)
+		local held = me:FindFirstChildOfClass("Tool")
+		if held and held:GetAttribute("Use") == "Grapple" then
+			held:Activate()
+		end
 		return
 	end
 	-- holding an item: the fly swatter always slaps; the grapple hook grabs someone close, else fires (Items.local.luau);

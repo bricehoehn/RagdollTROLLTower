@@ -299,6 +299,13 @@
   Play: W flew 40 studs/s toward the camera, Space rose 22, no input hovered; along the floor the root stayed at 1.9
   (it dove to 0.6 before the floor stop); getting off at y 58 went limp at 36; camera 30 up / 35 down tipped the
   carpet 30 / -35; a sharp 90-degree camera turn: within 10 degrees after 0.17 s.
+- Grapple while limp (Brice, 2026-10-14): Items.server limpOnly (ragdolled, not held / holding) keeps a grapple in
+  hand (the Heartbeat unequip skips it) and lets UseItem through for kinds Wall / Miss; a Wall catch calls
+  Ragdoll.stop first (up mid-air, the body yours again). Troll.local grabSwing: limp + holding a grapple = Activate.
+  Items.local: limp = no player targets, no facing turn, the pull waits up to 0.8 s past the catch for the server's
+  stop. A grapple put away because you were grabbed (reEquip) is equipped again once you're limp and not held.
+  Tested in Play: the noob grabbed and threw me holding it: back in hand 0.15 s after the throw; limp, a click on
+  the lobby wall 8 studs away caught it, got me up and pulled me 5.6 studs toward it.
 - Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
   Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
   Grip = the model's origin in the hand, front -Z where the arm points, turned by ITEMS Hold: the swatter points along

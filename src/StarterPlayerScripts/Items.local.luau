@@ -198,6 +198,7 @@ type Pull = {
 	target: Vector3,
 	from: number, -- server time the hook catches
 	hold: number,
+	limp: boolean, -- fired while limp: the server gets you up when it catches; wait a moment for that
 	attachment: Attachment?,
 	velocity: LinearVelocity?,
 }
@@ -237,13 +238,19 @@ RunService.PreSimulation:Connect(function()
 		character ~= player.Character
 		or not character.Parent
 		or p.humanoid.Health <= 0
-		or Ragdoll.isRagdolled(character)
 		or character:GetAttribute("Carried")
 	then
 		endPull(false)
 		return
 	end
 	local t = serverNow()
+	if Ragdoll.isRagdolled(character) then
+		if p.limp and t < p.from + 0.8 then
+			return -- (still limp: the server's getting you up)
+		end
+		endPull(false)
+		return
+	end
 	if t < p.from then
 		return -- the hook is still flying out
 	end
@@ -336,6 +343,7 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 	if os.clock() - lastUse < (tool:GetAttribute("Cooldown") or R.Cooldown) or pull then
 		return
 	end
+	local limp = Ragdoll.isRagdolled(me) -- (limp: walls and floors only, no yanking players)
 	local ray = aimRay()
 	local characters = CollectionService:GetTagged("TrollCharacter")
 	solid.FilterDescendantsInstances = characters -- (players never block the hook; you're one of them)
@@ -347,7 +355,7 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 	local victim: Model? = nil
 	local nearest = if seen then seen.Distance + 2 else reach
 	for _, other in characters do
-		if not catchable(other, me) then
+		if limp or not catchable(other, me) then
 			continue
 		end
 		local position = (rootOf(other) :: BasePart).Position
@@ -378,7 +386,7 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 	local at = serverNow()
 	local offset = point - root.Position
 	local flat = Vector3.new(offset.X, 0, offset.Z)
-	if flat.Magnitude > 0.5 then
+	if flat.Magnitude > 0.5 and not limp then
 		root.CFrame = CFrame.lookAt(root.Position, root.Position + flat) -- face it
 	end
 	local travel = offset.Magnitude / R.HookSpeed
@@ -397,7 +405,7 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 		-- stop just off what it caught: standing on top of a floor, else a little out from the wall
 		local target = if normal.Y > 0.6 then point + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0) else point + normal * 2
 		me:SetAttribute("GrapplePull", true) -- (not a fall: Falls.local)
-		pull = { character = me, humanoid = humanoid, root = root, target = target, from = at + travel, hold = hold }
+		pull = { character = me, humanoid = humanoid, root = root, target = target, from = at + travel, hold = hold, limp = limp }
 	end
 end
 
@@ -413,8 +421,11 @@ local function hookTool(tool: Instance)
 		if not me or tool.Parent ~= me or not humanoid or humanoid.Health <= 0 or not root then
 			return
 		end
-		if Ragdoll.isRagdolled(me) or me:GetAttribute("Carried") or me:GetAttribute("Carrying") then
+		if me:GetAttribute("Carried") or me:GetAttribute("Carrying") then
 			return
+		end
+		if Ragdoll.isRagdolled(me) and tool:GetAttribute("Use") ~= "Grapple" then
+			return -- (limp: only a grapple works, to save yourself)
 		end
 		if tool:GetAttribute("Use") == "Swat" then
 			swat(tool, me)
