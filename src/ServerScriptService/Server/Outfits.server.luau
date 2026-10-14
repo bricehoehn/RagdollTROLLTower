@@ -1,12 +1,15 @@
 -- Outfit podiums (the outfit room: Workspace.Base.OutfitRoom.Podiums, Models tagged OutfitPodium with a Slot
 -- attribute): each shows a mannequin wearing Shared/Outfits[Slot] (Brice, 2026-10-13: "clicking them adds the buyable
 -- items all in one"). Buy (click the podium or the mannequin, or F / ButtonY at it) opens Roblox's bulk purchase of
--- every item in the outfit (MarketplaceService:PromptBulkPurchase: server only, at most 20 items). Try On (E /
--- ButtonX) dresses your character in it (your body, head, face and skin stay; clothes and accessories swap) until you
--- press it again, try another one or respawn. A podium with no outfit shows nothing (its BUY sign is turned off).
+-- the outfit: its bundle and every item (MarketplaceService:PromptBulkPurchase: server only, at most 20). Try On (E /
+-- ButtonX) puts it on you until you press it again, try another one or respawn: a bundle outfit is its whole look
+-- (body, head and all: the bundle's own outfit, AssetService:GetBundleDetailsAsync -> its UserOutfit ->
+-- Players:GetHumanoidDescriptionFromOutfitId); an items-only one swaps clothes and accessories (your body, head, face
+-- and skin stay). A podium with no outfit shows nothing (its BUY sign is turned off).
 -- RESET (Brice, 2026-10-13, his reference's red RESET button: "reset to ur regular roblox character after trying
 -- clothes on"): any Model tagged OutfitReset (the pillar in the outfit room's middle, red RESET buttons on its four
 -- faces) puts your own look back: click / tap it or E / ButtonX at it.
+local AssetService = game:GetService("AssetService")
 local CollectionService = game:GetService("CollectionService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -46,9 +49,64 @@ local LISTS = { -- the properties that hold a comma-separated list of ids
 	WaistAccessory = true,
 }
 
+-- a bundle's own look (cached; nil if it has none or the catalog didn't answer)
+local looks: { [number]: HumanoidDescription | false } = {}
+local function bundleLook(bundleId: number): HumanoidDescription?
+	local cached = looks[bundleId]
+	if cached ~= nil then
+		return if cached then cached else nil
+	end
+	local found: HumanoidDescription? = nil
+	local ok, details = pcall(AssetService.GetBundleDetailsAsync, AssetService, bundleId)
+	if ok and typeof(details) == "table" then
+		for _, item in details.Items or {} do
+			if item.Type == "UserOutfit" then
+				local got, d = pcall(Players.GetHumanoidDescriptionFromOutfitId, Players, item.Id)
+				if got then
+					found = d
+				end
+				break
+			end
+		end
+	end
+	if not found then
+		warn("[Outfits] no look for bundle " .. bundleId .. ": " .. tostring(if ok then "no outfit in it" else details))
+	end
+	looks[bundleId] = found or false
+	return found
+end
+
 -- the outfit as a description: on top of `base` (a player's own: everything worn is replaced), or a mannequin's
--- (skin colored)
+-- (skin colored). A bundle outfit starts from the bundle's own look instead (its body, head, colors).
 local function describe(outfit: Outfits.Outfit, base: HumanoidDescription?, skin: Color3?): HumanoidDescription
+	local look = if outfit.Bundle then bundleLook(outfit.Bundle) else nil
+	if look then
+		-- (the outfit's clothes and accessories on the bundle's body: each kind the outfit has replaces the bundle's;
+		-- body bundles come plain gray: the player's own skin colors when tried on, else the mannequin's skin)
+		local d = look:Clone()
+		if base then
+			d.HeadColor, d.TorsoColor = base.HeadColor, base.TorsoColor
+			d.LeftArmColor, d.RightArmColor = base.LeftArmColor, base.RightArmColor
+			d.LeftLegColor, d.RightLegColor = base.LeftLegColor, base.RightLegColor
+		elseif skin then
+			d.HeadColor, d.TorsoColor = skin, skin
+			d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = skin, skin, skin, skin
+		end
+		local lists: { [string]: { string } } = {}
+		for _, item in outfit.Items or {} do
+			local field = FIELD[item[2]]
+			if field and LISTS[field] then
+				lists[field] = lists[field] or {}
+				table.insert(lists[field], tostring(item[1]))
+			elseif field then
+				(d :: any)[field] = item[1]
+			end
+		end
+		for field, ids in lists do
+			(d :: any)[field] = table.concat(ids, ",")
+		end
+		return d
+	end
 	local d = if base then base:Clone() else Instance.new("HumanoidDescription")
 	d:SetAccessories({}, true) -- (layered clothing too)
 	d.Shirt, d.Pants, d.GraphicTShirt = 0, 0, 0
@@ -57,7 +115,7 @@ local function describe(outfit: Outfits.Outfit, base: HumanoidDescription?, skin
 		d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = skin, skin, skin, skin
 	end
 	local lists: { [string]: { string } } = {}
-	for _, item in outfit.Items do
+	for _, item in outfit.Items or {} do
 		local field = FIELD[item[2]]
 		if field and LISTS[field] then
 			lists[field] = lists[field] or {}
@@ -89,7 +147,10 @@ local function buy(player: Player, podium: Instance)
 	end
 	lastBuy[player] = os.clock()
 	local items = {}
-	for _, item in outfit.Items do
+	if outfit.Bundle then
+		table.insert(items, { Type = Enum.MarketplaceProductType.AvatarBundle, Id = tostring(outfit.Bundle) })
+	end
+	for _, item in outfit.Items or {} do
 		if #items < MAX_ITEMS then
 			table.insert(items, { Type = Enum.MarketplaceProductType.AvatarAsset, Id = tostring(item[1]) })
 		end
@@ -228,7 +289,7 @@ local function setup(podium: Instance)
 	local try = Instance.new("ProximityPrompt")
 	try.Name = "TryOn"
 	try.ActionText = "Try On"
-	try.ObjectText = outfit.Name
+	try.ObjectText = outfit.Name .. (if outfit.Price then "  R$ " .. outfit.Price else "")
 	try.KeyboardKeyCode = Enum.KeyCode.E
 	try.GamepadKeyCode = Enum.KeyCode.ButtonX
 	try.MaxActivationDistance = PROMPT_REACH
@@ -241,7 +302,7 @@ local function setup(podium: Instance)
 	local purchase = Instance.new("ProximityPrompt")
 	purchase.Name = "Buy"
 	purchase.ActionText = "Buy outfit"
-	purchase.ObjectText = outfit.Name
+	purchase.ObjectText = outfit.Name .. (if outfit.Price then "  R$ " .. outfit.Price else "")
 	purchase.KeyboardKeyCode = Enum.KeyCode.F
 	purchase.GamepadKeyCode = Enum.KeyCode.ButtonY
 	purchase.MaxActivationDistance = PROMPT_REACH

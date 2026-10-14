@@ -345,8 +345,15 @@
   Workspace.Base.OutfitRoom.Podiums (built in Edit): 26 Podium01-26 Models, each a 4 x 1 x 4 studded brown Base
   (two shades on the tile grid) with a green "BUY 🛍️" SurfaceGui on its front face, tag OutfitPodium, attribute
   Slot (1-10 west wall from the entrance, 11-16 back wall, 17-26 east wall from the back; the entrance row is free).
-  `Shared/Outfits.luau`: List[slot] = { Name, Skin?, Items = { { catalog asset id, kind } } } (26 placeholders picked
-  by catalog search, paid items, no brand / film names). `Server/Outfits.server.luau`: a mannequin per podium
+  `Shared/Outfits.luau`: List[slot] = { Name, Skin?, Bundle?, Price?, Items = { { catalog asset id, kind } } }: 26 whole
+  looks built from that week's Marketplace bestsellers (Brice, 2026-10-14: "the most popular presets", "entire kits",
+  girls on girl body styles; emo / vkei / goth / Y2K / cutecore, streetwear, maid, igari, cozy, preppy, troll,
+  Halloween; 14 on a body bundle: girl dolls, blocky, R6, Headless, Korblox; no knock-offs; all 116 items for sale).
+  A Bundle look = AssetService:GetBundleDetailsAsync -> its UserOutfit -> Players:GetHumanoidDescriptionFromOutfitId
+  (cached), each kind the outfit's Items have replacing the bundle's, colored with the mannequin's skin (the bundles
+  come gray) or, tried on, the player's own colors; Buy adds the bundle (AvatarBundle) to the bulk prompt; prompts
+  show "Name  R$ price" for bundle looks. Tested: all 26 stand dressed, idle pose (arm 14 degrees off the torso).
+  `Server/Outfits.server.luau`: a mannequin per podium
   (Players:CreateHumanoidModelFromDescription, anchored, no name / health, facing out); it stands in the R15 idle's
   pose: anchored bodies didn't show animations on clients (the server played it; screens kept the T-pose), so the
   server plays the idle for 4 frames, builds each joint's Transform into Attachment1 / C1 and re-parents the model.
@@ -415,8 +422,9 @@
   at, ...); the server checks the Tool is held and owned, the holder isn't limp / held / holding, and the cooldown.
   Swat (GameConfig.Swatter; Brice: "more of a slap, from right to left so it has a bit more range"): SwingAt /
   SwingKind "Swat" (Troll.local's overlay: the arm swings out right, sweeps across to the left with the waist
-  twisting, then eases back, blended in and out of the hold animation with weights). Only the head hits (Brice,
-  2026-10-14: "only the tip part ... not the handle"): for Swatter.HitWindow 0.3 s after the click, Items.local checks
+  twisting, then eases back, blended in and out of the hold animation with weights). The whole swatter hits, handle
+  and net (Brice, 2026-10-14: first "only the tip part", then "make the entire thing slap"; HitBox along all 3 studs):
+  for Swatter.HitWindow 0.3 s after the click, Items.local checks
   the HitBox where the swing puts it (PostSimulation, after Troll.local's PreSimulation pose) with
   GetPartBoundsInBox and reports the first catchable player: UseItem(name, at, "Hit", nil, victim). The server
   (swatHit) takes it only for that player's last swing, unhit, within HitWindow + 0.4 s, the victim hittable, within

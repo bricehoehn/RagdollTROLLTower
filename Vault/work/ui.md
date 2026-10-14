@@ -20,7 +20,7 @@ First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com
 - Daily window done (the wheel, Shared/DailyUI; wider window: Hud spec width 960).
 - The Animations window still says COMING SOON: it
   needs Brice's design. Hotbar icons (a Fluent emoji + outline_emoji.py).
-- Outfit room: replace the 26 placeholder outfits; Brice to pick the way (bestsellers + his eye / his picks / a mix).
+- Outfit room done: 26 whole trending looks, the girls on doll bodies (Shared/Outfits; Brice may swap any).
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).
 
 ## Waiting on Brice

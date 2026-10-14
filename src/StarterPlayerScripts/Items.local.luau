@@ -1,8 +1,8 @@
 -- Held items on your screen (Server/Items.server.luau owns them): the fly swatter and the grapple hook. Their Tools
 -- activate only from the game's click / tap / R2 (Troll.local calls Activate instead of grabbing).
 -- Swatter: tells the server and swings your arm at once (SwingAt: the time the server uses too); not until the Tool's
--- HitReadyAt after a hit (the server's: until the one you hit could get up, plus a second). Only its head hits (Brice,
--- 2026-10-14): during the sweep (Swatter.HitWindow) your game checks the Tool's HitBox (over the net) where your
+-- HitReadyAt after a hit (the server's: until the one you hit could get up, plus a second). The whole swatter hits,
+-- handle and net (Brice, 2026-10-14): during the sweep (Swatter.HitWindow) your game checks the Tool's HitBox (along all of it) where your
 -- swinging arm really has it, after each physics step, and reports the first player inside it; the server checks it.
 -- Grapple: aims where you click / tap (gamepad: the screen's middle), GameConfig.Grapple.Range from you. A player on
 -- that line: the server yanks them to you, limp. Else the first solid thing on the way: the hook catches it and your
@@ -305,7 +305,7 @@ local function swat(tool: Tool, me: Model)
 	swing = { tool = tool, at = at }
 end
 
--- the swatter's head during the sweep: the first player inside its HitBox (the arm's swing is posed before physics:
+-- the swatter during the sweep: the first player inside its HitBox (the arm's swing is posed before physics:
 -- Troll.local, PreSimulation, so after it the box is where the swing put it)
 local inBox = OverlapParams.new()
 inBox.FilterType = Enum.RaycastFilterType.Include

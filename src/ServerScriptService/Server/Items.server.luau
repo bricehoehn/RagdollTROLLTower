@@ -5,8 +5,8 @@
 -- from the game's own click / tap / R2 (ManualActivationOnly: Troll.local calls Activate instead of grabbing).
 -- Using one: the client fires UseItem(toolName, at, ...); the server checks the Tool is held, owned, and the cooldown:
 --   Swat (GameConfig.Swatter): every client swings your arm in a slap from right to left (SwingAt / SwingKind "Swat");
---     only the swatter's head hits (Brice, 2026-10-14: "only the tip part ... not the handle"): the Tool's invisible
---     HitBox over the net; your own game watches it during the sweep (HitWindow) and reports the first player it
+--     the whole swatter hits, handle and net (Brice, 2026-10-14: "make the entire thing slap not just the top"; it was
+--     only the net before): the Tool's invisible HitBox along all of it; your own game watches it during the sweep (HitWindow) and reports the first player it
 --     touches (UseItem(name, at, "Hit", nil, victim)); the server checks that swing, the time, Range and that they're
 --     in front or beside you, then knocks them a few studs away and to your left, limp (Throw.fly; "SWAT!"). A hit: no more slaps until they could get up + Swatter.AfterGetUp (Tool
 --     attribute HitReadyAt, server time; Brice: not abused by it). Not the grapple's yank (Brice took that back).
@@ -56,9 +56,10 @@ local ITEMS = {
 		-- (Brice, 2026-10-14: "it needs aimed down more": held up at 45 degrees its head passed over people's heads; at
 		-- -100 it pointed level, its head 1.2 below your face; then "point upwards a lil more even with the face")
 		Hold = CFrame.Angles(math.rad(-70), 0, 0) * CFrame.Angles(0, math.rad(90), 0),
-		-- the part that hits: the net (model space from its origin in the hand: the swatter runs up +Y to 3, the net is
-		-- its top ~1.4), thick along the sweep (the net's face) so a fast swing can't pass someone between two frames
-		HitBox = { At = Vector3.new(0, 2.3, 0), Size = Vector3.new(1.3, 1.5, 1.2) },
+		-- the part that hits: the whole swatter, handle and net (model space from its origin in the hand: it runs up +Y
+		-- to 3; Brice: "make the entire thing slap"), thick along the sweep so a fast swing can't pass someone between two
+		-- frames (was the net only: At 0, 2.3, 0, Size 1.3, 1.5, 1.2)
+		HitBox = { At = Vector3.new(0, 1.55, 0), Size = Vector3.new(1.3, 3.1, 1.2) },
 	},
 	-- the playtime hall's room 4 (Brice, 2026-10-14): "a rusty grapple hook that only goes 50 studs and has a 5 second
 	-- cooldown"; its own rusty model (ServerStorage.Art.RustyGrapple: the grapple hook recolored)
