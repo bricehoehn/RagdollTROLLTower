@@ -419,7 +419,8 @@
   0.2 s) opens each open wall on your own screen (glass LocalTransparencyModifier 1, blocker CanCollide off) and puts
   a sign on the next closed wall only (the ones behind showed through and overlapped): "Time Left to Unlock:", the
   room's item name (its pedestal's Item), m:ss, and when the room has an item (Brice, 2026-10-13, his reference's
-  buttons) an orange "R$ 16" button and a green "WATCH AD" button. The sign is a SurfaceGui in PlayerGui on the
+  buttons) an orange Robux-icon "16" button and a green "WATCH AD" button (chunky and studded: rows of round studs
+  on a rounded face over a darker lip it sinks onto when pressed; Brice: "the buttons i want studded"). The sign is a SurfaceGui in PlayerGui on the
   wall's Blocker (Face Left: the side you come from; the blocker fills the glass's space and a click's ray hits it,
   never the glass, so a gui on the glass got no clicks). Prompts at the wall do the same for keys and gamepads: F /
   ButtonY = R$, E / ButtonX = ad. R$ = remote PlaytimeSkip -> ShopUse "PlaytimeSkip" (ShopItems Kind Product, Id 0:

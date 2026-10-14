@@ -45,33 +45,109 @@ local function text(parent: Instance, name: string, y: number, height: number, c
 	return label
 end
 
-local function button(parent: Instance, name: string, label: string, color: Color3, onClick: () -> ()): TextButton
+-- a chunky button like Brice's reference (2026-10-13: "a bit cleaner but the buttons i want studded"): a rounded face
+-- covered in round studs (lighter on top, a shadow under each), a darker lip under it that the face sinks onto while
+-- pressed, white text with a dark outline (and the Robux icon on the R$ one). `aspect` = its width / height on the wall.
+local DARK = Color3.fromRGB(25, 25, 25)
+local function button(parent: Instance, name: string, label: string, color: Color3, aspect: number, onClick: () -> (), icon: string?): TextButton
 	local b = Instance.new("TextButton")
 	b.Name = name
 	b.AnchorPoint = Vector2.new(0.5, 0)
 	b.Size = UDim2.fromScale(0.36, 0.085)
-	b.BackgroundColor3 = color
-	b.AutoButtonColor = true
-	b.FontFace = FONT
-	b.TextScaled = true
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.Text = label
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0.25, 0)
-	corner.Parent = b
-	local outline = Instance.new("UIStroke")
-	outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	outline.Color = Color3.fromRGB(25, 25, 25)
-	outline.Thickness = 4
-	outline.Parent = b
+	b.BackgroundTransparency = 1
+	b.Text = ""
+	b.AutoButtonColor = false
+	local function round(frame: GuiObject, radius: number)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(radius, 0)
+		corner.Parent = frame
+	end
+	local lip = Instance.new("Frame")
+	lip.Name = "Lip"
+	lip.Size = UDim2.fromScale(1, 1)
+	lip.Position = UDim2.fromScale(0, 0.12)
+	lip.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35)
+	round(lip, 0.22)
+	local lipLine = Instance.new("UIStroke")
+	lipLine.Color = DARK
+	lipLine.Thickness = 4
+	lipLine.Parent = lip
+	lip.Parent = b
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.Size = UDim2.fromScale(1, 1)
+	face.BackgroundColor3 = color
+	round(face, 0.22)
+	local faceLine = Instance.new("UIStroke")
+	faceLine.Color = DARK
+	faceLine.Thickness = 4
+	faceLine.Parent = face
+	face.Parent = b
+	-- studs: two rows, spread evenly across, kept clear of the rounded corners
+	local rows, size = 2, 0.27 -- (a stud's size, of the face's height)
+	local gap = (1 - rows * size) / (rows + 1)
+	local unit = 1 / aspect -- (one face height, in face widths)
+	local cols = math.floor((1 - 2 * gap * unit) / ((size + gap) * unit) + gap / size)
+	local used = (cols * size + (cols - 1) * gap) * unit
+	for r = 0, rows - 1 do
+		for c = 0, cols - 1 do
+			local x = (1 - used) / 2 + c * (size + gap) * unit
+			local y = gap + r * (size + gap)
+			for _, part in { { "Shadow", 0.1, color:Lerp(Color3.new(0, 0, 0), 0.22) }, { "Stud", 0, color:Lerp(Color3.new(1, 1, 1), 0.16) } } do
+				local stud = Instance.new("Frame")
+				stud.Name = part[1]
+				stud.SizeConstraint = Enum.SizeConstraint.RelativeYY
+				stud.Size = UDim2.fromScale(size, size)
+				stud.Position = UDim2.new(x, 0, y + part[2] * size, 0)
+				stud.BackgroundColor3 = part[3]
+				stud.BorderSizePixel = 0
+				round(stud, 0.5)
+				stud.Parent = face
+			end
+		end
+	end
+	local text = Instance.new("TextLabel")
+	text.Name = "Label"
+	text.BackgroundTransparency = 1
+	text.AnchorPoint = Vector2.new(if icon then 0 else 0.5, 0.5)
+	text.Position = UDim2.fromScale(if icon then 0.47 else 0.5, 0.5)
+	text.Size = UDim2.fromScale(if icon then 0.45 else 0.86, 0.66)
+	text.TextXAlignment = if icon then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
+	text.FontFace = FONT
+	text.TextScaled = true
+	text.TextColor3 = Color3.new(1, 1, 1)
+	text.Text = label
+	text.ZIndex = 2
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromRGB(25, 25, 25)
-	stroke.Thickness = 3
-	stroke.Parent = b
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0.18, 0)
-	pad.PaddingBottom = UDim.new(0.18, 0)
-	pad.Parent = b
+	stroke.Color = DARK
+	stroke.Thickness = 4
+	stroke.Parent = text
+	text.Parent = face
+	if icon then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Icon"
+		image.BackgroundTransparency = 1
+		image.Image = icon
+		image.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		image.Size = UDim2.fromScale(0.62, 0.62)
+		image.AnchorPoint = Vector2.new(1, 0.5)
+		image.Position = UDim2.fromScale(0.43, 0.5)
+		image.ZIndex = 2
+		image.Parent = face
+	end
+	-- pressed: the face sinks onto its lip
+	local function sink(down: boolean)
+		face.Position = UDim2.fromScale(0, if down then 0.12 else 0)
+	end
+	b.MouseButton1Down:Connect(function()
+		sink(true)
+	end)
+	b.MouseButton1Up:Connect(function()
+		sink(false)
+	end)
+	b.MouseLeave:Connect(function()
+		sink(false)
+	end)
 	b.Activated:Connect(onClick)
 	b.Parent = parent
 	return b
@@ -134,8 +210,9 @@ local function signFor(glass: BasePart, blocker: BasePart): Sign
 	text(gui, "Title", 0.3, 0.075, Color3.fromRGB(120, 230, 60)).Text = "Time Left to Unlock:"
 	local name = text(gui, "Item", 0.38, 0.065, Color3.new(1, 1, 1))
 	local time = text(gui, "Time", 0.45, 0.13, Color3.new(1, 1, 1))
-	local buy = button(gui, "Buy", "R$ " .. SKIP.Price, Color3.fromRGB(255, 140, 20), skip)
-	local ad = button(gui, "WatchAd", "WATCH AD", Color3.fromRGB(40, 190, 60), watchAd)
+	local aspect = (0.36 * blocker.Size.Z) / (0.085 * blocker.Size.Y) -- (the button's shape on the wall's face)
+	local buy = button(gui, "Buy", tostring(SKIP.Price), Color3.fromRGB(255, 140, 20), aspect, skip, "rbxasset://textures/ui/common/robux.png")
+	local ad = button(gui, "WatchAd", "WATCH AD", Color3.fromRGB(40, 190, 60), aspect, watchAd)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local at = Instance.new("Attachment")
