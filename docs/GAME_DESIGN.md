@@ -64,7 +64,8 @@ re-check each with him as its part comes back.
   each player's walls open for them only; rejoining starts again. Brice (2026-10-13, his reference's photos): the
   next wall shows its room's item, "Time Left to Unlock" and two buttons, R$ 16 (placeholder: the reference's) and
   WATCH AD, either one opens it now; only rooms with an item sell it. Room 1 = the fly swatter, free until you die
-  (not the lobby's buy-for-good one); rooms 2-4 wait for new Blender items. Nobody can take a room's item before
+  (not the lobby's buy-for-good one); room 2 the jump coil, room 3 the speed coil, room 4 a Rusty Grapple (Brice,
+  2026-10-14: "only goes 50 studs and has a 5 second cooldown"), each wall with its own timer. Nobody can take a room's item before
   their own wall is open (Brice: "otherwise someone can throw them thru the 1 stud wall").
 - Outfit room (Brice, same day, reference photos): mannequins on brown studded podiums with green BUY signs along
   both walls and the back; BUY puts every item of that outfit into one Roblox purchase; E = Try On. Agent's picks:

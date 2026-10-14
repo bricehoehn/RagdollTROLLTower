@@ -20,16 +20,17 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   flying but held people come along), Fly Swatter, Grapple Hook; coils (8 R$) by the group room; held items are
   taken from pedestals and kept till death. Pass / product Ids are 0 (free in Studio, "coming soon" live).
 - Playtime hall: walls open at 5 / 10 / 15 / 20 min; the next wall shows its item, the time, R$ 16 and WATCH AD
-  (rewarded ad; hidden until Roblox allows ads). Room 1: the fly swatter (free till death); rooms 2-4 empty.
+  (rewarded ad; hidden until Roblox allows ads). Rooms: fly swatter, jump coil, speed coil, rusty
+  grapple (50 studs, 5 s); every closed wall shows its own timer.
 - Outfit room: 26 podiums (placeholder outfits); BUY = one bulk purchase, E = Try On, a RESET pillar puts your own look back. Group room: balloons.
 
 ## Next
 - Brice runs the troll course and the playtime walls; his look at outfits, playtime times, item feel.
-- Items for playtime rooms 2-4 (Blender, from his references); a hotbar icon for the carpet; saves + progress.
+- A hotbar icon for the carpet; saves + progress.
 
 ## Waiting on Brice
 - Ctrl+S in Studio: the map, obby, rooms, pedestals, outfit podiums, PlaytimePedestal1's item, the troll course,
-  PoorCarpetPedestal and Art.PoorCarpet, the coil course and its two coil pedestals, the arena, the darker tower colors live only in the open place.
+  PoorCarpetPedestal and Art.PoorCarpet, Art.RustyGrapple and PlaytimePedestal2-4's items, the coil course and its two coil pedestals, the arena, the darker tower colors live only in the open place.
 - The floor under the troll course (lava?): later. Prices: swatter + grapple (199), playtime skip (16); pass /
   product Ids when he wants them live; his 2-player test.
 - Ads need: him ID-verified + 2-step, the game public with ~2,000+ visitors a month, Creator Hub > Monetization > Ads

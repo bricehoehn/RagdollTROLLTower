@@ -497,7 +497,8 @@
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened
   early; both set only by the server, both gone when you leave); `StarterPlayerScripts/Playtime.local.luau` (every
   0.2 s) opens each open wall on your own screen (glass LocalTransparencyModifier 1, blocker CanCollide off) and puts
-  a sign on the next closed wall only (the ones behind showed through and overlapped): "Time Left to Unlock:", the
+  a sign on the next closed wall (every closed wall further in shows only its item and its own countdown, small, at
+  its top: FarItem / FarTime; Brice, 2026-10-14: "all have their own timers"): "Time Left to Unlock:", the
   room's item name (its pedestal's Item), m:ss, and when the room has an item (Brice, 2026-10-13, his reference's
   buttons) an orange Robux-icon "16" button and a green "WATCH AD" button (chunky and studded: rows of round studs
   on a rounded face over a darker lip it sinks onto when pressed; Brice: "the buttons i want studded"). The sign is a SurfaceGui in PlayerGui on the
@@ -511,7 +512,12 @@
   server sells a skip only for the next closed wall whose room has an item; a grant opens the next closed wall.
   Ads need (Roblox, read 2026-10-13): Brice 13+, ID-verified, 2-step on; the game public, ~2,000+ unique visitors a
   month, questionnaire done; Creator Hub > Monetization > Ads > Settings: Rewarded Video "Serving enabled" with this
-  product as the reward. Room items: ShopItems Kind Playtime (Step, Gives): Take checks the wall on the server (a
+  product as the reward. Rooms (Brice, 2026-10-14): 1 the fly swatter, 2 the jump coil, 3 the speed coil, 4 the Rusty
+  Grapple (ShopItems RustyGrapple; Items ITEMS.RustyGrapple: Range 50, Cooldown 5 as Tool attributes that both
+  Items.local and Items.server read before GameConfig.Grapple's; model ServerStorage.Art.RustyGrapple = the grapple
+  hook recolored rust brown, CorrodedMetal; PlaytimePedestal2-4 Item = PlaytimeJumpCoil / PlaytimeSpeedCoil /
+  PlaytimeRustyGrapple). Tested in Play: room 4 refused before it opened; with DevPlaytime 1300 each room gave its
+  item; the rusty grapple fired, refused 1.5 s later, fired again 6 s after. Room items: ShopItems Kind Playtime (Step, Gives): Take checks the wall on the server (a
   body carried or thrown past a closed wall can't take it; Brice) and hands the Gives item (ItemTake with free =
   true): until you die, taken again while the wall's open. Tested in Play: the sign read Fly Swatter 4:44 with R$ 16
   (no ad in Studio); an early Take gave nothing; a click on R$ opened wall 1 (no grab swing) and wall 2 showed only

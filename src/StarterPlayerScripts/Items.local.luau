@@ -331,14 +331,16 @@ solid.FilterType = Enum.RaycastFilterType.Exclude
 solid.RespectCanCollide = true
 
 local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid)
-	if os.clock() - lastUse < R.Cooldown or pull then
+	-- (a tool can carry its own reach and wait: the playtime hall's rusty grapple, Tool attributes Range / Cooldown)
+	local range = tool:GetAttribute("Range") or R.Range
+	if os.clock() - lastUse < (tool:GetAttribute("Cooldown") or R.Cooldown) or pull then
 		return
 	end
 	local ray = aimRay()
 	local characters = CollectionService:GetTagged("TrollCharacter")
 	solid.FilterDescendantsInstances = characters -- (players never block the hook; you're one of them)
 	-- what you aim at: the first solid thing along the aim
-	local reach = R.Range + (ray.Origin - root.Position).Magnitude
+	local reach = range + (ray.Origin - root.Position).Magnitude
 	local seen = workspace:Raycast(ray.Origin, ray.Direction * reach, solid)
 	local aim = if seen then seen.Position else ray.Origin + ray.Direction * reach
 	-- a player on (close to) the aim line, before that, in range and in sight of you
@@ -351,7 +353,7 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 		local position = (rootOf(other) :: BasePart).Position
 		local along = (position - ray.Origin):Dot(ray.Direction)
 		local off = (ray.Origin + ray.Direction * along - position).Magnitude
-		if along > 0 and along < nearest and off < 3.5 and (position - root.Position).Magnitude <= R.Range then
+		if along > 0 and along < nearest and off < 3.5 and (position - root.Position).Magnitude <= range then
 			if not workspace:Raycast(root.Position, position - root.Position, solid) then
 				victim, nearest = other :: Model, along
 			end
@@ -365,11 +367,11 @@ local function grapple(tool: Tool, me: Model, root: BasePart, humanoid: Humanoid
 		if direction.Magnitude < 0.5 then
 			return
 		end
-		local hit = workspace:Raycast(root.Position, direction.Unit * R.Range, solid)
+		local hit = workspace:Raycast(root.Position, direction.Unit * range, solid)
 		if hit then
 			kind, point, normal = "Wall", hit.Position, hit.Normal
 		else
-			point = root.Position + direction.Unit * R.Range
+			point = root.Position + direction.Unit * range
 		end
 	end
 	lastUse = os.clock()

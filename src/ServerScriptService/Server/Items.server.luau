@@ -57,6 +57,17 @@ local ITEMS = {
 		-- its top ~1.4), thick along the sweep (the net's face) so a fast swing can't pass someone between two frames
 		HitBox = { At = Vector3.new(0, 2.3, 0), Size = Vector3.new(1.3, 1.5, 1.2) },
 	},
+	-- the playtime hall's room 4 (Brice, 2026-10-14): "a rusty grapple hook that only goes 50 studs and has a 5 second
+	-- cooldown"; its own rusty model (ServerStorage.Art.RustyGrapple: the grapple hook recolored)
+	RustyGrapple = {
+		Handle = "Grapple_Body",
+		Use = "Grapple",
+		Tip = "Hook a wall or a player (rusty: 50 studs, 5 s to reload)",
+		CanGrab = true,
+		SafeFall = true,
+		Range = 50,
+		Cooldown = 5,
+	},
 	GrappleHook = {
 		Handle = "Grapple_Body",
 		Use = "Grapple",
@@ -153,6 +164,8 @@ local function makeTool(key: string): Tool?
 	tool:SetAttribute("Use", def.Use)
 	tool:SetAttribute("CanGrab", def.CanGrab)
 	tool:SetAttribute("SafeFall", def.SafeFall) -- (Falls.local and Server/Ragdolls skip fall ragdolls)
+	tool:SetAttribute("Range", def.Range) -- (a grapple's own reach and wait, else GameConfig.Grapple's)
+	tool:SetAttribute("Cooldown", def.Cooldown)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
@@ -370,13 +383,14 @@ local function finite(v: any): boolean
 	return typeof(v) == "Vector3" and v == v and v.Magnitude < 1e6
 end
 
-local function grapple(character: Model, at: number, kind: any, point: any, victim: any)
+local function grapple(tool: Tool, character: Model, at: number, kind: any, point: any, victim: any)
+	local range = tool:GetAttribute("Range") or R.Range -- (the rusty grapple's is shorter)
 	local root = rootOf(character)
 	if not root or not finite(point) or (kind ~= "Wall" and kind ~= "Miss" and kind ~= "Player") then
 		return
 	end
 	local offset = point - root.Position
-	if offset.Magnitude > R.Range + 8 then
+	if offset.Magnitude > range + 8 then
 		return
 	end
 	local travel = offset.Magnitude / R.HookSpeed
@@ -387,7 +401,7 @@ local function grapple(character: Model, at: number, kind: any, point: any, vict
 		end
 		local victimRoot = rootOf(victim) :: BasePart
 		local toVictim = victimRoot.Position - root.Position
-		if toVictim.Magnitude > R.Range + 8 then
+		if toVictim.Magnitude > range + 8 then
 			return
 		end
 		-- nothing solid between you (players don't block)
@@ -440,7 +454,7 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 		swatHit(player, tool :: Tool, character, victim)
 		return
 	end
-	local cooldown = if def.Use == "Swat" then S.Cooldown else R.Cooldown
+	local cooldown = if def.Use == "Swat" then S.Cooldown else ((tool :: Tool):GetAttribute("Cooldown") or R.Cooldown)
 	if os.clock() - (lastUse[player] or 0) < cooldown * 0.8 then -- (a little slack for lag)
 		return
 	end
@@ -452,7 +466,7 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 		end
 		swat(player, tool :: Tool, character, at)
 	else
-		grapple(character, at, kind, point, victim)
+		grapple(tool :: Tool, character, at, kind, point, victim)
 	end
 end)
 

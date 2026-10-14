@@ -33,8 +33,15 @@ local ShopItems = {
 	-- lobby pedestals 3 and 4 (Brice, 2026-10-13: "on pedestals for sale")
 	FlySwatter = { Name = "Fly Swatter", Kind = "Pass", Id = 2036072321, Price = 89, Art = "FlySwatter", Equip = true },
 	GrappleHook = { Name = "Grapple Hook", Kind = "Pass", Id = 2038094297, Price = 399, Art = "GrappleHook", Equip = true },
-	-- the playtime hall (Brice, 2026-10-13): room 1 (5 min) has the fly swatter; rooms 2-4 wait for new Blender items
+	-- the playtime hall (Brice, 2026-10-13): room 1 (5 min) has the fly swatter
 	PlaytimeSwatter = { Name = "Fly Swatter", Kind = "Playtime", Step = 1, Gives = "FlySwatter", Art = "FlySwatter" },
+	-- rooms 2-4 (Brice, 2026-10-14): "second can be a jump coil, third can be speed coil, fourth can be a rusty grapple
+	-- hook that only goes 50 studs and has a 5 second cooldown"
+	PlaytimeJumpCoil = { Name = "Jump Coil", Kind = "Playtime", Step = 2, Gives = "JumpCoil", Art = "JumpCoil", Tilt = 90 },
+	PlaytimeSpeedCoil = { Name = "Speed Coil", Kind = "Playtime", Step = 3, Gives = "SpeedCoil", Art = "SpeedCoil", Tilt = 90 },
+	PlaytimeRustyGrapple = { Name = "Rusty Grapple", Kind = "Playtime", Step = 4, Gives = "RustyGrapple", Art = "RustyGrapple" },
+	-- the rusty grapple itself (only from the playtime hall: no pedestal sells it)
+	RustyGrapple = { Name = "Rusty Grapple", Kind = "Free", Art = "RustyGrapple", Equip = true },
 	-- the R$ button (and the rewarded ad: the same product) on the playtime hall's next closed wall: opens it now
 	-- (also the rewarded ad's reward: Creator Hub > Monetization > Ads)
 	PlaytimeSkip = { Name = "Unlock Now", Kind = "Product", Id = 3718508721, Price = 16 },

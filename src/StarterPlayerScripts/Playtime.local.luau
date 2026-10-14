@@ -89,7 +89,8 @@ local function checkAd()
 	end)
 end
 
-type Sign = { gui: SurfaceGui, name: TextLabel, time: TextLabel, buy: TextButton, ad: TextButton,
+type Sign = { gui: SurfaceGui, title: TextLabel, name: TextLabel, time: TextLabel, farName: TextLabel, farTime: TextLabel,
+	buy: TextButton, ad: TextButton,
 	buyPrompt: ProximityPrompt, adPrompt: ProximityPrompt }
 local signs: { [BasePart]: Sign } = {}
 
@@ -110,9 +111,14 @@ local function signFor(glass: BasePart, blocker: BasePart): Sign
 	gui.LightInfluence = 0
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
-	text(gui, "Title", 0.3, 0.075, Color3.fromRGB(120, 230, 60)).Text = "Time Left to Unlock:"
+	local title = text(gui, "Title", 0.3, 0.075, Color3.fromRGB(120, 230, 60))
+	title.Text = "Time Left to Unlock:"
 	local name = text(gui, "Item", 0.38, 0.065, Color3.new(1, 1, 1))
 	local time = text(gui, "Time", 0.45, 0.13, Color3.new(1, 1, 1))
+	-- a wall further in: just its item and its own countdown, small and high (Brice, 2026-10-14: "all have their own
+	-- timers", like his reference's walls further down the hall)
+	local farName = text(gui, "FarItem", 0.03, 0.075, Color3.new(1, 1, 1))
+	local farTime = text(gui, "FarTime", 0.11, 0.11, Color3.new(1, 1, 1))
 	local aspect = (0.36 * blocker.Size.Z) / (0.085 * blocker.Size.Y) -- (the button's shape on the wall's face)
 	local buy = button(gui, "Buy", tostring(SKIP.Price), Color3.fromRGB(255, 140, 20), aspect, skip, "rbxasset://textures/ui/common/robux.png")
 	local ad = button(gui, "WatchAd", "WATCH AD", Color3.fromRGB(40, 190, 60), aspect, watchAd)
@@ -139,7 +145,8 @@ local function signFor(glass: BasePart, blocker: BasePart): Sign
 	buyPrompt.ObjectText = "R$ " .. SKIP.Price
 	local adPrompt = prompt("Watch ad to unlock", Enum.KeyCode.E, Enum.KeyCode.ButtonX, watchAd)
 
-	sign = { gui = gui, name = name, time = time, buy = buy, ad = ad, buyPrompt = buyPrompt, adPrompt = adPrompt }
+	sign = { gui = gui, title = title, name = name, time = time, farName = farName, farTime = farTime, buy = buy, ad = ad,
+		buyPrompt = buyPrompt, adPrompt = adPrompt }
 	signs[glass] = sign
 	return sign
 end
@@ -160,14 +167,24 @@ while true do
 		end
 		glass.LocalTransparencyModifier = if open then 1 else 0
 		local sign = signFor(glass, blocker)
+		-- the next closed wall: the full sign with its buttons; closed walls further in: their item and countdown
 		local showing = step == nextStep
-		sign.gui.Enabled = showing
-		local key = showing and Playtime.itemFor(step)
-		local item = key and ShopItems[key]
+		local far = not open and not showing
+		sign.gui.Enabled = showing or far
+		local stepKey = Playtime.itemFor(step)
+		local stepItem = stepKey and ShopItems[stepKey]
+		local clock = Playtime.clock(Playtime.timeLeft(player, step))
+		for _, label in { sign.title, sign.name, sign.time } do
+			label.Visible = showing
+		end
+		sign.farName.Visible, sign.farTime.Visible = far, far
+		sign.farName.Text = if stepItem then stepItem.Name else ""
+		sign.farTime.Text = clock
+		local item = if showing then stepItem else nil
 		local canBuy = item ~= nil and (STUDIO or SKIP.Id ~= 0)
 		if showing then
 			sign.name.Text = if item then item.Name else ""
-			sign.time.Text = Playtime.clock(Playtime.timeLeft(player, step))
+			sign.time.Text = clock
 			if item and root and (root.Position - glass.Position).Magnitude < AD_NEAR then
 				checkAd()
 			end
