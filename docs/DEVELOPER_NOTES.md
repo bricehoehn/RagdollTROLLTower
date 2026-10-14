@@ -24,9 +24,9 @@
   attribute Owns<Key>), gray SOON in the live game while its Id is 0. Escape's card: a red tile, "You have N".
   Buying: remote ShopBuy(key) -> Shop.server `use` (an owned pass: nothing; Studio + Id 0: granted free).
 - Starter Pack (`StoreUI.starterPack`; ShopItems StarterPack, a pass, R$ 29, Brice 2026-10-14: "Both coils + 3
-  Escapes"): its window shows the three things in it, "Worth R$ 73 on their own", the buy button. Owning it (bought
+  Escapes"): its window shows the three things in it, "Worth R$ 40 on their own", the buy button. Owning it (bought
   or checked on join) sets Owns for its Includes (SpeedCoil, JumpCoil) and calls Saves.giveStarterEscapes (3, once
-  ever). The HUD tag reads StoreUI.packTag(): worth / price, halves: "x2.5 VALUE".
+  ever). The HUD tag reads StoreUI.packTag(): worth / price, halves: "x1 VALUE" (40 / 29).
 - `Shared/StudUI.luau`: the studded look and feel. `button(props)`: a holder TextButton (the hit box) > Body (UIScale:
   hover 1.07, press 0.95) > `tile`: Shadow (black 0.82, SHADOW_DROP 0.035 lower) + Lip (the base: the whole button's
   shape in the lip color, LIP 0.055 of the face's height showing under it (Brice: 0.12, then 0.085, looked too big), the only outline

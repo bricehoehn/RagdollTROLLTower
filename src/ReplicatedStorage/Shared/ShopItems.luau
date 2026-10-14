@@ -4,7 +4,8 @@
 -- time), "Group" (free for members of Brice's group, GameConfig.Group; taken again each time). Id = the pass /
 -- product id from Creator Hub; 0 until it's created (Studio then gives it free as a test, the live game says "coming
 -- soon"). Art = the model in ServerStorage.Art. Price = the label's price (R$): the same as Creator Hub's (Brice set
--- them there; ids in 2026-10-14; change both together). Tilt = degrees the display leans forward (optional).
+-- them there; ids in 2026-10-14; change both together). Check them logged out (Roblox's public API): Creator Hub and
+-- Studio show Brice his Premium discount, not what players pay. Tilt = degrees the display leans forward (optional).
 -- Equip = a held item (a hotbar Tool named Name): bought, the pedestal's prompt turns to Equip for you, and pressing it
 -- puts the item in your hand (Brice, 2026-10-13: "u simply grab them from the pedistool to equipt"); kept until you
 -- die, then grabbed again. Nothing is handed out on spawn.
@@ -13,11 +14,11 @@
 -- the wall stays open (Brice, 2026-10-13: "these only last until death ... it isnt perm like the buyable").
 -- Items with no Art are never on a pedestal (other code sells them through ServerStorage.ShopUse).
 local ShopItems = {
-	Nuke = { Name = "KILL EVERYONE", Kind = "Product", Id = 3718508624, Price = 72, Art = "Nuke" },
+	Nuke = { Name = "KILL EVERYONE", Kind = "Product", Id = 3718508624, Price = 89, Art = "Nuke" },
 	-- the carpet two ways (Brice, 2026-10-13): bought on the lobby row (yours for good, taken from that pedestal), or
 	-- free from the pedestal in the middle of the top room ("u can claim it for free but u have to get to the top").
 	-- Both give the same Tool (Server/Carpet.server.luau).
-	MagicCarpet = { Name = "Magic Carpet", Kind = "Pass", Id = 2037614312, Price = 320, Art = "MagicCarpet", Tilt = 20, Equip = true },
+	MagicCarpet = { Name = "Magic Carpet", Kind = "Pass", Id = 2037614312, Price = 399, Art = "MagicCarpet", Tilt = 20, Equip = true },
 	MagicCarpetTop = { Name = "Magic Carpet", Kind = "Free", Art = "MagicCarpet", Tilt = 20, Equip = true },
 	-- the troll course's prize, in the box at its end (Brice, 2026-10-13): "a poor mans carpet, make it brown, look
 	-- raggety, old. and make it 1/2 the speed" (GameConfig.Carpet.PoorScale)
@@ -30,13 +31,13 @@ local ShopItems = {
 	SpeedCoilFree = { Name = "Speed Coil", Kind = "Free", Gives = "SpeedCoil", Art = "SpeedCoil", Tilt = 90 },
 	JumpCoilFree = { Name = "Jump Coil", Kind = "Free", Gives = "JumpCoil", Art = "JumpCoil", Tilt = 90 },
 	-- lobby pedestals 3 and 4 (Brice, 2026-10-13: "on pedestals for sale")
-	FlySwatter = { Name = "Fly Swatter", Kind = "Pass", Id = 2036072321, Price = 72, Art = "FlySwatter", Equip = true },
-	GrappleHook = { Name = "Grapple Hook", Kind = "Pass", Id = 2038094297, Price = 320, Art = "GrappleHook", Equip = true },
+	FlySwatter = { Name = "Fly Swatter", Kind = "Pass", Id = 2036072321, Price = 89, Art = "FlySwatter", Equip = true },
+	GrappleHook = { Name = "Grapple Hook", Kind = "Pass", Id = 2038094297, Price = 399, Art = "GrappleHook", Equip = true },
 	-- the playtime hall (Brice, 2026-10-13): room 1 (5 min) has the fly swatter; rooms 2-4 wait for new Blender items
 	PlaytimeSwatter = { Name = "Fly Swatter", Kind = "Playtime", Step = 1, Gives = "FlySwatter", Art = "FlySwatter" },
 	-- the R$ button (and the rewarded ad: the same product) on the playtime hall's next closed wall: opens it now
 	-- (also the rewarded ad's reward: Creator Hub > Monetization > Ads)
-	PlaytimeSkip = { Name = "Unlock Now", Kind = "Product", Id = 3718508721, Price = 13 },
+	PlaytimeSkip = { Name = "Unlock Now", Kind = "Product", Id = 3718508721, Price = 16 },
 	-- in the group room: they float you up to the top (Server/Group.server.luau)
 	Balloons = { Name = "Balloons", Kind = "Group", Art = "Balloons" },
 	-- the ESCAPE button while you're held (Server/Carry uses it right away; bought outside a hold it's kept
@@ -44,7 +45,7 @@ local ShopItems = {
 	Escape = { Name = "Escape", Kind = "Product", Id = 3718508664, Price = 8 },
 	-- the HUD's Starter Pack (Brice, 2026-10-14: "Both coils + 3 Escapes, R$ 29"): a pass; owning it owns Includes (as if
 	-- bought) and hands out Escapes once ever (saved: Server/Saves)
-	StarterPack = { Name = "Starter Pack", Kind = "Pass", Id = 2037188308, Price = 24, Includes = { "SpeedCoil", "JumpCoil" }, Escapes = 3 },
+	StarterPack = { Name = "Starter Pack", Kind = "Pass", Id = 2037188308, Price = 29, Includes = { "SpeedCoil", "JumpCoil" }, Escapes = 3 },
 }
 
 return ShopItems

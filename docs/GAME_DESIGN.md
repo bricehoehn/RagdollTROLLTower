@@ -136,11 +136,12 @@ re-check each with him as its part comes back.
   server-owned). Re-centering the two spawn pedestals: later ("we still got more to add").
 
 ## Starter Pack (Brice, 2026-10-14)
-- Both coils + 3 Escapes (he said R$ 29; Creator Hub has R$ 24): a pass; the coils are owned like bought ones, the
-  escapes are handed out once ever and saved until used. The HUD tag shows the real ratio (agent): worth R$ 40 at
-  Creator Hub prices for R$ 24 = "x1.5 VALUE".
-- Prices (Brice, set in Creator Hub 2026-10-14): Starter Pack 24, Magic Carpet 320, Grapple Hook 320, Fly Swatter 72,
-  coils 8 / 8, KILL EVERYONE 72, Escape 8, Unlock Now 13. The game shows the same (Shared/ShopItems Price).
+- Both coils + 3 Escapes, R$ 29: a pass; the coils are owned like bought ones, the escapes are handed out once ever
+  and saved until used. The HUD tag shows the real ratio (agent): worth R$ 40 (Escape is R$ 8; he'd said 19) for
+  R$ 29 = "x1 VALUE" (tag wording: his call).
+- Prices (Brice, set in Creator Hub 2026-10-14; what players pay, read logged out from Roblox): Starter Pack 29,
+  Magic Carpet 399, Grapple Hook 399, Fly Swatter 89, coils 8 / 8, KILL EVERYONE 89, Escape 8, Unlock Now 16. The
+  game shows the same (Shared/ShopItems Price). Creator Hub and Studio show Brice ~20% less: his Premium discount.
 
 ## Camera (Brice, 2026-10-14)
 - A longer lens than Roblox's (70 degrees, ~17 mm): he asked for 50-55 mm, tried 50 mm ("way too strong"), then 35, then

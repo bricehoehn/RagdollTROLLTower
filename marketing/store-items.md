@@ -5,21 +5,24 @@ Every item below works as soon as its id goes in `src/ReplicatedStorage/Shared/S
 line). Until then: free in Studio, "coming soon" in the live game. Passes are checked with Roblox on join and after a
 purchase; products are granted through ProcessReceipt.
 
-| Item (ShopItems key) | Type | Id | Price (Creator Hub = game) | Where it's sold |
+| Item (ShopItems key) | Type | Id | Price (players pay = game) | Where it's sold |
 |---|---|---|---|---|
-| Starter Pack (StarterPack) | Game pass | 2037188308 | R$ 24 | HUD Starter Pack button |
-| Magic Carpet (MagicCarpet) | Game pass | 2037614312 | R$ 320 | lobby pedestal, Shop |
-| Grapple Hook (GrappleHook) | Game pass | 2038094297 | R$ 320 | lobby pedestal 4, Shop |
-| Fly Swatter (FlySwatter) | Game pass | 2036072321 | R$ 72 | lobby pedestal 3, Shop |
+| Starter Pack (StarterPack) | Game pass | 2037188308 | R$ 29 | HUD Starter Pack button |
+| Magic Carpet (MagicCarpet) | Game pass | 2037614312 | R$ 399 | lobby pedestal, Shop |
+| Grapple Hook (GrappleHook) | Game pass | 2038094297 | R$ 399 | lobby pedestal 4, Shop |
+| Fly Swatter (FlySwatter) | Game pass | 2036072321 | R$ 89 | lobby pedestal 3, Shop |
 | Speed Coil (SpeedCoil) | Game pass | 2036498332 | R$ 8 | pedestal by the group room, Shop |
 | Jump Coil (JumpCoil) | Game pass | 2038076312 | R$ 8 | pedestal by the group room, Shop |
-| KILL EVERYONE (Nuke) | Developer product | 3718508624 | R$ 72 | lobby pedestal, Shop |
+| KILL EVERYONE (Nuke) | Developer product | 3718508624 | R$ 89 | lobby pedestal, Shop |
 | Escape (Escape) | Developer product | 3718508664 | R$ 8 | ESCAPE button while held, Shop |
-| Unlock Now (PlaytimeSkip) | Developer product | 3718508721 | R$ 13 | playtime wall's R$ button + WATCH AD reward |
+| Unlock Now (PlaytimeSkip) | Developer product | 3718508721 | R$ 16 | playtime wall's R$ button + WATCH AD reward |
 
 All ids in since 2026-10-14 (checked with Roblox: names and prices match).
 
-- The price shown in the game comes from `Price` in ShopItems: keep it the same as the Creator Hub price.
+- The price shown in the game comes from `Price` in ShopItems: keep it the same as the Creator Hub price. Check prices
+  logged out (passes: apis.roblox.com/game-passes/v1/universes/10770502464/game-passes?passView=Full; products:
+  apis.roblox.com/developer-products/v1/developer-products/<id>/details): Brice's own account (Creator Hub, Studio's
+  GetProductInfo) shows his Premium discount, ~20% less.
 - Creator Hub: Creations > TROLL Ragdoll Tower > Monetization > Passes (passes) / Developer Products (products).
   Copy each new id into ShopItems (send it to a chat and it gets done).
 - Unlock Now is also the rewarded-ad reward: Monetization > Ads > Settings > Rewarded Video, pick this product.
