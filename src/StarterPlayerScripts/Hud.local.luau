@@ -1,5 +1,5 @@
 --!strict
--- The HUD (Brice, 2026-10-13, work order docs/HUD_PROMPT.md, design: the Figma file "TROLL Ragdoll Tower UI"): studded
+-- The HUD (Brice, 2026-10-13, work order docs/archive/HUD_PROMPT.md, design: the Figma file "TROLL Ragdoll Tower UI"): studded
 -- buttons on the left (Starter Pack with its value tag, Shop, Daily, Settings) and on the right (Admin, Animations);
 -- each opens its own window, empty for now ("coming soon"). Look and feel (hover / press / sounds / pop-up windows):
 -- Shared/StudUI.

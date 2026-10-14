@@ -9,10 +9,10 @@
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only); `Troll.local.luau` uses it for the grab / throw HUD
   (timer, ESCAPE, hints). New UI uses `Shared/StudUI` (below).
-- HUD (Brice, 2026-10-13; work order docs/HUD_PROMPT.md; design: the Figma file "TROLL Ragdoll Tower UI",
+- HUD (Brice, 2026-10-13; work order docs/archive/HUD_PROMPT.md; design: the Figma file "TROLL Ragdoll Tower UI",
   figma.com/design/xbqEkMpJjO5VVEo3hNGF6m): `StarterPlayerScripts/Hud.local.luau` builds ScreenGui `Hud` (DisplayOrder 8,
-  IgnoreGuiInset) with six buttons, each opening its own window (empty: "Coming soon!"): left Starter Pack (green "x3
-  VALUE" tag, pulsing), Shop, Daily, Settings; right Admin (black, "ADMIN" on it), Animations. Layout: PC / console:
+  IgnoreGuiInset) with six buttons, each opening its own window (contents below, else "COMING SOON!"): left Starter Pack
+  (green value tag from StoreUI.packTag(), pulsing), Shop, Daily, Settings; right Admin (black, "ADMIN" on it), Animations. Layout: PC / console:
   left column from y 436 (under Roblox's chat box), right from y 402 (under the player list), 20 px in, scale =
   screen height / 1080 (max 1.3, fitted to the room left; under 0.8 the left four become a 2 x 2 grid); phones (touch,
   no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right. Every label one text size.

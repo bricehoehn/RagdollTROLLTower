@@ -1,23 +1,26 @@
-# UI: HUD built and polished; camera back to Roblox's stock (2026-10-14)
-Work order + his references: docs/HUD_PROMPT.md. Code map: docs/DEVELOPER_NOTES.md "HUD". Look rules:
-Vault/memory/studded-buttons.md. Figma: "TROLL Ragdoll Tower UI" (figma.com/design/xbqEkMpJjO5VVEo3hNGF6m).
+# UI: HUD, Shop and Starter Pack built; all 9 ids in, prices = Creator Hub's (2026-10-14)
+Code map: docs/DEVELOPER_NOTES.md "HUD", "Shop window", "Starter Pack", "Saves". Look rules:
+Vault/memory/studded-buttons.md. Store items (names, prices, descriptions, icon prompts): marketing/store-items.md.
+First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com/design/xbqEkMpJjO5VVEo3hNGF6m.
 
 ## Now
-- Shop window (cards: 3D preview, line, R$ button / OWNED / SOON) and Starter Pack window (both coils + 3
-  Escapes, R$ 29) built and tested free in Studio; they work live once Brice sends the pass / product ids.
-- 2026-10-14 polish (Brice: "clean up the ui make this look professional"): thinner lip, smaller shadow, thinner outline
-  on text over buttons, the playtime wall's R$ / WATCH AD buttons now StudUI bars like the HUD.
-- Hud.local + Shared/StudUI: Starter Pack (x3 VALUE), Shop, Daily, Settings on the left; Admin, Animations on the right;
-  Roblox's studs texture, hover tick / press click, windows pop up and shrink away, click outside / X / gamepad B close.
-- Tested in Play (PC 1892 x 1163, iPhone 17 Pro emulator): hover, press, open, click inside stays open, click outside
-  closes, layouts, sounds fire. Not tested: gamepad, a real phone, Roblox's chat / player list with a full server.
+- Hud.local + Shared/StudUI: Starter Pack (x2.5 VALUE tag), Shop, Daily, Settings left; Admin, Animations right.
+  Roblox's studs texture, thin colored outlines, slim lip, hover tick / press click, pop-up windows (click outside,
+  red X or gamepad B closes). Playtime wall R$ / WATCH AD buttons are StudUI bars.
+- Shop window (Shared/StoreUI + Store): cards with 3D previews, R$ / OWNED / SOON; buys via remote ShopBuy.
+- Starter Pack: pass, R$ 24, both coils + 3 Escapes once ever (Server/Saves). Escapes are saved. Tag: x1.5 VALUE.
+- Ids in Shared/ShopItems (list: marketing/store-items.md); prices there = Creator Hub's (checked with Roblox).
+- Tested in Play (Studio, ids 0 = free): windows, buying, OWNED, pack once-ever, escapes saved and reloaded.
 
 ## Next
-- Fill the windows (shop items, daily rewards, settings toggles, carry poses, admin), music button, hotbar icons.
+- A real test buy once he publishes (Studio: he owns every pass as the creator, so cards say OWNED for him).
+- Daily, Settings, Admin, Animations windows still say COMING SOON: each needs Brice's design (rewards, toggles,
+  admin powers, carry poses / prices). Music button, hotbar icons.
 
 ## Waiting on Brice
-- His look in Studio; sound picks by ear (now Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe).
+- Sound picks by ear (now Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe).
+- His prices differ from what he said earlier (Escape 8, he'd said 19; Starter Pack 24, he'd said 29): his to confirm.
 
 ## Watch out
-- The Figma mockup still has drawn studs and the old two-outline tile: the game is the truth now.
-- Figma Starter plan: ~20 rate-limited MCP calls a month (reads / exports); writes are exempt.
+- Never drive his mouse / screen (Vault/memory/no-screen-takeover.md); Figma Starter plan: ~20 read calls a month.
+- Not tested: gamepad, a real phone, a full server's chat / player list, two real players with the swatter.

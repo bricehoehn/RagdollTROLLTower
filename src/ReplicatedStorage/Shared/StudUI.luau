@@ -1,7 +1,7 @@
 --!strict
 -- The game's studded UI look and feel (Brice, 2026-10-13: "make it studded, interactive, hovering over them has a click
 -- sound, clicking them has a different prominent click sound ... when u press it it goes down like a button"; design:
--- the Figma file "TROLL Ragdoll Tower UI", docs/HUD_PROMPT.md). Client only.
+-- the Figma file "TROLL Ragdoll Tower UI", docs/archive/HUD_PROMPT.md). Client only.
 --   StudUI.button(props): a chunky tile (rounded face covered in Roblox's studs, a darker lip under it, dark
 --     outline), an optional picture in its middle, centered text, a label under it and a tag; hover grows it with a soft
 --     tick, a press sinks the face onto its lip with a loud click, letting go springs it back.

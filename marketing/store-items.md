@@ -1,21 +1,23 @@
 # Store items: Creator Hub setup + icon prompts (2026-10-14)
 
-## Ready to plug in an id?
+## Ids and prices
 Every item below works as soon as its id goes in `src/ReplicatedStorage/Shared/ShopItems.luau` (the `Id = 0` on its
 line). Until then: free in Studio, "coming soon" in the live game. Passes are checked with Roblox on join and after a
 purchase; products are granted through ProcessReceipt.
 
-| Item (ShopItems key) | Type | Price now | Where it's sold | Ready? |
+| Item (ShopItems key) | Type | Id | Price (Creator Hub = game) | Where it's sold |
 |---|---|---|---|---|
-| Magic Carpet (MagicCarpet) | Game pass | R$ 399 | lobby pedestal | Yes |
-| Speed Coil (SpeedCoil) | Game pass | R$ 8 (Brice) | lobby pedestal by the group room | Yes |
-| Jump Coil (JumpCoil) | Game pass | R$ 8 (Brice) | lobby pedestal by the group room | Yes |
-| Fly Swatter (FlySwatter) | Game pass | R$ 199 (placeholder) | lobby pedestal 3 | Yes |
-| Grapple Hook (GrappleHook) | Game pass | R$ 199 (placeholder) | lobby pedestal 4 | Yes |
-| KILL EVERYONE (Nuke) | Developer product | R$ 99 (placeholder) | lobby pedestal | Yes |
-| Escape (Escape) | Developer product | R$ 19 (Brice) | ESCAPE button while someone holds you | Yes |
-| Unlock Now (PlaytimeSkip) | Developer product | R$ 16 (placeholder) | playtime wall's R$ button + WATCH AD reward | Yes |
-| Starter Pack (StarterPack) | Game pass | R$ 29 (Brice) | HUD Starter Pack button | Yes: owns both coils + gives 3 Escapes once |
+| Starter Pack (StarterPack) | Game pass | 2037188308 | R$ 24 | HUD Starter Pack button |
+| Magic Carpet (MagicCarpet) | Game pass | 2037614312 | R$ 320 | lobby pedestal, Shop |
+| Grapple Hook (GrappleHook) | Game pass | 2038094297 | R$ 320 | lobby pedestal 4, Shop |
+| Fly Swatter (FlySwatter) | Game pass | 2036072321 | R$ 72 | lobby pedestal 3, Shop |
+| Speed Coil (SpeedCoil) | Game pass | 2036498332 | R$ 8 | pedestal by the group room, Shop |
+| Jump Coil (JumpCoil) | Game pass | 2038076312 | R$ 8 | pedestal by the group room, Shop |
+| KILL EVERYONE (Nuke) | Developer product | 3718508624 | R$ 72 | lobby pedestal, Shop |
+| Escape (Escape) | Developer product | 3718508664 | R$ 8 | ESCAPE button while held, Shop |
+| Unlock Now (PlaytimeSkip) | Developer product | 3718508721 | R$ 13 | playtime wall's R$ button + WATCH AD reward |
+
+All ids in since 2026-10-14 (checked with Roblox: names and prices match).
 
 - The price shown in the game comes from `Price` in ShopItems: keep it the same as the Creator Hub price.
 - Creator Hub: Creations > TROLL Ragdoll Tower > Monetization > Passes (passes) / Developer Products (products).
