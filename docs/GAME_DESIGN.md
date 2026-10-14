@@ -137,8 +137,8 @@ re-check each with him as its part comes back.
 
 ## Starter Pack (Brice, 2026-10-14)
 - Both coils + 3 Escapes, R$ 29: a pass; the coils are owned like bought ones, the escapes are handed out once ever
-  and saved until used. The HUD tag shows the real ratio (agent): worth R$ 40 (Escape R$ 8: on purpose, Brice 2026-10-14) for
-  R$ 29 = "x1 VALUE" (tag wording: his call).
+  and saved until used. Worth R$ 40 one by one (Escape R$ 8: on purpose, Brice 2026-10-14) for R$ 29: the HUD tag
+  says "27% OFF" (Brice: "x1 VALUE ... fix").
 - Prices (Brice, set in Creator Hub 2026-10-14; what players pay, read logged out from Roblox): Starter Pack 29,
   Magic Carpet 399, Grapple Hook 399, Fly Swatter 89, coils 8 / 8, KILL EVERYONE 89, Escape 8, Unlock Now 16. The
   game shows the same (Shared/ShopItems Price). Creator Hub and Studio show Brice ~20% less: his Premium discount.
@@ -212,7 +212,8 @@ re-check each with him as its part comes back.
   each player who dies because of you, thrown / slapped / yanked to their death or dying while you hold them; nothing
   at 0; back to 0 when you die), colored by tier (10 / 50 / 100 / 500). At 5 Trolls a red line around your body
   (Brice, same day) until you die; hidden behind walls (agent's pick: not through walls).
-- Escape (v2: the 19 R$ ESCAPE button above, gamepad X): it knocks the carrier over. No free struggle: the
+- Escape (v2: the R$ 8 ESCAPE button above, gamepad X): it knocks the carrier over, then 10 s nobody can grab or
+  knock you, little locks popping out around you (Brice, 2026-10-14). No free struggle: the
   2-minute cap is the free way out. (v1 also had escapes from a Starter Pack: not decided for v2.)
 - Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then sends you to your
   checkpoint.

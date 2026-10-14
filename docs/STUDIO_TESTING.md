@@ -16,8 +16,9 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 ## Dev switches (Studio-gated, cleared after every test)
 - `Server/DevTools.luau` (Studio only): a test noob (classic noob colours, Workspace.DevDummies.Noob) stands south of
   the spawn at (0, 3, 10) whenever you Play; click it to grab, hold the click and let go to throw; it comes back if
-  it dies or falls below y -60 and gets up by itself; you stay limp until you press Space. ESCAPE while held is free
-  in Studio (the Escape product's Id is 0). Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
+  it dies or falls below y -60 and gets up by itself; you stay limp until you press Space. ESCAPE while held: set `DevEscapes` = 1
+  first (the Escape product has a real Id, so with none left it opens the purchase prompt); from execute_luau
+  (Client) `ReplicatedStorage.Remotes.Escape:FireServer()` presses it. Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
   `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it, wherever
   it is; both take the target's spawn bubble off first: nobody can be grabbed inside one), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevEscapes` = n,
   `DevPlaytime` = n (seconds: everyone's JoinedAt moves n earlier, so the playtime hall's walls open sooner),
@@ -49,6 +50,12 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   (the tool adds the 58 px top bar itself). Press with mouseButtonDown, wait ~100 ms, mouseButtonUp. Escape can't be
   sent.
 - Remotes: `RemoteEvent:FireServer` works from execute_luau on the Client.
+- `require(Server.Carry)` (or any server module) from execute_luau gets its own fresh copy: none of the game's state
+  (who carries whom), so its letGo does nothing and its grab skips the carry checks. Use the Dev switches; only
+  attribute checks (ProtectedUntil) answer the same.
+- Fly swatter: Server `game.ServerStorage.ItemTake:Fire(player, "FlySwatter", true)` puts one in your hand; place the
+  noob 4 studs in front (its ProtectedUntil = nil), then a left click at the viewport's center (user_mouse_input)
+  slaps; the noob moving ~4-5 studs = a hit.
 - Phones: StudioDeviceSimulatorService in Edit (SetDeviceAsync by name, e.g. "iPhone 17 Pro"), then Play and
   screen_capture; StopSimulationAsync afterwards (setters fail during Play).
 - 2-player checks (grab, throw, how ragdolls look to others): Studio MCP is single-client; give Brice exact steps for

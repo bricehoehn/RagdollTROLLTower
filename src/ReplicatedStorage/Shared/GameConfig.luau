@@ -80,6 +80,9 @@ GameConfig.Grab = {
 	SpawnProtection = 5, -- seconds of the spawn bubble (Brice: 5 s bubble, 5 s safe). Nobody can grab or knock you
 	-- while a bubble (ForceField) is on you (Brice: "where the clear globe is around you, you shouldn't be allowed to
 	-- be picked up"). The only spawn bubble is ours: Carry turns the SpawnLocations' own off.
+	EscapeProtection = 10, -- after an Escape, nobody can grab or knock you this long, like the spawn bubble (Brice,
+	-- 2026-10-14: "when escaping u should have a perm 10 second part where no one can grab u and little lock emojis
+	-- are like popping out around u": Troll.local pops the locks)
 	Lunge = 0.4, -- the grab: both arms lunge forward, then settle into the hold (Brice: "both your arms lunge to grab")
 	PullIn = 0.25, -- the grabbed body glides into your arms this fast (it starts where it stood)
 	CarryBob = 0.5, -- while carrying, the walk animation's torso bob and rock are softened to this much
@@ -174,6 +177,8 @@ GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) sl
 	-- that back)
 	HitWindow = 0.3, -- seconds after the click while the head can hit (the sweep across your front; Troll.local's
 	-- swing lasts 0.45, the sweep ends at 0.27)
+	HoldBob = 0.4, -- holding it, the run's torso bob and rock are softened to this much (Brice, 2026-10-14: "it should
+	-- look smoother as u hold it and run": the arm held still, but the torso's rock swung the head 1.5 studs up and down)
 }
 
 GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) fires the hook where you aim

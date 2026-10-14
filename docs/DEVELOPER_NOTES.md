@@ -15,7 +15,8 @@
   (green value tag from StoreUI.packTag(), pulsing), Shop, Daily, Settings; right Admin (black, "ADMIN" on it), Animations. Layout: PC / console:
   left column from y 436 (under Roblox's chat box), right from y 402 (under the player list), 20 px in, scale =
   screen height / 1080 (max 1.3, fitted to the room left; under 0.8 the left four become a 2 x 2 grid); phones (touch,
-  no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right. Every label one text size.
+  no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right. Pictures only, no words under
+  the buttons (Brice, 2026-10-14: "remove the words"; StudUI.button still takes a Label for other uses).
   Windows with contents (a spec's `fill`): Starter Pack and Shop (`Shared/StoreUI.luau`); the rest say COMING SOON.
 - Shop window (`StoreUI.shop`): a scrolling 3-wide grid of cards for `Shared/Store.luau` Order (Nuke, MagicCarpet,
   GrappleHook, FlySwatter, SpeedCoil, JumpCoil, Escape; Store.Blurb = each card's line): a 3D preview (a ViewportFrame
@@ -26,13 +27,13 @@
 - Starter Pack (`StoreUI.starterPack`; ShopItems StarterPack, a pass, R$ 29, Brice 2026-10-14: "Both coils + 3
   Escapes"): its window shows the three things in it, "Worth R$ 40 on their own", the buy button. Owning it (bought
   or checked on join) sets Owns for its Includes (SpeedCoil, JumpCoil) and calls Saves.giveStarterEscapes (3, once
-  ever). The HUD tag reads StoreUI.packTag(): worth / price, halves: "x1 VALUE" (40 / 29).
+  ever). The HUD tag reads StoreUI.packTag(): how much less than one by one, floored: "27% OFF" (29 for 40).
 - `Shared/StudUI.luau`: the studded look and feel. `button(props)`: a holder TextButton (the hit box) > Body (UIScale:
   hover 1.07, press 0.95) > `tile`: Shadow (black 0.82, SHADOW_DROP 0.035 lower) + Lip (the base: the whole button's
   shape in the lip color, LIP 0.055 of the face's height showing under it (Brice: 0.12, then 0.085, looked too big), the only outline
   (EDGE 1/32 of the face's height, in a dark shade of the button's color: Brice found 1/22 near-black "too strong"), its width following the size) + Face (no outline: Brice saw notches where a face
   outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
-  `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.64 of the tile) / centered text; label under it; tag. Every outlined
+  `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.8 of the tile) / centered text; label under it; tag. Every outlined
   rounded shape (lip, tag, window body) gets a `<Name>Backing` frame in the outline's color, 1 px bigger, one ZIndex
   under it, following its position / size: Roblox leaves a see-through hairline between a rounded fill and its
   UIStroke on the curves (Brice saw the world through the bottom corners while hovering). Press = the
@@ -43,7 +44,9 @@
   open pops UIScale 0.2 -> 1 (Back out 0.32 s) + `open`, close 1 -> 0 (Back in 0.18 s) + `close`, gamepad B closes,
   one window at a time. Body and title bar are TextButtons: an Active Frame let clicks through to the backdrop.
   Sounds: Roblox's own UI sounds (Small Click / Bright Click / Cute Pop / Paper Swipe, the RBLX_UI kit's ids).
-  Pictures: `StudUI.Icons` (Brice's uploads, PNGs in marketing/ui-icons/). The studs image = Roblox's Studs surface
+  Pictures: `StudUI.Icons` = Microsoft's Fluent 3D emoji (MIT: marketing/ui-icons/FLUENT_EMOJI_LICENSE.txt) with a
+  thin dark outline and a soft shadow (marketing/ui-icons/source/outline_emoji.py; PNGs in marketing/ui-icons/;
+  Brice 2026-10-14: "the emojis need to be nice", flat drawn ones were "ass"). The studs image = Roblox's Studs surface
   tile (client PlatformContent/pc/textures/studs.dds, tile 0: 2 x 2 studs) made into a light / shadow overlay
   (flat grey 128 = clear; darker = black, lighter = white, alpha = the difference): marketing/ui-icons/StudsOverlay.png.
   Text: Fredoka One, white, outline 0.16 of the box height over the world (fills the holes in a / o / e; an i's dot
@@ -112,7 +115,9 @@
   and shows ESCAPE R$ <ShopItems.Escape.Price> (gamepad X). Escape remote: a bought escape left over (player
   attribute Escapes) is used, else ServerStorage.ShopUse buys one (Shop.server.luau: Id 0 = free in Studio, "coming
   soon" live; else the product prompt). ItemGranted "Escape" adds one and uses it at once if still held (letGo
-  "Escape": back on their feet, the carrier knocked over).
+  "Escape": back on their feet, the carrier knocked over, ProtectedUntil = now + Grab.EscapeProtection 10 s: like the
+  spawn bubble, nobody can grab or knock them; Fx "Escape": "ESCAPED!" and Troll.local's addLocks pops StudUI.Icons.Lock
+  pictures around them every 0.22 s for those 10 s, each grows, drifts out and fades in ~1 s).
 - Throwing: hold the click (screen, R2) to charge, let go to throw (a touch that moves > 24 px is a camera drag and
   cancels). Remote Throw(power 0..1) -> `Carry.throw`: ThrowAt on the carrier, C0 jumps to the swing's end
   (Throw.SwingMove), `letGo("Throw")` after Throw.Swing -> `Throw.launch(target, thrower, power)`:
@@ -292,7 +297,9 @@
 - Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
   Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
   Grip = the model's origin in the hand, front -Z where the arm points, turned by ITEMS Hold: the swatter points along
-  the arm, 10 degrees down (Brice, 2026-10-14: "it needs aimed down more"; it was 45 up, over people's heads), flat
+  the arm, 20 degrees up: held still its net is level with your face (Brice, 2026-10-14: "aimed down more" from 45 up,
+  over people's heads, to 10 down, then "point upwards a lil more even with the face"). Holding it, Troll.local softens
+  the run's Root / Waist bob to Swatter.HoldBob 0.4 (the net moved 1.54 studs up and down running, now 0.59). Flat
   side facing sideways, and gets an invisible HitBox welded over its net (ITEMS HitBox, model space 0, 2.3, 0, size
   1.3 x 1.5 x 1.2, thick along the sweep); the grapple's Handle gets a Muzzle attachment
   where its hook sits), attributes Item and Use ("Swat" / "Grapple"), ManualActivationOnly: Troll.local's click / tap

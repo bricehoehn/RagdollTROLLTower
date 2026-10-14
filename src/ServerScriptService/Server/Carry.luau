@@ -358,6 +358,9 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	giveBody(target)
 	Trolls.freed(target) -- (back on their feet)
 	if how == "Escape" then
+		-- safe for a while (G.EscapeProtection): set before the Fx, which pops the locks around them
+		local safeUntil = now() + G.EscapeProtection
+		target:SetAttribute("ProtectedUntil", math.max(target:GetAttribute("ProtectedUntil") or 0, safeUntil))
 		fx:FireAllClients("Escape", target)
 		if alive(carrier) then
 			-- the escape knocks the carrier over

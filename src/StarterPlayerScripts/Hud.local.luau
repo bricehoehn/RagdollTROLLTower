@@ -1,8 +1,8 @@
 --!strict
 -- The HUD (Brice, 2026-10-13, work order docs/archive/HUD_PROMPT.md, design: the Figma file "TROLL Ragdoll Tower UI"): studded
 -- buttons on the left (Starter Pack with its value tag, Shop, Daily, Settings) and on the right (Admin, Animations);
--- each opens its own window, empty for now ("coming soon"). Look and feel (hover / press / sounds / pop-up windows):
--- Shared/StudUI.
+-- each opens its own window, empty for now ("coming soon"). Pictures only, no words under them (Brice, 2026-10-14:
+-- "remove the words"). Look and feel (hover / press / sounds / pop-up windows): Shared/StudUI.
 -- Layout: PC and console (Roblox-Core rule, measured at 1920 x 1080): the left column starts under Roblox's chat box
 -- (y 436), the right one under the player list (y 402), 20 px from the edges, scaled with the screen's height (on a
 -- short screen the left four become a 2 x 2 grid). Phones and tablets: the 2 x 2 grid top left under Roblox's top bar
@@ -34,28 +34,24 @@ local layer = StudUI.windows(gui)
 type Spec = {
 	key: string,
 	title: string,
-	label: string?,
 	center: string?,
 	color: Color3,
 	tag: string?,
 	size: number, -- (the tile's width in the 1920 x 1080 column)
-	labelPx: number?, -- (the label's height there)
 	fill: ((content: Frame, color: Color3) -> ())?, -- (what goes in its window; else "coming soon")
 }
 type Item = { spec: Spec, props: StudUI.ButtonProps, button: StudUI.Button, window: StudUI.Window? }
 
 local LEFT: { Spec } = {
-	{ key = "StarterPack", title = "Starter Pack", label = "Starter Pack", color = Color3.fromRGB(255, 197, 49),
-		tag = StoreUI.packTag(), size = 116, labelPx = 31, fill = StoreUI.starterPack },
-	{ key = "Shop", title = "Shop", label = "Shop", color = Color3.fromRGB(53, 199, 89), size = 80, labelPx = 29,
-		fill = StoreUI.shop },
-	{ key = "Daily", title = "Daily Rewards", label = "Daily", color = Color3.fromRGB(58, 160, 255), size = 80, labelPx = 29 },
-	{ key = "Settings", title = "Settings", label = "Settings", color = Color3.fromRGB(140, 150, 168), size = 80, labelPx = 29 },
+	{ key = "StarterPack", title = "Starter Pack", color = Color3.fromRGB(255, 197, 49), tag = StoreUI.packTag(),
+		size = 116, fill = StoreUI.starterPack },
+	{ key = "Shop", title = "Shop", color = Color3.fromRGB(53, 199, 89), size = 80, fill = StoreUI.shop },
+	{ key = "Daily", title = "Daily Rewards", color = Color3.fromRGB(58, 160, 255), size = 80 },
+	{ key = "Settings", title = "Settings", color = Color3.fromRGB(140, 150, 168), size = 80 },
 }
 local RIGHT: { Spec } = {
 	{ key = "Admin", title = "Admin", center = "ADMIN", color = Color3.fromRGB(38, 38, 44), size = 104 },
-	{ key = "Animations", title = "Animations", label = "Animations", color = Color3.fromRGB(166, 107, 255), size = 104,
-		labelPx = 31 },
+	{ key = "Animations", title = "Animations", color = Color3.fromRGB(166, 107, 255), size = 104 },
 }
 
 local CHAT_BOTTOM = 436 -- (Roblox's chat box ends at y 424 on PC, + 12)
@@ -64,8 +60,7 @@ local EDGE = 20
 local GAP = 12
 local TAG_ABOVE = 0.34 -- (the value tag pokes this far above its tile, of the tile's width)
 local GRID_TILE = 100 -- (the 2 x 2 grid's tiles, all one size)
-local GRID_PITCH = 156 -- (tile to tile across the grid: room for the labels)
-local LABEL_TEXT = 25 -- (every label's text size in the column; the grid scales it with its tiles: one size for all)
+local GRID_PITCH = GRID_TILE + GAP -- (tile to tile across the grid)
 
 local items: { [string]: Item } = {}
 
@@ -114,8 +109,6 @@ for _, spec in ALL do
 		Color = spec.color,
 		Icon = StudUI.Icons[spec.key],
 		Center = spec.center,
-		Label = spec.label,
-		LabelHeight = if spec.labelPx then spec.labelPx / spec.size else nil,
 		Tag = spec.tag,
 		OnClick = function()
 			toggle(item)
@@ -123,10 +116,6 @@ for _, spec in ALL do
 	}
 	item.button = StudUI.button(item.props)
 	item.button.Holder.Parent = gui
-	local label = item.button.Body:FindFirstChild("Label")
-	if label then
-		Instance.new("UITextSizeConstraint").Parent = label
-	end
 	items[spec.key] = item
 end
 
@@ -149,23 +138,23 @@ local function put(key: string, x: number, y: number, size: number)
 	holder.Size = UDim2.fromOffset(math.floor(size + 0.5), math.floor(StudUI.buttonHeight(size, item.props) + 0.5))
 end
 
-local function height(spec: Spec, size: number): number
-	return size * (1 + StudUI.LIP) + (if spec.labelPx then spec.labelPx * size / spec.size else 0)
+local function height(size: number): number
+	return size * (1 + StudUI.LIP)
 end
 
 -- the left four in one column (design px at s = 1, from the column's top = the tag's top)
 local function columnHeight(): number
 	local y = LEFT[1].size * TAG_ABOVE
 	for i, spec in LEFT do
-		y += height(spec, spec.size) + (if i < #LEFT then GAP else 0)
+		y += height(spec.size) + (if i < #LEFT then GAP else 0)
 	end
 	return y
 end
 local function gridHeight(): number
-	return GRID_TILE * TAG_ABOVE + 2 * math.max(height(LEFT[1], GRID_TILE), height(LEFT[2], GRID_TILE)) + GAP
+	return GRID_TILE * TAG_ABOVE + 2 * height(GRID_TILE) + GAP
 end
 local function rightHeight(): number
-	return height(RIGHT[1], RIGHT[1].size) + GAP + height(RIGHT[2], RIGHT[2].size)
+	return height(RIGHT[1].size) + GAP + height(RIGHT[2].size)
 end
 
 local function layout()
@@ -199,7 +188,7 @@ local function layout()
 	if grid then
 		local t = GRID_TILE * s
 		local top = leftTop + GRID_TILE * TAG_ABOVE * s
-		local rowH = math.max(height(LEFT[1], GRID_TILE), height(LEFT[2], GRID_TILE)) * s + GAP * s
+		local rowH = height(GRID_TILE) * s + GAP * s
 		for i, spec in LEFT do
 			local col, row = (i - 1) % 2, (i - 1) // 2
 			put(spec.key, e + col * GRID_PITCH * s, top + row * rowH, t)
@@ -211,22 +200,16 @@ local function layout()
 		for _, spec in LEFT do
 			local t = spec.size * s
 			put(spec.key, x0 + (widest - t) / 2, y, t)
-			y += height(spec, spec.size) * s + GAP * s
+			y += height(spec.size) * s + GAP * s
 		end
 	end
 	local y = rightTop
 	for _, spec in RIGHT do
 		local t = spec.size * s
 		put(spec.key, view.X - e - t, y, t)
-		y += height(spec, spec.size) * s + GAP * s
+		y += height(spec.size) * s + GAP * s
 	end
-	local textSize = math.max(8, math.floor(LABEL_TEXT * s * (if grid then GRID_TILE / LEFT[1].size else 1)))
 	for _, item in items do
-		local label = item.button.Body:FindFirstChild("Label")
-		local cap = label and label:FindFirstChildOfClass("UITextSizeConstraint")
-		if cap then
-			cap.MaxTextSize = textSize
-		end
 		if item.window then
 			fitWindow(item.window)
 		end

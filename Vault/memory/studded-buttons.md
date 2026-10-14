@@ -1,6 +1,6 @@
 ---
 name: studded-buttons
-description: Brice wants game buttons chunky and studded with square Roblox-style studs (not circles), pictures small enough that the button shows
+description: Brice wants game buttons chunky and studded with square Roblox-style studs (not circles), polished 3D emoji pictures, no words on the HUD
 metadata:
   type: feedback
 ---
@@ -23,8 +23,12 @@ the studded button shows around it.
 - 2026-10-14, cleanup passes: "the lines around all the ui however are too strong" (thin outlines in a dark shade of
   the button's own color now, not near-black), "the shadows on the bottom of the buttons look a bit too large" twice
   (the lip is now 0.055 of the tile), "make this look professional": clean, light, nothing heavy.
+- 2026-10-14, HUD: "remove the words" (pictures only, no labels under the buttons), and "the emojis need to be nice
+  ... the lil emojis are ass" about my flat drawn pictures: now Microsoft's Fluent 3D emoji with a thin dark outline,
+  0.8 of the tile (he picked bigger once they were 3D). Text outlines over the world: "too bold" at 0.16.
 
 **Why:** it matches the game's studded-parts look everywhere else.
 
 **How to apply:** every new button (HUD, shop, prompts, windows) uses `ReplicatedStorage/Shared/StudUI` (square studs,
-picture ~0.64 of the tile; wide buttons: `StudUI.bar`, as on the playtime walls). Related: [[study-his-reference-photos]].
+picture 0.8 of the tile; wide buttons: `StudUI.bar`, as on the playtime walls). New pictures: a Fluent 3D emoji run
+through marketing/ui-icons/source/outline_emoji.py, never hand-drawn flat art. Related: [[study-his-reference-photos]].

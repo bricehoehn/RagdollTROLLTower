@@ -322,10 +322,11 @@ function StoreUI.starterPack(content: Frame, color: Color3)
 	buyButton(slot, "StarterPack", 0.46 * 1.85 / 0.17)
 end
 
--- the Starter Pack button's tag: how many times its price the pack is worth ("x2.5 VALUE")
+-- the Starter Pack button's tag: how much less the pack costs than its things one by one ("27% OFF": worth R$ 40 for
+-- R$ 29; Brice, 2026-10-14: "x1 VALUE" was no selling point)
 function StoreUI.packTag(): string
-	local times = math.floor(Store.packWorth(ShopItems) / ShopItems.StarterPack.Price * 2) / 2
-	return "x" .. (if times == math.floor(times) then tostring(math.floor(times)) else tostring(times)) .. " VALUE"
+	local off = math.floor((1 - ShopItems.StarterPack.Price / Store.packWorth(ShopItems)) * 100)
+	return off .. "% OFF"
 end
 
 return StoreUI

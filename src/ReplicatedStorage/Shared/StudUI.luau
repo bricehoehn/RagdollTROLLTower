@@ -23,12 +23,15 @@ StudUI.WHITE = Color3.new(1, 1, 1)
 StudUI.RED = Color3.fromRGB(255, 75, 75)
 
 -- pictures drawn in the Figma file (marketing/ui-icons/*.png), uploaded by Brice's account
+-- Microsoft's Fluent 3D emoji (MIT license) with a thin dark outline and a soft shadow (Brice, 2026-10-14: "the
+-- emojis need to be nice"; flat drawn ones were "ass"): PNGs, license and the outline script in marketing/ui-icons/
 StudUI.Icons = {
-	StarterPack = "rbxassetid://109676449389380",
-	Shop = "rbxassetid://111931448044759",
-	Daily = "rbxassetid://89986039267351",
-	Settings = "rbxassetid://92862826666342",
-	Animations = "rbxassetid://83895909986544",
+	StarterPack = "rbxassetid://74919618576438", -- (wrapped gift)
+	Shop = "rbxassetid://140545885125936", -- (shopping bags)
+	Daily = "rbxassetid://98162182560737", -- (spiral calendar)
+	Settings = "rbxassetid://140027986202534", -- (gear)
+	Animations = "rbxassetid://136484684829950", -- (man dancing)
+	Lock = "rbxassetid://134420485660399", -- (locked: pops around you after an Escape, Troll.local)
 }
 
 -- Roblox's own UI sounds (the ones Brice's RBLX_UI kit uses): a soft tick on hover, a bright click on press
@@ -50,7 +53,8 @@ local EDGE = 1 / 32
 local function edgeColor(color: Color3): Color3
 	return color:Lerp(Color3.new(0, 0, 0), 0.62)
 end
-local ICON = 0.64 -- (a picture's size, of the tile's; Brice, 2026-10-14: bigger ones hid the button)
+local ICON = 0.8 -- (a picture's size, of the tile's; Brice, 2026-10-14: flat ones this big hid the button; the 3D
+-- emoji at 0.64 were too small to read: he picked 0.8)
 local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local PRESS_INFO = TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local RELEASE_INFO = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -149,7 +153,7 @@ StudUI.outline = outline
 -- white text with a dark outline (Fredoka One), scaled to fit its box. Over the world the outline is thick enough to fill
 -- the holes in a / o / e (Brice, 2026-10-14: thinner, they were see-through); on a button, tag or title bar its own
 -- color shows in them, so text there takes a cleaner, thinner one (ON_COLOR).
-local TEXT_OUTLINE = 0.16 -- (of the box's height; Brice, 2026-10-14: the lines were too strong at 0.2)
+local TEXT_OUTLINE = 0.11 -- (of the box's height; Brice, 2026-10-14: too strong at 0.2, "too bold" at 0.16)
 local ON_COLOR = 0.1
 function StudUI.text(parent: Instance, text: string, props: { [string]: any }?, outlineRatio: number?): TextLabel
 	local label = Instance.new("TextLabel")

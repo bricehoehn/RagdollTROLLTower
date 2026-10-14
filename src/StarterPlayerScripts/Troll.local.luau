@@ -17,6 +17,7 @@ local GameConfig = require(Shared:WaitForChild("GameConfig"))
 local CarryPoses = require(Shared:WaitForChild("CarryPoses"))
 local ThrowPath = require(Shared:WaitForChild("ThrowPath"))
 local ShopItems = require(Shared:WaitForChild("ShopItems"))
+local StudUI = require(Shared:WaitForChild("StudUI"))
 local UI = require(ReplicatedStorage:WaitForChild("RBLX_UI"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -672,15 +673,19 @@ RunService.PreSimulation:Connect(function()
 			end
 		end
 		if not carriedPose then
-			if carryPose and not Ragdoll.isRagdolled(character) then
+			local tool = if carryPose then nil else character:FindFirstChildOfClass("Tool")
+			local swatter = tool ~= nil and tool:GetAttribute("Use") == "Swat"
+			if (carryPose or swatter) and not Ragdoll.isRagdolled(character) then
 				-- soften the walk animation's bob and torso rock (the animator writes these joints fresh every frame;
-				-- a lunge / swing / wind-up that bends the waist itself keeps its own)
+				-- a lunge / swing / wind-up that bends the waist itself keeps its own); holding the fly swatter too, so
+				-- its long handle doesn't wave its head around (GameConfig.Swatter.HoldBob)
+				local soften = if carryPose then G.CarryBob else GameConfig.Swatter.HoldBob
 				local joints = jointsOf(character)
 				local wrote = posed[character]
 				for _, name in { "Root", "Waist" } do
 					local joint = joints[name]
 					if joint and joint.Parent and not (wrote and wrote[name]) then
-						joint.Transform = CFrame.identity:Lerp(joint.Transform, G.CarryBob)
+						joint.Transform = CFrame.identity:Lerp(joint.Transform, soften)
 					end
 				end
 			end
@@ -1211,7 +1216,7 @@ for _, character in CollectionService:GetTagged("TrollCharacter") do
 	task.spawn(addCounter, character)
 end
 
--- pop-ups: YEET, SUPER THROW, BONK + stars, OOF, ESCAPED -----------------------------------------------------------
+-- pop-ups: YEET, SUPER THROW, BONK + stars, OOF, ESCAPED + locks -------------------------------------------------
 local function headOf(character: Instance): BasePart?
 	local head = character:FindFirstChild("Head")
 	return if head and head:IsA("BasePart") then head else nil
@@ -1289,6 +1294,59 @@ local function addStars(character: Instance)
 	end
 	gui.Parent = playerGui
 	stars[character] = { gui = gui, labels = labels, untilTime = os.clock() + 2.6 }
+end
+
+-- after an Escape: little locks pop out around them while nobody can grab them (G.EscapeProtection)
+local locking: { [Instance]: number } = {}
+
+local function popLock(root: BasePart)
+	local angle = math.random() * math.pi * 2
+	local from = Vector3.new(math.cos(angle) * 1.6, math.random() * 3 - 1, math.sin(angle) * 1.6)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "EscapeLock"
+	gui.Adornee = root
+	gui.LightInfluence = 0
+	gui.MaxDistance = 160
+	gui.Size = UDim2.fromScale(0, 0)
+	gui.StudsOffsetWorldSpace = from
+	local label = Instance.new("ImageLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Image = StudUI.Icons.Lock -- (Brice: the emoji was too blurry)
+	label.Rotation = math.random(-20, 20)
+	label.Parent = gui
+	gui.Parent = playerGui
+	local size = 0.9 + math.random() * 0.5
+	TweenService:Create(gui, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Size = UDim2.fromScale(size, size),
+	}):Play()
+	TweenService:Create(gui, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		StudsOffsetWorldSpace = Vector3.new(from.X * 1.8, from.Y + 1.5, from.Z * 1.8),
+	}):Play()
+	TweenService:Create(label, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.55), {
+		ImageTransparency = 1,
+	}):Play()
+	task.delay(0.95, function()
+		gui:Destroy()
+	end)
+end
+
+local function addLocks(character: Instance)
+	local running = locking[character] ~= nil
+	locking[character] = os.clock() + G.EscapeProtection
+	if running then
+		return
+	end
+	task.spawn(function()
+		while character.Parent and os.clock() < (locking[character] or 0) do
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") then
+				popLock(root)
+			end
+			task.wait(0.22)
+		end
+		locking[character] = nil
+	end)
 end
 
 RunService.RenderStepped:Connect(function()
@@ -1387,6 +1445,7 @@ fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance, text:
 		popText(character, "OOF!", Color3.fromRGB(150, 210, 255), 4)
 	elseif kind == "Escape" then
 		popText(character, "ESCAPED!", Color3.fromRGB(120, 255, 140), 6)
+		addLocks(character)
 	elseif kind == "Grab" then
 		popText(character, "GOTCHA!", Color3.fromRGB(255, 170, 230), 4.5)
 	elseif kind == "Burn" then

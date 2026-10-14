@@ -50,8 +50,9 @@ local ITEMS = {
 		Handle = "Swatter_Body",
 		Use = "Swat",
 		Tip = "Slap players away",
-		-- (Brice, 2026-10-14: "it needs aimed down more": held up at 45 degrees its head passed over people's heads)
-		Hold = CFrame.Angles(math.rad(-100), 0, 0) * CFrame.Angles(0, math.rad(90), 0),
+		-- (Brice, 2026-10-14: "it needs aimed down more": held up at 45 degrees its head passed over people's heads; at
+		-- -100 it pointed level, its head 1.2 below your face; then "point upwards a lil more even with the face")
+		Hold = CFrame.Angles(math.rad(-70), 0, 0) * CFrame.Angles(0, math.rad(90), 0),
 		-- the part that hits: the net (model space from its origin in the hand: the swatter runs up +Y to 3, the net is
 		-- its top ~1.4), thick along the sweep (the net's face) so a fast swing can't pass someone between two frames
 		HitBox = { At = Vector3.new(0, 2.3, 0), Size = Vector3.new(1.3, 1.5, 1.2) },
