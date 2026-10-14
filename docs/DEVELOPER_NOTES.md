@@ -337,7 +337,12 @@
   takes a player within 3.5 studs of the aim line, in Range and in sight, else the first solid thing (RespectCanCollide,
   players excluded) on the line from the root toward the aim, else a miss at Range. "Player": the server re-checks
   (in range, nothing solid between, no bubble, not carried) and at hook arrival Throw.fly's the victim in an arc that
-  lands YankLand in front of the hooker (SpareBy: their flight never knocks the hooker over), "YOINK!". "Wall": the
+  lands YankLand in front of the hooker (SpareBy: their flight never knocks the hooker over), "YOINK!". Hooked from
+  more than YankBelow below you (Brice, 2026-10-14: they hit the ledge under you): Items yankArc sends them up to
+  YankOver above your middle, YankPast behind you, where a re-fling stops them going forward (YankDrop) and they drop
+  behind you; rising all the way to you, the arc stays above the hook's line of sight, so it clears your ledge.
+  Tested: a 10-stud ledge, the noob 17 out and 10 below: 5.3 over my middle above me, landed 4.5 behind me on top
+  (aimed at me, it bounced off me and slid back off the edge). "Wall": the
   owner's client pulls its own body (LinearVelocity toward the spot + 2 studs off the wall, or standing on a floor
   top; Pull, at most MaxPull, eased in; then Hop up), character attribute GrapplePull (local, Falls.local) and
   Grappling (server, set for the pull's length: Server/Ragdolls' fall backstop and FallRagdoll ignore it). Every

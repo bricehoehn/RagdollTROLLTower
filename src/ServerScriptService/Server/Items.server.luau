@@ -324,18 +324,42 @@ local function swatHit(player: Player, tool: Tool, character: Model, victim: any
 	Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
 end
 
--- the yank: limp, in an arc that lands just in front of the hooker
+-- the yank's arc from `from` (their root): its starting velocity and how long it flies; below you also when it tops
+-- out and the velocity it drops with from there. Level with you or above: it lands just in front of you. Below you: up
+-- over your head to its top YankPast behind you, then straight down there. Rising all the way to you, the arc stays
+-- above the line the hook flew along (nothing solid was on it), so it clears the ledge you stand on.
+local function yankArc(root: BasePart, from: Vector3): (Vector3, number, number?, Vector3?)
+	local g = workspace.Gravity
+	local you = root.Position
+	if from.Y < you.Y - R.YankBelow then
+		local flat = Vector3.new(you.X - from.X, 0, you.Z - from.Z)
+		local back = if flat.Magnitude > 0.1 then flat.Unit else -root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		local top = you.Y + R.YankOver
+		local up = math.sqrt(2 * (top - from.Y) / g)
+		local toTop = flat + back * R.YankPast
+		return toTop / up + Vector3.new(0, g * up, 0), up + math.sqrt(2 * R.YankOver / g), up, back * R.YankDrop
+	end
+	local offset = you + root.CFrame.LookVector * R.YankLand - from
+	local flat = Vector3.new(offset.X, 0, offset.Z)
+	local time = R.YankTime + flat.Magnitude / R.YankSpeed
+	return flat / time + Vector3.new(0, offset.Y / time + g * time / 2, 0), time
+end
+
+-- the yank: limp, along yankArc
 local function yank(character: Model, victim: Model)
 	local root, victimRoot = rootOf(character), rootOf(victim)
 	if not root or not victimRoot or not character.Parent or busy(character) or not hittable(victim, character) then
 		return
 	end
-	local land = root.Position + root.CFrame.LookVector * R.YankLand
-	local offset = land - victimRoot.Position
-	local flat = Vector3.new(offset.X, 0, offset.Z)
-	local time = R.YankTime + flat.Magnitude / R.YankSpeed
-	local velocity = flat / time + Vector3.new(0, offset.Y / time + workspace.Gravity * time / 2, 0)
+	local velocity, _, topAt, drop = yankArc(root, victimRoot.Position)
 	Throw.fly(victim, velocity, character, { Fx = "Hit", Text = "YOINK!", Spin = 6, SpareBy = true })
+	if topAt and drop then
+		task.delay(topAt, function()
+			if victim.Parent and Ragdoll.isRagdolled(victim) then
+				Ragdoll.fling(victim, drop) -- (over your head: stop going forward, drop behind you)
+			end
+		end)
+	end
 end
 
 local sight = RaycastParams.new()
@@ -373,7 +397,7 @@ local function grapple(character: Model, at: number, kind: any, point: any, vict
 		end
 		point = victimRoot.Position
 		travel = toVictim.Magnitude / R.HookSpeed
-		hold = R.YankTime + Vector3.new(toVictim.X, 0, toVictim.Z).Magnitude / R.YankSpeed
+		hold = select(2, yankArc(root, victimRoot.Position))
 		task.delay(math.max(0, at + travel - now()), yank, character, victim)
 	elseif kind == "Wall" then
 		hold = math.min(offset.Magnitude / R.Pull + 0.3, R.MaxPull)
