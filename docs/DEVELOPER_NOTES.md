@@ -200,7 +200,9 @@
   began: measured, the arms jumped 138 degrees in one frame). Tested side-on on the noob: the arm rose 0 -> 168 over
   0.24 s, at most 8 degrees a frame; the body's turn into the arms 1-5 a frame; thrown, it got up at rest. (The
   server still poses it at once: Transform doesn't replicate, only its own copy, for a throw's limp start.)
-- Carrying: up to Grab.MaxSeconds (120). Arm-held poses (CarryPoses Torso = true) weld the body to the carrier's
+- Carrying: the pose's Offset, CarrierHip, the throw swing (SwingMove), the charge lean and the aim line's start are
+  multiplied by the carrier's GetScale() (Admin Size; Brice 2026-10-14: enlarged, the body wasn't in your hands; tested
+  hands-to-chest x0.5 0.15 / x1 0.40 / x2 0.98 studs). Up to Grab.MaxSeconds (120). Arm-held poses (CarryPoses Torso = true) weld the body to the carrier's
   UpperTorso (C0 from the rig's rest attachments), so it moves with the arms; clients soften the carrier's Root +
   Waist walk animation to Grab.CarryBob. Pose loops run on server time on every client, and the server poses carried
   bodies too (Carry's PreSimulation loop), so a throw / drop goes limp from the pose everyone saw (it used to snap to

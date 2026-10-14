@@ -123,11 +123,13 @@ end
 
 -- the part a carried body is welded to, and the weld's C0 for the hold: the carrier's UpperTorso for poses held in the
 -- arms (CarryPoses Torso = true: the body moves with the arms when the walk animation bobs the torso), else the
--- HumanoidRootPart
+-- HumanoidRootPart. The pose's offset is for a normal-size carrier: it grows / shrinks with the carrier's scale (Admin
+-- Size), so the body stays in the hands (Brice, 2026-10-14: "when enlarged ... they dont appear in ur hand")
 local function holdFrame(carrier: Model, pose: any): (BasePart, CFrame)
 	local root = rootOf(carrier)
 	local lower = carrier:FindFirstChild("LowerTorso")
 	local upper = carrier:FindFirstChild("UpperTorso")
+	local offset = pose.Offset.Rotation + pose.Offset.Position * carrier:GetScale()
 	if pose.Torso and lower and upper and upper:IsA("BasePart") then
 		local a = root:FindFirstChild("RootRigAttachment") :: Attachment?
 		local b = lower:FindFirstChild("RootRigAttachment") :: Attachment?
@@ -136,10 +138,10 @@ local function holdFrame(carrier: Model, pose: any): (BasePart, CFrame)
 		if a and b and c and d then
 			-- where the upper torso sits from the root part when standing still (every joint at rest)
 			local rest = a.CFrame * b.CFrame:Inverse() * c.CFrame * d.CFrame:Inverse()
-			return upper, rest:Inverse() * pose.Offset
+			return upper, rest:Inverse() * offset
 		end
 	end
-	return root, pose.Offset
+	return root, offset
 end
 
 -- after a hold, those two can't grab each other for a moment (Brice: "only between those 2")
@@ -240,7 +242,7 @@ function Carry.grab(carrier: Model, target: Model): boolean
 	targetHumanoid.PlatformStand = true
 	if pose.CarrierHip then
 		entry.hip = carrierHumanoid.HipHeight
-		carrierHumanoid.HipHeight += pose.CarrierHip
+		carrierHumanoid.HipHeight += pose.CarrierHip * carrier:GetScale()
 	end
 	-- the weld starts where the target stands: the clients glide the body into the arms (GrabAt), the server puts it
 	-- there for good after PullIn
@@ -382,7 +384,7 @@ function Carry.throw(carrier: Model, power: number?)
 	end
 	entry.throwing = true
 	carrier:SetAttribute("ThrowAt", now())
-	entry.weld.C0 = CFrame.new(T.SwingMove) * entry.hold
+	entry.weld.C0 = CFrame.new(T.SwingMove * carrier:GetScale()) * entry.hold
 	task.delay(T.Swing, function()
 		if saved[target] == entry then
 			Carry.letGo(carrier, "Throw", power)

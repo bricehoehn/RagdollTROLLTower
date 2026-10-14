@@ -409,12 +409,13 @@ local function holdBody(character: Model, m: Moves, clock: number)
 	local c0: CFrame? = nil
 	local swing = clock - m.throwStart
 	local pull = clock - m.pullStart
+	local scale = character:GetScale() -- (Admin Size: the swing and the lean grow with the body, like the hold)
 	if swing < T.Swing + FOLLOW then
-		local release = CFrame.new(T.SwingMove) * hold
+		local release = CFrame.new(T.SwingMove * scale) * hold
 		c0 = if swing < T.Swing then (m.fromC0 or hold):Lerp(release, (swing / T.Swing) ^ 2) else release
 	elseif chargeStart and character == myCharacter() then
 		local a = chargeAmount()
-		c0 = CFrame.new(0, 0.25 * a, 0.35 * a) * hold
+		c0 = CFrame.new(0, 0.25 * a * scale, 0.35 * a * scale) * hold
 		m.lastC0 = c0
 	elseif pull < G.PullIn and typeof(from) == "CFrame" then
 		local k = smooth(pull / G.PullIn)
@@ -1121,7 +1122,7 @@ RunService.RenderStepped:Connect(function()
 	local hold = weld and weld:GetAttribute("Hold")
 	local start = root.Position + Vector3.new(0, 2, 0)
 	if weld and weld.Part0 and typeof(hold) == "CFrame" then
-		start = (weld.Part0.CFrame * CFrame.new(T.SwingMove) * hold).Position
+		start = (weld.Part0.CFrame * CFrame.new(T.SwingMove * me:GetScale()) * hold).Position
 	end
 	local velocity = ThrowPath.velocity(root.CFrame.LookVector, chargeAmount(), root.AssemblyLinearVelocity, ThrowPath.strength(player))
 	local gravity = Vector3.new(0, -workspace.Gravity, 0)
