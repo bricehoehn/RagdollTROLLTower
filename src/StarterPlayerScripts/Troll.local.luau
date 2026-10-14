@@ -139,9 +139,10 @@ end
 -- leans in, a pose only: the character doesn't move): both arms flick up and apart with a small lean back
 -- (RAISE_TIME), then slam down and in to clamp in front while the body lunges (lean forward, front leg bent forward,
 -- back leg pushing; by CLAMP_TIME), then settle into the carry pose if they caught someone, else back to standing (by
--- G.Lunge). (Torso joints: x < 0 leans forward; the hips make up for the root's lean.) While the body moves, the legs
--- and hips are left to the walk animation (Brice: "the legs stop walking when ur going to grab someone"): only the
--- arms and the waist swing.
+-- G.Lunge). (Torso joints: x < 0 leans forward; the hips make up for the root's lean.) If the body was moving when the
+-- swing started, the legs and hips are left to the walk animation for the whole swing (Brice: "the legs stop walking
+-- when ur going to grab someone"): only the arms and the waist swing. (Decided once: checked every frame, a body
+-- slowing down or speeding up mid-swing flickered between the lunge and the walk.)
 local RAISE_TIME = 0.08
 local CLAMP_TIME = 0.2
 local RAISED = {
@@ -173,22 +174,14 @@ local SWUNG = {
 }
 local FOLLOW = 0.3
 local LEGS = { Root = true, LeftHip = true, RightHip = true, LeftKnee = true, RightKnee = true }
-local WALKING = 2 -- studs/s across the ground: faster than this, the grab swing leaves the legs alone
-
-local function walking(character: Model): boolean
-	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
-		return false
-	end
-	local v = root.AssemblyLinearVelocity
-	return Vector3.new(v.X, 0, v.Z).Magnitude > WALKING
-end
+local WALKING = 2 -- studs/s across the ground: faster than this when a grab swing starts, it leaves the legs alone
 
 -- grab swings and throw swings start when this client first sees GrabAt / ThrowAt change; your own start at the click
 -- (predicted), not when the server answers
 type Moves = {
 	grab: any,
 	grabStart: number,
+	grabMoving: boolean?, -- moving when the swing started: the legs keep walking
 	grabPredicted: number,
 	pullWeld: Weld?, -- the CarryWeld whose body is gliding in (from pullStart)
 	pullStart: number,
@@ -202,6 +195,15 @@ type Moves = {
 	wrote: boolean?, -- this client moved the body off the server's spot
 }
 local moves: { [Model]: Moves } = {}
+
+local function walking(character: Model): boolean
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	local v = root.AssemblyLinearVelocity
+	return Vector3.new(v.X, 0, v.Z).Magnitude > WALKING
+end
 
 local function movesOf(character: Model): Moves
 	local m = moves[character]
@@ -220,6 +222,7 @@ local function movesOf(character: Model): Moves
 		m.grab = grabAt
 		if typeof(grabAt) == "number" and serverNow() - grabAt < 1 and os.clock() - m.grabPredicted > 0.6 then
 			m.grabStart = os.clock()
+			m.grabMoving = walking(character)
 		end
 	end
 	local throwAt = character:GetAttribute("ThrowAt")
@@ -248,6 +251,7 @@ local function predictGrab(character: Model)
 	local m = movesOf(character)
 	m.grabStart = os.clock()
 	m.grabPredicted = m.grabStart
+	m.grabMoving = walking(character)
 end
 
 local function swinging(m: Moves, clock: number): boolean
@@ -281,7 +285,7 @@ local function moveArms(
 	if lunge < G.Lunge then
 		out = out or {}
 		local target = if holding then out else {} -- (the carry pose, read before it's written over)
-		local moving = walking(character)
+		local moving = m.grabMoving == true
 		if lunge < RAISE_TIME then
 			local k = smooth(lunge / RAISE_TIME)
 			for name in CLAMPED do

@@ -30,9 +30,11 @@
   died: 0, label hidden.
 - Grabbing: a click (tap, R2) fires Grab(target?) with the nearest player the client sees within Grab.GrabRange and
   not behind (a protected one only if nobody else is there) and plays the swing at once (predicted). Moving faster
-  than 2 studs/s, the swing leaves the hips, knees and Root to the walk animation (only the arms and waist swing;
-  Brice: "the legs stop walking when ur going to grab someone"); standing, the full lunge (tested: walking, the right
-  hip kept cycling 0-71 degrees through the swing; standing, it reached the lunge's 52). Server: swing
+  than 2 studs/s when the swing starts (Moves.grabMoving, decided once: checked every frame, a body slowing down
+  mid-swing flickered between lunge and walk), the swing leaves the hips, knees and Root to the walk animation (only
+  the arms and waist swing; Brice: "the legs stop walking when ur going to grab someone"); standing, the full lunge
+  (tested: walking + R2, the right hip cycled 6-72 degrees every frame through the swing, never at rest; standing,
+  it reached the lunge's 52). Server: swing
   cooldown, then `Carry.grab` if `refusal` allows (range ServerRange, cooldown, states, the spawn bubble: ProtectedUntil
   or any ForceField on the target; Carry.Start turns SpawnLocation bubbles off, ours lasts Grab.SpawnProtection 5 s; the pair block), else just GrabAt (a swing at nobody; "apart" gets a toast, a protected target no words: Brice). `Carry.grab` welds the body where
   it stands (CarryWeld attributes From / Hold = its C0 there / in the arms) and sets GrabAt; every client plays the
