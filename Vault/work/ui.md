@@ -4,6 +4,7 @@ window", "Outfit room", "Saves". Look rules: Vault/memory/studded-buttons.md. St
 icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/design/xbqEkMpJjO5VVEo3hNGF6m.
 
 ## Now
+- Pop-ups: StudUI.toast (studded plate, no lip / shadow, top middle) for every message, shop notice and the throw tip.
 - Hud.local + Shared/StudUI: Starter Pack (27% OFF tag; hidden for good once owned), Shop (cart), Daily, Settings
   left; Admin, Animations right. Pictures only, 3D emoji with a thin dark outline. Studs: whole ones only. Buttons
   appear once Shop's pass check is in (PassesChecked). Windows 760 wide; Daily's 960 (spec width).

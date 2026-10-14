@@ -166,10 +166,19 @@
   Studio sends nothing: lines go to workspace attribute AnalyticsLog (last 40). Tested in Play: places, Grab, Throw,
   Settings opened, shop Looked + Buy prompt (Nuke), Tried on outfit, Outfit buy prompt, Left game; no errors. Not
   tested: a real purchase's Bought step, live data in Creator Hub.
+- Pop-ups (Brice, 2026-10-14: "any pop ups at the top ... just like our buttons ... aside from the shadow at the bottom
+  since they arent pressable"): every message is `Shared/StudUI.toast(text, {Color, Duration})`: a studded plate
+  (`StudUI.plate`: a button's face, shine, studs and thin outline; no lip, no shadow) in its own ScreenGui StudToasts
+  (DisplayOrder 50) at the top middle, sized with the screen like the HUD, up to 3 stacked (the oldest goes), popping
+  in and shrinking away; it returns a dismiss function. Users: the server's Remotes.notify(player, text, kind) (kind
+  "error" red, "success" green, else blue: Troll.local), the shop's ShopNotice (green for "Bought / Got ...":
+  Pedestals.local; it was Roblox's grey corner notification), the throw tip (green, two lines). Roblox's own chat and
+  purchase prompts can't be restyled. Tested in Play: a red, a green and the two-line tip stacked at the top, all gone
+  after their time, no errors.
 - Ragdoll + grab / carry / throw, back from v1 unchanged except where noted (how each works: v1's code map,
   archive/game-v1/docs/DEVELOPER_NOTES.md "Grab, carry, throw"): `ReplicatedStorage/Ragdoll` (the reusable ragdoll),
   `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations
-  menu comes back), `Server/Remotes` (Notify, Fx, Grab, Throw, Escape), `Server/Ragdolls` (big falls
+  menu comes back), `Server/Remotes` (Notify, Fx, Grab, Throw, SetDown, SaveSettings, Escape), `Server/Ragdolls` (big falls
   ragdoll you mid-air, flailing via `Shared/Flail`; `burn`: the lava sea, Workspace.Lava below), `Server/Carry`, `Server/Throw`,
   `Server/DevTools` (Studio: the test noob + switches, docs/STUDIO_TESTING.md), `Server/Trolls` (the Trolls count),
   `Server/Main.server.luau` (starts Ragdolls, Trolls, Carry, DevTools), `StarterPlayerScripts/Troll.local.luau`

@@ -1,14 +1,14 @@
 -- Pedestal displays (client): every model tagged FloatSpin (made by Server/Shop.server.luau) slowly turns around its
 -- middle and bobs up and down, on each client (smooth, no network). A held item you own (Shared/ShopItems Equip):
 -- its pedestal's prompt says Take (into your hotbar) and its price says OWNED, on your screen only. Shop notices show
--- as a Roblox notification for now (the real HUD is another chat's job).
+-- as a studded pop-up at the top (Shared/StudUI.toast).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local StarterGui = game:GetService("StarterGui")
 
 local ShopItems = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopItems"))
+local StudUI = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StudUI"))
 local player = Players.LocalPlayer
 
 local SPIN = math.rad(60) -- degrees a second
@@ -47,7 +47,9 @@ RunService.RenderStepped:Connect(function()
 end)
 
 ReplicatedStorage:WaitForChild("ShopNotice").OnClientEvent:Connect(function(text: string)
-	pcall(StarterGui.SetCore, StarterGui, "SendNotification", { Title = "Shop", Text = text, Duration = 3 })
+	-- (a studded pop-up at the top like every message: green when you got something)
+	local got = string.find(text, "^Bought ") ~= nil or string.find(text, "^Got ") ~= nil
+	StudUI.toast(text, { Color = if got then StudUI.TOAST_GREEN else nil, Duration = 3 })
 end)
 
 -- Buy -> Take once you own it: a press puts it in your hotbar (Server/Shop; the prompt's part: tag ShopPrompt,

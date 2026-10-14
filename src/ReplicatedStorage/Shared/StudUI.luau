@@ -7,6 +7,10 @@
 --     tick, a press sinks the face onto its lip with a loud click, letting go springs it back.
 --   StudUI.window(layer, props): a popup (studded title bar, picture, title, red X, a body for contents) that pops up
 --     from nothing and shrinks away; StudUI.windows(gui) makes the layer (dim backdrop: a click on it closes).
+--   StudUI.plate(parent, color, aspect, rows): the same studded face for things that aren't buttons: no lip, no shadow
+--     (Brice, 2026-10-14: pop-ups "just like our buttons ... aside from the shadow at the bottom since they arent
+--     pressable"). StudUI.toast(text, opts): a pop-up on such a plate at the top middle of the screen (every notice,
+--     tip and message), that pops in, stays opts.Duration, and shrinks away; returns a function that dismisses it.
 -- Every part is sized by scale inside its holder, so callers only size the holder (outline widths follow the size).
 local Lighting = game:GetService("Lighting")
 local ContextActionService = game:GetService("ContextActionService")
@@ -523,6 +527,145 @@ function StudUI.bar(props: BarProps): TextButton
 	end
 	feel(holder, scale, press, base:FindFirstChildOfClass("UIStroke") :: UIStroke, props.OnClick)
 	return holder
+end
+
+-- plates and pop-ups ------------------------------------------------------------------------------------------------
+-- a studded plate filling `parent`: a button's face (its shine, studs and thin outline) with no lip and no shadow
+function StudUI.plate(parent: GuiObject, color: Color3, aspect: number, rows: number): Frame
+	local face = Instance.new("Frame")
+	face.Name = "Plate"
+	face.Size = UDim2.fromScale(1, 1)
+	face.BackgroundColor3 = Color3.new(1, 1, 1)
+	face.BorderSizePixel = 0
+	face.ZIndex = 2
+	round(face, CORNER)
+	local shine = Instance.new("UIGradient")
+	shine.Rotation = 90
+	shine.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.16)),
+		ColorSequenceKeypoint.new(0.5, color),
+		ColorSequenceKeypoint.new(1, color:Lerp(Color3.new(0, 0, 0), 0.05)),
+	})
+	shine.Parent = face
+	face.Parent = parent
+	outline(face, face, EDGE, edgeColor(color))
+	studs(face, rows, aspect, CORNER, 0.35) -- (softer behind the text, like a bar's)
+	return face
+end
+
+StudUI.TOAST_BLUE = Color3.fromRGB(58, 160, 255) -- (the Daily button's blue: news, tips)
+StudUI.TOAST_GREEN = Color3.fromRGB(53, 199, 89) -- (the Shop's green: you got something)
+StudUI.TOAST_RED = Color3.fromRGB(235, 72, 72) -- (not now / not allowed)
+local TOAST_LINE = 30 -- px per line of text before the screen's scale
+local TOAST_MAX = 3 -- on screen at once (the oldest goes first)
+local toastList: Frame? = nil
+local toastOrder = 0
+
+-- the pop-ups' own layer: top middle, below Roblox's top bar, between the chat and the player list on PC; sized with
+-- the screen like the HUD
+local function toastLayer(): Frame
+	if toastList and toastList.Parent and toastList.Parent.Parent then
+		return toastList
+	end
+	local player = game:GetService("Players").LocalPlayer
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "StudToasts"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 50
+	gui.IgnoreGuiInset = false
+	local list = Instance.new("Frame")
+	list.Name = "List"
+	list.BackgroundTransparency = 1
+	list.AnchorPoint = Vector2.new(0.5, 0)
+	list.Position = UDim2.new(0.5, 0, 0, 10)
+	list.Size = UDim2.fromOffset(1000, 400)
+	list.Parent = gui
+	local layout = Instance.new("UIListLayout")
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 8)
+	layout.Parent = list
+	local scale = Instance.new("UIScale")
+	scale.Parent = list
+	local function fit()
+		local size = gui.AbsoluteSize
+		if size.X < 1 then
+			return
+		end
+		local phone = math.min(size.X, size.Y) < 600
+		local s = math.clamp(math.min(size.X / 1100, size.Y / 640), 0.55, 1.3)
+		scale.Scale = if phone then s * 0.62 else s * 0.8
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	gui.Parent = player:WaitForChild("PlayerGui")
+	fit()
+	toastList = list
+	return list
+end
+
+function StudUI.toast(text: string, opts: { Color: Color3?, Duration: number? }?): () -> ()
+	local o = opts or {}
+	local list = toastLayer()
+	local lines = select(2, string.gsub(text, "\n", "\n")) + 1
+	local longest = 0
+	for line in string.gmatch(text, "[^\n]+") do
+		longest = math.max(longest, utf8.len(line) or #line)
+	end
+	local h = TOAST_LINE * lines + 24
+	local w = math.clamp(longest * TOAST_LINE * 0.56 + 48, h * 2, 940)
+	local holder = Instance.new("Frame")
+	holder.Name = "Toast"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(w, h)
+	toastOrder += 1
+	holder.LayoutOrder = toastOrder
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.BackgroundTransparency = 1
+	body.AnchorPoint = Vector2.new(0.5, 0.5)
+	body.Position = UDim2.fromScale(0.5, 0.5)
+	body.Size = UDim2.fromScale(1, 1)
+	body.Parent = holder
+	local pop = Instance.new("UIScale")
+	pop.Scale = 0
+	pop.Parent = body
+	local plate = StudUI.plate(body, o.Color or StudUI.TOAST_BLUE, w / h, if lines > 1 then 4 else 3)
+	StudUI.text(plate, text, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, -28, 1, -16),
+		ZIndex = 3,
+	}, ON_COLOR / lines)
+	holder.Parent = list
+	TweenService:Create(pop, OPEN_INFO, { Scale = 1 }):Play()
+	-- too many: the oldest goes
+	local shown = {}
+	for _, child in list:GetChildren() do
+		if child:IsA("Frame") and child.Name == "Toast" then
+			table.insert(shown, child)
+		end
+	end
+	table.sort(shown, function(a, b)
+		return a.LayoutOrder < b.LayoutOrder
+	end)
+	for i = 1, #shown - TOAST_MAX do
+		shown[i]:Destroy()
+	end
+	local gone = false
+	local function dismiss()
+		if gone then
+			return
+		end
+		gone = true
+		if holder.Parent then
+			TweenService:Create(pop, CLOSE_INFO, { Scale = 0 }):Play()
+			task.delay(CLOSE_INFO.Time, function()
+				holder:Destroy()
+			end)
+		end
+	end
+	task.delay(o.Duration or 3, dismiss)
+	return dismiss
 end
 
 -- windows --------------------------------------------------------------------------------------------------------------

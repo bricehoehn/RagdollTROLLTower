@@ -40,9 +40,11 @@ Ragdoll.startClient()
 local app = UI.new({ Name = "Troll", Theme = "light", DisplayOrder = 9 })
 app:EnablePrompts({ Root = workspace })
 
-notifyRemote.OnClientEvent:Connect(function(text: string)
+-- the server's messages: a studded pop-up at the top (StudUI.toast; kind "error" red, "success" green, else blue)
+notifyRemote.OnClientEvent:Connect(function(text: string, kind: string?)
 	if typeof(text) == "string" then
-		app:Notify({ Text = text, Duration = 2.5 })
+		local color = if kind == "error" then StudUI.TOAST_RED elseif kind == "success" then StudUI.TOAST_GREEN else nil
+		StudUI.toast(text, { Color = color, Duration = 2.5 })
 	end
 end)
 
@@ -1040,38 +1042,13 @@ local function bindSetDown(on: boolean)
 	end
 end
 
--- the throw tip, top middle: shown for a few seconds when you pick someone up, your first TIP_TIMES holds each visit
--- (Brice, 2026-10-14: it sat under the hotbar; "a notification at the top that disappears after shown")
+-- the throw tip: a pop-up at the top (StudUI.toast) for a few seconds when you pick someone up, your first TIP_TIMES
+-- holds each visit (Brice, 2026-10-14: it sat under the hotbar; "a notification at the top that disappears after
+-- shown"; then pop-ups "just like our buttons ... aside from the shadow")
 local TIP_TIMES = 3
 local TIP_SHOW = 3.5
-local tipHolder = Instance.new("Frame")
-tipHolder.Name = "ThrowTip"
-tipHolder.BackgroundTransparency = 1
-tipHolder.AnchorPoint = Vector2.new(0.5, 0)
-tipHolder.Position = UDim2.new(0.5, 0, 0, 10)
-tipHolder.Size = UDim2.fromOffset(560, 84)
-tipHolder.Visible = false
-tipHolder.Parent = app.Gui
-local tipScale = Instance.new("UIScale")
-tipScale.Parent = tipHolder
-local tipLabel = app:Label(tipHolder, {
-	Text = "",
-	TextScaled = true,
-	Alignment = Enum.TextXAlignment.Center,
-	Color = Color3.fromRGB(110, 235, 90),
-	Size = UDim2.fromScale(1, 1),
-})
 local tipsShown = 0
-local tipToken = 0
-local function tipFade(to: number, time: number)
-	local info = TweenInfo.new(time)
-	TweenService:Create(tipLabel, info, { TextTransparency = to, TextStrokeTransparency = to }):Play()
-	for _, d in tipLabel:GetDescendants() do
-		if d:IsA("UIStroke") then
-			TweenService:Create(d, info, { Transparency = to }):Play()
-		end
-	end
-end
+local dismissTip: (() -> ())? = nil
 
 local escapeBound = false
 local function bindEscape(on: boolean)
@@ -1109,31 +1086,19 @@ local function throwText(): string
 	return "Hold click, let go to throw\nPress E to set down"
 end
 
--- the tip appears (just picked someone up) and fades after TIP_SHOW; it goes at once when you stop holding
+-- the tip appears (just picked someone up) and goes after TIP_SHOW, or at once when you stop holding
 local function showTip()
 	if tipsShown >= TIP_TIMES then
 		return
 	end
 	tipsShown += 1
-	tipToken += 1
-	local mine = tipToken
-	tipLabel.Text = throwText()
-	tipFade(0, 0.15)
-	tipHolder.Visible = true
-	task.delay(TIP_SHOW, function()
-		if tipToken == mine then
-			tipFade(1, 0.5)
-			task.delay(0.5, function()
-				if tipToken == mine then
-					tipHolder.Visible = false
-				end
-			end)
-		end
-	end)
+	dismissTip = StudUI.toast(throwText(), { Color = StudUI.TOAST_GREEN, Duration = TIP_SHOW })
 end
 local function hideTip()
-	tipToken += 1
-	tipHolder.Visible = false
+	if dismissTip then
+		dismissTip()
+		dismissTip = nil
+	end
 end
 
 local function getUpText(): string
@@ -1202,7 +1167,6 @@ local function layout()
 	local phone = math.min(size.X, size.Y) < 600
 	local fit = math.clamp(math.min(size.X / 1100, size.Y / 640), 0.55, 1.3)
 	holderScale.Scale = if phone then fit * 0.62 else fit * 0.8
-	tipScale.Scale = if phone then fit * 0.62 else fit * 0.8
 	-- (above Roblox's hotbar: held items live there)
 	holder.Position = if phone then UDim2.new(0.5, 0, 1, -66) else UDim2.new(0.5, 0, 1, -86)
 end

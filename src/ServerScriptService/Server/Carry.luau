@@ -592,7 +592,7 @@ function Carry.Start()
 				Carry.grab(character, target)
 				return
 			elseif why == "apart" then
-				Remotes.notify(player, "Wait a moment before grabbing them again!")
+				Remotes.notify(player, "Wait a moment before grabbing them again!", "error")
 			end
 		end
 		character:SetAttribute("GrabAt", now()) -- a swing at nobody

@@ -100,7 +100,7 @@ remote.OnServerEvent:Connect(function(player, action)
 		if given > 0 then
 			remote:FireClient(player, "Claimed", given)
 		else
-			Remotes.notify(player, "Your free spins aren't ready yet")
+			Remotes.notify(player, "Your free spins aren't ready yet", "error")
 		end
 	elseif action == "Spin" then
 		if spinning[player] or (player:GetAttribute("Spins") or 0) < 1 then
@@ -121,7 +121,7 @@ remote.OnServerEvent:Connect(function(player, action)
 					line = give(player, prize)
 				end
 				if line then
-					Remotes.notify(player, line)
+					Remotes.notify(player, line, "success")
 				end
 				announce(player, prize)
 			end

@@ -33,7 +33,8 @@ function Remotes.func(name: string): RemoteFunction
 	return remote
 end
 
--- a short message toast on one player's screen (the HUD shows it with the kit's Notify)
+-- a short message on one player's screen: a studded pop-up at the top (Troll.local -> Shared/StudUI.toast); kind
+-- "error" (red: not now / not allowed), "success" (green), else blue
 function Remotes.notify(player: Player, text: string, kind: string?)
 	Remotes.event("Notify"):FireClient(player, text, kind)
 end

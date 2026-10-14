@@ -202,7 +202,7 @@ remote.OnServerEvent:Connect(function(player, power, who, value)
 		return
 	end
 	if player:GetAttribute("OwnsAdmin") ~= true then
-		Remotes.notify(player, "Admin pass only")
+		Remotes.notify(player, "Admin pass only", "error")
 		return
 	end
 	local mine = used[player] or {}
@@ -214,7 +214,7 @@ remote.OnServerEvent:Connect(function(player, power, who, value)
 	end
 	local why = use(player, power, who, value)
 	if why then
-		Remotes.notify(player, why)
+		Remotes.notify(player, why, "error")
 		return
 	end
 	mine[power] = now()
