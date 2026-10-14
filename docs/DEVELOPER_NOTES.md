@@ -20,7 +20,10 @@
   hover 1.07, press 0.95) > `tile`: Shadow (black 0.78, a little lower) + Lip (the base: the whole button's shape in the
   lip color, the only dark outline, its width following the size) + Face (no outline: Brice saw notches where a face
   outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
-  `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.64 of the tile) / centered text; label under it; tag. Press = the
+  `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.64 of the tile) / centered text; label under it; tag. Every outlined
+  rounded shape (lip, tag, window body) gets a `<Name>Backing` frame in the outline's color, 1 px bigger, one ZIndex
+  under it, following its position / size: Roblox leaves a see-through hairline between a rounded fill and its
+  UIStroke on the curves (Brice saw the world through the bottom corners while hovering). Press = the
   face and the top of the base sink by the lip's height (no lip left showing) + `click` sound; mouse hover / gamepad selection = grows + `hover` tick
   (gamepad selection also turns the outline white). `windows(gui)` = the layer (black backdrop 0.5 + Lighting
   StudUI_Blur 10, Modal frees the mouse; a click on it closes); `window(layer, props)` = 760 x 500 design (setSize
@@ -31,7 +34,8 @@
   Pictures: `StudUI.Icons` (Brice's uploads, PNGs in marketing/ui-icons/). The studs image = Roblox's Studs surface
   tile (client PlatformContent/pc/textures/studs.dds, tile 0: 2 x 2 studs) made into a light / shadow overlay
   (flat grey 128 = clear; darker = black, lighter = white, alpha = the difference): marketing/ui-icons/StudsOverlay.png.
-  Text: Fredoka One, white, outline 0.2 of the box height (fills the holes in a / o / e).
+  Text: Fredoka One, white, outline 0.2 of the box height (fills the holes in a / o / e; an i's dot makes a lump in it,
+  so the window placeholder reads COMING SOON!).
 - `src/StarterPlayerScripts/Camera.local.luau` (Brice, 2026-10-14): the camera starts START 32 studs from your head
   (Roblox's 12.5) and FieldOfView is set so you're the size you were in the 80 degree / 16.8 stud view he liked: 47.5
   (~27 mm; Roblox's 70 is ~17 mm; held there if anything sets it back). On joining exactly START (min and max zoom

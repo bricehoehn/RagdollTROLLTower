@@ -88,20 +88,51 @@ local function round(frame: GuiObject, radius: number)
 end
 StudUI.round = round
 
--- a dark outline whose width follows `ref`'s height on screen (ratio of it, at least 1 px)
+-- a dark outline whose width follows `ref`'s height on screen (ratio of it, at least 1 px). Around a rounded shape,
+-- Roblox leaves a hairline between the fill's edge and the outline's inner edge on the curves, and the world showed
+-- through it (Brice, 2026-10-14: "u can see thru it" at the corners): a backing in the outline's color, a pixel
+-- bigger, sits right under the shape and fills that line.
 local function outline(target: GuiObject, ref: GuiObject, ratio: number, color: Color3?): UIStroke
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = color or StudUI.DARK
 	stroke.LineJoinMode = Enum.LineJoinMode.Round
-	stroke.ApplyStrokeMode = if target:IsA("TextLabel") or target:IsA("TextButton")
-		then Enum.ApplyStrokeMode.Contextual
-		else Enum.ApplyStrokeMode.Border
+	local text = target:IsA("TextLabel") or target:IsA("TextButton")
+	stroke.ApplyStrokeMode = if text then Enum.ApplyStrokeMode.Contextual else Enum.ApplyStrokeMode.Border
 	stroke.Parent = target
 	local function fit()
 		stroke.Thickness = math.max(1, math.floor(ref.AbsoluteSize.Y * ratio + 0.5))
 	end
 	ref:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
+	local corner = target:FindFirstChildOfClass("UICorner")
+	if not text and corner then
+		local back = Instance.new("Frame")
+		back.Name = target.Name .. "Backing"
+		back.BorderSizePixel = 0
+		back.BackgroundColor3 = stroke.Color
+		back.ZIndex = target.ZIndex - 1
+		corner:Clone().Parent = back
+		local function follow()
+			local a = target.AnchorPoint
+			back.AnchorPoint = a
+			back.Position = target.Position + UDim2.fromOffset(2 * a.X - 1, 2 * a.Y - 1)
+			back.Size = target.Size + UDim2.fromOffset(2, 2)
+			back.Rotation = target.Rotation
+			back.Visible = target.Visible
+		end
+		for _, property in { "Position", "Size", "AnchorPoint", "Rotation", "Visible" } do
+			target:GetPropertyChangedSignal(property):Connect(follow)
+		end
+		stroke:GetPropertyChangedSignal("Color"):Connect(function()
+			back.BackgroundColor3 = stroke.Color
+		end)
+		follow()
+		local function place()
+			back.Parent = target.Parent
+		end
+		target:GetPropertyChangedSignal("Parent"):Connect(place) -- (outlined before it's parented)
+		place()
+	end
 	return stroke
 end
 StudUI.outline = outline
@@ -494,7 +525,7 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 	closeButton.Holder.Size = UDim2.fromScale(66 / WINDOW_W, 66 * (1 + LIP) / WINDOW_H)
 	closeButton.Holder.ZIndex = 6
 	closeButton.Holder.Parent = root
-	StudUI.text(content, "Coming soon!", {
+	StudUI.text(content, "COMING SOON!", { -- (capitals: an i's dot made a lump in the thick outline: Brice)
 		Name = "ComingSoon",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.45),
