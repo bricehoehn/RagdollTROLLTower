@@ -17,8 +17,8 @@
   screen height / 1080 (max 1.3, fitted to the room left; under 0.8 the left four become a 2 x 2 grid); phones (touch,
   no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right. Every label one text size.
 - `Shared/StudUI.luau`: the studded look and feel. `button(props)`: a holder TextButton (the hit box) > Body (UIScale:
-  hover 1.07, press 0.95) > `tile`: Shadow (black 0.82, SHADOW_DROP 0.05 lower) + Lip (the base: the whole button's
-  shape in the lip color, LIP 0.085 of the face's height showing under it (Brice: 0.12 looked too big), the only outline
+  hover 1.07, press 0.95) > `tile`: Shadow (black 0.82, SHADOW_DROP 0.035 lower) + Lip (the base: the whole button's
+  shape in the lip color, LIP 0.055 of the face's height showing under it (Brice: 0.12, then 0.085, looked too big), the only outline
   (EDGE 1/32 of the face's height, in a dark shade of the button's color: Brice found 1/22 near-black "too strong"), its width following the size) + Face (no outline: Brice saw notches where a face
   outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
   `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.64 of the tile) / centered text; label under it; tag. Every outlined

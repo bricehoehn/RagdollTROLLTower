@@ -41,9 +41,9 @@ StudUI.Sounds = {
 
 local HOVER_SCALE = 1.07
 local PRESS_SCALE = 0.95
-local LIP = 0.085 -- (the lip's drop under the face, of the tile's height; Brice, 2026-10-14: 0.12 looked too big)
+local LIP = 0.055 -- (the lip's drop under the face, of the tile's height; Brice, 2026-10-14: 0.12, then 0.085, looked too big)
 StudUI.LIP = LIP
-local SHADOW_DROP = 0.05 -- (the soft shadow's drop under the button, of the face's height)
+local SHADOW_DROP = 0.035 -- (the soft shadow's drop under the button, of the face's height)
 -- the outline around a button, tag or window: thin, in a dark shade of its own color, not black (Brice, 2026-10-14:
 -- "the lines around all the ui however are too strong"; it was 1/22 of the face, near-black)
 local EDGE = 1 / 32
@@ -380,6 +380,7 @@ function StudUI.button(props: ButtonProps): Button
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.new(0.5, 0, 1, 0),
 			Size = UDim2.fromScale(1.75, labelH / (1 + LIP) * 0.95),
+			TextYAlignment = Enum.TextYAlignment.Top, -- (right under the tile, whatever the box's height: rows line up)
 			ZIndex = 3,
 		})
 	end
