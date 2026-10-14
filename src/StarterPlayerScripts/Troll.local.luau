@@ -1461,27 +1461,40 @@ local function shockwave(character: Instance)
 end
 
 -- a white flash and a camera shake (Ragdoll Everyone)
+-- (its own screen layer over Roblox's top bar too: in app.Gui it left the top 58 px unflashed, Brice saw the bar)
+local flashGui = Instance.new("ScreenGui")
+flashGui.Name = "TrollFlash"
+flashGui.IgnoreGuiInset = true
+flashGui.ResetOnSpawn = false
+flashGui.DisplayOrder = 30
+flashGui.Parent = player:WaitForChild("PlayerGui")
 local flash = Instance.new("Frame")
 flash.Name = "Flash"
 flash.BackgroundColor3 = Color3.new(1, 1, 1)
 flash.BackgroundTransparency = 1
+flash.BorderSizePixel = 0
 flash.Size = UDim2.fromScale(1, 1)
-flash.ZIndex = 50
-flash.Parent = app.Gui
+flash.Parent = flashGui
+-- (the nuke: Brice, 2026-10-14, "more dramatic": a full white flash fading over 1.2 s, and a hard shake that rattles
+-- and tilts the view for 1.8 s, dying away; it was 0.15 / 0.6 s and 0.6 studs for 0.6 s)
+local SHAKE_TIME = 1.8
 local function boom()
-	flash.BackgroundTransparency = 0.15
-	TweenService:Create(flash, TweenInfo.new(0.6), { BackgroundTransparency = 1 }):Play()
+	flash.BackgroundTransparency = 0
+	TweenService:Create(flash, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
 	local camera = workspace.CurrentCamera
 	local started = os.clock()
 	local name = "TrollShake"
+	RunService:UnbindFromRenderStep(name)
 	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 1, function()
 		local age = os.clock() - started
-		if age > 0.6 then
+		if age > SHAKE_TIME then
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
-		local power = (1 - age / 0.6) * 0.6
-		camera.CFrame *= CFrame.new(math.random() * power - power / 2, math.random() * power - power / 2, 0)
+		local fade = (1 - age / SHAKE_TIME) ^ 2
+		local move, turn = 2.4 * fade, math.rad(2.5) * fade
+		camera.CFrame *= CFrame.new((math.random() - 0.5) * move, (math.random() - 0.5) * move, 0)
+			* CFrame.Angles((math.random() - 0.5) * turn, (math.random() - 0.5) * turn, (math.random() - 0.5) * turn)
 	end)
 end
 

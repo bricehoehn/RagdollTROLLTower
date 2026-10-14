@@ -448,7 +448,13 @@
   limp (Floppiness 0.85) and is flung away from the lobby's middle (Out 45) and up (Up 100), flung again the next
   frame after a claim, "OOF!". `StarterPlayerScripts/Nuke.local.luau`: banner "💣 NAME NUKED EVERYONE!" (top middle,
   clear of PC chat / player list), the nuke x5 (29 long) falling nose first from y 420 to the ground on server time
-  (accelerating, turning), then an Explosion (look + sound only), a fireball and a 150-stud shockwave ring. Tested in
+  (accelerating, turning), then the blast (Brice, 2026-10-14: "more dramatic"): an Explosion (look only), a fireball
+  growing to 110-130 studs and cooling orange -> red, two shockwave rings (260 and 200 studs), a mushroom cloud of
+  plain look-only balls (a stem to ~140 up, a cap at ~150-170, ground dust) that glows, turns to smoke, drifts up and
+  fades by ~6.5 s, and Lighting NukeTint (ColorCorrection, orange wash, 2.5 s) + NukeBlur (20 -> 0 in 1.2 s), all
+  removed after. Troll.local's "Boom": a full white flash (1.2 s) on its own ScreenGui TrollFlash (IgnoreGuiInset:
+  in app.Gui it missed Roblox's top bar) and a 1.8 s shake with a tilt. Tested: no errors, nothing left behind, the
+  flash covers the whole screen (Brice watched it). Tested in
   Play (free in Studio: Id 0): banner shown, the nuke fell 420 -> 19 smoothly and the shockwave played; the noob was
   flung 17 up and 28 out (before Up 75 -> 100), the buyer untouched.
 - `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) takes GameConfig.Obby.StripDamage

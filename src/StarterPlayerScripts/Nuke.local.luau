@@ -1,7 +1,11 @@
 -- KILL EVERYONE on your screen (Server/Nuke.server.luau sends Fx "Nuke" with the buyer and the landing time): a banner
 -- "💣 NAME NUKED EVERYONE!", the giant nuke (ReplicatedStorage.NukeFx, GameConfig.Nuke.Scale times bigger) falling
 -- nose first from the sky onto the tower's middle on server time, then an explosion and a shockwave where it lands
--- (the flash and camera shake are Troll.local's "Boom").
+-- (the flash and camera shake are Troll.local's "Boom"). More dramatic (Brice, 2026-10-14: "make the effects of the
+-- boom more dramatic"): a bigger fireball that cools from orange to red, two shockwave rings across the whole lobby,
+-- a mushroom cloud rising over the tower (a smoke stem and cap from plain parts) that drifts up and fades over ~6 s,
+-- and the screen washed orange and blurred for a moment (a ColorCorrection and a Blur in Lighting).
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -45,52 +49,125 @@ local function showBanner(name: string)
 	TweenService:Create(stroke, fade, { Transparency = 1 }):Play()
 end
 
+-- a look-only part (no collisions, no shadows, never hit by anything), gone after `life` seconds
+local function fxPart(name: string, shape: Enum.PartType, color: Color3, material: Enum.Material, life: number): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Shape = shape
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = material
+	part.Color = color
+	part.Parent = workspace
+	task.delay(life, function()
+		part:Destroy()
+	end)
+	return part
+end
+
+local function ring(at: Vector3, wait: number, reach: number, time: number, color: Color3)
+	task.delay(wait, function()
+		local part = fxPart("NukeShockwave", Enum.PartType.Cylinder, color, Enum.Material.Neon, time + 0.1)
+		part.Transparency = 0.15
+		part.Size = Vector3.new(1.5, 6, 6)
+		part.CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90))
+		TweenService:Create(part, TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = Vector3.new(1.5, reach, reach),
+			Transparency = 1,
+		}):Play()
+	end)
+end
+
+-- the mushroom cloud: a stem of smoke balls and a wide cap that boil up from the ground glowing, cool to smoke, then
+-- drift up and fade
+local SMOKE = Color3.fromRGB(70, 62, 58)
+local GLOW = Color3.fromRGB(255, 120, 40)
+local function mushroom(at: Vector3)
+	local rise = TweenInfo.new(2.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+	local drift = TweenInfo.new(4, Enum.EasingStyle.Sine, Enum.EasingDirection.In, 0, false, 2)
+	local function puff(height: number, size: number, offset: Vector3, delay: number)
+		task.delay(delay, function()
+			local ball = fxPart("NukeCloud", Enum.PartType.Ball, GLOW, Enum.Material.SmoothPlastic, 6.5)
+			ball.Size = Vector3.one * (size * 0.3)
+			ball.Position = at + offset * 0.3
+			TweenService:Create(ball, rise, {
+				Size = Vector3.one * size,
+				Position = at + offset + Vector3.new(0, height, 0),
+				Color = SMOKE,
+			}):Play()
+			TweenService:Create(ball, drift, {
+				Position = at + offset + Vector3.new(0, height + 40, 0),
+				Size = Vector3.one * size * 1.25,
+				Transparency = 1,
+			}):Play()
+		end)
+	end
+	for i = 0, 5 do -- the stem
+		puff(20 + i * 24, 34 - i * 2, Vector3.zero, i * 0.05)
+	end
+	for i = 0, 7 do -- the cap: a ring of big balls around the top, and one over the middle
+		local a = i / 8 * math.pi * 2
+		puff(150, 60, Vector3.new(math.cos(a) * 38, 0, math.sin(a) * 38), 0.25)
+	end
+	puff(170, 70, Vector3.zero, 0.25)
+	for i = 0, 5 do -- dust rolling out along the ground
+		local a = i / 6 * math.pi * 2 + 0.3
+		puff(6, 30, Vector3.new(math.cos(a) * 55, 0, math.sin(a) * 55), 0.1)
+	end
+end
+
+-- the screen: washed orange and blurred, then back
+local function screenHit()
+	local tint = Instance.new("ColorCorrectionEffect")
+	tint.Name = "NukeTint"
+	tint.Brightness = 0.35
+	tint.Contrast = 0.2
+	tint.Saturation = 0.3
+	tint.TintColor = Color3.fromRGB(255, 190, 140)
+	tint.Parent = Lighting
+	TweenService:Create(tint, TweenInfo.new(2.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Brightness = 0,
+		Contrast = 0,
+		Saturation = 0,
+		TintColor = Color3.new(1, 1, 1),
+	}):Play()
+	local blur = Instance.new("BlurEffect")
+	blur.Name = "NukeBlur"
+	blur.Size = 20
+	blur.Parent = Lighting
+	TweenService:Create(blur, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = 0 }):Play()
+	task.delay(2.6, function()
+		tint:Destroy()
+		blur:Destroy()
+	end)
+end
+
 local function shockwave(at: Vector3)
-	local ring = Instance.new("Part")
-	ring.Name = "NukeShockwave"
-	ring.Shape = Enum.PartType.Cylinder
-	ring.Anchored = true
-	ring.CanCollide = false
-	ring.CanQuery = false
-	ring.CanTouch = false
-	ring.CastShadow = false
-	ring.Material = Enum.Material.Neon
-	ring.Color = Color3.fromRGB(255, 190, 90)
-	ring.Transparency = 0.2
-	ring.Size = Vector3.new(1, 4, 4)
-	ring.CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90))
-	ring.Parent = workspace
-	TweenService:Create(ring, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.new(1, 150, 150),
-		Transparency = 1,
-	}):Play()
-	local ball = Instance.new("Part")
-	ball.Name = "NukeFireball"
-	ball.Shape = Enum.PartType.Ball
-	ball.Anchored = true
-	ball.CanCollide = false
-	ball.CanQuery = false
-	ball.CanTouch = false
-	ball.CastShadow = false
-	ball.Material = Enum.Material.Neon
-	ball.Color = Color3.fromRGB(255, 120, 40)
-	ball.Size = Vector3.one * 6
+	ring(at, 0, 260, 1.3, Color3.fromRGB(255, 200, 110))
+	ring(at + Vector3.new(0, 3, 0), 0.25, 200, 1.6, Color3.fromRGB(255, 240, 210))
+	local ball = fxPart("NukeFireball", Enum.PartType.Ball, Color3.fromRGB(255, 230, 150), Enum.Material.Neon, 2.2)
+	ball.Size = Vector3.one * 8
 	ball.Position = at
-	ball.Parent = workspace
-	TweenService:Create(ball, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.one * 60,
+	TweenService:Create(ball, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.one * 110,
+		Color = Color3.fromRGB(255, 110, 30),
+	}):Play()
+	TweenService:Create(ball, TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.5), {
+		Size = Vector3.one * 130,
+		Color = Color3.fromRGB(150, 30, 10),
 		Transparency = 1,
 	}):Play()
-	local explosion = Instance.new("Explosion") -- (its look and boom only: no push, no harm)
+	local explosion = Instance.new("Explosion") -- (its look only: no push, no harm)
 	explosion.BlastPressure = 0
 	explosion.DestroyJointRadiusPercent = 0
-	explosion.BlastRadius = 40
+	explosion.BlastRadius = 60
 	explosion.Position = at
 	explosion.Parent = workspace
-	task.delay(1.3, function()
-		ring:Destroy()
-		ball:Destroy()
-	end)
+	mushroom(at)
+	screenHit()
 end
 
 local function drop(landAt: number)
