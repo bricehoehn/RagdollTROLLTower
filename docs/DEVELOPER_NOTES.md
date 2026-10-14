@@ -33,6 +33,11 @@
   Escapes"): its window shows the three things in it, "Worth R$ 40 on their own", the buy button. Owning it (bought
   or checked on join) sets Owns for its Includes (SpeedCoil, JumpCoil) and calls Saves.giveStarterEscapes (3, once
   ever). The HUD tag reads StoreUI.packTag(): how much less than one by one, floored: "27% OFF" (29 for 40).
+- The UI for other games: `Documents/RBLX_Creations/RBLX_UI` (Brice, 2026-10-14: "replace the old ui file with this
+  ui that we have made in this game ... easily recyclable"): StudUI as it went live (same code) + StudUI.Hud (Hud.local's
+  columns / phone grid / windows, made generic: specs with fill / visible / onClick, Ready, OnOpen) + StudUI.Settings
+  (SettingsUI's toggles and slider, made generic: rows on player attributes, OnChange to save) + a demo + the icons and
+  outline_emoji.py. The old Midnight kit is kept beside it. A UI fix here may belong there too.
 - `Shared/StudUI.luau`: the studded look and feel. `button(props)`: a holder TextButton (the hit box) > Body (UIScale:
   hover 1.07, press 0.95) > `tile`: Shadow (black 0.82, SHADOW_DROP 0.035 lower) + Lip (the base: the whole button's
   shape in the lip color, LIP 0.055 of the face's height showing under it (Brice: 0.12, then 0.085, looked too big), the only outline
