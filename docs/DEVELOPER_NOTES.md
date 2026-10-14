@@ -75,8 +75,10 @@
   Boom gets an EQ bass boost and a reverb tail and plays at 0.7 speed, ~5.8 s). Each game plays its own copy from what
   it already sees, nothing extra on the network: `StarterPlayerScripts/Sfx.local.luau`: Fx "Boom" (the nuke) ->
   Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit; any limp body (TrollCharacter + Ragdolled) whose torso was
-  faster than 28 studs/s and lost over half its speed and 24 studs/s in one frame -> Land (louder the harder; 0.35 s
-  between two). Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).
+  falling faster than 28 studs/s and stopped 24 of it in one frame (or faster than 28 overall and lost over half and
+  24 of it: a wall) -> Land, always full volume (Brice), 0.35 s between two; only the clip's first slam (from 0.09 s:
+  its silent start measured with AudioAnalyzer; to 0.6 s: its later stair thumps cut). Sounds.preload() at start
+  (a clip played from partway in must be loaded). Tested: the sound starts the frame the body hits, at 0.09 s. Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).
   Admin BOOM keeps Roblox's own Explosion sound.
   `StarterPlayerScripts/Music.local.luau`: GameConfig.Music: three APM tracks in turn, Volume 0.15, LobbyOnly (full
   inside LobbyMin / LobbyMax, the Base box, faded out elsewhere over Fade 1.5 s); a studded blue button with a white
