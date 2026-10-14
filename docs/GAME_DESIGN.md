@@ -134,6 +134,11 @@ re-check each with him as its part comes back.
   you go limp (your own game keeps simulating your body; throws, knocks, drops and the escape knock-over stay
   server-owned). Re-centering the two spawn pedestals: later ("we still got more to add").
 
+## Camera (Brice, 2026-10-14)
+- A longer lens than Roblox's (70 degrees, ~17 mm): he asked for 50-55 mm, tried 50 mm ("way too strong"), then 35, then
+  "try 30mm": 30 mm = 43.6 degrees, the camera pulled back so you stay the same size on screen (agent's pick: first
+  person goes back to 70).
+
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.
 - Reference: TROLL Hug Tower (roblox.com/games/103037106396302): Brice likes every part of it. Match its features and

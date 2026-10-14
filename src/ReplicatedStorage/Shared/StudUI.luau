@@ -144,29 +144,60 @@ local function studs(face: GuiObject, across: number, aspect: number, corner: nu
 	image.Parent = face
 end
 
--- the lip and the face of a tile filling `parent` (the face is `1 / (1 + LIP)` of its height; the lip shows under it)
-local function tile(parent: GuiObject, color: Color3, aspect: number, across: number): (Frame, Frame)
+-- A tile filling `parent`: the face on top (`1 / (1 + LIP)` of the height) and, under it, the base (the lip's color) that
+-- shows as the lip below the face. One outline goes around the base, the whole button (Brice, 2026-10-14: an outline
+-- on the face and another on the lip left messy notches at the bottom corners). The face shines a little toward its
+-- top; a soft shadow sits under it all. Returns the base, the face and press(down): the face sinks onto the lip.
+local function tile(parent: GuiObject, color: Color3, aspect: number, across: number): (Frame, Frame, (boolean) -> ())
 	local h = 1 / (1 + LIP)
-	local lip = Instance.new("Frame")
-	lip.Name = "Lip"
-	lip.Size = UDim2.fromScale(1, h)
-	lip.Position = UDim2.fromScale(0, 1 - h)
-	lip.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35)
-	lip.BorderSizePixel = 0
-	round(lip, 0.22)
-	lip.Parent = parent
+	-- (a corner's scale is of the shorter side: on a wide tile the base is taller than the face, so scale it down to
+	-- give both the same corner)
+	local baseCorner = if aspect >= 1 + LIP then 0.22 * h else 0.22
+	local shadow = Instance.new("Frame")
+	shadow.Name = "Shadow"
+	shadow.Size = UDim2.fromScale(1, 1)
+	shadow.Position = UDim2.fromScale(0, 0.09 * h)
+	shadow.BackgroundColor3 = Color3.new(0, 0, 0)
+	shadow.BackgroundTransparency = 0.78
+	shadow.BorderSizePixel = 0
+	shadow.ZIndex = 0
+	round(shadow, baseCorner)
+	shadow.Parent = parent
+	local base = Instance.new("Frame")
+	base.Name = "Lip"
+	base.Size = UDim2.fromScale(1, 1)
+	base.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35)
+	base.BorderSizePixel = 0
+	base.ZIndex = 1
+	round(base, baseCorner)
+	base.Parent = parent
 	local face = Instance.new("Frame")
 	face.Name = "Face"
 	face.Size = UDim2.fromScale(1, h)
-	face.BackgroundColor3 = color
+	face.BackgroundColor3 = Color3.new(1, 1, 1)
 	face.BorderSizePixel = 0
 	face.ZIndex = 2
 	round(face, 0.22)
+	local shine = Instance.new("UIGradient")
+	shine.Rotation = 90
+	shine.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.16)),
+		ColorSequenceKeypoint.new(0.5, color),
+		ColorSequenceKeypoint.new(1, color:Lerp(Color3.new(0, 0, 0), 0.05)),
+	})
+	shine.Parent = face
 	face.Parent = parent
-	outline(lip, face, 1 / 22)
-	outline(face, face, 1 / 22)
+	outline(base, face, 1 / 22)
 	studs(face, across, aspect, 0.22)
-	return lip, face
+	local function press(down: boolean)
+		local y = if down then 1 - h else 0
+		face.Position = UDim2.fromScale(0, y)
+		base.Position = UDim2.fromScale(0, y)
+		base.Size = UDim2.fromScale(1, 1 - y)
+		shadow.Position = UDim2.fromScale(0, y + 0.09 * h)
+		shadow.Size = UDim2.fromScale(1, 1 - y)
+	end
+	return base, face, press
 end
 StudUI.tile = tile
 
@@ -217,8 +248,8 @@ function StudUI.button(props: ButtonProps): Button
 	body.Parent = holder
 	local scale = Instance.new("UIScale")
 	scale.Parent = body
-	local _, face = tile(body, props.Color, 1, 3) -- (3 x 3 studs: Brice, 2026-10-14, 4 x 4 were "a lil too small")
-	local faceStroke = face:FindFirstChildOfClass("UIStroke") :: UIStroke
+	local base, face, press = tile(body, props.Color, 1, 3) -- (3 x 3 studs: Brice, 2026-10-14, 4 x 4 were "a lil too small")
+	local edge = base:FindFirstChildOfClass("UIStroke") :: UIStroke
 	if props.Icon then
 		local image = Instance.new("ImageLabel")
 		image.Name = "Icon"
@@ -274,8 +305,8 @@ function StudUI.button(props: ButtonProps): Button
 	local function show(info: TweenInfo)
 		local target = if pressed then PRESS_SCALE elseif hovered or selected then HOVER_SCALE else 1
 		TweenService:Create(scale, info, { Scale = target }):Play()
-		face.Position = UDim2.fromScale(0, if pressed then 1 - 1 / (1 + LIP) else 0)
-		faceStroke.Color = if selected then StudUI.WHITE else StudUI.DARK
+		press(pressed)
+		edge.Color = if selected then StudUI.WHITE else StudUI.DARK
 	end
 	holder.MouseEnter:Connect(function()
 		if hovered or touchInput() then

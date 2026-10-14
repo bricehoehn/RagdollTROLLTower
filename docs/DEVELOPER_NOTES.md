@@ -17,9 +17,11 @@
   screen height / 1080 (max 1.3, fitted to the room left; under 0.8 the left four become a 2 x 2 grid); phones (touch,
   no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right. Every label one text size.
 - `Shared/StudUI.luau`: the studded look and feel. `button(props)`: a holder TextButton (the hit box) > Body (UIScale:
-  hover 1.07, press 0.95) > Lip + Face (rounded 0.22, dark outlines that follow the size) + Roblox's studs (an
-  ImageLabel tiling `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.64 of the tile) / centered text + label under it
-  + tag. Press = the face sinks onto the lip + `click` sound; mouse hover / gamepad selection = grows + `hover` tick
+  hover 1.07, press 0.95) > `tile`: Shadow (black 0.78, a little lower) + Lip (the base: the whole button's shape in the
+  lip color, the only dark outline, its width following the size) + Face (no outline: Brice saw notches where a face
+  outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
+  `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.64 of the tile) / centered text; label under it; tag. Press = the
+  face and the top of the base sink by the lip's height (no lip left showing) + `click` sound; mouse hover / gamepad selection = grows + `hover` tick
   (gamepad selection also turns the outline white). `windows(gui)` = the layer (black backdrop 0.5 + Lighting
   StudUI_Blur 10, Modal frees the mouse; a click on it closes); `window(layer, props)` = 760 x 500 design (setSize
   keeps the shape): studded title bar with picture + title, red X, a tinted body with faint studs, `Content` frame;
@@ -30,6 +32,10 @@
   tile (client PlatformContent/pc/textures/studs.dds, tile 0: 2 x 2 studs) made into a light / shadow overlay
   (flat grey 128 = clear; darker = black, lighter = white, alpha = the difference): marketing/ui-icons/StudsOverlay.png.
   Text: Fredoka One, white, outline 0.2 of the box height (fills the holes in a / o / e).
+- `src/StarterPlayerScripts/Camera.local.luau`: the lens (Brice, 2026-10-14): LENS_MM 30 = FieldOfView 43.6 (Roblox's
+  70 is ~17 mm); the camera starts 1.75x farther back than Roblox's 12.5 studs (21.9, by pushing CameraMinZoomDistance
+  out for 0.1 s on each spawn when it sits closer) and may zoom out 1.75x the place's 128 (224). First person (head
+  hidden) eases back to 70.
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
