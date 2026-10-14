@@ -1,4 +1,4 @@
-# Code: the whole v2 game playable; lava sea, saved Trolls, outfit room, daily wheel done (2026-10-14)
+# Code: v2 playable; analytics in; next a SET DOWN button for held players (2026-10-14)
 Detail: docs/DEVELOPER_NOTES.md "State" (every part's size and place), docs/GAME_DESIGN.md (decisions, the agent's
 picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts to bring back)
 
@@ -22,15 +22,25 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Sounds (docs/SOUNDS.md): Funky Disco Beats everywhere, nuke siren / fall / boom, swatter, grapple, landing, throw,
   grab, buy ding, TROLL pad press, escape, admin rocket / spin / jail; all 25% quieter (Sounds LOUDNESS).
 - HUD buttons wait for the pass check (no Starter Pack flash). Game renamed "Ragdoll Troll Tower" in the files.
+- 2026-10-14 afternoon: grabs work at every Admin size (hold + reach scale with the grabber; x1 unchanged), the
+  Trolls count / ADMIN tag follow a swapped head and die with the body, Admin panel = player list left (scrolls) +
+  buttons right, analytics (Server/Analytics.luau: Visit journey, onboarding / Tower climb / Shop funnels, custom
+  events; Studio only logs to workspace AnalyticsLog), Studio music muted (Workspace DevMusicOff: leave it on).
 
 ## Next
+- NEXT TASK (Brice, 2026-10-14, asked right before a context reset): a SET DOWN button for the carrier: puts the
+  held player back on their feet, NOT ragdolled, with a smooth animation like the pick-up (the grab's PullIn glide,
+  reversed: body glides from the arms to standing in front). Controls on touch / keyboard / gamepad; the server owns it
+  (Carry.letGo has a "Drop" how; check what it does today). Look at Troll.local holdBody / Carry.letGo first; UI
+  look rules in Vault/work/ui.md. Show him a test before publishing.
 - His list: controls hints for new players, lobby leaderboards (playtime, Trolls), badges, arena reward.
 - Sounds still open: TROLL pad warning, kill strips, top-of-tower win, coils, BONK / OOF (options: docs/SOUNDS.md).
 
 ## Waiting on Brice
-- Ctrl+S in Studio: the map and everything built in the place lives only in the open place until he saves.
+- Ctrl+S + publish: live still has the shifted lobby and none of today's fixes (Vault/work/thumbnails.md).
 - His 2-player test (grab / throw, Trolls column, troll pads, arena, admin powers on someone else, wheel buys).
-- His picks: save Settings between visits (a new save field: needs his OK); a TROLL pad warning sound or not; rewarded ads: turn on Rewarded Video with Unlock Now in Creator Hub once eligible.
+- Outfit room: swap the heart tiara (podium 12) and punk hair (podium 19)? Some clients can't read their meshes
+  ("unknown version" in his error report). His picks: save Settings between visits (a new save field: needs his OK); a TROLL pad warning sound or not; rewarded ads: turn on Rewarded Video with Unlock Now in Creator Hub once eligible.
 
 ## Watch out
 - Hard rule: copy the trend, never the games. Study his reference photos element by element first
