@@ -1,32 +1,25 @@
-# UI: HUD, Shop, Starter Pack, Admin panel, Settings done; Daily / Animations windows next (2026-10-14)
-Code map: docs/DEVELOPER_NOTES.md "HUD", "Shop window", "Starter Pack", "Admin pass", "Saves". Look rules:
-Vault/memory/studded-buttons.md. Store items (names, prices, descriptions, icon prompts): marketing/store-items.md.
-First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com/design/xbqEkMpJjO5VVEo3hNGF6m.
+# UI: HUD, Shop, Starter Pack, Admin, Settings, Daily wheel, outfit room done; Animations window next (2026-10-14)
+Code map: docs/DEVELOPER_NOTES.md "HUD", "Shop window", "Starter Pack", "Admin pass", "Daily Rewards wheel", "Settings
+window", "Outfit room", "Saves". Look rules: Vault/memory/studded-buttons.md. Store items (names, prices, descriptions,
+icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/design/xbqEkMpJjO5VVEo3hNGF6m.
 
 ## Now
 - Hud.local + Shared/StudUI: Starter Pack (27% OFF tag; hidden for good once owned), Shop (cart), Daily, Settings
-  left, all EDGE from the left; Admin, Animations (a rendered 3D noob) right. Pictures only, 3D emoji with a thin
-  dark outline at 0.8 of the tile (marketing/ui-icons/source/: outline_emoji.py, noob_icon.py). Studs: whole ones
-  only; 3 x 3 small tiles, 4 x 4 big ones, 3 rows on bars and title bars, 15 down a window body.
-- Windows: one outlined body, the title bar inset 8 px, a small red X in the bar's right end; the backdrop is only a
-  dim (right-drag turns the camera; a click on nothing closes). Shop grid sized without the pop animation.
-- Buttons: holder attribute Disabled turns one off; StudUI.cover = a dark cover the button's shape (Admin countdowns).
-- Pedestals: a red PERMANENT line on passes until owned. Escape: 10 s safe, 3D locks popping around you.
-- Ids in Shared/ShopItems; prices = Roblox's public ones (Brice's account shows his Premium discount, ~20% less).
+  left; Admin, Animations right. Pictures only, 3D emoji with a thin dark outline. Studs: whole ones only. Buttons
+  appear once Shop's pass check is in (PassesChecked). Windows 760 wide; Daily's 960 (spec width).
+- Shop: 8 cards (x2 Throw shows its own round-cropped pass icon). Settings: Music volume slider (no other music
+  button: Brice), Sound effects and Throw aim line ON / OFF (not saved). Daily: the wheel (exact wedges, store icons
+  cropped round inside their slice, lines on top), streak tiles, SPIN, CLAIM / countdown, buy 1 / 5, ODDS.
+- Outfit room: 26 whole trending looks (Shared/Outfits, each item's name and price in a comment; Brice may swap any).
 
 ## Next
-- Settings window done (Shared/SettingsUI): a Music volume slider (no music button anywhere else: Brice), Sound
-  effects and Throw aim line ON / OFF bars.
-- Daily window done (the wheel, Shared/DailyUI; wider window: Hud spec width 960).
-- The Animations window still says COMING SOON: it
-  needs Brice's design. Hotbar icons (a Fluent emoji + outline_emoji.py).
-- Outfit room done: 26 whole trending looks, the girls on doll bodies (Shared/Outfits; Brice may swap any).
+- The Animations window still says COMING SOON: needs Brice's design. Hotbar icons (a Fluent emoji +
+  outline_emoji.py).
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).
 
 ## Waiting on Brice
-- Sound picks by ear (now Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe).
-- Admin sizes: jump height still scales with size (x0.5 jumps half, x2 double); his call to keep or even it out.
+- Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
 
 ## Watch out
 - Never drive his mouse / screen (Vault/memory/no-screen-takeover.md); Figma Starter plan: ~20 read calls a month.
-- Not tested: gamepad, a real phone, a full server's chat / player list, two real players with the swatter.
+- Not tested: gamepad, a real phone, a full server's chat / player list, real Robux buys of the new products.
