@@ -399,7 +399,7 @@
   tiles (4 x 1 x 4, top y = 0), the two shades = the wall green lerped 8% to white / 7% to black (then every pastel in Base, the Level walls, the
   Obby, the arena walkway and the coil course's start went one pieceColor step darker, Brice 2026-10-13: "darken the
   pastels a little", walls / floors now the pieces' old colors), on the 4-stud grid
-  from x / z = -40 (whole tiles only: CLAUDE.md building rule). The north wall (z -41..-40, opposite the see-through
+  from x / z = -40 (whole tiles only: CLAUDE.md building rule). The north wall (z -41..-40, the see-through
   side) has two doorways, 20 high, measured from the inner corners: from the east, 4 studs of wall, the exit (x
   20..36, 16 wide), 4 studs of wall, the outfit opening (x -16..16, 32 wide, centered), then 24 studs of wall (5
   parts named WallNorth). Base.OutfitRoom: floor 32 x 44 (x -16..16, z -84..-40, the base grid, so it runs on
@@ -456,10 +456,11 @@
   front and fade in / out; any part tagged ChevronPath gets them). All three rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so
   inside the ceiling is plain like the reference while the roof's top keeps the checker. Base.ExitPath: 4 x 11 whole tiles out of
   the exit (x 20..36, z -84..-40); a 3-stud gap of open air between it and the room's side wall (filling it needs
-  3-wide tiles). The south wall (+z) is see-through like the
-  reference's: WallSouth is looks only (Transparency 0.5, CanCollide / CanQuery / CanTouch off, so the camera's
-  zoom-in check ignores it) and WallSouthBlocker, a fully invisible part in the same spot, keeps players in (the
-  camera never zooms in for fully invisible parts). Base.SpawnLocation: 16 x 16 at the center, Roblox's default
+  3-wide tiles). The north wall (-z, its 5 parts around the
+  doorways) is see-through like the reference's (Brice, 2026-10-13: the south one first, then "make this solid, AND
+  THIS SEE THRU", like the levels above): each WallNorth is looks only (Transparency 0.5, CanCollide / CanQuery /
+  CanTouch off, so the camera's zoom-in check ignores it) and a WallNorthBlocker, a fully invisible part in the same
+  spot, keeps players in (the camera never zooms in for fully invisible parts). WallSouth is solid. Base.SpawnLocation: 16 x 16 at the center, Roblox's default
   spawn star decal (rbxasset://textures/SpawnLocation.png) on top; the part is invisible and non-colliding with its
   top 0.01 above the tiles, so players stand on the checker tiles under it (no lip). Neutral, default 10 s
   ForceField.
