@@ -362,7 +362,7 @@ function StudUI.button(props: ButtonProps): Button
 	body.Parent = holder
 	local scale = Instance.new("UIScale")
 	scale.Parent = body
-	local base, face, press = tile(body, props.Color, 1, 3) -- (3 x 3 studs: Brice, 2026-10-14, 4 x 4 were "a lil too small")
+	local base, face, press = tile(body, props.Color, 1, 4) -- (4 x 4 studs: Brice, 2026-10-14; 3 x 3 before)
 	local edge = base:FindFirstChildOfClass("UIStroke") :: UIStroke
 	if props.Icon then
 		local image = Instance.new("ImageLabel")

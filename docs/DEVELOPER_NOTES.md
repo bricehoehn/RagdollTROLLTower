@@ -33,7 +33,7 @@
   shape in the lip color, LIP 0.055 of the face's height showing under it (Brice: 0.12, then 0.085, looked too big), the only outline
   (EDGE 1/32 of the face's height, in a dark shade of the button's color: Brice found 1/22 near-black "too strong"), its width following the size) + Face (no outline: Brice saw notches where a face
   outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
-  `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.8 of the tile) / centered text; label under it; tag. Every outlined
+  `StudUI.STUDS`, 4 x 4 on a tile, 2 rows on a bar: about one stud size everywhere) + picture (0.8 of the tile) / centered text; label under it; tag. Every outlined
   rounded shape (lip, tag, window body) gets a `<Name>Backing` frame in the outline's color, 1 px bigger, one ZIndex
   under it, following its position / size: Roblox leaves a see-through hairline between a rounded fill and its
   UIStroke on the curves (Brice saw the world through the bottom corners while hovering). Press = the

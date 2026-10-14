@@ -28,6 +28,8 @@ the studded button shows around it.
   0.8 of the tile (he picked bigger once they were 3D). Text outlines over the world: "too bold" at 0.16.
 - 2026-10-14: "make the corners of the ui a little sharper for all of them": tiles 0.15 of the short side (was
   0.22), tags 0.3 (not a full pill), windows 0.05 (StudUI CORNER / TAG_CORNER / WINDOW_CORNER).
+- 2026-10-14: "all buttons are 3x3 roblox studs, can we make it 4x4? same exact setup vibe and looks. just more
+  studs" (with the real Roblox stud texture; with drawn studs he'd found 4 x 4 "a lil too small").
 
 **Why:** it matches the game's studded-parts look everywhere else.
 
