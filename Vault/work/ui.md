@@ -1,4 +1,4 @@
-# UI: HUD baseline built, cleaned up; camera 23 mm (2026-10-14)
+# UI: HUD baseline built, cleaned up; camera 80 degrees, 16.8 back (2026-10-14)
 Work order + his references: docs/HUD_PROMPT.md. Code map: docs/DEVELOPER_NOTES.md "HUD". Look rules:
 Vault/memory/studded-buttons.md. Figma: "TROLL Ragdoll Tower UI" (figma.com/design/xbqEkMpJjO5VVEo3hNGF6m).
 
@@ -14,7 +14,7 @@ Vault/memory/studded-buttons.md. Figma: "TROLL Ragdoll Tower UI" (figma.com/desi
 
 ## Waiting on Brice
 - His look in Studio; sound picks by ear (now Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe).
-- Camera: 23 mm (55.1 degrees) in Play for his look (50 too strong, 35 and 30 tried); LENS_MM in Camera.local.
+- Camera: 80 degree view, 16.8 studs back, in Play for his look (lens looks 50 to 20 mm tried); FOV / START in Camera.local.
 
 ## Watch out
 - The Figma mockup still has drawn studs and the old two-outline tile: the game is the truth now.

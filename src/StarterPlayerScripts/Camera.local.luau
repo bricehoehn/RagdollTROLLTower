@@ -1,22 +1,17 @@
 --!strict
--- The camera's lens (Brice, 2026-10-14: "make it 50mm or 55mm view", then after trying 50 mm: "way too strong try
--- 35mm", then 30 mm, then "try 23"): a 23 mm lens on a full-frame camera sees 55 degrees top to bottom (Roblox's
--- default 70 is about a 17 mm lens). To keep your character the same size on screen the camera starts PULL_BACK times
--- farther back than Roblox's 12.5 studs, and may zoom PULL_BACK times farther out than the place's limit. Change the
--- lens: LENS_MM.
--- Zoomed all the way in (first person) the view widens back to Roblox's 70 (a long lens there feels like binoculars).
+-- The camera (Brice, 2026-10-14): he tried lens looks from 50 mm down to 20 mm (Roblox's default view, 70 degrees top
+-- to bottom, is about a 17 mm lens), then "what if we did 23 with a 80 degree view": the 23 mm try's distance (the
+-- camera starts 16.8 studs from your head; Roblox's is 12.5) with a wider 80 degree view. Zoom-out limit: the place's,
+-- times START / 12.5.
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local LENS_MM = 23
-local FOV = math.deg(2 * math.atan(12 / LENS_MM)) -- (a 24 mm tall frame behind the lens: 23 mm = 55.1 degrees)
-local FIRST_PERSON_FOV = 70
-local PULL_BACK = math.tan(math.rad(70 / 2)) / math.tan(math.rad(FOV / 2)) -- (1.34: same size on screen)
-local START = 12.5 * PULL_BACK -- (studs from the camera to your head when you spawn: 16.8)
+local FOV = 80 -- (degrees, top to bottom)
+local START = 16.8 -- (studs from the camera to your head when you spawn)
+local ROBLOX_START = 12.5
 
 local player = Players.LocalPlayer
-player.CameraMaxZoomDistance = math.floor(player.CameraMaxZoomDistance * PULL_BACK + 0.5)
+player.CameraMaxZoomDistance = math.floor(player.CameraMaxZoomDistance * START / ROBLOX_START + 0.5)
 
 local function distance(): number
 	local camera = Workspace.CurrentCamera
@@ -26,19 +21,27 @@ local function distance(): number
 	return (camera.CFrame.Position - camera.Focus.Position).Magnitude
 end
 
--- Roblox's camera has no "start distance": pushing the closest zoom out moves the camera out with it, then the old
--- closest zoom comes back (the camera stays where it was pushed)
-local function pullBack()
-	local closest = player.CameraMinZoomDistance
+-- Roblox's camera has no "start distance": clamping the zoom to START (closest and farthest) moves the camera there,
+-- then the old limits come back and the camera stays where it was put
+local function zoomTo(far: boolean)
+	local closest, farthest = player.CameraMinZoomDistance, player.CameraMaxZoomDistance
 	player.CameraMinZoomDistance = START
+	if far then
+		player.CameraMaxZoomDistance = START -- (also pulls in a camera that starts farther out)
+	end
 	task.wait(0.1)
 	player.CameraMinZoomDistance = closest
+	player.CameraMaxZoomDistance = farthest
 end
 
+local first = true
 local function onCharacter()
 	task.wait(0.2) -- (the camera follows the new body first)
-	if distance() < START - 4 then
-		pullBack() -- (a new body: Roblox put the camera back at 12.5; a player zoomed out farther keeps their zoom)
+	if first then
+		first = false
+		zoomTo(true) -- (joining: exactly START)
+	elseif distance() < START - 2 then
+		zoomTo(false) -- (a new body with the camera back in close: out to START; a player zoomed out farther keeps it)
 	end
 end
 player.CharacterAdded:Connect(onCharacter)
@@ -46,19 +49,16 @@ if player.Character then
 	task.spawn(onCharacter)
 end
 
--- First person = Roblox hides your head (LocalTransparencyModifier 1); measured from the head, not the camera's
--- distance, which shrinks whenever a wall pushes the camera in (the view would breathe in and out along walls)
-local fov = FOV
-RunService.RenderStepped:Connect(function(dt)
+local function lens()
 	local camera = Workspace.CurrentCamera
-	if not camera then
-		return
+	if camera then
+		camera.FieldOfView = FOV
+		camera:GetPropertyChangedSignal("FieldOfView"):Connect(function()
+			if camera.FieldOfView ~= FOV then
+				camera.FieldOfView = FOV -- (Roblox's camera scripts can set it back)
+			end
+		end)
 	end
-	local character = player.Character
-	local head = character and character:FindFirstChild("Head")
-	local target = if head and head:IsA("BasePart") and head.LocalTransparencyModifier > 0.95 then FIRST_PERSON_FOV else FOV
-	fov += (target - fov) * math.min(1, dt * 12)
-	if math.abs(camera.FieldOfView - fov) > 0.01 then
-		camera.FieldOfView = fov
-	end
-end)
+end
+Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(lens)
+lens()
