@@ -29,8 +29,8 @@ re-check each with him as its part comes back.
   (Agent: touch = tap / hold the screen, gamepad = R2.)
 - Being held (Brice, same day): you can't get out for 120 seconds except by paying 19 R$ (an ESCAPE button for the
   held player; free while testing, products added when the game is done); no resetting to get out. Only the holder
-  sees the timer. After a hold, those two can't grab each other for 5 seconds; everyone else can (this replaced v1's
-  3 s "nobody can grab you").
+  sees the timer. After a hold, those two can't grab each other for 3 seconds from the let-go (Brice: 2 s to stand up,
+  then about 1 s like any grab; was 5 s); everyone else can (this replaced v1's 3 s "nobody can grab you").
 
 - Reach and distance (Brice, same day: "the range is a little too strong", both): grab reach 6 studs (was 9), the
   farthest throw ~49 studs (was ~65; a tap ~15). Ragdolls should look smooth, not stuttery (his ask: keep refining).

@@ -31,7 +31,7 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 ## Recipes
 - Getting up in a test: press Space (user_keyboard_input) once CanGetUp is true. A `require` of
   ReplicatedStorage.Ragdoll in execute_luau is its own copy: its Ragdoll.stop finds no limp body and does nothing.
-  Thrown by the noob: DevDummyGrab then DevDummyThrow = "Noob" (wait out your spawn bubble and the 5 s pair block).
+  Thrown by the noob: DevDummyGrab then DevDummyThrow = "Noob" (wait out your spawn bubble and the 3 s pair block).
 - Brice (2026-10-12, said twice): no bot-testing of the obby and no new test tools: screenshots + spot checks
   (Vault/memory/no-obby-bot-tests.md).
 - Map preview without Play (Edit), for a map built from code: clone its module folder into ServerStorage, require
@@ -56,7 +56,7 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   twitch, first start a Client recorder in task.spawn (RenderStepped: the body's position step, a limb's angle to its
   torso, ReceiveAge; keep a short ring buffer until the Ragdolled attribute turns on, then ~0.5 s more, into a
   workspace attribute), then trigger the throw in the next call (tool calls run one after another, ~1 s apart). The
-  pair block (5 s) and the swing cooldown refuse quick re-grabs: DevPlayerGrab clears the pair block. Server physics reaches the client only ~15 times a second in Studio Play solo: judge a flight's
+  pair block (3 s) and the swing cooldown refuse quick re-grabs: DevPlayerGrab clears the pair block. Server physics reaches the client only ~15 times a second in Studio Play solo: judge a flight's
   smoothness by eye in a normal Play, not from these numbers.
 - Hotbar keys (1-9) can't be sent (VirtualInput: "bound to a CoreGUI core action"): equip with
   `Humanoid:EquipTool(player.Backpack.<Tool>)` on the Client, unequip with `Humanoid:UnequipTools()`.

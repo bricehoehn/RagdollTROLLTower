@@ -5,7 +5,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 ## Now
 - Map, tower obby (tools/studio/build_tower_obby.luau), rooms, pedestals, outfit podiums: built in the place.
 - Grab / carry / throw / ragdoll with Brice: click / tap / R2 (range 7), hold to throw (exactly where you face),
-  120 s holds, ESCAPE R$ 19, 5 s pair block; limp until jump, 2 s at the earliest, a smooth stand-up on every
+  120 s holds, ESCAPE R$ 19, 3 s pair block; limp until jump, 2 s at the earliest, a smooth stand-up on every
   screen; a thrown body goes back to its own player once still; own falls on your own client; scared flailing;
   steady limp camera. Above heads "N Trolls" (deaths you caused this life); at 5 a red outline. Obby strips 35%.
 - Troll course (tools/studio/build_troll_course.luau) out of the west cutout, turning north: 636 studs, 13
