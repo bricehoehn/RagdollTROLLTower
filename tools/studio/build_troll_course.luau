@@ -1,22 +1,23 @@
 -- Builds the troll course into Workspace.TrollCourse (Edit, via execute_luau or the command bar; rebuilds from
--- scratch). Brice (2026-10-13): an outside obby like his reference's, our own layout ("doesn't have to be 1-1 but make
--- it polished, pretty and make sense; the entire thing is to troll others"), ending in a box the size of the tower's
--- top room with the Poor Man's Carpet. It starts where the walkway leaves the lobby's west cutout (Base.CutoutLanding,
--- x -52..-40, z -36..-16, top y 8) and heads west in the air (no floor under it yet: Brice will decide).
--- Sections (s = studs west of x -52, d = studs south of z -36): hop tiles, a long lane with a TROLL button at its far
--- end that drops a boulder onto it (Server/TrollButtons.server.luau), four bubbles to hop across with a TROLL button
--- after them that pops them, a narrow bridge over glowing kill strips (tag Kill), a truss wall to climb, white
--- vanishing stairs (tag Vanish) up to the end box. Walkable tops are whole 4 x 4 checker tiles on the base's 4-stud
--- grid (CLAUDE.md building rules); the box's walls stand outside its floor.
+-- scratch) and puts Workspace.Shop.PoorCarpetPedestal in its end box. Brice (2026-10-13): an outside obby with the
+-- trend of his reference's (our own layout: "doesn't have to be 1-1 but make it polished, pretty and make sense; the
+-- entire thing is to troll others"), then "turn and go straight", the boulder rolling down a ramp, small green studded
+-- TROLL pads, studded balls, "roughly triple the length". In the air for now (Brice decides the floor later).
+-- Out of the lobby's west cutout (Base.CutoutLanding, x -52..-40, z -36..-16, top y 8): hop tiles west, a corner
+-- landing, then straight north (-z): blocks, the boulder ramp (TROLL pad at the top drops a boulder that rolls down
+-- it), pads, four bubbles (TROLL pad after them pops them), a kill-strip lane, a zigzag, a truss climb, pegs, a white
+-- plank bridge (TROLL pad after it pops it), tiny cubes, studded balls, big blocks, white vanishing stairs, and the end
+-- box: the tower's top room's size, open toward the course, with the Poor Man's Carpet. TROLL pads: tag TrollButton,
+-- Server/TrollButtons.server.luau. Walkable tops are whole 4 x 4 checker tiles on the base's 4-stud grid (the ramp's
+-- are 4 x 4 along its slope); the box's walls stand outside its floor (CLAUDE.md building rules).
 local V = Vector3.new
 local FACES = { "TopSurface", "BottomSurface", "FrontSurface", "BackSurface", "LeftSurface", "RightSurface" }
 local WHITE = Color3.fromRGB(248, 248, 252)
-local X0, Z0 = -52, -36 -- s = 0, d = 0
 
--- sky blue (Brice's reference photos are sky blue; colors and sizes from his photos are fine)
+-- sky blue (Brice's reference photos; colors from his photos are fine)
 local WALL = Color3.fromRGB(86, 166, 232)
-local h, sat, val = WALL:ToHSV()
-local PIECE = Color3.fromHSV(h, math.min(1, sat * 1.25), val * 0.95)
+local hue, sat, val = WALL:ToHSV()
+local PIECE = Color3.fromHSV(hue, math.min(1, sat * 1.25), val * 0.95)
 local LIGHT, DARK = PIECE:Lerp(Color3.new(1, 1, 1), 0.1), PIECE:Lerp(Color3.new(0, 0, 0), 0.06)
 
 local root = workspace:FindFirstChild("TrollCourse")
@@ -30,7 +31,7 @@ local parent: Instance = root
 local function part(props): BasePart
 	local p = Instance.new(props.Class or "Part")
 	p.Anchored = true
-	p.Material = props.Material or Enum.Material.Plastic
+	p.Material = Enum.Material.Plastic
 	if props.Shape then
 		p.Shape = props.Shape
 	end
@@ -38,9 +39,11 @@ local function part(props): BasePart
 	p.CFrame = props.CFrame
 	p.Color = props.Color or PIECE
 	p.Name = props.Name or "Part"
-	if p:IsA("Part") and not props.Smooth then
+	if p:IsA("BasePart") and not props.Smooth then
 		for _, f in FACES do
-			p[f] = Enum.SurfaceType.Studs
+			pcall(function()
+				(p :: any)[f] = Enum.SurfaceType.Studs
+			end)
 		end
 	end
 	for _, tag in props.Tags or {} do
@@ -58,29 +61,17 @@ local function part(props): BasePart
 	return p
 end
 
-local function world(s: number, d: number, y: number): Vector3
-	return V(X0 - s, y, Z0 + d)
-end
-
--- a box between two (s, d, y) corners
-local function box(name: string, s0, d0, y0, s1, d1, y1, props)
-	local a, b = world(s0, d0, y0), world(s1, d1, y1)
+-- an axis-aligned box between two world corners, checker shade from its corner on the 4-stud grid
+local function cube(name: string, a: Vector3, b: Vector3, props)
 	local lo, hi = a:Min(b), a:Max(b)
 	props = props or {}
 	props.Name = name
 	props.Size = hi - lo
 	props.CFrame = CFrame.new((lo + hi) / 2)
-	return part(props)
-end
-
--- whole-tile slab: s0..s1 west, d0..d1 south (multiples of 4), top at y, t thick; checker per tile
-local function slab(name: string, s0, s1, d0, d1, top, t)
-	t = t or 2
-	for s = s0, s1 - 4, 4 do
-		for d = d0, d1 - 4, 4 do
-			box(name, s, d, top - t, s + 4, d + 4, top, { Color = if ((s + d) / 4) % 2 == 0 then LIGHT else DARK })
-		end
+	if not props.Color then
+		props.Color = if (math.floor(lo.X / 4 + 0.5) + math.floor(lo.Z / 4 + 0.5)) % 2 == 0 then LIGHT else DARK
 	end
+	return part(props)
 end
 
 local function section(name: string): Model
@@ -91,97 +82,220 @@ local function section(name: string): Model
 	return m
 end
 
--- a TROLL button: a dark ring with a big red cap you step on (Server/TrollButtons.server.luau sets it up)
-local function trollButton(s, d, top, effect: string, target: string)
+-- the north leg: f = studs north of z -32, w = studs east of x -92 (the course is w 0..12), y up
+local function at(f: number, w: number, y: number): Vector3
+	return V(-92 + w, y, -32 - f)
+end
+-- whole tiles f0..f1, w0..w1 (multiples of 4), top at y, t thick
+local function slab(name: string, f0, f1, w0, w1, top, t)
+	t = t or 4
+	for f = f0, f1 - 4, 4 do
+		for w = w0, w1 - 4, 4 do
+			cube(name, at(f, w, top - t), at(f + 4, w + 4, top))
+		end
+	end
+end
+
+-- a TROLL pad: a thin dark studded frame with a green studded cap (red while it waits: Server/TrollButtons)
+local function trollPad(f, w, top, effect: string, target: string)
 	local m = Instance.new("Model")
 	m.Name = "TrollButton"
 	m:SetAttribute("Effect", effect)
 	m:SetAttribute("Target", target)
-	local at = world(s, d, top)
-	local flat = CFrame.Angles(0, 0, math.pi / 2)
-	part({ Name = "Ring", Shape = Enum.PartType.Cylinder, Size = V(0.6, 7, 7), CFrame = CFrame.new(at + V(0, 0.3, 0)) * flat, Color = Color3.fromRGB(45, 45, 50), Smooth = true, Parent = m })
-	local cap = part({ Name = "Cap", Shape = Enum.PartType.Cylinder, Size = V(0.8, 5.2, 5.2), CFrame = CFrame.new(at + V(0, 0.75, 0)) * flat, Color = Color3.fromRGB(235, 40, 45), Smooth = true, Parent = m })
-	cap.Material = Enum.Material.SmoothPlastic
-	local glow = Instance.new("PointLight")
-	glow.Color = Color3.fromRGB(255, 60, 60)
-	glow.Range = 10
-	glow.Brightness = 1.2
-	glow.Parent = cap
+	local c = at(f, w, top)
+	part({ Name = "Frame", Size = V(3.6, 0.3, 3.6), CFrame = CFrame.new(c + V(0, 0.15, 0)), Color = Color3.fromRGB(52, 54, 60), Parent = m })
+	part({ Name = "Cap", Size = V(2.8, 0.3, 2.8), CFrame = CFrame.new(c + V(0, 0.45, 0)), Color = Color3.fromRGB(70, 205, 90), Parent = m })
 	m:AddTag("TrollButton")
 	m.Parent = parent
-	return m
 end
 
--- 1. hop tiles off the cutout landing (single 4 x 4 tiles, climbing a little)
+-- 1. hop tiles west out of the cutout landing (single 4 x 4 tiles), to the corner landing
 section("HopTiles")
-slab("Hop", 4, 8, 8, 12, 8)
-slab("Hop", 12, 16, 4, 8, 9)
-slab("Hop", 20, 24, 12, 16, 10)
-slab("Hop", 28, 32, 8, 12, 10)
+for _, t in { { -56, -32, 8 }, { -64, -28, 9 }, { -72, -32, 10 } } do
+	cube("Hop", V(t[1] - 4, t[3] - 4, t[2] - 4), V(t[1], t[3], t[2]))
+end
+section("Corner")
+slab("Corner", -12, 0, 0, 12, 10) -- (x -92..-80, z -32..-20: where it turns north)
 
--- 2. the boulder lane: a 12 x 12 start, a 48-long lane 8 wide, a 12 x 12 end with the TROLL button; the boulder lands
--- on the lane's middle and rolls back east (toward the start) and off
-section("BoulderLane")
-slab("LaneStart", 36, 48, 4, 16, 10)
-slab("Lane", 48, 96, 8, 16, 10)
-slab("LaneEnd", 96, 108, 4, 16, 10)
-local drop = part({ Name = "BoulderDrop", Size = V(1, 0.2, 1), CFrame = CFrame.new(world(68, 12, 10.1)), Attributes = { Roll = V(1, 0, 0) } })
-drop.Transparency = 1
-drop.CanCollide, drop.CanQuery, drop.CanTouch = false, false, false
-trollButton(103, 7, 10, "Boulder", "BoulderDrop")
+local f, y = 0, 10 -- the cursor: where the next section starts, and the height there
 
--- 3. four bubbles to hop across (tag PopBall, group Bubbles), then a 12 x 12 with the TROLL button that pops them
+-- 2. blocks: three 8 x 8 blocks, stepping up
+section("Blocks")
+for i = 1, 3 do
+	local w = if i % 2 == 1 then 0 else 4
+	slab("Block", f + 4, f + 12, w, w + 8, y + i)
+	f += 12
+end
+y += 3
+
+-- 3. the boulder ramp: a 12 x 12 landing, a ramp 12 wide climbing 20 over 48 (52 along the slope: 13 whole tiles,
+-- ~23 degrees) on a solid wedge, a 12 x 12 top with the TROLL pad; the boulder lands near the ramp's top and rolls
+-- down it onto whoever is climbing
+section("BoulderRamp")
+slab("RampFoot", f + 4, f + 16, 0, 12, y)
+f += 16
+do
+	local run, rise, t = 48, 20, 2
+	local fwd = V(0, 0, -1)
+	local side = V(1, 0, 0)
+	local up = (fwd * run + V(0, rise, 0)).Unit -- along the slope
+	local normal = side:Cross(up) -- (out of the ramp's top)
+	if normal.Y < 0 then
+		normal = -normal
+	end
+	local foot = at(f, 0, y) -- the ramp's low edge, west corner, on its top
+	for i = 0, 12 do
+		for j = 0, 2 do
+			local center = foot + up * (4 * i + 2) + side * (4 * j + 2) - normal * (t / 2)
+			part({ Name = "Ramp", Size = V(4, t, 4), CFrame = CFrame.fromMatrix(center, side, normal), Color = if (i + j) % 2 == 0 then LIGHT else DARK })
+		end
+	end
+	-- the solid body under it: a wedge from the tiles' underside, high end north
+	local a = foot + side * 6 - normal * t
+	local b = a + up * 52
+	local wedge = part({ Class = "WedgePart", Name = "RampBody", Size = V(12, rise, run), CFrame = CFrame.lookAt((a + b) / 2, (a + b) / 2 - fwd), Color = WALL })
+	wedge.CFrame = CFrame.lookAt((a + b) / 2, (a + b) / 2 - fwd)
+	-- where the boulder lands: 10 from the top, the ramp's up as its up
+	local landAt = foot + up * 40 + side * 6 + normal * 0.05
+	local drop = part({ Name = "BoulderDrop", Size = V(1, 0.1, 1), CFrame = CFrame.fromMatrix(landAt, side, normal), Attributes = { Roll = V(0, 0, 1) } })
+	drop.Transparency = 1
+	drop.CanCollide, drop.CanQuery, drop.CanTouch = false, false, false
+	f += run
+	y += rise
+end
+slab("RampTop", f, f + 12, 0, 12, y)
+trollPad(f + 8, 10, y, "Boulder", "BoulderDrop")
+f += 12
+
+-- 4. pads: five 8 x 8 pads, 2 thick, side to side, climbing 2
+section("Pads")
+for i = 1, 5 do
+	local w = if i % 2 == 1 then 4 else 0
+	slab("Pad", f + 4, f + 12, w, w + 8, y + (if i > 3 then 1 else 0), 2)
+	f += 12
+end
+y += 1
+
+-- 5. four studded bubbles to hop across (tag TrollPop, group Bubbles), then a 12 x 12 with the TROLL pad that pops them
 section("Bubbles")
 local BUBBLES = { Color3.fromRGB(255, 120, 190), Color3.fromRGB(255, 220, 80), Color3.fromRGB(110, 230, 170), Color3.fromRGB(180, 140, 255) }
 for i, c in BUBBLES do
-	local s = 108 + 3 + 2.5 + 7.5 * (i - 1)
-	local d = if i % 2 == 0 then 8 else 12
-	local b = part({ Name = "Bubble", Shape = Enum.PartType.Ball, Size = V(5, 5, 5), CFrame = CFrame.new(world(s, d, 7.5)), Color = c, Smooth = true, Tags = { "PopBall" }, Attributes = { Group = "Bubbles" } })
-	b.Material = Enum.Material.SmoothPlastic
-	b.Reflectance = 0.15
+	local w = if i % 2 == 0 then 4 else 8
+	part({ Name = "Bubble", Shape = Enum.PartType.Ball, Size = V(5, 5, 5), CFrame = CFrame.new(at(f + 5.5 + 7.5 * (i - 1), w, y - 2.5)), Color = c, Tags = { "TrollPop" }, Attributes = { Group = "Bubbles" } })
 end
-slab("BubbleEnd", 140, 152, 4, 16, 10)
-trollButton(147, 7, 10, "Pop", "Bubbles")
+f += 32
+slab("BubbleEnd", f, f + 12, 0, 12, y)
+trollPad(f + 8, 10, y, "Pop", "Bubbles")
+f += 12
 
--- 4. a narrow bridge over glowing kill strips (35% of your health per touch: Server/Obby.server.luau)
-section("StripBridge")
-slab("Bridge", 152, 184, 8, 12, 10)
-for _, s in { 158, 166, 174 } do
-	box("KillStrip", s, 8, 10, s + 1, 12, 10.4, { Color = WHITE, Neon = true, Tags = { "Kill" } })
+-- 6. a kill-strip lane: four 8-long slabs stepping up, a glowing strip across each (35% of your health per touch)
+section("StripLane")
+for i = 1, 4 do
+	slab("StripTile", f, f + 8, 0, 12, y + i, 2)
+	cube("KillStrip", at(f + 3.5, 0, y + i), at(f + 4.5, 12, y + i + 0.4), { Color = WHITE, Neon = true, Tags = { "Kill" } })
+	f += 8
 end
+y += 4
 
--- 5. a truss wall to climb: a plank, the truss, a plank on top 12 higher
-section("TrussClimb")
-slab("Plank", 184, 196, 4, 16, 10)
-for d = 4, 14, 2 do
-	box("Truss", 196, d, 10, 198, d + 2, 22, { Class = "TrussPart" })
-end
-slab("Plank", 198, 210, 4, 16, 22)
-
--- 6. white vanishing stairs (tag Vanish) up to the end box
-section("WhiteStairs")
-for i, top in { 24, 26, 28, 30 } do
-	local s = 214 + 6 * (i - 1)
-	box("WhiteStair", s, 4, top - 1, s + 4, 16, top, { Color = WHITE, Tags = { "Vanish" } })
-end
-
--- 7. the end box: the tower's top room size (28 x 28 floor, 20 high inside), open toward the stairs (east); floor and
--- roof whole tiles, three walls outside the floor from beside it to the roof's top, a plain ceiling sheet inside
-section("EndBox")
-local FLOOR = 32
-local fl, fd = WALL:Lerp(Color3.new(1, 1, 1), 0.08), WALL:Lerp(Color3.new(0, 0, 0), 0.07)
-for s = 240, 264, 4 do
-	for d = -4, 20, 4 do
-		local c = if ((s + d) / 4) % 2 == 0 then fl else fd
-		box("Floor", s, d, FLOOR - 1, s + 4, d + 4, FLOOR, { Color = c })
-		box("Roof", s, d, FLOOR + 20, s + 4, d + 4, FLOOR + 21, { Color = c })
+-- 7. a zigzag: a 4-wide path snaking across the 12
+section("Zigzag")
+local d, dir = 0, 1
+for c = 0, 9 do
+	slab("Zigzag", f + 4 * c, f + 4 * c + 4, d, d + 4, y, 2)
+	if c % 2 == 0 and c < 9 then
+		for _ = 1, 2 do
+			d += 4 * dir
+			slab("Zigzag", f + 4 * c, f + 4 * c + 4, d, d + 4, y, 2)
+		end
+		dir = -dir
 	end
 end
-box("WallNorth", 240, -5, FLOOR - 1, 269, -4, FLOOR + 21, { Color = WALL })
-box("WallSouth", 240, 24, FLOOR - 1, 269, 25, FLOOR + 21, { Color = WALL })
-box("WallWest", 268, -4, FLOOR - 1, 269, 24, FLOOR + 21, { Color = WALL })
-local ceiling = box("Ceiling", 240, -4, FLOOR + 19.95, 268, 24, FLOOR + 20, { Color = WALL, Smooth = true })
+f += 44
+
+-- 8. a truss climb: a plank, a 12-high truss block (4 deep: its top is walkable) against it, a plank on top
+section("TrussClimb")
+slab("Plank", f, f + 12, 0, 12, y)
+for w = 0, 10, 2 do
+	for k = 0, 1 do
+		part({ Class = "TrussPart", Name = "Truss", Size = V(2, 12, 2), CFrame = CFrame.new(at(f + 13 + 2 * k, w + 1, y + 6)) })
+	end
+end
+y += 12
+slab("Plank", f + 16, f + 28, 0, 12, y)
+f += 28
+
+-- 9. pegs: five cylinders across the path, 4 thick, 3 apart
+section("Pegs")
+for i = 1, 5 do
+	local c = at(f + 3 + 7 * (i - 1) + 2, 6, y - 2)
+	part({ Name = "Peg", Shape = Enum.PartType.Cylinder, Size = V(12, 4, 4), CFrame = CFrame.new(c), Color = if i % 2 == 0 then LIGHT else DARK })
+end
+f += 40
+
+-- 10. the plank bridge: a 12 x 12, six white planks (tag TrollPop, group Planks), a 12 x 12 with the TROLL pad that
+-- pops them
+section("PlankBridge")
+slab("BridgeStart", f, f + 12, 0, 12, y)
+f += 12
+for i = 0, 5 do
+	cube("Plank", at(f + 4 * i, 2, y - 1), at(f + 4 * i + 3.6, 10, y), { Color = WHITE, Tags = { "TrollPop" }, Attributes = { Group = "Planks" } })
+end
+f += 24
+slab("BridgeEnd", f, f + 12, 0, 12, y)
+trollPad(f + 8, 10, y, "Pop", "Planks")
+f += 12
+
+-- 11. tiny cubes: single 4 x 4 tiles side to side, climbing
+section("Tiny")
+for i, w in { 0, 8, 4, 0, 8, 4 } do
+	slab("Cube", f + 4, f + 8, w, w + 4, y + math.floor(i / 2), 2)
+	f += 8
+end
+y += 3
+
+-- 12. studded balls to hop across
+section("Balls")
+for i = 1, 5 do
+	part({ Name = "Ball", Shape = Enum.PartType.Ball, Size = V(5, 5, 5), CFrame = CFrame.new(at(f + 5.5 + 7.5 * (i - 1), if i % 2 == 0 then 4 else 8, y - 2.5)), Color = if i % 2 == 0 then LIGHT else DARK })
+end
+f += 44
+slab("BallsEnd", f, f + 12, 0, 12, y)
+f += 12
+
+-- 13. big blocks: four 8 x 8 blocks stepping up 2 each
+section("BigBlocks")
+for i = 1, 4 do
+	local w = if i % 2 == 1 then 4 else 0
+	slab("Block", f + 4, f + 12, w, w + 8, y + 2 * i)
+	f += 12
+end
+y += 8
+
+-- 14. white vanishing stairs (tag Vanish) up to the end box
+section("WhiteStairs")
+for i = 1, 4 do
+	cube("WhiteStair", at(f + 2 + 6 * (i - 1), 0, y + 2 * i - 1), at(f + 6 + 6 * (i - 1), 12, y + 2 * i), { Color = WHITE, Tags = { "Vanish" } })
+end
+f += 28
+y += 10
+
+-- 15. the end box: the tower's top room size (28 x 28 floor, 20 high inside), open toward the course (south); floor
+-- and roof whole tiles, three walls outside the floor from beside it to the roof's top, a plain ceiling sheet inside
+section("EndBox")
+local fl, fd = WALL:Lerp(Color3.new(1, 1, 1), 0.08), WALL:Lerp(Color3.new(0, 0, 0), 0.07)
+for ff = f, f + 24, 4 do
+	for w = -8, 16, 4 do
+		local shade = if ((ff + w) / 4) % 2 == 0 then fl else fd
+		cube("Floor", at(ff, w, y - 1), at(ff + 4, w + 4, y), { Color = shade })
+		cube("Roof", at(ff, w, y + 20), at(ff + 4, w + 4, y + 21), { Color = shade })
+	end
+end
+cube("WallWest", at(f, -9, y - 1), at(f + 29, -8, y + 21), { Color = WALL })
+cube("WallEast", at(f, 20, y - 1), at(f + 29, 21, y + 21), { Color = WALL })
+cube("WallNorth", at(f + 28, -8, y - 1), at(f + 29, 20, y + 21), { Color = WALL })
+local ceiling = cube("Ceiling", at(f, -8, y + 19.95), at(f + 28, 20, y + 20), { Color = WALL, Smooth = true })
 ceiling.CanCollide, ceiling.CanQuery, ceiling.CanTouch, ceiling.CastShadow = false, false, false, false
+local prize = at(f + 14, 6, y)
 
 root.Parent = workspace
 
@@ -204,14 +318,14 @@ if shop and not pedestal then
 	end
 end
 if pedestal then
-	local turn = (pedestal :: Model):GetPivot().Rotation
-	;(pedestal :: Model):PivotTo(CFrame.new(world(254, 10, FLOOR)) * turn)
+	-- facing the way you come in (south)
+	;(pedestal :: Model):PivotTo(CFrame.lookAt(prize, prize + V(0, 0, 1)))
 end
 
 local n = 0
-for _, d in root:GetDescendants() do
-	if d:IsA("BasePart") then
+for _, dd in root:GetDescendants() do
+	if dd:IsA("BasePart") then
 		n += 1
 	end
 end
-return n .. " parts; pedestal " .. tostring(pedestal and (pedestal :: Model):GetPivot().Position)
+return string.format("%d parts; course %d studs north, end box floor y %d; pedestal %s", n, f + 28, y, tostring(prize))

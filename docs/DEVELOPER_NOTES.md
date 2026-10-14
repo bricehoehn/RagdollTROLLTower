@@ -311,25 +311,30 @@
   TakeDamage, so a spawn bubble blocks it; Brice, 2026-10-13: 33%, not 100; 35 so three quick touches kill: tested
   65 -> 31 -> 0, at 34 the third left 1); tag
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
-- Workspace.TrollCourse (Brice, 2026-10-13, the trend from his reference's outside course, our own layout; built by
-  tools/studio/build_troll_course.luau in Edit, rebuilds from scratch; 205 parts): from the west cutout's landing
-  (x -52) out west in the air, sky blue whole 4 x 4 checker tiles 2 thick (s = studs west of x -52, d = south of z
-  -36): HopTiles (4 single tiles, tops 8-10), BoulderLane (12 x 12 start, a 48 x 8 lane, a 12 x 12 end with a
-  TrollButton; BoulderDrop = the lane spot it lands on, attribute Roll east), Bubbles (4 balls 5 across, tag PopBall
-  group Bubbles, then a 12 x 12 with the Pop TrollButton), StripBridge (32 x 4 with 3 Kill strips), TrussClimb (a
-  plank, a 12-high truss wall, a plank), WhiteStairs (4, tag Vanish), EndBox (the top room's size: 28 x 28 floor at
-  y 32, 20 high, walls N / S / W outside the floor, open east, ceiling sheet; x -292..-320). No floor under it yet
-  (Brice: lava later). Workspace.Shop.PoorCarpetPedestal (a copy of the top room's) in the box's middle (-306, 32,
-  -26). `Server/TrollButtons.server.luau`: Models tagged TrollButton (a dark Ring, a red Cap you step on; attributes
-  Effect, Target): a step by a living player (not limp or held) presses it; the cap sinks and dims for
-  TrollButtons.Cooldown 10 s, its sign (BillboardGui Sign) says "<name> trolled! n", then STEP ON ME. Boulder: an 11
-  across Slate ball from 60 above Target (a pulsing red circle marks the spot), each body it touches: Trolls.blame on
-  the presser, TakeDamage(MaxHealth x BoulderDamage 0.5), then Throw.fly away (Fx Hit "CRUSHED!"); on landing it
-  rolls along Roll at 22 and is gone after 9 s. Pop: every PopBall of group Target vanishes (no collide, invisible, a
-  sparkle burst) for PopTime 3 s; whoever stands on one is blamed on the presser. Tested in Play: the boulder hit the
-  noob on the lane 0.8 s after the press, 100 -> 50 health, the sign counted down; the pop: balls gone at once, back
-  after 3.1 s, the noob on one fell (died below the map: my Trolls went up). Not tested: a full run by a player (no
-  obby bot tests), two players.
+- Workspace.TrollCourse (Brice, 2026-10-13, the trend from his reference's outside course, our own layout; then "turn
+  and go straight", the boulder down a ramp, small green studded pads, studded balls, "roughly triple the length";
+  built by tools/studio/build_troll_course.luau in Edit, rebuilds from scratch; 371 parts): from the west cutout's
+  landing 3 hop tiles west to a Corner landing (x -92..-80, z -32..-20), then straight north (f = studs north of z
+  -32, w = east of x -92, the course w 0..12), sky blue whole 4 x 4 checker tiles (4 thick platforms, 2 thick
+  pads): Blocks (3), BoulderRamp (a 12 x 12 foot, a ramp 12 wide climbing 20 over 48: 13 tiles along the slope on a
+  WedgePart body, a 12 x 12 top with the Boulder pad; BoulderDrop = the spot 12 below the top, its up = the ramp's,
+  Roll south), Pads (5), Bubbles (4 studded balls, tag TrollPop group Bubbles; a 12 x 12 with the Pop pad), StripLane
+  (4 steps, a Kill strip each), Zigzag, TrussClimb (a 4-deep, 12-high truss block), Pegs (5), PlankBridge (6 white
+  planks, tag TrollPop group Planks; the Pop pad after), Tiny (6), Balls (5 studded), BigBlocks (4, up 2 each),
+  WhiteStairs (4, tag Vanish), EndBox (the top room's size, floor top y 71 at f 588..616, x -100..-72, walls W / E / N
+  outside the floor, open south, ceiling sheet). 616 studs north (the first version went 270 west). No floor under
+  it yet (Brice: later). Workspace.Shop.PoorCarpetPedestal in the box's middle (-86, 71, -634), facing south.
+  `Server/TrollButtons.server.luau`: Models tagged TrollButton (a thin dark studded Frame, a 2.8 x 2.8 studded Cap you
+  step on; attributes Effect, Target): green, a step by a living player (not limp or held) presses it: the cap turns
+  red and sinks 0.15 for TrollButtons.Cooldown 10 s, its sign (BillboardGui Sign) says "<name> trolled! n", then
+  green / STEP ON ME. Boulder: an 11-across studded ball from 60 above Target (a pulsing red circle on the ramp
+  marks the spot), each body it touches: Trolls.blame on the presser, TakeDamage(MaxHealth x BoulderDamage 0.5),
+  then Throw.fly away (Fx Hit "CRUSHED!"); on landing it's pushed along Roll at 22 and rolls down; gone after 9 s.
+  Pop: every TrollPop part of group Target vanishes (no collide, invisible, a sparkle burst) for PopTime 3 s; whoever
+  stands on one is blamed on the presser. Tested in Play: the boulder landed on the ramp, rolled down it and hit the
+  noob climbing it 1.5 s after the press (100 -> 50), then rolled off the start; the pad turned red, green again
+  after 10 s; the plank pop: gone at once, back after 3 s; the earlier course's bubble pop dropped the noob (my
+  Trolls went up). Not tested: a full run by a player (no obby bot tests), two players.
 - Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,
   one lap per level counter-clockwise from the NW corner (level 1, the lobby band: from a start block in the SW
   corner over the doorways: S, E, N), 12 x 12 corner landings (tiles 2 thick), 56-stud wall runs of pieces up to 12

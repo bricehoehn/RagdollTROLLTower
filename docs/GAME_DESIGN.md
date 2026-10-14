@@ -86,13 +86,16 @@ re-check each with him as its part comes back.
   to it; range ~100 ("idk how exactly we should do it"). Agent's picks: the hook flies out on a rope (~0.3 s at 100
   studs), the pull is 110 studs/s with a hop at the end (aim at a floor's top to land on it), hooked players land a few
   studs in front of you ("YOINK!"), 1 s between shots; a grapple pull isn't a fall.
-- Troll course (Brice, 2026-10-13, his reference's outside course as the trend; our own layout, agent's picks): out
-  of the lobby's west cutout, in the air, sky blue: hop tiles, a long lane with a red TROLL button at its end that
-  drops a giant boulder onto the lane behind you (50% of your health on impact and limp), four candy bubbles to hop
-  across with a TROLL button after them that pops them for 3 s, a narrow bridge over glowing kill strips, a truss to
-  climb, white vanishing stairs, and a box the size of the top room with the Poor Man's Carpet: brown, raggedy,
-  patched, half the magic carpet's speed, free. Buttons wait 10 s and name who pressed them; a death they cause is a
-  Troll for the presser. The floor under it (lava?) comes later (Brice).
+- Troll course (Brice, 2026-10-13, his reference's outside course as the trend; our own layout): out of the lobby's
+  west cutout, a few hop tiles, then it turns and goes straight (Brice's drawing), in the air, sky blue: blocks, a
+  big ramp with a TROLL pad at the top that drops a giant boulder which rolls down the ramp onto whoever is climbing
+  it (50% of your health on impact and limp; Brice: "see the ramp to make the ball fall"), pads, four candy bubbles
+  with a TROLL pad after them that pops them for 3 s, a kill-strip lane, a zigzag, a truss climb, pegs, a white
+  plank bridge with a TROLL pad after it that pops the planks, tiny cubes, studded balls, big blocks, white vanishing
+  stairs, and a box the size of the top room with the Poor Man's Carpet: brown, raggedy, patched, half the magic
+  carpet's speed, free. TROLL pads (Brice): small, flat, sleek and studded, green, red while they wait (10 s); a
+  sign names who pressed it; a death they cause is a Troll for the presser. About 3x the first version's obby
+  (Brice). The floor under it (lava?) comes later (Brice).
 - Leaderboard (Brice, same day): the player list shows Playtime (minutes this visit), highest at the top.
 - Magic Carpet (Brice, 2026-10-13): sold in the lobby (399, yours for good, still taken from that pedestal) and free
   from a pedestal in the middle of the box at the top of the tower (you have to get there); 3x faster (120

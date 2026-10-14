@@ -10,9 +10,9 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   or knocked (no words). Above heads: "N Trolls" = players who died because of you this life (hidden at 0); at 5, a
   red outline around your body till you die. The
   obby's white strips take 35% health per touch (Brice: 33%, not a kill).
-- Troll course (tools/studio/build_troll_course.luau, built in the place) out of the west cutout: boulder and pop
-  TROLL buttons, kill-strip bridge, truss, white stairs, an end box with the Poor Man's Carpet (free, half speed).
-  Player list: Playtime minutes, highest first.
+- Troll course (tools/studio/build_troll_course.luau, built in the place) out of the west cutout, turning north:
+  616 studs, 13 sections, three green TROLL pads (boulder down the ramp, bubble pop, plank pop), an end box with
+  the Poor Man's Carpet (free, half speed). Player list: Playtime minutes, highest first.
 - Shop row of 4 by the green platform: KILL EVERYONE (a giant nuke falls, everyone else blasted limp), Magic Carpet
   (399, also free at the top room's middle), Fly Swatter (right-to-left slap: ~6 studs, limp),
   Grapple Hook (100 studs: a wall pulls you to it, a player gets yanked to you limp). Held items: bought, the pedestal

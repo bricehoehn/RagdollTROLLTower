@@ -1,13 +1,15 @@
--- Troll buttons (Brice, 2026-10-13, the trend from his reference's outside course): big red buttons on the troll course
--- (Workspace.TrollCourse, tools/studio/build_troll_course.luau) that you step on to troll whoever is behind you. A
--- Model tagged TrollButton with a Cap part (the part you step on) and attributes Effect and Target:
---   "Boulder": a giant boulder drops onto the lane at the part named Target (a red circle marks the spot while it
---   falls). Whoever it hits loses TrollButtons.BoulderDamage of their max health and is knocked limp (Throw.fly,
---   blamed on the presser: a death from it is a Troll for them). It then rolls along Target's Roll attribute and off.
---   "Pop": the stepping balls (tag PopBall, attribute Group = Target) vanish for TrollButtons.PopTime; whoever stood on
---   them falls (blamed on the presser).
--- After a press a button waits TrollButtons.Cooldown: its cap sinks and dims, and its sign says who pressed it and
--- the seconds left (READY again after).
+-- Troll buttons (Brice, 2026-10-13, the trend from his reference's outside course): small studded pads on the troll
+-- course (Workspace.TrollCourse, tools/studio/build_troll_course.luau) that you step on to troll whoever is behind
+-- you; green, red while they wait (Brice: "smaller and green, only turning red when u step on it ... sleek and
+-- studded"). A Model tagged TrollButton with a Cap part (the part you step on) and attributes Effect and Target:
+--   "Boulder": a giant studded boulder drops onto the ramp at the part named Target (a red circle marks the spot
+--   while it falls; Target's up = the ramp's) and rolls down it (Brice: "see the ramp to make the ball fall"). Whoever
+--   it hits loses TrollButtons.BoulderDamage of their max health and is knocked limp (Throw.fly, blamed on the
+--   presser: a death from it is a Troll for them). On landing it's pushed along Target's Roll attribute.
+--   "Pop": the parts tagged TrollPop with attribute Group = Target (the bubbles, a plank bridge) vanish for
+--   TrollButtons.PopTime; whoever stood on them falls (blamed on the presser).
+-- After a press a button waits TrollButtons.Cooldown: its cap turns red and sinks a little, and its sign says who
+-- pressed it and the seconds left.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,9 +21,10 @@ local Throw = require(script.Parent.Throw)
 local Trolls = require(script.Parent.Trolls)
 
 local B = GameConfig.TrollButtons
-local READY_COLOR = Color3.fromRGB(235, 40, 45)
-local USED_COLOR = Color3.fromRGB(110, 40, 42)
-local SINK = 0.35 -- studs the cap goes down while the button waits
+local READY_COLOR = Color3.fromRGB(70, 205, 90)
+local USED_COLOR = Color3.fromRGB(225, 45, 45)
+local SIGN_RED = Color3.fromRGB(235, 40, 45)
+local SINK = 0.15 -- studs the cap goes down while the button waits
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -45,9 +48,9 @@ local function sign(button: Model, cap: BasePart): TextLabel
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Sign"
 	gui.Adornee = cap
-	gui.Size = UDim2.fromScale(7, 2.4) -- (studs)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 4, 0)
-	gui.MaxDistance = 90
+	gui.Size = UDim2.fromScale(4.5, 1.6) -- (studs)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+	gui.MaxDistance = 70
 	gui.LightInfluence = 0
 	local function line(name: string, y: number, h: number, color: Color3): TextLabel
 		local label = Instance.new("TextLabel")
@@ -65,14 +68,14 @@ local function sign(button: Model, cap: BasePart): TextLabel
 		label.Parent = gui
 		return label
 	end
-	line("Title", 0, 0.58, READY_COLOR).Text = "TROLL"
+	line("Title", 0, 0.58, SIGN_RED).Text = "TROLL"
 	local status = line("Status", 0.6, 0.4, Color3.new(1, 1, 1))
 	status.Text = "STEP ON ME"
 	gui.Parent = button
 	return status
 end
 
--- a boulder onto `target` (a part on the lane's top), blamed on `by`
+-- a boulder onto `target` (a part on the ramp's top, its up = the ramp's), blamed on `by`
 local function boulder(target: BasePart, by: Model)
 	local spot = target.Position
 	local roll = target:GetAttribute("Roll")
@@ -83,11 +86,11 @@ local function boulder(target: BasePart, by: Model)
 	mark.Name = "BoulderMark"
 	mark.Shape = Enum.PartType.Cylinder
 	mark.Size = Vector3.new(0.1, B.BoulderSize, B.BoulderSize)
-	mark.CFrame = CFrame.new(spot + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	mark.CFrame = target.CFrame * CFrame.new(0, 0.06, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	mark.Anchored = true
 	mark.CanCollide, mark.CanQuery, mark.CanTouch, mark.CastShadow = false, false, false, false
 	mark.Material = Enum.Material.Neon
-	mark.Color = READY_COLOR
+	mark.Color = SIGN_RED
 	mark.Transparency = 0.5
 	mark.Parent = folder
 	TweenService:Create(mark, TweenInfo.new(0.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.8 }):Play()
@@ -96,8 +99,11 @@ local function boulder(target: BasePart, by: Model)
 	ball.Name = "TrollBoulder"
 	ball.Shape = Enum.PartType.Ball
 	ball.Size = Vector3.one * B.BoulderSize
-	ball.Material = Enum.Material.Slate
-	ball.Color = Color3.fromRGB(96, 88, 82)
+	ball.Material = Enum.Material.Plastic
+	ball.Color = Color3.fromRGB(120, 120, 128)
+	for _, face in { "TopSurface", "BottomSurface", "FrontSurface", "BackSurface", "LeftSurface", "RightSurface" } do
+		(ball :: any)[face] = Enum.SurfaceType.Studs
+	end
 	ball.CustomPhysicalProperties = PhysicalProperties.new(3, 0.5, 0.1)
 	ball.CFrame = CFrame.new(spot + Vector3.new(0, B.BoulderHeight + B.BoulderSize / 2, 0))
 	ball.Parent = folder
@@ -135,13 +141,13 @@ local function boulder(target: BasePart, by: Model)
 	end)
 end
 
--- the stepping balls of group `target` vanish for PopTime; whoever stands on one falls (blamed on `by`)
+-- the parts of group `target` vanish for PopTime; whoever stands on one falls (blamed on `by`)
 local function pop(target: string, by: Model)
-	for _, ball in CollectionService:GetTagged("PopBall") do
+	for _, ball in CollectionService:GetTagged("TrollPop") do
 		if not ball:IsA("BasePart") or ball:GetAttribute("Group") ~= target then
 			continue
 		end
-		local reach = ball.Size.X / 2 + 3.5
+		local reach = ball.Size.Magnitude / 2 + 3
 		for _, character in CollectionService:GetTagged("TrollCharacter") do
 			local root = character:IsA("Model") and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if root and (root.Position - ball.Position).Magnitude < reach and root.Position.Y > ball.Position.Y then
