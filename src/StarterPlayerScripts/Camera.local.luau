@@ -1,17 +1,15 @@
 --!strict
 -- The camera (Brice, 2026-10-14): he tried lens looks from 50 mm down to 20 mm (Roblox's default view, 70 degrees top
--- to bottom, is about a 17 mm lens), then an 80 degree view with the camera 16.8 studs back ("nice"), then "lets do 30mm
--- and pull it back ... to be similar compare to this view": a 30 mm lens look (43.6 degrees) with the camera pulled back
--- until you're the same size on screen as in that 80 degree view (35.2 studs; Roblox's start is 12.5). Zoom-out limit:
--- the place's, times START / 12.5.
+-- to bottom, is about a 17 mm lens), then an 80 degree view with the camera 16.8 studs back ("nice"), then a 30 mm look
+-- pulled back to frame him the same (35.2 studs: "too strong"), then "try 32 ... change the degrees to match": the
+-- camera starts 32 studs from your head (Roblox's 12.5) and the view widens until you're the same size on screen as in
+-- the 80 degree view (47.5 degrees, about a 27 mm lens). Zoom-out limit: the place's, times START / 12.5.
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
-local LENS_MM = 30
-local FOV = math.deg(2 * math.atan(12 / LENS_MM)) -- (degrees top to bottom: a 24 mm tall frame behind the lens)
+local START = 32 -- (studs from the camera to your head when you spawn)
 local LIKE_FOV, LIKE_START = 80, 16.8 -- (the view he liked: you stay this size on screen)
-local START = LIKE_START * math.tan(math.rad(LIKE_FOV / 2)) / math.tan(math.rad(FOV / 2)) -- (studs from the camera to
--- your head when you spawn: 35.2)
+local FOV = 2 * math.deg(math.atan(LIKE_START * math.tan(math.rad(LIKE_FOV / 2)) / START)) -- (degrees top to bottom: 47.5)
 local ROBLOX_START = 12.5
 
 local player = Players.LocalPlayer
