@@ -609,9 +609,10 @@
   leaderstats Playtime (a StringValue H:MM:SS of all-time playtime: saved PlaytimeBefore + this visit, updated every
   second; Brice, 2026-10-13: "8:58:12"; 2026-10-14: "ALL playtime should count not just session", the walls stay per
   visit (his pick); tested: DevPlaytime 8h58m -> 8:58:09). Before it, leaderstats Trolls (IntValue; Brice,
-  2026-10-14: "ADD A TROLL COUNT(KILLS)"): every death Trolls.luau credits you with this visit (not saved; dying
-  doesn't reset it); the first column, so Roblox's list now ranks by Trolls. Tested: the column shows first at 0; a
-  real kill adding 1 not tested (execute_luau's require is its own copy of Trolls.luau). `Shared/Playtime.luau` says
+  2026-10-14: "ADD A TROLL COUNT(KILLS)"): every death Trolls.luau has ever credited you with (saved: Saves.luau
+  field Trolls, "trolls are remembered between all visits"; dying doesn't reset it); the first column, so Roblox's
+  list ranks by Trolls. Tested: the column shows first; a real kill adding 1 not tested (execute_luau's require is its
+  own copy of Trolls.luau). `Shared/Playtime.luau` says
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened
   early; both set only by the server, both gone when you leave); `StarterPlayerScripts/Playtime.local.luau` (every
   0.2 s) opens each open wall on your own screen (glass LocalTransparencyModifier 1, blocker CanCollide off) and puts
@@ -693,7 +694,11 @@
   visit already got; its change is added every 10 s, on leaving, at close) and StarterGiven (set in the same store
   call that adds the pack's escapes, so it can't happen twice), and the daily wheel's fields (2026-10-14, added, none
   renamed): Spins (like Escapes: the attribute's change is added), DailyAt + Streak (claimDaily checks and writes the
-  claim in one store call), Won = { [item] = true } (markWon, written at once; each sets Owns<item> on join). Tested: bought the pack -> Escapes 3, save
+  claim in one store call), Won = { [item] = true } (markWon, written at once; each sets Owns<item> on join), and
+  Trolls (2026-10-14, Brice's OK: the leaderstats Trolls column's change is added like Spins; on join the column
+  starts at the saved count plus any this visit already got). Trolls tested: +3 -> autosave stored 3; +2 then a kick
+  -> 5; rejoined -> the column shows the saved count. Studio's Stop ends the server ~0.1 s into BindToClose, so a save
+  made at Stop lands only sometimes (seen both ways): test saves by kicking, not by Stop. Tested: bought the pack -> Escapes 3, save
   StarterGiven / Escapes 3; bought again -> still 3; spent one -> saved 2; rejoined -> 2. Playtime tested: an empty test key, 19 s played then Stop -> 20; next Play PlaytimeBefore 20, the autosave stored 79,
   Stop -> 100 (20 + the 80 s visit: no double count).
 - ServerStorage.Coils (imported 2026-10-12, not used yet): Roblox's own gear, loaded with InsertService:LoadAsset.

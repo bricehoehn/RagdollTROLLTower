@@ -8,7 +8,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   (Chevrons LOBBY_ARROWS; the coil belt's stay).
 - Grab / carry / throw / ragdoll: click / tap / R2 (range 8), hold to throw (farthest ~24 studs, Brice halved it),
   120 s holds, ESCAPE, 3 s pair block; falls ragdoll after 40 studs; "N Trolls" overhead, red outline at 5; player
-  list Trolls (kills this visit) then Playtime H:MM:SS. Camera: Roblox's stock.
+  list Trolls (all-time kills, saved) then Playtime H:MM:SS. Camera: Roblox's stock.
 - Troll course, coil course, arena (builders in tools/studio/). Items: carpet, swatter (the whole swatter hits),
   grapple (works while limp), coils on the arm, nuke (dramatic blast + siren), escape. x2 Throw pass (R$ 49).
 - Playtime hall: 5 / 10 / 15 / 20 min walls per player; rooms swatter, jump coil, speed coil, Rusty Grapple.
@@ -28,8 +28,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 ## Waiting on Brice
 - Ctrl+S in Studio: the map and everything built in the place lives only in the open place until he saves.
 - His 2-player test (grab / throw, Trolls column, troll pads, arena, admin powers on someone else, wheel buys).
-- His picks: save Settings and the Trolls column between visits (each a new save field: needs his OK); a TROLL pad
-  warning sound or not; rewarded ads: turn on Rewarded Video with Unlock Now in Creator Hub once eligible.
+- His picks: save Settings between visits (a new save field: needs his OK); a TROLL pad warning sound or not; rewarded ads: turn on Rewarded Video with Unlock Now in Creator Hub once eligible.
 
 ## Watch out
 - Hard rule: copy the trend, never the games. Study his reference photos element by element first
@@ -40,5 +39,6 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   use BindableEvents (ServerStorage.ItemGranted / ShopUse) or real clicks for end-to-end tests.
 - Roblox stops ClipsDescendants inside anything rotated (CanvasGroup too): the wheel redraws instead of rotating.
 - Scratchpad paths are long: keep file names short (Windows' 260-character limit broke a write).
-- Back up his Studio save (PlayerData_Studio_v1 / u24843474) before tests that write it; restore after.
+- Back up his Studio save (PlayerData_Studio_v1 / u24843474) before tests that write it; restore after. Test
+  save-on-leave with a Kick, not Stop (docs/STUDIO_TESTING.md).
 - UI (HUD, windows, StudUI look) belongs to Vault/work/ui.md: read it before touching any button or window.

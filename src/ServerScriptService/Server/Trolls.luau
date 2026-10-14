@@ -1,6 +1,7 @@
 -- Trolls (Brice, 2026-10-13): how many players died because of you this life, shown above your head ("1 Troll",
 -- "2 Trolls"...; nothing at 0; back to 0 when you die). Player attribute Trolls (Troll.local draws it). Each one
--- also adds to the player list's Trolls column (leaderstats.Trolls, made by Playtime.server: this visit's total).
+-- also adds to the player list's Trolls column (leaderstats.Trolls, made by Playtime.server: the all-time total, saved
+-- by Saves.luau).
 -- A death counts for whoever it's blamed on: the last one who sent that body flying (a throw, the fly swatter, the
 -- grapple's yank, a body they threw knocking it over: Throw.fly; the nuke) or grabbed it (Carry), as long as it
 -- hasn't got back up for more than GRACE seconds since (a body dropped onto a kill strip, thrown off the tower, or

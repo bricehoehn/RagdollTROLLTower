@@ -7,9 +7,11 @@
 --   Spins = wheel spins not used yet (player attribute Spins), DailyAt = server time of the last free-spin claim,
 --   Streak = days in a row claimed (1-7; player attributes DailyAt / Streak), Won = { [key] = true } for forever items
 --   won on the wheel (each makes player attribute Owns<key> true on join, like a pass).
+--   Trolls = every death ever credited to you (Brice, 2026-10-14: "trolls are remembered between all visits"): the
+--   player list's Trolls column (leaderstats.Trolls, Server/Trolls.luau adds to it) starts at the saved count.
 -- Like playtime, a save only ADDS what changed (UpdateAsync on the stored table), so two servers can't overwrite each
--- other: the Escapes and Spins attributes are watched, their change since the last save is added every few seconds, on
--- leaving and when the server closes. A daily claim and a forever win are written at once, checked inside the same
+-- other: the Escapes and Spins attributes and the Trolls column are watched, their change since the last save is added
+-- every few seconds, on leaving and when the server closes. A daily claim and a forever win are written at once, checked inside the same
 -- store call (claimDaily / markWon).
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
@@ -30,6 +32,7 @@ end
 
 local savedEscapes: { [Player]: number } = {} -- the Escapes the save already holds (as this server knows it)
 local savedSpins: { [Player]: number } = {} -- the same for Spins
+local savedTrolls: { [Player]: number } = {} -- and for the Trolls column
 local loaded: { [Player]: boolean } = {}
 local busy: { [Player]: boolean } = {}
 local sessionStarter: { [Player]: boolean } = {} -- (no saves here: Studio with API access off)
@@ -59,11 +62,19 @@ local function exclusive(player: Player, fn: () -> ())
 	end
 end
 
+-- the player list's Trolls column (made on join by Server/Playtime.server.luau)
+local function trollsColumn(player: Player, wait: boolean?): IntValue?
+	local stats = if wait then player:WaitForChild("leaderstats", 10) else player:FindFirstChild("leaderstats")
+	local column = if not stats then nil elseif wait then stats:WaitForChild("Trolls", 10) else stats:FindFirstChild("Trolls")
+	return if column and column:IsA("IntValue") then column else nil
+end
+
 local function load(player: Player)
 	if not store then
 		loaded[player] = true
 		return
 	end
+	trollsColumn(player, true)
 	for attempt = 1, 3 do
 		local ok, data = pcall((store :: DataStore).GetAsync, store, key(player))
 		if ok then
@@ -76,6 +87,12 @@ local function load(player: Player)
 				local spins = tonumber(t.Spins) or 0
 				savedSpins[player] = spins
 				player:SetAttribute("Spins", spins + (player:GetAttribute("Spins") or 0))
+				local trolls = tonumber(t.Trolls) or 0
+				savedTrolls[player] = trolls
+				local column = trollsColumn(player)
+				if column then
+					column.Value += trolls
+				end
 				player:SetAttribute("DailyAt", tonumber(t.DailyAt) or 0)
 				player:SetAttribute("Streak", tonumber(t.Streak) or 0)
 				if typeof(t.Won) == "table" then
@@ -96,7 +113,7 @@ local function load(player: Player)
 	loaded[player] = true -- (unreadable: changes this visit are still added to the save)
 end
 
--- adds the Escapes and Spins changes since the last save
+-- adds the Escapes, Spins and Trolls changes since the last save
 local function save(player: Player)
 	if not store or not loaded[player] then
 		return
@@ -104,20 +121,24 @@ local function save(player: Player)
 	exclusive(player, function()
 		local add = (player:GetAttribute("Escapes") or 0) - (savedEscapes[player] or 0)
 		local addSpins = (player:GetAttribute("Spins") or 0) - (savedSpins[player] or 0)
-		if add == 0 and addSpins == 0 then
+		local column = trollsColumn(player)
+		local addTrolls = if column then column.Value - (savedTrolls[player] or 0) else 0
+		if add == 0 and addSpins == 0 and addTrolls == 0 then
 			return
 		end
 		local ok, err = pcall((store :: DataStore).UpdateAsync, store, key(player), function(old)
 			local data = if typeof(old) == "table" then old else {}
 			data.Escapes = math.max(0, (tonumber(data.Escapes) or 0) + add)
 			data.Spins = math.max(0, (tonumber(data.Spins) or 0) + addSpins)
+			data.Trolls = math.max(0, (tonumber(data.Trolls) or 0) + addTrolls)
 			return data
 		end)
 		if ok then
 			savedEscapes[player] = (savedEscapes[player] or 0) + add
 			savedSpins[player] = (savedSpins[player] or 0) + addSpins
+			savedTrolls[player] = (savedTrolls[player] or 0) + addTrolls
 		elseif usable(err) then
-			warn("[Saves] escapes / spins save failed for " .. player.Name .. ": " .. tostring(err))
+			warn("[Saves] escapes / spins / trolls save failed for " .. player.Name .. ": " .. tostring(err))
 		end
 	end)
 end
@@ -257,6 +278,7 @@ function Saves.start()
 		save(player)
 		savedEscapes[player] = nil
 		savedSpins[player] = nil
+		savedTrolls[player] = nil
 		loaded[player] = nil
 		sessionStarter[player] = nil
 	end)
