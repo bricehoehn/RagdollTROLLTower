@@ -140,7 +140,8 @@ re-check each with him as its part comes back.
   "what if we did 23 with a 80 degree view" (80 degrees, the camera 16.8 studs back: "nice"), then "lets do 30mm and
   pull it back ... to be similar compare to this view": a 30 mm look (43.6 degrees), the camera 35.2 studs back ("too
   strong"), 32 studs back at 47.5 degrees (~27 mm), then "do 23mm": a 23 mm look (55.1 degrees) with the camera 27
-  studs back, you the same size on screen as in the 80 degree view.
+  studs back, you the same size on screen as in the 80 degree view. Then (same day): "make the camera stock like it
+  usually is": Roblox's own camera again (70 degrees, Roblox's start distance).
 
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.
