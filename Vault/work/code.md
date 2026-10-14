@@ -1,44 +1,37 @@
-# Code: map, tower obby, troll course, shop items, playtime hall with R$ / ad skips (2026-10-13)
+# Code: map, tower, two courses, arena, items, playtime hall, Admin pass; next the daily wheel (2026-10-14)
 Detail: docs/DEVELOPER_NOTES.md "State" (every part's size and place), docs/GAME_DESIGN.md (decisions, the agent's
 picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts to bring back)
 
 ## Now
-- Map, tower obby (tools/studio/build_tower_obby.luau), rooms, pedestals, outfit podiums: built in the place.
-- Grab / carry / throw / ragdoll with Brice: click / tap / R2 (range 8), hold to throw (exactly where you face),
-  120 s holds, ESCAPE R$ 19, 3 s pair block; limp until jump, 2 s at the earliest, a smooth stand-up on every
-  screen; a thrown body goes back to its own player once still; own falls on your own client; scared flailing;
-  steady limp camera. Above heads "N Trolls" (deaths you caused this life); at 5 a red outline. Obby strips 35%.
-- Troll course (tools/studio/build_troll_course.luau) out of the west cutout, north, then east at the plank bridge
-  (an L): 636 studs, 13 sections, swings on ropes from a frame, three green TROLL pads (boulder down the ramp,
-  bubble pop, plank pop), an end box with the Poor Man's Carpet (free, 26 studs/s).
-- Coil course (tools/studio/build_coil_course.luau): purple, out of the north exit, east then north (an L); a conveyor
-  belt (its pad runs it backward) and a sweeper bar (its pad spins it fast); free Speed + Jump Coil in its end box.
-  Coils are worn around the right arm (no hold pose).
-- Arena (tools/studio/build_arena.luau): a round green floor 72 across north of the coil course's start, a green
-  walkway to it, an ARENA arch; fights are the normal grab / throw. Player list: Playtime as H:MM:SS (text: may not rank by time).
-- Shop row: KILL EVERYONE, Magic Carpet (399; free in the top room; 80 studs/s, bobs at rest, no grabbing while
-  flying but held people come along), Fly Swatter, Grapple Hook; coils (8 R$) by the group room; held items are
-  taken from pedestals and kept till death. Pass / product Ids are 0 (free in Studio, "coming soon" live).
-- Playtime hall: walls open at 5 / 10 / 15 / 20 min; the next wall shows its item, the time, R$ 16 and WATCH AD
-  (rewarded ad; hidden until Roblox allows ads). Rooms: fly swatter, jump coil, speed coil, rusty
-  grapple (50 studs, 5 s); every closed wall shows its own timer.
-- Outfit room: 26 podiums (placeholder outfits); BUY = one bulk purchase, E = Try On, a RESET pillar puts your own look back. Group room: balloons.
+- Map, tower obby (tools/studio/build_tower_obby.luau), rooms, pedestals, outfit podiums: built in the place. Colors
+  one step darker; levels 2-10 and the lobby see-through on the north side (the rest solid).
+- Grab / carry / throw / ragdoll with Brice: click / tap / R2 (range 8), hold to throw (where you face), 120 s holds,
+  ESCAPE, 3 s pair block; falls ragdoll after 40 studs; limp until jump (2 s at the earliest), smooth stand-up; a
+  thrown body goes back to its player once still; "N Trolls" above heads, a red outline at 5. Camera: Roblox's stock.
+- Troll course (blue L, swings, 3 TROLL pads, Poor Man's Carpet 26 studs/s), coil course (purple L, conveyor belt +
+  sweeper pads, free coils), arena (72 across, studded green, north of the coil course's start). Builders in
+  tools/studio/.
+- Items: carpet (free one at the top is lost on death), swatter, grapple (works while limp: walls / floors; back in
+  hand when thrown), coils worn on the arm, nuke, escape. All pass / product ids are in (marketing/store-items.md).
+- Playtime hall: 5 / 10 / 15 / 20 min walls, per player, reset on leave; rooms: swatter, jump coil, speed coil,
+  Rusty Grapple (50 studs, 5 s); every closed wall shows its own timer; studded R$ / WATCH AD bars.
+- Admin pass (R$ 799, 2037182315): HUD ADMIN window, Rocket / Flop / Jail 10 s (1 min) / Spin / Boom / Size x0.5-2 /
+  time of day; rainbow ADMIN tag overhead and in chat. Outfit room RESET pillar. Player list: Playtime H:MM:SS.
 
 ## Next
-- Brice runs the troll course and the playtime walls; his look at outfits, playtime times, item feel.
-- A hotbar icon for the carpet; saves + progress.
+- Daily Rewards wheel: docs/DAILY_WHEEL_PROMPT.md section 1; ask Brice its 5 open picks first (both coils 3%? the
+  rest of the slices, 24 h vs calendar day, buyable spins, a duplicate forever win).
+- Then (his list): controls hints for new players, lobby leaderboards (playtime, Trolls), badges, arena reward.
 
 ## Waiting on Brice
-- Ctrl+S in Studio: the map, obby, rooms, pedestals, outfit podiums, PlaytimePedestal1's item, the troll course,
-  PoorCarpetPedestal and Art.PoorCarpet, Art.RustyGrapple and PlaytimePedestal2-4's items, the coil course and its two coil pedestals, the arena, the darker tower colors live only in the open place.
-- The floor under the troll course (lava?): later. Prices: swatter + grapple (199), playtime skip (16); pass /
-  product Ids when he wants them live; his 2-player test.
-- Ads need: him ID-verified + 2-step, the game public with ~2,000+ visitors a month, Creator Hub > Monetization > Ads
-  > Settings: Rewarded Video serving on with the "Unlock Now" product (ShopItems PlaytimeSkip, Id filled in).
-- His call: the thrower's screen can hold a thrown body still ~0.1-0.25 s right after release (throws only).
+- Ctrl+S in Studio: the map and everything built in the place (courses, arena, pedestals, Art.RustyGrapple, RESET
+  pillar, colors, walls) lives only in the open place until he saves.
+- His 2-player test (grab / throw, Trolls credit, troll pads, arena, swings, admin powers on someone else).
+- The floor under the courses (lava?): later. Ads: ID-verified + 2-step, ~2,000 visitors a month, Rewarded Video on
+  with Unlock Now.
 
 ## Watch out
-- Hard rule: copy the trend, never the games (own layouts; colors / sizes from his photos are fine). Study his
-  reference photos element by element first (Vault/memory/study-his-reference-photos.md). No obby bot tests.
-- The ragdoll copy in Documents/RBLX_Creations/RBLX_Ragdoll lacks 2026-10-13's changes (camera, hand-back, settle
-  fix; GetUpDelay 0 is TROLL's own). The HUD look is another chat's job.
+- Hard rule: copy the trend, never the games. Study his reference photos element by element first
+  (Vault/memory/study-his-reference-photos.md). No obby bot tests. Buttons: Vault/memory/studded-buttons.md.
+- Studio's ids change per session: list_roblox_studios. A Play he left running may be stopped for tests.
+- The ragdoll copy in Documents/RBLX_Creations/RBLX_Ragdoll lacks this game's later changes.
