@@ -44,6 +44,7 @@ TROLL Ragdoll Tower only.
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
 | Ideas for later | docs/TODO.md |
+| Daily Rewards wheel, Admin panel | docs/DAILY_WHEEL_PROMPT.md (the work order + Brice's open picks) |
 | Bringing back a part of the scrapped v1 (ragdoll, grab, throw, items, store, HUD...) | archive/game-v1/README.md |
 
 docs/archive/ holds old handoffs and one-off prompts: frozen history. Open one only when pointed there.
