@@ -103,6 +103,7 @@ local function spin(character: Model, by: Model)
 	motor.AngularVelocity = Vector3.new(0, A.SpinRate, 0)
 	motor.MaxTorque = math.huge
 	motor.Parent = root -- (their own game moves their body: the constraint spins it there)
+	Remotes.event("Fx"):FireAllClients("AdminSpin", character, A.SpinTime) -- (the spinning sound: Sfx.local)
 	task.delay(A.SpinTime, function()
 		at:Destroy()
 		motor:Destroy()

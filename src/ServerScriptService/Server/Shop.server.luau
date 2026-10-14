@@ -69,6 +69,9 @@ local function grant(player: Player, key: string)
 		bundle(player, key)
 	end
 	granted:Fire(player, key, item)
+	if item.Kind == "Pass" or item.Kind == "Product" then
+		Remotes.event("Fx"):FireClient(player, "Bought") -- (a ka-ching for the buyer: Sfx.local)
+	end
 	tell(player, (if item.Kind == "Free" or item.Kind == "Group" then "Got " else "Bought ") .. item.Name .. "!")
 end
 

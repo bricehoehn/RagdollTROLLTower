@@ -4,6 +4,9 @@
 --   volume (Brice, 2026-10-14: softer hits played quieter, he didn't want that). A slam, in one frame: falling faster
 --   than LAND_FROM and LAND_LOST of that fall stopped (hitting the ground, even at a slant), or faster than LAND_FROM
 --   overall and more than half of it and LAND_LOST gone (hitting a wall).
+-- Round 2 (Brice's picks): Fx "Throw" / "SuperThrow" -> Throw on the one thrown; "Grab" -> Grab on the one grabbed;
+-- "Escape" -> Escape; "Hit" with "ROCKET!" (admin) -> Rocket; "AdminSpin" (character, seconds) -> Spin, looped that
+-- long; "TrollPress" (the pad's cap) -> TrollPress; "Bought" (only the buyer gets it: Shop) -> Bought, everywhere.
 -- The grapple's sounds play with its hook (Items.local).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,11 +27,37 @@ local function bodyOf(character: Model): BasePart?
 		or character:FindFirstChild("HumanoidRootPart")) :: BasePart?
 end
 
-fxRemote.OnClientEvent:Connect(function(kind: string, character: Instance?, text: any)
+fxRemote.OnClientEvent:Connect(function(kind: string, thing: Instance?, extra: any)
 	if kind == "Boom" then
 		Sounds.play("Boom")
-	elseif kind == "Hit" and text == "SWAT!" and typeof(character) == "Instance" and character:IsA("Model") then
-		Sounds.play("Swat", bodyOf(character))
+		return
+	elseif kind == "Bought" then
+		Sounds.play("Bought")
+		return
+	end
+	if typeof(thing) ~= "Instance" then
+		return
+	end
+	if kind == "TrollPress" then
+		Sounds.play("TrollPress", thing)
+		return
+	end
+	if not thing:IsA("Model") then
+		return
+	end
+	local body = bodyOf(thing)
+	if kind == "Hit" and extra == "SWAT!" then
+		Sounds.play("Swat", body)
+	elseif kind == "Hit" and extra == "ROCKET!" then
+		Sounds.play("Rocket", body)
+	elseif kind == "Throw" or kind == "SuperThrow" then
+		Sounds.play("Throw", body)
+	elseif kind == "Grab" then
+		Sounds.play("Grab", body)
+	elseif kind == "Escape" then
+		Sounds.play("Escape", body)
+	elseif kind == "AdminSpin" and typeof(extra) == "number" then
+		Sounds.play("Spin", body, 1, extra)
 	end
 end)
 

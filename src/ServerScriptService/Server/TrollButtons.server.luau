@@ -27,6 +27,7 @@ local TweenService = game:GetService("TweenService")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
+local Remotes = require(script.Parent.Remotes)
 local Throw = require(script.Parent.Throw)
 local Trolls = require(script.Parent.Trolls)
 
@@ -347,6 +348,7 @@ local function setup(button: Instance)
 			return
 		end
 		readyAt = now() + B.Cooldown
+		Remotes.event("Fx"):FireAllClients("TrollPress", cap) -- (the press sound: Sfx.local)
 		local effect, target = button:GetAttribute("Effect"), button:GetAttribute("Target")
 		if effect == "Boulder" and typeof(target) == "string" then
 			local spot = button.Parent and button.Parent:FindFirstChild(target, true)

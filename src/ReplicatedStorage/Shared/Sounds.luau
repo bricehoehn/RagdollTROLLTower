@@ -7,9 +7,11 @@
 --   Land: a limp body slamming into something (Sfx.local), "a lil louder". Only its first slam: the clip is a body
 --   falling down stairs, silent for 0.09 s (measured: AudioAnalyzer RMS 0.003 until 0.09, the hit 0.11-0.26) with two
 --   more thumps at 0.83 and 1.45 s; Brice heard it "a bit late" (2026-10-14).
--- `from` / `to`: play only that part of the clip (seconds into it).
+--   Round 2 (Brice's picks, 2026-10-14): Throw (you're thrown), Grab (someone grabs you), Bought (a Robux buy: only
+--   the buyer hears it), TrollPress (a TROLL pad pressed), Escape, Rocket (admin), Spin (admin: loops while you spin).
+-- `from` / `to`: play only that part of the clip (seconds into it; each clip's silent start and quiet end measured
+-- with AudioAnalyzer RMS, 2026-10-14).
 local SoundService = game:GetService("SoundService")
-local TweenService = game:GetService("TweenService")
 
 local Sounds = {}
 
@@ -20,6 +22,13 @@ Sounds.List = {
 	GrappleShot = { id = 9120629528, volume = 0.8 }, -- Web Whoosh Fast Heavy Swooshes 3 (SFX)
 	GrappleZip = { id = 9125807267, volume = 0.8 }, -- Rising Whoosh, Fast Zip (SFX)
 	Land = { id = 9113470178, volume = 1.6, from = 0.09, to = 0.6 }, -- Body Fall Heavy 3 (SFX)
+	Throw = { id = 9126229255, volume = 0.8, from = 0.05 }, -- Whoosh By Fast Airy Swooshing Whipping Thuds (SFX)
+	Grab = { id = 9116258509, volume = 0.8, to = 0.9 }, -- Leg Grab Toss Body 1 (SFX): the grab, not the toss after
+	Bought = { id = 9126073001, volume = 1.5, from = 0.12 }, -- Synth Sparkle Tone, Bell Ding (SFX)
+	TrollPress = { id = 16480560696, volume = 1 }, -- Roblox_Pinball_Giant_Button_Press_02
+	Escape = { id = 9125640290, volume = 1.2, from = 0.05 }, -- Magic Poofs Short Breathy Bursts (SFX)
+	Rocket = { id = 12222065, volume = 0.9 }, -- Roblox's Launching rocket.wav
+	Spin = { id = 9125419776, volume = 1.2, from = 0.42, to = 0.8 }, -- Cable Swish, Thick Spinning (SFX): one swish, looped
 } :: { [string]: Def }
 
 local REACH = 140 -- studs: a 3D sound fades out to nothing this far away
@@ -65,27 +74,37 @@ local function finish(sound: Sound, holder: Instance?)
 	end)
 end
 
--- load every sound now, so the first one plays on time
+-- one loaded copy of each sound, kept for good; every play is a clone of it. A brand-new Sound loads its clip first:
+-- measured 0.2 s and more before it made a sound (Brice heard the landing "a bit late"), a clone of a loaded one
+-- starts within 1-2 frames. (ContentProvider:PreloadAsync on the ids didn't help.)
+local templates: { [string]: Sound } = {}
+local folder: Folder? = nil
 function Sounds.preload()
-	task.spawn(function()
-		local list = {}
-		for _, def in Sounds.List do
-			table.insert(list, "rbxassetid://" .. def.id)
-		end
-		pcall(function()
-			game:GetService("ContentProvider"):PreloadAsync(list)
-		end)
-	end)
+	if folder then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "SfxTemplates"
+	f.Parent = SoundService
+	folder = f
+	for name, def in Sounds.List do
+		local sound = make(def, 1)
+		sound.Name = name
+		sound.Parent = f
+		templates[name] = sound
+	end
 end
 
 -- play `name` at `at` (a part or attachment it follows, or a spot in the world), or everywhere when `at` is nil;
--- `scale` turns it down or up (1 = as set above)
-function Sounds.play(name: string, at: (Instance | Vector3)?, scale: number?)
+-- `scale` turns it down or up (1 = as set above); `loopFor`: round and round for that many seconds
+function Sounds.play(name: string, at: (Instance | Vector3)?, scale: number?, loopFor: number?)
 	local def = Sounds.List[name]
 	if not def then
 		return
 	end
-	local sound = make(def, scale or 1)
+	local template = templates[name]
+	local sound = if template then template:Clone() else make(def, 1)
+	sound.Volume = def.volume * (scale or 1)
 	sound.Name = "Sfx_" .. name
 	local holder: Instance? = nil
 	if typeof(at) == "Vector3" then
@@ -100,16 +119,23 @@ function Sounds.play(name: string, at: (Instance | Vector3)?, scale: number?)
 	else
 		sound.Parent = SoundService
 	end
-	sound.TimePosition = def.from or 0
-	sound:Play()
-	finish(sound, holder)
-	if def.to then
-		task.delay((def.to - (def.from or 0)) / sound.PlaybackSpeed, function()
+	if def.from or def.to then
+		local region = NumberRange.new(def.from or 0, def.to or 60)
+		sound.PlaybackRegionsEnabled = true
+		sound.PlaybackRegion = region
+		sound.LoopRegion = region
+	end
+	if loopFor then
+		sound.Looped = true
+		task.delay(loopFor, function()
 			if sound.Parent then
-				TweenService:Create(sound, TweenInfo.new(0.08), { Volume = 0 }):Play() -- (cut off without a click)
+				sound:Stop()
+				sound:Destroy()
 			end
 		end)
 	end
+	sound:Play()
+	finish(sound, holder)
 end
 
 return Sounds

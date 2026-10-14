@@ -77,8 +77,15 @@
   Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit; any limp body (TrollCharacter + Ragdolled) whose torso was
   falling faster than 28 studs/s and stopped 24 of it in one frame (or faster than 28 overall and lost over half and
   24 of it: a wall) -> Land, always full volume (Brice), 0.35 s between two; only the clip's first slam (from 0.09 s:
-  its silent start measured with AudioAnalyzer; to 0.6 s: its later stair thumps cut). Sounds.preload() at start
-  (a clip played from partway in must be loaded). Tested: the sound starts the frame the body hits, at 0.09 s. Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).
+  its silent start measured with AudioAnalyzer; to 0.6 s: its later stair thumps cut). Clip parts: Sound
+  PlaybackRegion / LoopRegion (`from` / `to` in Sounds.List). Sounds.preload() (Sfx.local) keeps one loaded copy of
+  each sound in SoundService.SfxTemplates and every play clones it: a brand-new Sound took 0.2 s+ to load before it
+  made a sound; a clone starts in 1-2 frames (measured). Round 2 (Brice's picks): Fx "Throw" / "SuperThrow" -> Throw,
+  "Grab" -> Grab, "Escape" -> Escape, "Hit" + "ROCKET!" -> Rocket, "AdminSpin" (Admin.server's spin, with SpinTime)
+  -> Spin looped that long, "TrollPress" (TrollButtons.server on a press, the cap) -> TrollPress, "Bought" (Shop's
+  grant, to the buyer only, passes and products) -> Bought (a ding, everywhere). Tested in Play: every sound starts
+  within 2 frames at its trimmed start; a real step on a TROLL pad played TrollPress; Spin looped and was gone after
+  its time; the others from fake Fx. Not tested: a real Robux buy's ding (Studio's buy prompt), a real admin spin. Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).
   Admin BOOM keeps Roblox's own Explosion sound.
   `StarterPlayerScripts/Music.local.luau`: GameConfig.Music: three APM tracks in turn, Volume 0.15, LobbyOnly (full
   inside LobbyMin / LobbyMax, the Base box, faded out elsewhere over Fade 1.5 s); a studded blue button with a white
