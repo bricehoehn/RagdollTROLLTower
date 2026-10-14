@@ -70,6 +70,13 @@
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
+- Settings window (Brice, 2026-10-14: music, sound effects, the aim line; he said no to a shake / flash switch,
+  hiding players and low effects): `Shared/SettingsUI.luau` (fill, Hud's Settings spec): three rows with a studded
+  ON / OFF bar each. They set your own player's attributes, which only your game sees (nil = on): SettingMusic
+  (Music.local, and its corner button flips the same one), SettingSounds (Sounds.play skips every effect, and
+  StudUI.muted + UiFx.setMuted silence the button clicks), SettingAim (Troll.local hides the aim line). Not saved
+  (a save field needs Brice's OK). Tested with real clicks: all three went OFF; music went to 0 with the corner slash
+  showing; effects stopped playing.
 - Sounds (Brice's picks, 2026-10-14; options and ids: docs/SOUNDS.md): `Shared/Sounds.luau` holds the effects and
   play(name, at?, scale?) (client only; every effect at LOUDNESS 0.75 of its listed volume: Brice, "all sounds 25
   percent quieter", the UI clicks in StudUI / RBLX_UI AudioConfig too; a 3D Sound on a part / attachment / spot, or everywhere when `at` is nil;

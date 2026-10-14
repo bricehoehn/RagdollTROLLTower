@@ -2,7 +2,8 @@
 -- his three picks in turn, round and round, quiet (Music.Volume). LobbyOnly: full while you're in the lobby
 -- (Music.LobbyMin / LobbyMax: Workspace.Base's box), faded out on the tower and the courses. A small studded button
 -- bottom right turns it off and on for you (this visit only: not saved). PC: the screen's corner; phones: right above
--- Roblox's jump button.
+-- Roblox's jump button. On / off is your player's attribute SettingMusic (false = off), the same one the Settings
+-- window's Music row flips (Shared/SettingsUI).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -38,7 +39,9 @@ end
 music.Ended:Connect(nextTrack)
 nextTrack()
 
-local muted = false
+local function isMuted(): boolean
+	return player:GetAttribute("SettingMusic") == false
+end
 local function inLobby(): boolean
 	if not M.LobbyOnly then
 		return true
@@ -53,7 +56,7 @@ local function inLobby(): boolean
 	return p.X >= lo.X and p.X <= hi.X and p.Y >= lo.Y and p.Y <= hi.Y and p.Z >= lo.Z and p.Z <= hi.Z
 end
 RunService.Heartbeat:Connect(function(dt)
-	local target = if muted or not inLobby() then 0 else M.Volume
+	local target = if isMuted() or not inLobby() then 0 else M.Volume
 	local step = M.Volume / M.Fade * dt
 	music.Volume = if music.Volume < target then math.min(target, music.Volume + step) else math.max(target, music.Volume - step)
 end)
@@ -74,10 +77,7 @@ local props = {
 	Center = "♪", -- (a music note in the HUD's white outlined text; emoji drew faint and gray here)
 	Studs = 3,
 	OnClick = function()
-		muted = not muted
-		if slash then
-			slash.Visible = muted
-		end
+		player:SetAttribute("SettingMusic", isMuted())
 	end,
 }
 local button = StudUI.button(props :: any)
@@ -107,6 +107,12 @@ if center then
 	line.Parent = center.Parent
 	slash = line
 end
+
+player:GetAttributeChangedSignal("SettingMusic"):Connect(function()
+	if slash then
+		slash.Visible = isMuted()
+	end
+end)
 
 local function layout()
 	local view = (Workspace.CurrentCamera :: Camera).ViewportSize

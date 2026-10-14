@@ -1,4 +1,4 @@
-# UI: HUD, Shop, Starter Pack, Admin panel look done; Daily / Settings / Animations windows next (2026-10-14)
+# UI: HUD, Shop, Starter Pack, Admin panel, Settings done; Daily / Animations windows next (2026-10-14)
 Code map: docs/DEVELOPER_NOTES.md "HUD", "Shop window", "Starter Pack", "Admin pass", "Saves". Look rules:
 Vault/memory/studded-buttons.md. Store items (names, prices, descriptions, icon prompts): marketing/store-items.md.
 First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com/design/xbqEkMpJjO5VVEo3hNGF6m.
@@ -17,7 +17,8 @@ First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com
 - Ids in Shared/ShopItems; prices = Roblox's public ones (Brice's account shows his Premium discount, ~20% less).
 
 ## Next
-- Daily (wheel: docs/DAILY_WHEEL_PROMPT.md, code chat), Settings, Animations windows still say COMING SOON: each
+- Settings window done (Music / Sound effects / Throw aim line ON-OFF bars: Shared/SettingsUI).
+- Daily (wheel: docs/DAILY_WHEEL_PROMPT.md, code chat), Animations windows still say COMING SOON: each
   needs Brice's design. Music button, hotbar icons (a Fluent emoji + outline_emoji.py).
 - Outfit room: replace the 26 placeholder outfits; Brice to pick the way (bestsellers + his eye / his picks / a mix).
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).

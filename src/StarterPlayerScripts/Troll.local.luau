@@ -1105,7 +1105,14 @@ end
 RunService.RenderStepped:Connect(function()
 	local me = myCharacter()
 	local root = me and me:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not me or not root or not carryingNow() or Ragdoll.isRagdolled(me) or swinging(movesOf(me), os.clock()) then
+	if
+		not me
+		or not root
+		or not carryingNow()
+		or Ragdoll.isRagdolled(me)
+		or swinging(movesOf(me), os.clock())
+		or player:GetAttribute("SettingAim") == false -- (Settings: aim line off)
+	then
 		aimLine.Enabled = false
 		return
 	end

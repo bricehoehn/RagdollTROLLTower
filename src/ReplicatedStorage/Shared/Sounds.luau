@@ -14,6 +14,7 @@
 --   fades out by 3 s, so it leads into the boom; the siren is a steady klaxon for 6.9 s.
 -- `from` / `to`: play only that part of the clip (seconds into it; each clip's silent start and quiet end measured
 -- with AudioAnalyzer RMS, 2026-10-14).
+local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 
 local Sounds = {}
@@ -106,8 +107,9 @@ end
 -- `scale` turns it down or up (1 = as set above); `loopFor`: round and round for that many seconds
 function Sounds.play(name: string, at: (Instance | Vector3)?, scale: number?, loopFor: number?)
 	local def = Sounds.List[name]
-	if not def then
-		return
+	local me = Players.LocalPlayer
+	if not def or (me and me:GetAttribute("SettingSounds") == false) then
+		return -- (Settings: sound effects off)
 	end
 	local template = templates[name]
 	local sound = if template then template:Clone() else make(def, 1)
