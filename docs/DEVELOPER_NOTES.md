@@ -16,6 +16,17 @@
   left column from y 436 (under Roblox's chat box), right from y 402 (under the player list), 20 px in, scale =
   screen height / 1080 (max 1.3, fitted to the room left; under 0.8 the left four become a 2 x 2 grid); phones (touch,
   no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right. Every label one text size.
+  Windows with contents (a spec's `fill`): Starter Pack and Shop (`Shared/StoreUI.luau`); the rest say COMING SOON.
+- Shop window (`StoreUI.shop`): a scrolling 3-wide grid of cards for `Shared/Store.luau` Order (Nuke, MagicCarpet,
+  GrappleHook, FlySwatter, SpeedCoil, JumpCoil, Escape; Store.Blurb = each card's line): a 3D preview (a ViewportFrame
+  of ReplicatedStorage.StorePreviews.<key>, copies of ServerStorage.Art made by Shop.server: streaming can unload the
+  lobby's pedestals), the name, the line, and a StudUI.bar: green R$ price, gray OWNED for a pass you own (player
+  attribute Owns<Key>), gray SOON in the live game while its Id is 0. Escape's card: a red tile, "You have N".
+  Buying: remote ShopBuy(key) -> Shop.server `use` (an owned pass: nothing; Studio + Id 0: granted free).
+- Starter Pack (`StoreUI.starterPack`; ShopItems StarterPack, a pass, R$ 29, Brice 2026-10-14: "Both coils + 3
+  Escapes"): its window shows the three things in it, "Worth R$ 73 on their own", the buy button. Owning it (bought
+  or checked on join) sets Owns for its Includes (SpeedCoil, JumpCoil) and calls Saves.giveStarterEscapes (3, once
+  ever). The HUD tag reads StoreUI.packTag(): worth / price, halves: "x2.5 VALUE".
 - `Shared/StudUI.luau`: the studded look and feel. `button(props)`: a holder TextButton (the hit box) > Body (UIScale:
   hover 1.07, press 0.95) > `tile`: Shadow (black 0.82, SHADOW_DROP 0.035 lower) + Lip (the base: the whole button's
   shape in the lip color, LIP 0.055 of the face's height showing under it (Brice: 0.12, then 0.085, looked too big), the only outline
@@ -537,7 +548,10 @@
   player at a time), every 60 s, on leaving and in BindToClose (up to 25 s): no session lock needed, nothing to
   overwrite. Studio's DevPlaytime shifts JoinedAt but also PlaytimeShift, which saves leave out. Studio with API access
   off: one warning, saves off. Other fields may be added to the same table later (keep UpdateAsync, keep old
-  fields). Tested: an empty test key, 19 s played then Stop -> 20; next Play PlaytimeBefore 20, the autosave stored 79,
+  fields). `Server/Saves.luau` (started by Main) adds Escapes (the player attribute, loaded on join on top of any this
+  visit already got; its change is added every 10 s, on leaving, at close) and StarterGiven (set in the same store
+  call that adds the pack's escapes, so it can't happen twice). Tested: bought the pack -> Escapes 3, save
+  StarterGiven / Escapes 3; bought again -> still 3; spent one -> saved 2; rejoined -> 2. Playtime tested: an empty test key, 19 s played then Stop -> 20; next Play PlaytimeBefore 20, the autosave stored 79,
   Stop -> 100 (20 + the 80 s visit: no double count).
 - ServerStorage.Coils (imported 2026-10-12, not used yet): Roblox's own gear, loaded with InsertService:LoadAsset.
   SpeedCoil = Speed Coil (gear 99119158, red, 2 scripts); JumpCoil = Gravity Coil (gear 16688968, low gravity jumps,

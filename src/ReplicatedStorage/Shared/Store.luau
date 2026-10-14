@@ -1,0 +1,29 @@
+--!strict
+-- What the HUD's Shop window shows (StarterPlayerScripts/Hud.local.luau, Shared/StoreUI.luau): the items in order and
+-- one short line each for their cards (Creator Hub's longer descriptions: marketing/store-items.md). Names, kinds,
+-- prices and ids come from Shared/ShopItems.
+local Store = {}
+
+Store.Order = { "Nuke", "MagicCarpet", "GrappleHook", "FlySwatter", "SpeedCoil", "JumpCoil", "Escape" }
+
+Store.Blurb = {
+	Nuke = "Blast everyone off the tower!",
+	MagicCarpet = "Fly anywhere. Yours forever.",
+	GrappleHook = "Zip to walls, yank players.",
+	FlySwatter = "SWAT players off the tower.",
+	SpeedCoil = "Run twice as fast.",
+	JumpCoil = "Jump way higher.",
+	Escape = "Break free when grabbed.",
+}
+
+-- the Starter Pack's worth if bought one by one (its window and the HUD tag)
+function Store.packWorth(items: any): number
+	local pack = items.StarterPack
+	local worth = (pack.Escapes or 0) * items.Escape.Price
+	for _, key in pack.Includes or {} do
+		worth += items[key].Price
+	end
+	return worth
+end
+
+return Store

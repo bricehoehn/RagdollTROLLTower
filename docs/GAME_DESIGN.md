@@ -135,6 +135,11 @@ re-check each with him as its part comes back.
   you go limp (your own game keeps simulating your body; throws, knocks, drops and the escape knock-over stay
   server-owned). Re-centering the two spawn pedestals: later ("we still got more to add").
 
+## Starter Pack (Brice, 2026-10-14)
+- Both coils + 3 Escapes for R$ 29 (worth R$ 73 one by one): a pass; the coils are owned like bought ones, the
+  escapes are handed out once ever and saved until used. The HUD tag says "x2.5 VALUE" (agent: the real ratio, it said
+  x3).
+
 ## Camera (Brice, 2026-10-14)
 - A longer lens than Roblox's (70 degrees, ~17 mm): he asked for 50-55 mm, tried 50 mm ("way too strong"), then 35, then
   30 (the agent's thought: a bit narrow for judging jumps and seeing grabbers coming, ~26 suggested), 23 and 20, then

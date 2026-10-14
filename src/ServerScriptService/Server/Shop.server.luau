@@ -10,7 +10,10 @@
 -- part is tagged ShopPrompt with the Item attribute).
 -- Playtime items (ShopItems Kind "Playtime"): Take works once that room's wall is open for you (Shared/Playtime.luau,
 -- checked here), then it's like an owned held item for Gives (ItemTake fires with free = true).
--- Basic on purpose: the HUD / UI look is another chat's job (prompt + label + a Roblox notification for now).
+-- The HUD's Shop and Starter Pack windows (Shared/StoreUI.luau) buy through remote ShopBuy(key): any item in
+-- Shared/Store.Order or the Starter Pack, the same way as a pedestal's Buy (an owned pass: nothing). The Starter Pack
+-- (ShopItems StarterPack, a pass) makes you own its Includes (both coils) and hands out its Escapes once ever
+-- (Server/Saves); owning it is checked on join like every pass.
 local CollectionService = game:GetService("CollectionService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -22,6 +25,8 @@ local ShopItems = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Playtime = require(ReplicatedStorage.Shared.Playtime)
 local Remotes = require(script.Parent.Remotes)
+local Saves = require(script.Parent.Saves)
+local Store = require(ReplicatedStorage.Shared.Store)
 
 local FLOAT = 1.2 -- gap between the pedestal's top and the item's bottom
 local PROMPT_RANGE = 10
@@ -46,10 +51,22 @@ local function tell(player: Player, text: string)
 	notice:FireClient(player, text)
 end
 
+-- owning a pass that includes others (the Starter Pack): own those too, and its escapes once ever
+local function bundle(player: Player, key: string)
+	local item = ShopItems[key]
+	for _, included in item.Includes or {} do
+		player:SetAttribute("Owns" .. included, true)
+	end
+	if item.Escapes then
+		task.spawn(Saves.giveStarterEscapes, player, item.Escapes)
+	end
+end
+
 local function grant(player: Player, key: string)
 	local item = ShopItems[key]
 	if item.Kind ~= "Product" and item.Kind ~= "Group" then
 		player:SetAttribute("Owns" .. key, true)
+		bundle(player, key)
 	end
 	granted:Fire(player, key, item)
 	tell(player, (if item.Kind == "Free" or item.Kind == "Group" then "Got " else "Bought ") .. item.Name .. "!")
@@ -132,6 +149,56 @@ local useEvent = Instance.new("BindableEvent")
 useEvent.Name = "ShopUse"
 useEvent.Event:Connect(use)
 useEvent.Parent = ServerStorage
+
+-- the HUD's windows: buy an item from the Shop's list or the Starter Pack (an owned pass: nothing)
+local sold: { [string]: boolean } = { StarterPack = true }
+for _, key in Store.Order do
+	sold[key] = true
+end
+
+-- their cards' 3D previews: copies of the items' models where every client has them (the lobby's pedestals can be
+-- streamed out far up the tower)
+do
+	local previews = Instance.new("Folder")
+	previews.Name = "StorePreviews"
+	local art = ServerStorage:FindFirstChild("Art")
+	local keys = table.clone(Store.Order)
+	for _, included in ShopItems.StarterPack.Includes do
+		table.insert(keys, included)
+	end
+	for _, key in keys do
+		local item = ShopItems[key]
+		local model = art and item and item.Art and art:FindFirstChild(item.Art)
+		if model and not previews:FindFirstChild(key) then
+			local copy = model:Clone()
+			copy.Name = key
+			for _, d in copy:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+					d.CanCollide = false
+					d.CanQuery = false
+					d.CanTouch = false
+				elseif d:IsA("Script") or d:IsA("LocalScript") then
+					d:Destroy()
+				end
+			end
+			if item.Tilt then
+				copy:PivotTo(copy:GetPivot() * CFrame.Angles(math.rad(item.Tilt), 0, 0))
+			end
+			copy.Parent = previews
+		end
+	end
+	previews.Parent = ReplicatedStorage
+end
+Remotes.event("ShopBuy").OnServerEvent:Connect(function(player, key)
+	if typeof(key) ~= "string" or not sold[key] or not ShopItems[key] then
+		return
+	end
+	if ShopItems[key].Kind == "Pass" and player:GetAttribute("Owns" .. key) then
+		return
+	end
+	use(player, key)
+end)
 
 local function label(parent: Instance, adornee: Attachment, item)
 	local gui = Instance.new("BillboardGui")
@@ -260,6 +327,7 @@ local function checkPasses(player: Player)
 			local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, item.Id)
 			if ok and owns then
 				player:SetAttribute("Owns" .. key, true)
+				bundle(player, key)
 			end
 		end
 	end

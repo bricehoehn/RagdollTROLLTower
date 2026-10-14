@@ -3,6 +3,8 @@ Work order + his references: docs/HUD_PROMPT.md. Code map: docs/DEVELOPER_NOTES.
 Vault/memory/studded-buttons.md. Figma: "TROLL Ragdoll Tower UI" (figma.com/design/xbqEkMpJjO5VVEo3hNGF6m).
 
 ## Now
+- Shop window (cards: 3D preview, line, R$ button / OWNED / SOON) and Starter Pack window (both coils + 3
+  Escapes, R$ 29) built and tested free in Studio; they work live once Brice sends the pass / product ids.
 - 2026-10-14 polish (Brice: "clean up the ui make this look professional"): thinner lip, smaller shadow, thinner outline
   on text over buttons, the playtime wall's R$ / WATCH AD buttons now StudUI bars like the HUD.
 - Hud.local + Shared/StudUI: Starter Pack (x3 VALUE), Shop, Daily, Settings on the left; Admin, Animations on the right;

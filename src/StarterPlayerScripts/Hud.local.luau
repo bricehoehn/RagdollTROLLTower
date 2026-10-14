@@ -17,6 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local StudUI = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StudUI"))
+local StoreUI = require(ReplicatedStorage.Shared:WaitForChild("StoreUI"))
 
 local player = Players.LocalPlayer
 
@@ -39,13 +40,15 @@ type Spec = {
 	tag: string?,
 	size: number, -- (the tile's width in the 1920 x 1080 column)
 	labelPx: number?, -- (the label's height there)
+	fill: ((content: Frame, color: Color3) -> ())?, -- (what goes in its window; else "coming soon")
 }
 type Item = { spec: Spec, props: StudUI.ButtonProps, button: StudUI.Button, window: StudUI.Window? }
 
 local LEFT: { Spec } = {
 	{ key = "StarterPack", title = "Starter Pack", label = "Starter Pack", color = Color3.fromRGB(255, 197, 49),
-		tag = "x3 VALUE", size = 116, labelPx = 31 },
-	{ key = "Shop", title = "Shop", label = "Shop", color = Color3.fromRGB(53, 199, 89), size = 80, labelPx = 29 },
+		tag = StoreUI.packTag(), size = 116, labelPx = 31, fill = StoreUI.starterPack },
+	{ key = "Shop", title = "Shop", label = "Shop", color = Color3.fromRGB(53, 199, 89), size = 80, labelPx = 29,
+		fill = StoreUI.shop },
 	{ key = "Daily", title = "Daily Rewards", label = "Daily", color = Color3.fromRGB(58, 160, 255), size = 80, labelPx = 29 },
 	{ key = "Settings", title = "Settings", label = "Settings", color = Color3.fromRGB(140, 150, 168), size = 80, labelPx = 29 },
 }
@@ -83,6 +86,14 @@ local function toggle(item: Item)
 			Icon = StudUI.Icons[item.spec.key],
 		}, item.button.Holder)
 		item.window = window
+		local fill = item.spec.fill
+		if fill then
+			local soon = window.Content:FindFirstChild("ComingSoon")
+			if soon then
+				soon:Destroy()
+			end
+			fill(window.Content, item.spec.color)
+		end
 	end
 	local w = window :: StudUI.Window
 	if w:isOpen() then

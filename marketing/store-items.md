@@ -15,7 +15,7 @@ purchase; products are granted through ProcessReceipt.
 | KILL EVERYONE (Nuke) | Developer product | R$ 99 (placeholder) | lobby pedestal | Yes |
 | Escape (Escape) | Developer product | R$ 19 (Brice) | ESCAPE button while someone holds you | Yes |
 | Unlock Now (PlaytimeSkip) | Developer product | R$ 16 (placeholder) | playtime wall's R$ button + WATCH AD reward | Yes |
-| Starter Pack | (nothing yet) | - | HUD button only | No: no product or contents yet |
+| Starter Pack (StarterPack) | Game pass | R$ 29 (Brice) | HUD Starter Pack button | Yes: owns both coils + gives 3 Escapes once |
 
 - The price shown in the game comes from `Price` in ShopItems: keep it the same as the Creator Hub price.
 - Creator Hub: Creations > TROLL Ragdoll Tower > Monetization > Passes (passes) / Developer Products (products).
@@ -32,6 +32,8 @@ purchase; products are granted through ProcessReceipt.
 - **KILL EVERYONE**: "Drop a giant nuke on the tower and blast every other player off it!"
 - **Escape**: "Someone's got you? Break free instantly!"
 - **Unlock Now**: "Open the next playtime reward room right now, no waiting."
+- **Starter Pack**: "Start strong! The Speed Coil, the Jump Coil and 3 Escapes in one cheap pack. The coils are yours
+  forever."
 
 ## Icon prompts (ChatGPT)
 Make each at 1024 x 1024, then shrink to 512 x 512 for upload. Roblox shows pass icons as a circle (products: a
@@ -122,5 +124,14 @@ DO ALSO NOT DRAW: any other character, blood, weapons.
 OBJECT: a big golden padlock popping open (shackle up and open), with a small white stopwatch tilted behind it on the
 right, its hand at the top.
 BACKGROUND: bright purple center to deep purple edge.
+RING: gold.
+```
+
+### Starter Pack
+```
+OBJECT: an open cartoon gift box (bright gold box, red ribbon, lid tilted open on top) with a red metal coil spring
+and a blue metal coil spring springing up out of it side by side, and three small silver chain links breaking apart
+in the air above them (simple shapes, no text).
+BACKGROUND: bright yellow center to orange edge, soft light rays.
 RING: gold.
 ```

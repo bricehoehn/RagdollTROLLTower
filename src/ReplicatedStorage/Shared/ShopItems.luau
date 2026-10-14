@@ -39,8 +39,12 @@ local ShopItems = {
 	PlaytimeSkip = { Name = "Unlock Now", Kind = "Product", Id = 0, Price = 16 },
 	-- in the group room: they float you up to the top (Server/Group.server.luau)
 	Balloons = { Name = "Balloons", Kind = "Group", Art = "Balloons" },
-	-- the ESCAPE button while you're held (Brice: 19 R$; Server/Carry uses it right away)
+	-- the ESCAPE button while you're held (Brice: 19 R$; Server/Carry uses it right away; bought outside a hold it's kept
+	-- for the next one, saved: Server/Saves)
 	Escape = { Name = "Escape", Kind = "Product", Id = 0, Price = 19 },
+	-- the HUD's Starter Pack (Brice, 2026-10-14: "Both coils + 3 Escapes, R$ 29"): a pass; owning it owns Includes (as if
+	-- bought) and hands out Escapes once ever (saved: Server/Saves)
+	StarterPack = { Name = "Starter Pack", Kind = "Pass", Id = 0, Price = 29, Includes = { "SpeedCoil", "JumpCoil" }, Escapes = 3 },
 }
 
 return ShopItems
