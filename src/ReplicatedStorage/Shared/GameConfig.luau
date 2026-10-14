@@ -3,7 +3,8 @@
 local GameConfig = {}
 
 GameConfig.Falls = {
-	RagdollHeight = 20, -- dropping this far below your highest point since leaving the ground ragdolls you mid-air
+	RagdollHeight = 40, -- dropping this far below your highest point since leaving the ground ragdolls you mid-air
+	-- (20 at first; Brice, 2026-10-14: "double the studs it takes to begin ragdolling")
 	FallingSpeed = 40, -- ...while falling faster than this (a 20-stud drop reaches ~88; climbing down never does)
 	MinTime = 1.5, -- limp at least this long (every ragdoll: falls, knocks, drops; throws use Throw.MinTime), then you
 	-- can get up (jump) once the body has rested Ragdoll SettleHold 0.5 s: 2 s at the earliest (Brice, 2026-10-13: "too
@@ -161,7 +162,7 @@ GameConfig.SpeedCoil = { -- the Speed Coil pass (8 R$, the red coil): a held ite
 }
 
 GameConfig.JumpCoil = { -- the Jump Coil pass (8 R$, the blue coil): while it's in your hand you jump higher
-	JumpHeight = 18, -- studs (Roblox's normal is 7.2; just under Falls.RagdollHeight, so landing on the same floor
+	JumpHeight = 18, -- studs (Roblox's normal is 7.2; under Falls.RagdollHeight, so landing on the same floor
 	-- never ragdolls you)
 }
 
