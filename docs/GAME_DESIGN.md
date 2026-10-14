@@ -34,7 +34,7 @@ re-check each with him as its part comes back.
 
 - Reach and distance (Brice, same day: "the range is a little too strong", both): grab reach 6 studs (was 9; 2026-10-13 a stud
   past the arms: 7, then "another stud of reach": 8), the
-  farthest throw ~24 studs (2026-10-14: "halve the power"; was ~49, before that ~65; a tap ~7). Ragdolls should look smooth, not stuttery (his ask: keep refining).
+  farthest throw ~12 studs (2026-10-14: "halve the power", then "half it again"; was ~24, ~49, ~65; a tap ~4). Ragdolls should look smooth, not stuttery (his ask: keep refining).
 - Getting up (Brice, same day): you stay ragdolled until you jump, and only once your body has stopped moving for a
   moment: 2 seconds after going limp at the earliest (Brice, same day: "make it like 2 seconds"; it was 3-4.5 s).
   Standing up is a smooth half-second rise from how you lay, on every screen (Brice: "a smooth look for both the
