@@ -71,7 +71,10 @@
   cancels). Remote Throw(power 0..1) -> `Carry.throw`: ThrowAt on the carrier, C0 jumps to the swing's end
   (Throw.SwingMove), `letGo("Throw")` after Throw.Swing -> `Throw.launch(target, thrower, power)`:
   `Shared/ThrowPath.velocity` toward the thrower's HumanoidRootPart facing (not the camera), distance from MinPower
-  (a tap) to the full throw over ChargeTime. Clients draw the swing (the thrower's own starts at release, predicted)
+  (a tap) to the full throw over ChargeTime. Half the thrower's own motion carries over, but only along their facing
+  (and up / down): strafing with shift lock + A / D slid the throw and its aim line sideways (Brice, 2026-10-13: "it
+  should only ever throw them exactly where ur player is facing"). Tested strafing at 16 studs/s (AutoRotate off):
+  the aim line stayed 0.02 degrees off the facing, the throw landed 47 studs ahead, 0.5 to the side. Clients draw the swing (the thrower's own starts at release, predicted)
   and, for you, a wind-up while charging; the aim line is one white Beam (attachments in Terrain, curve sizes = the
   exact parabola) to where the throw lands, from ThrowPath.
 - Getting up (`ReplicatedStorage/Ragdoll`): a Settle ragdoll waits MinTime (every ragdoll here: Falls.MinTime /
