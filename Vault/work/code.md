@@ -10,7 +10,10 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   steady limp camera. Above heads "N Trolls" (deaths you caused this life); at 5 a red outline. Obby strips 35%.
 - Troll course (tools/studio/build_troll_course.luau) out of the west cutout, north, then east at the plank bridge
   (an L): 636 studs, 13 sections, swings on ropes from a frame, three green TROLL pads (boulder down the ramp,
-  bubble pop, plank pop), an end box with the Poor Man's Carpet (free, 26 studs/s). Player list: Playtime minutes, highest first.
+  bubble pop, plank pop), an end box with the Poor Man's Carpet (free, 26 studs/s).
+- Coil course (tools/studio/build_coil_course.luau): purple, out of the north exit, east then north (an L); a conveyor
+  belt (its pad runs it backward) and a sweeper bar (its pad spins it fast); free Speed + Jump Coil in its end box.
+  Coils are worn around the right arm (no hold pose). Player list: Playtime minutes, highest first.
 - Shop row: KILL EVERYONE, Magic Carpet (399; free in the top room; 80 studs/s, bobs at rest, no grabbing while
   flying but held people come along), Fly Swatter, Grapple Hook; coils (8 R$) by the group room; held items are
   taken from pedestals and kept till death. Pass / product Ids are 0 (free in Studio, "coming soon" live).
@@ -24,7 +27,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 
 ## Waiting on Brice
 - Ctrl+S in Studio: the map, obby, rooms, pedestals, outfit podiums, PlaytimePedestal1's item, the troll course,
-  PoorCarpetPedestal and Art.PoorCarpet live only in the open place.
+  PoorCarpetPedestal and Art.PoorCarpet, the coil course and its two coil pedestals live only in the open place.
 - The floor under the troll course (lava?): later. Prices: swatter + grapple (199), playtime skip (16); pass /
   product Ids when he wants them live; his 2-player test.
 - Ads need: him ID-verified + 2-step, the game public with ~2,000+ visitors a month, Creator Hub > Monetization > Ads

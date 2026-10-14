@@ -14,8 +14,10 @@
 --     held; when the hook reaches them they fly limp to land in front of you: Throw.fly). Every client draws the hook
 --     and rope (Fx "Grapple"; StarterPlayerScripts/Items.local.luau); character attributes GrappleAt / GrappleTo /
 --     GrappleFor point your arm at it (Troll.local).
---   Speed Coil / Jump Coil (GameConfig.SpeedCoil / JumpCoil; Roblox's classic coil mesh, red / blue): in your hand
---     you run faster / jump higher; put away, back to normal. Clicks still grab.
+--   Speed Coil / Jump Coil (GameConfig.SpeedCoil / JumpCoil; Roblox's classic coil mesh, red / blue): worn around
+--     your right arm (Brice, 2026-10-13: "the coil should cover the entire arm like the arm is wearing it not hold
+--     it"): a Tool with no Handle (so no arm-out hold pose), its coil a sleeve on the upper arm and one on the lower
+--     arm + hand (it bends at the elbow); out, you run faster / jump higher; put away, back to normal. Clicks grab.
 -- Grabbed, grabbing or limp: the item goes back to your hotbar.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -55,8 +57,8 @@ local ITEMS = {
 		CanGrab = true, -- (a click near someone grabs them instead: Troll.local, Carry)
 		SafeFall = true, -- (holding it, a big fall doesn't make you limp: grapple out of it; Brice, 2026-10-13)
 	},
-	SpeedCoil = { Handle = "Coil_Handle", Tip = "Run faster", CanGrab = true, Boost = "SpeedCoil" },
-	JumpCoil = { Handle = "Coil_Handle", Tip = "Jump higher", CanGrab = true, Boost = "JumpCoil" },
+	SpeedCoil = { Handle = "Coil_Handle", Tip = "Run faster", CanGrab = true, Boost = "SpeedCoil", Wear = true },
+	JumpCoil = { Handle = "Coil_Handle", Tip = "Jump higher", CanGrab = true, Boost = "JumpCoil", Wear = true },
 }
 
 local fx = Remotes.event("Fx")
@@ -80,6 +82,47 @@ local function busy(character: Model): boolean
 		or character:GetAttribute("Carrying") ~= nil
 end
 
+-- a worn coil: its main part (a classic coil mesh, its length along Z) cloned into a sleeve around each piece of the
+-- right arm, welded on (R15: the upper arm, then the lower arm + hand; R6: the whole arm). Made on the first equip;
+-- the sleeves stay in the Tool (they go to the hotbar with it and come back on the arm).
+local function wear(tool: Tool, coil: BasePart, character: Model)
+	if tool:FindFirstChild("Sleeve") then
+		return
+	end
+	local upper = character:FindFirstChild("RightUpperArm") :: BasePart?
+	local lower = character:FindFirstChild("RightLowerArm") :: BasePart?
+	local hand = character:FindFirstChild("RightHand") :: BasePart?
+	local whole = character:FindFirstChild("Right Arm") :: BasePart?
+	-- each sleeve: the arm part it's on, its length, its middle's offset along the part (+Y = toward the shoulder)
+	local pieces = {}
+	if upper and lower then
+		table.insert(pieces, { upper, upper.Size.Y, 0 })
+		local reach = if hand then hand.Size.Y else 0
+		table.insert(pieces, { lower, lower.Size.Y + reach, -reach / 2 })
+	elseif whole then
+		table.insert(pieces, { whole, whole.Size.Y, 0 })
+	end
+	local mesh = coil:FindFirstChildOfClass("SpecialMesh")
+	for _, piece in pieces do
+		local arm, length, offset = piece[1], piece[2], piece[3]
+		local across = math.max(arm.Size.X, arm.Size.Z) * 1.55 -- (wide enough that the arm's corners stay inside)
+		local sleeve = coil:Clone()
+		sleeve.Name = "Sleeve"
+		sleeve.Size = Vector3.new(across, across, length)
+		local m = sleeve:FindFirstChildOfClass("SpecialMesh")
+		if m and mesh then
+			m.Scale = Vector3.new(mesh.Scale.X * across / coil.Size.X, mesh.Scale.Y * across / coil.Size.Y, mesh.Scale.Z * length / coil.Size.Z)
+		end
+		sleeve.CFrame = arm.CFrame * CFrame.new(0, offset, 0) * CFrame.Angles(math.pi / 2, 0, 0)
+		local weld = Instance.new("Weld")
+		weld.Part0 = arm
+		weld.Part1 = sleeve
+		weld.C0 = CFrame.new(0, offset, 0) * CFrame.Angles(math.pi / 2, 0, 0)
+		weld.Parent = sleeve
+		sleeve.Parent = tool
+	end
+end
+
 -- the Tool, from the item's model: every piece welded to the main part, held where the model's origin is
 local function makeTool(key: string): Tool?
 	local item, def = ShopItems[key], ITEMS[key]
@@ -96,7 +139,7 @@ local function makeTool(key: string): Tool?
 	local tool = Instance.new("Tool")
 	tool.Name = item.Name
 	tool.CanBeDropped = false
-	tool.RequiresHandle = true
+	tool.RequiresHandle = not def.Wear
 	tool.ManualActivationOnly = true
 	tool.ToolTip = def.Tip
 	tool:SetAttribute("Item", key)
@@ -129,11 +172,23 @@ local function makeTool(key: string): Tool?
 		muzzle.CFrame = handle.CFrame:ToObjectSpace(hook.CFrame)
 		muzzle.Parent = handle
 	end
-	for _, child in model:GetChildren() do
-		child.Parent = tool
+	if def.Wear then
+		-- worn, not held: no Handle; the coil goes on the arm when it comes out
+		handle.Parent = nil
+		model:Destroy()
+		tool.Equipped:Connect(function()
+			local character = tool.Parent
+			if character and character:IsA("Model") then
+				wear(tool, handle, character)
+			end
+		end)
+	else
+		for _, child in model:GetChildren() do
+			child.Parent = tool
+		end
+		handle.Name = "Handle"
+		model:Destroy()
 	end
-	handle.Name = "Handle"
-	model:Destroy()
 	local boost = def.Boost and BOOSTS[def.Boost]
 	if boost then
 		-- a coil: its boost while it's in your hand

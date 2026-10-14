@@ -10,6 +10,7 @@
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
+- `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
 - Ragdoll + grab / carry / throw, back from v1 unchanged except where noted (how each works: v1's code map,
   archive/game-v1/docs/DEVELOPER_NOTES.md "Grab, carry, throw"): `ReplicatedStorage/Ragdoll` (the reusable ragdoll),
   `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations
@@ -291,9 +292,16 @@
   the rope, grappling onto a floor top.
 - Speed Coil / Jump Coil (ShopItems SpeedCoil / JumpCoil, passes 8 R$, Tilt 90 stands the spring up on the
   pedestal; Brice 2026-10-13: "find a roblox coil ... red one for speed blue one for larger jump both 8 robux"):
-  Items.server ITEMS (Handle Coil_Handle, CanGrab: clicks still grab, Boost); in your hand WalkSpeed =
+  Items.server ITEMS (Handle Coil_Handle, CanGrab: clicks still grab, Boost, Wear); out, WalkSpeed =
   GameConfig.SpeedCoil.WalkSpeed 32 / JumpHeight = GameConfig.JumpCoil.JumpHeight 18, put away back to StarterPlayer's
-  (16 / 7.2). ServerStorage.Art.SpeedCoil / JumpCoil: a Part Coil_Handle (1.3 x 1.3 x 2.4, centered 0.7 in front of
+  (16 / 7.2). Worn, not held (Brice, 2026-10-13: "cover the entire arm like the arm is wearing it not hold it"): the
+  Tool has no Handle (RequiresHandle false, so Animate plays no arm-out hold pose); on the first equip Items.wear clones
+  Coil_Handle into two Sleeves welded around the right arm (R15: the upper arm, and the lower arm + hand bending at the
+  elbow; R6: the whole arm), 1.55x the arm's width, the mesh scaled to each length; they stay in the Tool. Tested:
+  sleeves on RightUpperArm / RightLowerArm, arm hanging, WalkSpeed 32. Free ones: ShopItems SpeedCoilFree /
+  JumpCoilFree (Kind Free, Gives = the coil: Shop equips the Gives item with free = true, never owned) on
+  Workspace.Shop.SpeedCoilFreePedestal (200, 23, -224) / JumpCoilFreePedestal (212, 23, -224) in the coil course's
+  end box, facing south. ServerStorage.Art.SpeedCoil / JumpCoil: a Part Coil_Handle (1.3 x 1.3 x 2.4, centered 0.7 in front of
   the grip) with a SpecialMesh of Roblox's classic coil (mesh 16606212, texture 99170547 red / 16606141 the gravity
   coil's blue; ids read from two Creator Store coils, whose scripts weren't kept). Limp / held / holding: back to
   the hotbar (every Items tool). Tested: jump coil in hand: JumpHeight 18; speed coil: WalkSpeed 32; put away: 7.2 /
@@ -344,6 +352,25 @@
   noob climbing it 1.5 s after the press (100 -> 50), then rolled off the start; the pad turned red, green again
   after 10 s; the plank pop: gone at once, back after 3 s; the earlier course's bubble pop dropped the noob (my
   Trolls went up). Not tested: a full run by a player (no obby bot tests), two players.
+- Workspace.CoilCourse (Brice, 2026-10-13, drawn: "another line of obbys" the other way, not ending too close, "2
+  troll buttons ... be creative, something different", the free coils at the end; built by
+  tools/studio/build_coil_course.luau in Edit, rebuilds from scratch; 256 parts; light purple, agent's pick): off the
+  end of Base.ExitPath (z -84) east along z -96..-84 (e = east of x 36, s = south of z -96): Start (16 x 12, x 20..36,
+  top 0), 3 hop tiles (the last off to the side so a body the reversed belt throws off misses it), Treadmill (Model
+  Conveyor, tag Belt: 10 x 3 dark tiles named Belt, x 64..104, top 4, and Arrows, a ChevronPath part facing east;
+  BeltEnd with the Belt pad), Tiny (6), Balls (4), Corner (center 206, -90, top 8), then north (built east, turned a
+  quarter about the corner like the troll course): Sweep (Model Sweeper, tag Sweeper: a 28 x 28 floor at top 10
+  centered (206, -114), a Hub post 2 x 6 x 2, a red Bar 28 x 1.6 x 1.6 1.2 above the floor, non-colliding; SweepEnd
+  with the Sweeper pad), Pads (3), WhiteStairs (4, Vanish), EndBox (28 x 28, floor top 23, x 192..220, z -208..-236,
+  open south) with the two free coils. Server/TrollButtons: Belt (Speed attribute on the model and Arrows, tiles'
+  velocity set on the server too; trolled: -BeltTroll 50 for 3 s, everyone over it blamed) and Sweeper (server-side
+  hit check every Heartbeat over the angle swept since the last frame, both halves, body within 1.3 studs, root less
+  than 5 above the floor = not jumped over; Throw.fly along the bar's way + a bit outward, "SWEPT!", blamed on the
+  presser only while trolled; one hit a second per body). Chevrons.local reads Speed every frame (below 0: arrows run
+  and point backward). Tested in Play: the belt carried me 12 studs in 2 s; its pad flipped it to -50 and swept me off
+  its start in 0.6 s, back to 6 after 3 s, sign "trolled!"; the bar knocked me limp 2.9 s after I stood in its way,
+  1.1 studs from the bar my screen drew; the sweeper pad: rate 5 for 6 s, then 1.05. Not tested: two players (who
+  gets blamed), a full run.
 - Workspace.Obby (built by tools/studio/build_tower_obby.luau, run in Edit; it rebuilds from scratch): Level01..10,
   one lap per level counter-clockwise from the NW corner (level 1, the lobby band: from a start block in the SW
   corner over the doorways: S, E, N), 12 x 12 corner landings (tiles 2 thick), 56-stud wall runs of pieces up to 12
@@ -415,7 +442,7 @@
   level 1's obby piece colors (checker on top and sides, like the obby's blocks; the CutoutLanding tiles too):
   Platform1 12 x 12 top at y = 4 (z 4..16), Platform2 12 x 12 at y = 6 (z -12..0), Platform3 a 12 x 24 walkway at
   y = 8 (z -40..-16, level with the cutout's bottom); 4-stud gaps between them. Platform3.ChevronPath (invisible, tag ChevronPath,
-  attributes Speed 5 / Spacing 6): moving arrows along the walkway, made by StarterPlayerScripts/Chevrons.local.luau
+  attributes Speed 5 / Spacing 6, read live): moving arrows along the walkway, made by StarterPlayerScripts/Chevrons.local.luau
   (white chevron image rbxassetid://705372919, from Creator Store decal 705372923; arrows glide toward the path's
   front and fade in / out; any part tagged ChevronPath gets them). All three rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so
   inside the ceiling is plain like the reference while the roof's top keeps the checker. Base.ExitPath: 4 x 11 whole tiles out of

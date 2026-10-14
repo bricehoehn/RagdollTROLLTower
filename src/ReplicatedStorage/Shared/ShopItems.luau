@@ -26,6 +26,9 @@ local ShopItems = {
 	-- pair of pedestals on the ground floor; Tilt 90 stands the spring up
 	SpeedCoil = { Name = "Speed Coil", Kind = "Pass", Id = 0, Price = 8, Art = "SpeedCoil", Equip = true, Tilt = 90 },
 	JumpCoil = { Name = "Jump Coil", Kind = "Pass", Id = 0, Price = 8, Art = "JumpCoil", Equip = true, Tilt = 90 },
+	-- free ones in the box at the coil course's end (Brice, 2026-10-13): Gives = the coil's Tool, kept until you die
+	SpeedCoilFree = { Name = "Speed Coil", Kind = "Free", Gives = "SpeedCoil", Art = "SpeedCoil", Tilt = 90 },
+	JumpCoilFree = { Name = "Jump Coil", Kind = "Free", Gives = "JumpCoil", Art = "JumpCoil", Tilt = 90 },
 	-- lobby pedestals 3 and 4 (Brice, 2026-10-13: "on pedestals for sale"); 199 = the reference's Ban Hammer for now
 	FlySwatter = { Name = "Fly Swatter", Kind = "Pass", Id = 0, Price = 199, Art = "FlySwatter", Equip = true },
 	GrappleHook = { Name = "Grapple Hook", Kind = "Pass", Id = 0, Price = 199, Art = "GrappleHook", Equip = true },

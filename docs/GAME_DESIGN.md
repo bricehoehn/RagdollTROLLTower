@@ -107,7 +107,14 @@ re-check each with him as its part comes back.
   slowly lifts and settles like it's hovering (Brice, same day).
 - Coils (Brice, same day): Roblox's classic coil, the red Speed Coil (run 2x) and the blue Jump Coil (jump 2.5x: 18
   studs), 8 R$ each, on their own pair of pedestals on the ground floor, against the lobby's east wall by the group
-  room's doorway (Brice drew the spot).
+  room's doorway (Brice drew the spot). Worn around the whole right arm, not held (Brice, 2026-10-13: "like the arm is
+  wearing it"). Free ones at the coil course's end (below).
+- Coil course (Brice, 2026-10-13, drawn): a second outside obby out of the north exit, an L (east, then north), ending
+  in a box with a free Speed Coil and Jump Coil, well away from the troll course's box. Two new TROLL pads (Brice: "be
+  creative, something different"; agent's picks): a conveyor belt that normally carries you forward and, trolled,
+  runs backward fast for 3 s, throwing everyone on it off its start; and a sweeper, a red bar turning around a post on
+  a big square floor (jump over it or it knocks you limp; the corners are safe) that, trolled, spins fast for 6 s.
+  Light purple.
 - Grapple hook (Brice, same day): with it in your hand a fall never makes you limp, so you can grapple out of it.
 - Magic Carpet (agent's picks while Brice was away, 2026-10-13): a hotbar item (press its number to sit on it, again
   to get off, like the balloons); fly toward where the camera looks while you move (look up to climb, down to dive),

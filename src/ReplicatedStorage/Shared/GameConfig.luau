@@ -34,6 +34,15 @@ GameConfig.TrollButtons = { -- the troll course's red buttons (Server/TrollButto
 	BoulderRoll = 22, -- studs/s it rolls along the lane after landing (Target's Roll attribute), then off the end
 	BoulderLife = 9, -- seconds before it's removed
 	PopTime = 3, -- seconds the stepping balls stay gone (Brice: they "completely disappear")
+	-- the coil course's two (Brice, 2026-10-13: "be creative, something different"; agent's picks)
+	BeltSpeed = 6, -- studs/s the conveyor belt carries you forward
+	BeltTroll = 50, -- trolled: it runs backward this fast for BeltTime, sweeping everyone off its start
+	BeltTime = 3,
+	SweepSpin = 1.05, -- rad/s the sweeper bar turns (one turn every 6 s): jump over it or it knocks you limp
+	SweepTroll = 5, -- trolled: this fast for SweepTime
+	SweepTime = 6,
+	SweepPush = 40, -- studs/s a hit knocks you along the bar's way (plus SweepUp)
+	SweepUp = 24,
 }
 
 GameConfig.Swings = { -- the troll course's swings (StarterPlayerScripts/Swings.local.luau; Brice, 2026-10-13)

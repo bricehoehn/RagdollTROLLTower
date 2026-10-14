@@ -104,6 +104,8 @@ local function use(player: Player, key: string)
 		else
 			tell(player, item.Name .. " unlocks in " .. (if left < math.huge then Playtime.clock(left) else "a bit"))
 		end
+	elseif item.Kind == "Free" and item.Gives then
+		equip(player, item.Gives, true) -- (a free copy of a held item: in your hand until you die, never owned)
 	elseif item.Equip and player:GetAttribute("Owns" .. key) then
 		equip(player, key)
 	elseif item.Kind ~= "Product" and player:GetAttribute("Owns" .. key) then

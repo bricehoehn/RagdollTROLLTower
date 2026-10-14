@@ -8,11 +8,21 @@
 --   presser: a death from it is a Troll for them). On landing it's pushed along Target's Roll attribute.
 --   "Pop": the parts tagged TrollPop with attribute Group = Target (the bubbles, a plank bridge) vanish for
 --   TrollButtons.PopTime; whoever stood on them falls (blamed on the presser).
+--   "Belt" (the coil course, Workspace.CoilCourse): the conveyor belt Target (a Model tagged Belt: tiles named Belt, a
+--   ChevronPath part named Arrows whose front is the belt's way) runs backward at BeltTroll for BeltTime, sweeping
+--   everyone on it off its start (blamed on the presser); otherwise it carries you forward at BeltSpeed. Its Speed
+--   attribute (signed) is what clients use (StarterPlayerScripts/TrollButtons.local.luau, Chevrons.local).
+--   "Sweeper" (the coil course): the sweeper Target (a Model tagged Sweeper: a Hub post in the middle of a square
+--   floor, a Bar that turns around it) spins at SweepTroll for SweepTime instead of SweepSpin. Its bar knocks whoever
+--   it reaches limp (Throw.fly along its way, "SWEPT!"; blamed on the presser while trolled): checked here every
+--   frame from the same turn the clients draw (attribute Spin = "angle time rate": angle(t) = angle + rate * (t -
+--   time), the bar along (cos, 0, -sin)); jump over it.
 -- After a press a button waits TrollButtons.Cooldown: its cap turns red and sinks a little, and its sign says who
 -- pressed it and the seconds left.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
@@ -141,6 +151,140 @@ local function boulder(target: BasePart, by: Model)
 	end)
 end
 
+-- a body on a belt (over its tiles, up to a jump above them)
+local function onBelt(belt: Model, character: Model): boolean
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	local cf, size = belt:GetBoundingBox()
+	local p = cf:PointToObjectSpace(root.Position)
+	return math.abs(p.X) < size.X / 2 and math.abs(p.Z) < size.Z / 2 and p.Y > -size.Y / 2 and p.Y < size.Y / 2 + 8
+end
+
+local function setBelt(belt: Model, speed: number)
+	local arrows = belt:FindFirstChild("Arrows")
+	if not arrows or not arrows:IsA("BasePart") then
+		return
+	end
+	belt:SetAttribute("Speed", speed)
+	arrows:SetAttribute("Speed", speed)
+	for _, part in belt:GetChildren() do
+		if part:IsA("BasePart") and part.Name == "Belt" then
+			part.AssemblyLinearVelocity = arrows.CFrame.LookVector * speed
+		end
+	end
+end
+
+-- the belt runs backward for BeltTime; whoever is on it meanwhile is blamed on `by`
+local function reverse(belt: Model, by: Model)
+	local untilTime = now() + B.BeltTime
+	belt:SetAttribute("TrollUntil", untilTime)
+	setBelt(belt, -B.BeltTroll)
+	task.spawn(function()
+		while now() < untilTime and belt.Parent do
+			for _, character in CollectionService:GetTagged("TrollCharacter") do
+				if character:IsA("Model") and onBelt(belt, character) then
+					Trolls.blame(character, by)
+				end
+			end
+			task.wait(0.2)
+		end
+		if belt:GetAttribute("TrollUntil") == untilTime then
+			setBelt(belt, B.BeltSpeed)
+		end
+	end)
+end
+
+type Sweep = { hub: BasePart, angle: number, time: number, rate: number, by: Model?, trollUntil: number, last: number?, hit: { [Model]: number } }
+local sweeps: { [Model]: Sweep } = {}
+
+local function sweepAngle(sweep: Sweep, t: number): number
+	return sweep.angle + sweep.rate * (t - sweep.time)
+end
+
+-- from now on the bar turns at `rate` (carrying on from where it is)
+local function spin(model: Model, sweep: Sweep, rate: number)
+	local t = now()
+	sweep.angle = sweepAngle(sweep, t) % (2 * math.pi)
+	sweep.time = t
+	sweep.rate = rate
+	sweep.last = nil
+	model:SetAttribute("Spin", string.format("%.6f %.4f %.6f", sweep.angle, sweep.time, sweep.rate))
+end
+
+local function addSweeper(model: Instance)
+	local hub = model:IsA("Model") and model:WaitForChild("Hub", 5)
+	if not hub or not hub:IsA("BasePart") or sweeps[model :: Model] then
+		return
+	end
+	local sweep: Sweep = { hub = hub, angle = 0, time = now(), rate = B.SweepSpin, trollUntil = 0, hit = {} }
+	sweeps[model :: Model] = sweep
+	spin(model :: Model, sweep, B.SweepSpin)
+end
+
+local function trollSweeper(model: Model, by: Model)
+	local sweep = sweeps[model]
+	if not sweep then
+		return
+	end
+	local untilTime = now() + B.SweepTime
+	sweep.by = by
+	sweep.trollUntil = untilTime
+	spin(model, sweep, B.SweepTroll)
+	task.delay(B.SweepTime, function()
+		if sweep.trollUntil == untilTime and model.Parent then
+			spin(model, sweep, B.SweepSpin)
+		end
+	end)
+end
+
+-- every frame: has a bar swept over anyone since the last frame?
+RunService.Heartbeat:Connect(function()
+	local t = now()
+	for model, sweep in sweeps do
+		if not model.Parent then
+			sweeps[model] = nil
+			continue
+		end
+		local bar = model:FindFirstChild("Bar") :: BasePart?
+		local a = sweepAngle(sweep, t)
+		local from = sweep.last or a
+		sweep.last = a
+		if not bar then
+			continue
+		end
+		local reach = bar.Size.X / 2
+		local center = sweep.hub.Position
+		local floor = center.Y - sweep.hub.Size.Y / 2
+		local trolled = t < sweep.trollUntil
+		for _, character in CollectionService:GetTagged("TrollCharacter") do
+			local root = character:IsA("Model") and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not root or Ragdoll.isRagdolled(character) or character:GetAttribute("Carried") or t - (sweep.hit[character] or 0) < 1 then
+				continue
+			end
+			local rel = root.Position - center
+			local r = Vector2.new(rel.X, rel.Z).Magnitude
+			local height = root.Position.Y - floor
+			if r < 1 or r > reach + 0.5 or height < 0 or height > 5 then
+				continue -- (over the bar: your feet clear its top once your root is 5 above the floor)
+			end
+			-- the body's angle on the floor vs the bar's (either half: mod pi), swept from `from` to `a`
+			local body = math.atan2(-rel.Z, rel.X)
+			local width = math.atan2(1.3, r)
+			local d = (body - from) % math.pi
+			local swept = math.min(a - from, math.pi)
+			if d <= swept + width or d >= math.pi - width then
+				sweep.hit[character] = t
+				local by = if trolled then sweep.by else nil
+				local along = Vector3.new(-math.sin(body), 0, -math.cos(body)) -- the bar's way at the body
+				local out = Vector3.new(rel.X, 0, rel.Z).Unit
+				Throw.fly(character :: Model, (along + out * 0.4).Unit * B.SweepPush + Vector3.new(0, B.SweepUp, 0), by, { Fx = "Hit", Text = "SWEPT!", Spin = 8 })
+			end
+		end
+	end
+end)
+
 -- the parts of group `target` vanish for PopTime; whoever stands on one falls (blamed on `by`)
 local function pop(target: string, by: Model)
 	for _, ball in CollectionService:GetTagged("TrollPop") do
@@ -211,6 +355,15 @@ local function setup(button: Instance)
 			end
 		elseif effect == "Pop" and typeof(target) == "string" then
 			pop(target, character)
+		elseif (effect == "Belt" or effect == "Sweeper") and typeof(target) == "string" then
+			local thing = button.Parent and button.Parent:FindFirstChild(target, true)
+			if thing and thing:IsA("Model") then
+				if effect == "Belt" then
+					reverse(thing, character)
+				else
+					trollSweeper(thing, character)
+				end
+			end
 		end
 		-- pressed: down and dim, the sign names the troll and counts down
 		cap.CFrame = rest - Vector3.new(0, SINK, 0)
@@ -233,4 +386,13 @@ end
 CollectionService:GetInstanceAddedSignal("TrollButton"):Connect(setup)
 for _, button in CollectionService:GetTagged("TrollButton") do
 	task.spawn(setup, button)
+end
+CollectionService:GetInstanceAddedSignal("Sweeper"):Connect(addSweeper)
+for _, model in CollectionService:GetTagged("Sweeper") do
+	task.spawn(addSweeper, model)
+end
+for _, belt in CollectionService:GetTagged("Belt") do
+	if belt:IsA("Model") then
+		setBelt(belt, B.BeltSpeed)
+	end
 end
