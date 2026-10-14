@@ -2,9 +2,11 @@
 What's live + game-wide warnings only (under ~20 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = no game code. Brice published the blank baseplate place on 2026-10-12, before any code existed.
-- master = game v2 (map, tower obby, troll + coil courses, grab / throw, items, HUD + Shop, saves): not published yet.
+- LIVE = game v2 at some commit of 2026-10-14 (unconfirmed which: real saves exist in PlayerData_v1 and his own was
+  written by a live server that day, Trolls 31 -> 32 while he played). Ask him which publish before calling a fix live.
+- master = game v2 (map, tower obby, troll + coil courses, grab / throw, items, HUD + Shop, saves).
   The scrapped v1 is in archive/game-v1/ (README) and git tag `game-v1`; parts come back when he asks.
+- 2026-10-14: his real save's Playtime wiped to 0 at his ask (was 15428 s; Trolls kept); backup in that chat only.
 
 ## Watch out
 - The new map is built in the place itself (Workspace.Base, a green 80 x 80 box, its rooms, pedestals, outfit
