@@ -137,8 +137,9 @@ re-check each with him as its part comes back.
 ## Camera (Brice, 2026-10-14)
 - A longer lens than Roblox's (70 degrees, ~17 mm): he asked for 50-55 mm, tried 50 mm ("way too strong"), then 35, then
   30 (the agent's thought: a bit narrow for judging jumps and seeing grabbers coming, ~26 suggested), 23 and 20, then
-  "what if we did 23 with a 80 degree view": a wide 80 degree view with the 23 mm try's distance (the camera starts
-  16.8 studs back; Roblox's is 12.5).
+  "what if we did 23 with a 80 degree view" (80 degrees, the camera 16.8 studs back: "nice"), then "lets do 30mm and
+  pull it back ... to be similar compare to this view": a 30 mm look (43.6 degrees) with the camera 35.2 studs back, so
+  you're the same size on screen as in the 80 degree view.
 
 ## Decided (Brice, 2026-10-12)
 - Genre: troll tower obby (the "TROLL ___ Tower" trend) with ragdoll as the twist.

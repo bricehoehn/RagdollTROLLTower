@@ -1,13 +1,17 @@
 --!strict
 -- The camera (Brice, 2026-10-14): he tried lens looks from 50 mm down to 20 mm (Roblox's default view, 70 degrees top
--- to bottom, is about a 17 mm lens), then "what if we did 23 with a 80 degree view": the 23 mm try's distance (the
--- camera starts 16.8 studs from your head; Roblox's is 12.5) with a wider 80 degree view. Zoom-out limit: the place's,
--- times START / 12.5.
+-- to bottom, is about a 17 mm lens), then an 80 degree view with the camera 16.8 studs back ("nice"), then "lets do 30mm
+-- and pull it back ... to be similar compare to this view": a 30 mm lens look (43.6 degrees) with the camera pulled back
+-- until you're the same size on screen as in that 80 degree view (35.2 studs; Roblox's start is 12.5). Zoom-out limit:
+-- the place's, times START / 12.5.
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
-local FOV = 80 -- (degrees, top to bottom)
-local START = 16.8 -- (studs from the camera to your head when you spawn)
+local LENS_MM = 30
+local FOV = math.deg(2 * math.atan(12 / LENS_MM)) -- (degrees top to bottom: a 24 mm tall frame behind the lens)
+local LIKE_FOV, LIKE_START = 80, 16.8 -- (the view he liked: you stay this size on screen)
+local START = LIKE_START * math.tan(math.rad(LIKE_FOV / 2)) / math.tan(math.rad(FOV / 2)) -- (studs from the camera to
+-- your head when you spawn: 35.2)
 local ROBLOX_START = 12.5
 
 local player = Players.LocalPlayer
@@ -54,7 +58,7 @@ local function lens()
 	if camera then
 		camera.FieldOfView = FOV
 		camera:GetPropertyChangedSignal("FieldOfView"):Connect(function()
-			if camera.FieldOfView ~= FOV then
+			if math.abs(camera.FieldOfView - FOV) > 0.01 then -- (FieldOfView keeps fewer digits than FOV)
 				camera.FieldOfView = FOV -- (Roblox's camera scripts can set it back)
 			end
 		end)
