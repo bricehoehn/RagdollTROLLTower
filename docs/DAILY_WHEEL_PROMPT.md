@@ -5,7 +5,7 @@ him in one round before building anything they touch, recommended option first.
 
 ---
 
-Build the Daily Rewards wheel for TROLL Ragdoll Tower, then the Admin panel (a separate step, after Brice tries the
+Build the Daily Rewards wheel for Ragdoll Troll Tower, then the Admin panel (a separate step, after Brice tries the
 wheel). Read first: CLAUDE.md, docs/DEVELOPER_NOTES.md (HUD, StudUI, Saves, Shop, Items, Playtime), docs/GAME_DESIGN.md,
 Vault/memory/studded-buttons.md, Vault/work/ui.md and code.md. The HUD's Daily (calendar) and Admin buttons already
 open empty "COMING SOON" windows (StarterPlayerScripts/Hud.local.luau): fill those windows.

@@ -1,4 +1,4 @@
-"""TROLL Ragdoll Tower live link for Blender.
+"""Ragdoll Troll Tower live link for Blender.
 
 Open Blender with it running:  blender.exe --python tools/blender/live_link.py
 (or open this file in Blender's Scripting tab and press Run Script).

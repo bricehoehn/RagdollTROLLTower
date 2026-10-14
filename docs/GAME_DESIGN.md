@@ -1,4 +1,4 @@
-# Game design: TROLL Ragdoll Tower
+# Game design: Ragdoll Troll Tower
 
 Brice decides gameplay; this holds what he decided. Build order: docs/ROADMAP.md. Undecided ideas: TODO.md.
 2026-10-12 evening: Brice scrapped game v1 to start over (archive/game-v1/); the decisions below were made for v1:

@@ -1,4 +1,4 @@
-# Studio testing (TROLL Ragdoll Tower)
+# Studio testing (Ragdoll Troll Tower)
 
 How agents test changes in this place: setup, Dev switches, recipes. Generic Studio / Script Sync / MCP know-how
 (clicking GUI, require, screenshots, LibMP, backup scripts): the studio-testing skill.

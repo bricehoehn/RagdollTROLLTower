@@ -1,4 +1,4 @@
-# TROLL Ragdoll Tower
+# Ragdoll Troll Tower
 
 Troll tower obby with ragdoll physics: climb a tower of trap floors while other players grab you and throw you off;
 every hit, throw and fall is a full ragdoll, and you land on whatever floor you fall to.

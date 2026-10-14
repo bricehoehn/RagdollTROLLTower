@@ -1,6 +1,6 @@
 ---
 name: overnight-finish-standard
-description: Brice wants TROLL Ragdoll Tower finished to "triple A" polish, matching the Hug Tower photos, decided without him while he sleeps
+description: Brice wants Ragdoll Troll Tower finished to "triple A" polish, matching the Hug Tower photos, decided without him while he sleeps
 metadata:
   type: feedback
 ---

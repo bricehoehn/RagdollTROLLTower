@@ -1,4 +1,4 @@
-# Roadmap: TROLL Ragdoll Tower
+# Roadmap: Ragdoll Troll Tower
 
 One step per prompt, in this order: the map first, then the screens, then the hard gameplay (ragdoll, grab, throw),
 then items and money. Each step is play-tested (walking, not teleporting) before the next starts; code starts after

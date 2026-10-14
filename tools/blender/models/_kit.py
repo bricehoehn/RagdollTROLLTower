@@ -1,4 +1,4 @@
-"""Shared modelling helpers for the TROLL Ragdoll Tower Blender models (bmesh only, so they run in any context).
+"""Shared modelling helpers for the Ragdoll Troll Tower Blender models (bmesh only, so they run in any context).
 
 Units: 1 Blender unit = 1 Roblox stud. Axes: Blender X = Roblox X, Blender Z = Roblox Y (up),
 Blender Y = -Roblox Z (depth). Model origin = where the game places the model (each model script says which point).

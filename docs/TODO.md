@@ -1,4 +1,4 @@
-# TODO: TROLL Ragdoll Tower
+# TODO: Ragdoll Troll Tower
 
 Build order: docs/ROADMAP.md.
 

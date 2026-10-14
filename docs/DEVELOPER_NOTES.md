@@ -1,4 +1,4 @@
-# TROLL Ragdoll Tower: Developer Notes (current-state technical reference)
+# Ragdoll Troll Tower: Developer Notes (current-state technical reference)
 
 > Living-notes rule: any change to architecture, remotes, save data, config or tooling updates this file in the same
 > change. Describe the current state only; this is not a changelog (history lives in git).

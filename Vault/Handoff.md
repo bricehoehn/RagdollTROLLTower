@@ -1,4 +1,4 @@
-# Handoff: TROLL Ragdoll Tower
+# Handoff: Ragdoll Troll Tower
 What's live + game-wide warnings only (under ~20 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live

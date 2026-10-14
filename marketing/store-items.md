@@ -28,7 +28,7 @@ R$ 49, for sale: checked).
   logged out (passes: apis.roblox.com/game-passes/v1/universes/10770502464/game-passes?passView=Full; products:
   apis.roblox.com/developer-products/v1/developer-products/<id>/details): Brice's own account (Creator Hub, Studio's
   GetProductInfo) shows his Premium discount, ~20% less.
-- Creator Hub: Creations > TROLL Ragdoll Tower > Monetization > Passes (passes) / Developer Products (products).
+- Creator Hub: Creations > Ragdoll Troll Tower > Monetization > Passes (passes) / Developer Products (products).
   Copy each new id into ShopItems (send it to a chat and it gets done).
 - Unlock Now is also the rewarded-ad reward: Monetization > Ads > Settings > Rewarded Video, pick this product.
 
@@ -57,7 +57,7 @@ Paste the shared style block first, then the item's block.
 
 ### Shared style block (paste before every item)
 ```
-Create a square 1024x1024 game store icon for a Roblox game called "TROLL Ragdoll Tower".
+Create a square 1024x1024 game store icon for a Roblox game called "Ragdoll Troll Tower".
 STYLE: glossy, bright, cartoon 3D render like popular Roblox game pass icons. Thick clean shapes, soft studio lighting,
 strong contrast, saturated colors. The icon is a CIRCLE badge: a solid circular background filling the square edge to
 edge, with a thick darker ring around its edge. Everything important sits inside the circle, centered, with a small
