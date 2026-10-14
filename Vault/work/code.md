@@ -8,9 +8,9 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   120 s holds, ESCAPE R$ 19, 5 s pair block; limp until jump, 2 s at the earliest, a smooth stand-up on every
   screen; a thrown body goes back to its own player once still; own falls on your own client; scared flailing;
   steady limp camera. Above heads "N Trolls" (deaths you caused this life); at 5 a red outline. Obby strips 35%.
-- Troll course (tools/studio/build_troll_course.luau) out of the west cutout, turning north: 616 studs, 13
+- Troll course (tools/studio/build_troll_course.luau) out of the west cutout, turning north: 636 studs, 13
   sections, three green TROLL pads (boulder down the ramp, bubble pop, plank pop), an end box with the Poor Man's
-  Carpet (free, half speed). Player list: Playtime minutes, highest first.
+  Carpet (free, 32 studs/s). Player list: Playtime minutes, highest first.
 - Shop row: KILL EVERYONE, Magic Carpet (399; free in the top room; 80 studs/s, bobs at rest, no grabbing while
   flying but held people come along), Fly Swatter, Grapple Hook; coils (8 R$) by the group room; held items are
   taken from pedestals and kept till death. Pass / product Ids are 0 (free in Studio, "coming soon" live).

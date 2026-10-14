@@ -232,15 +232,15 @@ for i = 1, 5 do
 end
 f += 40
 
--- 10. the plank bridge: a 12 x 12, six white planks (tag TrollPop, group Planks), a 12 x 12 with the TROLL pad that
--- pops them
+-- 10. the plank bridge: a 12 x 12, six white planks 4 deep with 3-stud gaps to jump (Brice: "spread these out"; tag
+-- TrollPop, group Planks), a 12 x 12 with the TROLL pad that pops them
 section("PlankBridge")
 slab("BridgeStart", f, f + 12, 0, 12, y)
 f += 12
 for i = 0, 5 do
-	cube("Plank", at(f + 4 * i, 2, y - 1), at(f + 4 * i + 3.6, 10, y), { Color = WHITE, Tags = { "TrollPop" }, Attributes = { Group = "Planks" } })
+	cube("Plank", at(f + 3 + 7 * i, 2, y - 1), at(f + 7 + 7 * i, 10, y), { Color = WHITE, Tags = { "TrollPop" }, Attributes = { Group = "Planks" } })
 end
-f += 24
+f += 44
 slab("BridgeEnd", f, f + 12, 0, 12, y)
 trollPad(f + 8, 10, y, "Pop", "Planks")
 f += 12

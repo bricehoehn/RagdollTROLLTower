@@ -209,8 +209,9 @@
 - Poor Man's Carpet (ShopItems.PoorCarpet, Kind Free, in the troll course's end box; Brice, 2026-10-13): Carpet.server
   KINDS: its own Tool "Poor Man's Carpet" and model ServerStorage.Art.PoorCarpet (a copy of MagicCarpet in worn
   browns, Fabric, the gems torn off, 4 thin Patch parts on its top at the pivot's height), dusty brown smoke;
-  character attribute FlyScale = Carpet.PoorScale 0.5, which Carpet.local multiplies into Speed and Rise. Tested:
-  taken from its pedestal (FREE): in hand, flying, top speed 40.0 (the magic one 80).
+  character attribute FlyScale = Carpet.PoorScale 0.4 (Brice: half, then "a little slower"), which Carpet.local
+  multiplies into Speed and Rise. Tested: taken from its pedestal (FREE): in hand, flying, top speed 32.0 (the magic
+  one 80).
 - Magic Carpet (ShopItems.MagicCarpet pass 399 in the lobby, MagicCarpetTop free in the top room; player attributes
   OwnsMagicCarpet / OwnsMagicCarpetTop): `Server/Carpet.server.luau` makes
   a Tool "Magic Carpet" (no handle) when an owner takes it from its pedestal (ItemTake), straight into the hand (so
@@ -320,10 +321,10 @@
   WedgePart body, a 12 x 12 top with the Boulder pad; BoulderDrop = the spot 12 below the top, its up = the ramp's,
   Roll south), Pads (5), Bubbles (4 studded balls, tag TrollPop group Bubbles; a 12 x 12 with the Pop pad), StripLane
   (4 steps, a Kill strip each), Zigzag, TrussClimb (a 4-deep, 12-high truss block), Pegs (5), PlankBridge (6 white
-  planks, tag TrollPop group Planks; the Pop pad after), Tiny (6), Balls (5 studded), BigBlocks (4, up 2 each),
-  WhiteStairs (4, tag Vanish), EndBox (the top room's size, floor top y 71 at f 588..616, x -100..-72, walls W / E / N
-  outside the floor, open south, ceiling sheet). 616 studs north (the first version went 270 west). No floor under
-  it yet (Brice: later). Workspace.Shop.PoorCarpetPedestal in the box's middle (-86, 71, -634), facing south.
+  planks 4 deep with 3-stud gaps, Brice: "spread these out"; tag TrollPop group Planks; the Pop pad after), Tiny (6), Balls (5 studded), BigBlocks (4, up 2 each),
+  WhiteStairs (4, tag Vanish), EndBox (the top room's size, floor top y 71 at f 608..636, x -100..-72, walls W / E / N
+  outside the floor, open south, ceiling sheet). 636 studs north (the first version went 270 west). No floor under
+  it yet (Brice: later). Workspace.Shop.PoorCarpetPedestal in the box's middle (-86, 71, -654), facing south.
   `Server/TrollButtons.server.luau`: Models tagged TrollButton (a thin dark studded Frame, a 2.8 x 2.8 studded Cap you
   step on; attributes Effect, Target): green, a step by a living player (not limp or held) presses it: the cap turns
   red and sinks 0.15 for TrollButtons.Cooldown 10 s, its sign (BillboardGui Sign) says "<name> trolled! n", then
