@@ -142,7 +142,10 @@ end
 -- G.Lunge). (Torso joints: x < 0 leans forward; the hips make up for the root's lean.) If the body was moving when the
 -- swing started, the legs and hips are left to the walk animation for the whole swing (Brice: "the legs stop walking
 -- when ur going to grab someone"): only the arms and the waist swing. (Decided once: checked every frame, a body
--- slowing down or speeding up mid-swing flickered between the lunge and the walk.)
+-- slowing down or speeding up mid-swing flickered between the lunge and the walk.) A swing that caught nobody starts
+-- from, and eases back into, Roblox's animation (walk or idle, by blend weights) rather than a standing pose: the walk
+-- then took the arms back in one frame, a jolt of up to ~70 degrees mid-stride (Brice: "abruptly resets ur arm
+-- positions"). The throw's follow-through eases out the same way.
 local RAISE_TIME = 0.08
 local CLAMP_TIME = 0.2
 local RAISED = {
@@ -271,26 +274,40 @@ local function windUp(out: { [string]: { number } }, amount: number)
 	out.Waist = { 10 * amount, 0, 0 } -- (a lean back)
 end
 
+-- a swing with nothing after it eases in from and out to Roblox's animation (blend weights), not a standing pose; not
+-- on the carpet (its pose takes the arms after) or on a body with no animation playing (a noob)
+local function eases(character: Model): boolean
+	return not character:GetAttribute("Flying") and animated(character)
+end
+
 -- the arms: the grab swing (into the hold if it caught someone, else back down), your wind-up, the throw swing
--- (holding = they carry someone right now)
+-- (holding = they carry someone right now). Also returns blend weights (see overlay) for a swing easing in or out.
 local function moveArms(
 	character: Model,
 	m: Moves,
 	angles: { [string]: { number } }?,
 	clock: number,
 	holding: boolean
-): { [string]: { number } }?
+): ({ [string]: { number } }?, { [string]: number }?)
 	local out = angles
+	local weights: { [string]: number }? = nil
 	local lunge = clock - m.grabStart
 	if lunge < G.Lunge then
 		out = out or {}
 		local target = if holding then out else {} -- (the carry pose, read before it's written over)
 		local moving = m.grabMoving == true
+		local blend = if lunge < RAISE_TIME or (lunge >= CLAMP_TIME and not holding) then eases(character) else false
+		local w = {}
 		if lunge < RAISE_TIME then
 			local k = smooth(lunge / RAISE_TIME)
 			for name in CLAMPED do
 				if not (moving and LEGS[name]) then
-					out[name] = mix(REST, RAISED[name] or REST, k)
+					if blend then
+						out[name] = RAISED[name] or REST
+						w[name] = k
+					else
+						out[name] = mix(REST, RAISED[name] or REST, k)
+					end
 				end
 			end
 		elseif lunge < CLAMP_TIME then
@@ -304,9 +321,17 @@ local function moveArms(
 			local k = smooth((lunge - CLAMP_TIME) / (G.Lunge - CLAMP_TIME))
 			for name, a in CLAMPED do
 				if not (moving and LEGS[name]) then
-					out[name] = mix(a, target[name] or REST, k)
+					if blend then
+						out[name] = a
+						w[name] = 1 - k
+					else
+						out[name] = mix(a, target[name] or REST, k)
+					end
 				end
 			end
+		end
+		if blend then
+			weights = w
 		end
 	end
 	local swing = clock - m.throwStart
@@ -320,18 +345,26 @@ local function moveArms(
 			end
 		else
 			local k = smooth((swing - T.Swing) / FOLLOW)
+			local blend = eases(character)
+			local w = {}
 			for name, s in SWUNG do
-				out[name] = mix(s, REST, k)
+				if blend then
+					out[name] = s
+					w[name] = 1 - k
+				else
+					out[name] = mix(s, REST, k)
+				end
 			end
+			weights = if blend then w else nil
 		end
-		return out
+		return out, weights
 	end
 	if holding and chargeStart and character == myCharacter() then
 		out = out or {}
 		windUp(out, chargeAmount())
 	end
 	m.lastAngles = if holding then out else nil
-	return out
+	return out, weights
 end
 
 local function carryWeld(character: Model): Weld?
@@ -389,15 +422,17 @@ end
 -- short code animations on top of everything: the fly swatter's swat, sitting on a flying carpet, pointing the grapple
 -- hook at what it hooked (Server/Items.server.luau: GrappleAt / GrappleTo / GrappleFor), hanging from balloons
 -- (Server/Group.server.luau holds the Tool upside down in the hand: this arm points straight up; the body hangs
--- straight under it instead of the falling animation's lean). Also returns blend weights (joint -> 0..1, nil = 1):
--- a joint is mixed from Roblox's animation (its pose this frame) toward the overlay's, so a swing eases in and out.
+-- straight under it instead of the falling animation's lean). Also returns blend weights (joint -> 0..1, nil = 1;
+-- moveArms' come in as fade): a joint is mixed from Roblox's animation (its pose this frame) toward the overlay's, so a
+-- swing eases in and out. A joint posed outright here drops its weight.
 local SWING_TIME = 0.45
 local function overlay(
 	character: Model,
-	angles: { [string]: { number } }?
+	angles: { [string]: { number } }?,
+	fade: { [string]: number }?
 ): ({ [string]: { number } }?, { [string]: number }?)
 	local out = angles
-	local weights: { [string]: number }? = nil
+	local weights = fade
 	local swingAt = character:GetAttribute("SwingAt")
 	if typeof(swingAt) == "number" then
 		local age = serverNow() - swingAt
@@ -412,7 +447,10 @@ local function overlay(
 			out.RightElbow = { 10, 0, 0 }
 			out.Waist = { 0, yaw * 0.2, 0 }
 			local w = smooth(p / 0.12) * (1 - smooth((p - 0.6) / 0.4))
-			weights = { RightShoulder = w, RightElbow = w, Waist = w }
+			weights = weights or {}
+			weights.RightShoulder = w
+			weights.RightElbow = w
+			weights.Waist = w
 		end
 	end
 	if character:GetAttribute("Flying") then
@@ -443,6 +481,7 @@ local function overlay(
 		out.RightHip = { -4, 0, 4 }
 		out.LeftKnee = { -14, 0, 0 }
 		out.RightKnee = { -10, 0, 0 }
+		weights = nil -- (every joint a swing moves is posed outright)
 	end
 	local grappleAt = character:GetAttribute("GrappleAt")
 	local grappleTo = character:GetAttribute("GrappleTo")
@@ -457,6 +496,10 @@ local function overlay(
 			out = out or {}
 			out.RightShoulder = { math.clamp(90 + pitch, 10, 175), 0, 0 }
 			out.RightElbow = { 0, 0, 0 }
+			if weights then
+				weights.RightShoulder = nil
+				weights.RightElbow = nil
+			end
 		end
 	end
 	return out, weights
@@ -481,9 +524,9 @@ RunService.PreSimulation:Connect(function()
 				angles = CarryPoses.get(carriedPose).Target(t)
 			end
 			if not carriedPose then
-				angles = moveArms(character, m, angles, clock, carryPose ~= nil)
+				angles, weights = moveArms(character, m, angles, clock, carryPose ~= nil)
 			end
-			angles, weights = overlay(character, angles)
+			angles, weights = overlay(character, angles, weights)
 		end
 		if angles then
 			local joints = jointsOf(character)

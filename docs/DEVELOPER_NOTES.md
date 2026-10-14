@@ -34,7 +34,12 @@
   mid-swing flickered between lunge and walk), the swing leaves the hips, knees and Root to the walk animation (only
   the arms and waist swing; Brice: "the legs stop walking when ur going to grab someone"); standing, the full lunge
   (tested: walking + R2, the right hip cycled 6-72 degrees every frame through the swing, never at rest; standing,
-  it reached the lunge's 52). Server: swing
+  it reached the lunge's 52). A swing that catches nobody, and the throw's follow-through, ease in from and out to
+  the animation (moveArms returns blend weights, overlay merges them; not on the carpet or a body with no animation
+  playing, which keep the old mix to standing): eased out to a standing pose, the walk took the arms back in one
+  frame (Brice: "abruptly resets ur arm positions"; measured 13 and 31 degrees at the end and start of one swing, up
+  to ~70 mid-stride). Tested: walking + a missed R2, the joints moved at most 6 degrees a frame at both ends (the
+  walk's own pace); a catch eased into the hold; a throw eased out at most 5 a frame. Server: swing
   cooldown, then `Carry.grab` if `refusal` allows (range ServerRange, cooldown, states, the spawn bubble: ProtectedUntil
   or any ForceField on the target; Carry.Start turns SpawnLocation bubbles off, ours lasts Grab.SpawnProtection 5 s; the pair block), else just GrabAt (a swing at nobody; "apart" gets a toast, a protected target no words: Brice). `Carry.grab` welds the body where
   it stands (CarryWeld attributes From / Hold = its C0 there / in the arms) and sets GrabAt; every client plays the
