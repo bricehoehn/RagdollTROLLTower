@@ -1,4 +1,4 @@
-# Code: v2 playable; analytics in; next a SET DOWN button for held players (2026-10-14)
+# Code: v2 playable; analytics in; set down done (2026-10-14)
 Detail: docs/DEVELOPER_NOTES.md "State" (every part's size and place), docs/GAME_DESIGN.md (decisions, the agent's
 picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts to bring back)
 
@@ -29,13 +29,10 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Owned passes' items: Take at their pedestal puts them in the hotbar (not the hand; nothing on spawn); bought ones go
   to the hotbar at once. Gifts: GameConfig.Gifts (bela075466 has the grapple). A tried-on outfit stays on through
   death (RESET puts your own look back). Rusty grapple: 5 s only after a catch. Grapple re-hook: only its 1 s wait.
+- SET DOWN: E / gamepad X / phone button stands the held player in front of you, not limp (0.3 s glide). The throw tip
+  moved to the top middle (first 3 holds a visit, fades); the timer / ESCAPE / get-up text sit above the hotbar.
 
 ## Next
-- NEXT TASK (Brice, 2026-10-14, asked right before a context reset): a SET DOWN button for the carrier: puts the
-  held player back on their feet, NOT ragdolled, with a smooth animation like the pick-up (the grab's PullIn glide,
-  reversed: body glides from the arms to standing in front). Controls on touch / keyboard / gamepad; the server owns it
-  (Carry.letGo has a "Drop" how; check what it does today). Look at Troll.local holdBody / Carry.letGo first; UI
-  look rules in Vault/work/ui.md. Show him a test before publishing.
 - Bug seen 2026-10-14 (old, not fixed yet): the ADMIN tag / Trolls count use StudsOffsetWorldSpace, which follows the
   head's tilt: while you lie limp they slide sideways or into the floor. Fix offered to Brice (StudsOffset).
 - His list: controls hints for new players, lobby leaderboards (playtime, Trolls), badges, arena reward.

@@ -58,7 +58,7 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 - Fly swatter: Server `game.ServerStorage.ItemTake:Fire(player, "FlySwatter", true)` puts one in your hand; place the
   noob 4 studs in front (its ProtectedUntil = nil), then a left click at the viewport's center (user_mouse_input)
   slaps; the noob moving ~4-5 studs = a hit.
-- Phones: StudioDeviceSimulatorService in Edit (SetDeviceAsync by name, e.g. "iPhone 17 Pro"), then Play and
+- Phones: StudioDeviceSimulatorService in Edit (SetDeviceAsync by id, e.g. "iphone_17_pro": the display name fails), then Play and
   screen_capture; StopSimulationAsync afterwards (setters fail during Play).
 - 2-player checks (grab, throw, how ragdolls look to others): Studio MCP is single-client; give Brice exact steps for
   Test tab > Clients and Servers > 2 Players > Start.

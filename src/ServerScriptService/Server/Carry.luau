@@ -3,11 +3,13 @@
 -- just a swing. The carried player is welded to the carrier in the carrier's equipped carry pose (Shared/CarryPoses)
 -- for up to GameConfig.Grab.MaxSeconds, then let go; the only other way out is the Escape product (19 R$; Studio: a
 -- free test) and they can't reset meanwhile (the client turns the reset button off). The carrier throws (Carry.throw:
--- a short swing, then Throw.launch). After a hold those two can't grab each other for PairCooldown.
--- Remotes: Grab(target Model?), Throw(power 0..1: how long the click was held), Escape(). Attributes: carrier
--- character Carrying = target name, CarryPose, GrabAt / ThrowAt (server time: every client draws the grab swing /
--- throw swing); carried character Carried = true, CarriedPose, CarriedUntil (server time); CarryWeld From / Hold (its
--- C0 where the grab started / in the arms: the clients glide the body in); characters ProtectedUntil (server time);
+-- a short swing, then Throw.launch) or sets them down on their feet (Carry.setDown: the body glides from the arms to
+-- standing in front, not limp). After a hold those two can't grab each other for PairCooldown.
+-- Remotes: Grab(target Model?), Throw(power 0..1: how long the click was held), SetDown(), Escape(). Attributes:
+-- carrier character Carrying = target name, CarryPose, GrabAt / ThrowAt / SetDownAt (server time: every client draws
+-- the grab swing / throw swing / set-down glide; SetDownAt on the carried body too: its pose eases to standing);
+-- carried character Carried = true, CarriedPose, CarriedUntil (server time); CarryWeld From / Hold / Down (its C0
+-- where the grab started / in the arms / standing in front: the clients glide the body); characters ProtectedUntil (server time);
 -- player Escapes (bought, not used yet), EquippedPose (the carry pose they use; default Classic).
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -37,6 +39,7 @@ type Saved = {
 	pose: string,
 	joints: { [string]: any }, -- the carried body's joints, posed on the server too
 	throwing: boolean?, -- the throw swing has started
+	downAt: number?, -- server time the set-down glide started
 	token: number,
 }
 
@@ -111,6 +114,21 @@ local function jointsOf(character: Model): { [string]: any }
 		end
 	end
 	return joints
+end
+
+-- where a let-go body stands: in front of the carrier (SetDownAhead, x their size), facing them, feet on the ground
+-- the carrier stands on (hip: the carrier's HipHeight before a pose raised it)
+local function standSpot(carrier: Model, target: Model, hip: number?): CFrame
+	local carrierRoot = rootOf(carrier)
+	local targetRoot = rootOf(target)
+	local carrierHumanoid = carrier:FindFirstChildOfClass("Humanoid")
+	local targetHumanoid = target:FindFirstChildOfClass("Humanoid")
+	local ground = carrierRoot.Position.Y
+		- ((hip or (carrierHumanoid and carrierHumanoid.HipHeight) or 2) + carrierRoot.Size.Y / 2)
+	local y = ground + (if targetHumanoid then targetHumanoid.HipHeight else 2) + targetRoot.Size.Y / 2
+	local spot = carrierRoot.CFrame * CFrame.new(0, 0, -G.SetDownAhead * carrier:GetScale())
+	local at = Vector3.new(spot.Position.X, y, spot.Position.Z)
+	return CFrame.lookAt(at, Vector3.new(carrierRoot.Position.X, y, carrierRoot.Position.Z))
 end
 
 local function unpose(entry: Saved)
@@ -277,7 +295,7 @@ function Carry.grab(carrier: Model, target: Model): boolean
 
 	local mine = token
 	task.delay(G.PullIn, function()
-		if saved[target] == entry and not entry.throwing then
+		if saved[target] == entry and not entry.throwing and not entry.downAt then
 			weld.C0 = hold
 		end
 	end)
@@ -291,7 +309,8 @@ function Carry.grab(carrier: Model, target: Model): boolean
 end
 
 -- let go of whoever `carrier` carries. how: "Throw" (right away, at `power` 0..1; nil = the farthest; players throw
--- with Carry.throw), "Drop" (carrier fell / got hit: the carried player drops limp), "Escape", "Timeout", "Gone"
+-- with Carry.throw), "Drop" (carrier fell / got hit: the carried player drops limp), "SetDown" (Carry.setDown: on
+-- their feet in front, like "Escape" / "Timeout" without the extras), "Escape", "Timeout", "Gone"
 -- (someone left or died)
 function Carry.letGo(carrier: Model, how: string, power: number?)
 	local target = carrying[carrier]
@@ -320,6 +339,8 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	end
 	carrier:SetAttribute("Carrying", nil)
 	carrier:SetAttribute("CarryPose", nil)
+	carrier:SetAttribute("SetDownAt", nil)
+	target:SetAttribute("SetDownAt", nil)
 	target:SetAttribute("Carried", nil)
 	target:SetAttribute("CarriedPose", nil)
 	target:SetAttribute("CarriedUntil", nil)
@@ -354,9 +375,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	-- put them back on their feet in front of the carrier, facing them
 	local targetRoot = rootOf(target)
 	if alive(carrier) then
-		local carrierRoot = rootOf(carrier)
-		local spot = carrierRoot.CFrame * CFrame.new(0, 0, -3.5)
-		targetRoot.CFrame = CFrame.lookAt(spot.Position, carrierRoot.Position * Vector3.new(1, 0, 1) + Vector3.new(0, spot.Position.Y, 0))
+		targetRoot.CFrame = standSpot(carrier, target, entry and entry.hip)
 	end
 	targetRoot.AssemblyLinearVelocity = Vector3.zero
 	targetRoot.AssemblyAngularVelocity = Vector3.zero
@@ -382,7 +401,7 @@ end
 function Carry.throw(carrier: Model, power: number?)
 	local target = carrying[carrier]
 	local entry = target and saved[target]
-	if not target or not entry or entry.throwing then
+	if not target or not entry or entry.throwing or entry.downAt then
 		return
 	end
 	entry.throwing = true
@@ -391,6 +410,32 @@ function Carry.throw(carrier: Model, power: number?)
 	task.delay(T.Swing, function()
 		if saved[target] == entry then
 			Carry.letGo(carrier, "Throw", power)
+		end
+	end)
+end
+
+-- SET DOWN: what `carrier` carries glides from the arms to standing in front of them (every client draws it from
+-- SetDownAt and the weld's Down: Troll.local holdBody), then it's let go on its feet, not limp
+function Carry.setDown(carrier: Model)
+	local target = carrying[carrier]
+	local entry = target and saved[target]
+	if not target or not entry or entry.throwing or entry.downAt or not alive(carrier) then
+		return
+	end
+	local part0 = entry.weld.Part0
+	if not part0 then
+		return
+	end
+	local at = now()
+	entry.downAt = at
+	local down = part0.CFrame:ToObjectSpace(standSpot(carrier, target, entry.hip))
+	entry.weld:SetAttribute("Down", down)
+	carrier:SetAttribute("SetDownAt", at)
+	target:SetAttribute("SetDownAt", at)
+	task.delay(G.SetDown + 0.1, function() -- (+ a moment: every client's glide ends before the body lets go)
+		if saved[target] == entry then
+			entry.weld.C0 = down
+			Carry.letGo(carrier, "SetDown")
 		end
 	end)
 end
@@ -514,10 +559,12 @@ function Carry.Start()
 		for target in carriedBy do
 			local entry = saved[target]
 			if entry then
+				-- (setting down: the held pose eases to standing over SetDown)
+				local out = if entry.downAt then math.clamp((t - entry.downAt) / G.SetDown, 0, 1) else 0
 				for name, cf in CarryPoses.transforms(CarryPoses.get(entry.pose).Target(t)) do
 					local joint = entry.joints[name]
 					if joint and joint.Parent then
-						joint.Transform = cf
+						joint.Transform = if out > 0 then cf:Lerp(CFrame.identity, out) else cf
 					end
 				end
 			end
@@ -562,6 +609,17 @@ function Carry.Start()
 		-- the client says how long the button was held; the throw goes where the character faces (the server's view)
 		local p = if typeof(power) == "number" and power == power then math.clamp(power, 0, 1) else 1
 		Carry.throw(character, p)
+	end)
+
+	-- SET DOWN (E / ButtonX / the phone button): back on their feet in front of you, not limp
+	Remotes.event("SetDown").OnServerEvent:Connect(function(player)
+		if throttled(player) then
+			return
+		end
+		local character = player.Character
+		if character and carrying[character] and not Ragdoll.isRagdolled(character) then
+			Carry.setDown(character)
+		end
 	end)
 
 	-- the ESCAPE button: an escape bought earlier, else buy one (Shared/ShopItems Escape, 19 R$; Studio: a free test

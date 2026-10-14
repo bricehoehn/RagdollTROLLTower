@@ -1,5 +1,5 @@
--- Troll gameplay on the client: click / tap / R2 to grab (both arms swing out), hold and let go to throw, the timer
--- for the holder, ESCAPE (R$ 19) and no reset for the held player, the aim line, carry poses + the grab swing and
+-- Troll gameplay on the client: click / tap / R2 to grab (both arms swing out), hold and let go to throw, E / ButtonX /
+-- the SET DOWN button (phones) to set them down on their feet, the throw tip at the top, the timer for the holder, ESCAPE (R$ 19) and no reset for the held player, the aim line, carry poses + the grab swing and
 -- throw swing on every carrying / carried body, Trolls counts above heads, and the BONK / YEET pop-ups. The server
 -- decides everything (Server/Carry, Server/Throw).
 local CollectionService = game:GetService("CollectionService")
@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -24,6 +25,7 @@ local UI = require(ReplicatedStorage:WaitForChild("RBLX_UI"))
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local grabRemote = remotes:WaitForChild("Grab") :: RemoteEvent
 local throwRemote = remotes:WaitForChild("Throw") :: RemoteEvent
+local setDownRemote = remotes:WaitForChild("SetDown") :: RemoteEvent
 local escapeRemote = remotes:WaitForChild("Escape") :: RemoteEvent
 local fxRemote = remotes:WaitForChild("Fx") :: RemoteEvent
 local notifyRemote = remotes:WaitForChild("Notify") :: RemoteEvent
@@ -192,6 +194,8 @@ type Moves = {
 	pullStart: number,
 	throw: any,
 	throwStart: number,
+	setDown: any, -- SetDownAt last seen: the body glides from the arms to standing (downStart: when it began here)
+	downStart: number,
 	predicted: number,
 	lastAngles: { [string]: { number } }?, -- the arms just before a swing starts from them
 	from: { [string]: { number } }?,
@@ -225,6 +229,7 @@ local function movesOf(character: Model): Moves
 			grabPredicted = -math.huge,
 			pullStart = -math.huge,
 			throwStart = -math.huge,
+			downStart = -math.huge,
 			predicted = -math.huge,
 			carriedStart = -math.huge,
 			standStart = -math.huge,
@@ -237,6 +242,13 @@ local function movesOf(character: Model): Moves
 		if typeof(grabAt) == "number" and serverNow() - grabAt < 1 and os.clock() - m.grabPredicted > 0.6 then
 			m.grabStart = os.clock()
 			m.grabMoving = walking(character)
+		end
+	end
+	local downAt = character:GetAttribute("SetDownAt")
+	if downAt ~= m.setDown then
+		m.setDown = downAt
+		if typeof(downAt) == "number" and serverNow() - downAt < 1 then
+			m.downStart = os.clock()
 		end
 	end
 	local throwAt = character:GetAttribute("ThrowAt")
@@ -406,11 +418,17 @@ local function holdBody(character: Model, m: Moves, clock: number)
 		m.pullStart = if typeof(grabAt) == "number" and serverNow() - grabAt < 1 then clock else -math.huge
 	end
 	local from = weld:GetAttribute("From")
+	local down = weld:GetAttribute("Down")
 	local c0: CFrame? = nil
 	local swing = clock - m.throwStart
 	local pull = clock - m.pullStart
 	local scale = character:GetScale() -- (Admin Size: the swing and the lean grow with the body, like the hold)
-	if swing < T.Swing + FOLLOW then
+	if typeof(down) == "CFrame" then
+		-- SET DOWN: from the arms to standing in front (the server's Down), a little lift on the way: the pick-up's glide
+		-- played backwards (G.SetDown; the server lets go a moment after it ends)
+		local k = smooth((clock - m.downStart) / G.SetDown)
+		c0 = CFrame.new(0, math.sin(k * math.pi) * 0.4 * scale, 0) * (m.lastC0 or hold):Lerp(down, k)
+	elseif swing < T.Swing + FOLLOW then
 		local release = CFrame.new(T.SwingMove * scale) * hold
 		c0 = if swing < T.Swing then (m.fromC0 or hold):Lerp(release, (swing / T.Swing) ^ 2) else release
 	elseif chargeStart and character == myCharacter() then
@@ -598,6 +616,10 @@ RunService.PreSimulation:Connect(function()
 		-- just grabbed: the held pose blends in from the pose the body was in, with the glide into the arms (Brice: it
 		-- changed to the held pose before the grab began; measured: the arms jumped 138 degrees in one frame)
 		local intro = if m.carriedFrom then smooth((clock - m.carriedStart) / G.PullIn) else 1
+		-- SET DOWN: the held pose eases to standing, the holder's arms back to their animation, over G.SetDown
+		local outro = if (carryPose or carriedPose) and character:GetAttribute("SetDownAt")
+			then smooth((clock - m.downStart) / G.SetDown)
+			else 0
 		if Ragdoll.isRagdolled(character) then
 			local snap = m.limp or {}
 			for _, part in character:GetChildren() do
@@ -641,6 +663,9 @@ RunService.PreSimulation:Connect(function()
 						local from = before[name] or joint.Transform
 						before[name] = from
 						cf = from:Lerp(cf, intro)
+					end
+					if outro > 0 then
+						cf = cf:Lerp(if carriedPose then CFrame.identity else joint.Transform, outro)
 					end
 					joint.Transform = cf
 					now[name] = cf
@@ -807,6 +832,10 @@ local function press()
 	if carriedNow() then
 		return
 	end
+	local me = myCharacter()
+	if me and me:GetAttribute("SetDownAt") then
+		return -- (setting them down)
+	end
 	if carryingNow() then
 		if os.clock() - lastRelease > 0.4 then -- (not right after a throw, before the server has let go)
 			chargeStart = chargeStart or os.clock()
@@ -829,6 +858,16 @@ local function release()
 		throwRemote:FireServer(power)
 		predictThrow(me)
 	end
+end
+
+-- SET DOWN (E / ButtonX / the phone button): the server stands them in front of you, not limp (Server/Carry.setDown)
+local function setDown()
+	local me = myCharacter()
+	if not me or not carryingNow() or me:GetAttribute("SetDownAt") then
+		return
+	end
+	chargeStart = nil -- (no throw after it)
+	setDownRemote:FireServer()
 end
 
 -- a click / tap on something clickable (an outfit podium's BUY: a ClickDetector in reach) isn't a grab swing
@@ -908,8 +947,8 @@ ContextActionService:BindAction("TrollAction", function(_, state)
 end, false, G.ActionPad)
 
 -- bottom middle ------------------------------------------------------------------------------------------------------
--- While you hold someone: how long you can keep them (only the holder sees it: Brice) and how to throw. While you're
--- held: ESCAPE for R$ 19 (Shared/ShopItems Escape; free in Studio until the product exists), and no reset button.
+-- While you hold someone: how long you can keep them (only the holder sees it: Brice) and, on phones, SET DOWN. While
+-- you're held: ESCAPE for R$ 19 (Shared/ShopItems Escape; free in Studio until the product exists), and no reset button.
 -- Lying limp: once the body has rested (Ragdoll GetUpDelay), how to get up (jump: Ragdoll.startClient sends it).
 local holder = Instance.new("Frame")
 holder.Name = "TrollHolder"
@@ -928,15 +967,6 @@ local timerLabel = app:Label(holder, {
 	Color = Color3.fromRGB(255, 255, 255),
 	Position = UDim2.fromOffset(0, 66),
 	Size = UDim2.new(1, 0, 0, 44),
-	Visible = false,
-})
-local throwHint = app:Label(holder, {
-	Text = "",
-	TextScaled = true,
-	Alignment = Enum.TextXAlignment.Center,
-	Color = Color3.fromRGB(110, 235, 90),
-	Position = UDim2.fromOffset(0, 112),
-	Size = UDim2.new(1, 0, 0, 32),
 	Visible = false,
 })
 local padHint = app:Label(holder, {
@@ -974,6 +1004,75 @@ if escapeLabel and escapeLabel:IsA("TextLabel") then
 end
 escapeButton.Visible = false
 
+-- phones: SET DOWN while you hold someone (keyboard E, gamepad G.SetDownPad: no button on screen)
+local setDownButton = app:Button(holder, {
+	Text = "SET DOWN",
+	Color = "equip", -- (the kit's green)
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, 0),
+	Size = UDim2.fromOffset(300, 104), -- (ESCAPE's size: a thumb-sized target on phones)
+	OnActivated = setDown,
+})
+UI.Style.setFont(setDownButton, Enum.Font.FredokaOne)
+local setDownLabel = UI.Style.part(setDownButton, "Label")
+if setDownLabel and setDownLabel:IsA("TextLabel") then
+	setDownLabel.TextScaled = true
+end
+setDownButton.Visible = false
+
+local setDownBound = false
+local function bindSetDown(on: boolean)
+	if on == setDownBound then
+		return
+	end
+	setDownBound = on
+	-- (E is also the prompts' key: while you hold someone the prompts are off for you, so E only sets them down)
+	ProximityPromptService.Enabled = not on
+	if on then
+		ContextActionService:BindActionAtPriority("TrollSetDown", function(_, state)
+			if state == Enum.UserInputState.Begin then
+				setDown()
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.E, G.SetDownPad)
+	else
+		ContextActionService:UnbindAction("TrollSetDown")
+	end
+end
+
+-- the throw tip, top middle: shown for a few seconds when you pick someone up, your first TIP_TIMES holds each visit
+-- (Brice, 2026-10-14: it sat under the hotbar; "a notification at the top that disappears after shown")
+local TIP_TIMES = 3
+local TIP_SHOW = 3.5
+local tipHolder = Instance.new("Frame")
+tipHolder.Name = "ThrowTip"
+tipHolder.BackgroundTransparency = 1
+tipHolder.AnchorPoint = Vector2.new(0.5, 0)
+tipHolder.Position = UDim2.new(0.5, 0, 0, 10)
+tipHolder.Size = UDim2.fromOffset(560, 84)
+tipHolder.Visible = false
+tipHolder.Parent = app.Gui
+local tipScale = Instance.new("UIScale")
+tipScale.Parent = tipHolder
+local tipLabel = app:Label(tipHolder, {
+	Text = "",
+	TextScaled = true,
+	Alignment = Enum.TextXAlignment.Center,
+	Color = Color3.fromRGB(110, 235, 90),
+	Size = UDim2.fromScale(1, 1),
+})
+local tipsShown = 0
+local tipToken = 0
+local function tipFade(to: number, time: number)
+	local info = TweenInfo.new(time)
+	TweenService:Create(tipLabel, info, { TextTransparency = to, TextStrokeTransparency = to }):Play()
+	for _, d in tipLabel:GetDescendants() do
+		if d:IsA("UIStroke") then
+			TweenService:Create(d, info, { Transparency = to }):Play()
+		end
+	end
+end
+
 local escapeBound = false
 local function bindEscape(on: boolean)
 	if on == escapeBound then
@@ -1003,11 +1102,38 @@ end
 local function throwText(): string
 	local kind = UI.Style.inputKind()
 	if kind == "gamepad" then
-		return "Hold R2, let go to throw"
+		return "Hold R2, let go to throw\nPress X to set down"
 	elseif kind == "touch" then
-		return "Hold the screen, let go to throw"
+		return "Hold the screen, let go to throw\nSET DOWN puts them on their feet"
 	end
-	return "Hold click, let go to throw"
+	return "Hold click, let go to throw\nPress E to set down"
+end
+
+-- the tip appears (just picked someone up) and fades after TIP_SHOW; it goes at once when you stop holding
+local function showTip()
+	if tipsShown >= TIP_TIMES then
+		return
+	end
+	tipsShown += 1
+	tipToken += 1
+	local mine = tipToken
+	tipLabel.Text = throwText()
+	tipFade(0, 0.15)
+	tipHolder.Visible = true
+	task.delay(TIP_SHOW, function()
+		if tipToken == mine then
+			tipFade(1, 0.5)
+			task.delay(0.5, function()
+				if tipToken == mine then
+					tipHolder.Visible = false
+				end
+			end)
+		end
+	end)
+end
+local function hideTip()
+	tipToken += 1
+	tipHolder.Visible = false
 end
 
 local function getUpText(): string
@@ -1030,6 +1156,7 @@ local function heldBody(me: Model): Model?
 	return nil
 end
 
+local wasCarrying = false
 local function refresh()
 	local me = myCharacter()
 	local carried = carriedNow()
@@ -1040,16 +1167,26 @@ local function refresh()
 	allowReset(not carried)
 	bindEscape(carried)
 	escapeButton.Visible = carried
+	local downing = me ~= nil and me:GetAttribute("SetDownAt") ~= nil
+	bindSetDown(carrying and not downing)
+	setDownButton.Visible = carrying and not downing and UI.Style.inputKind() == "touch"
+	if carrying ~= wasCarrying then
+		wasCarrying = carrying
+		if carrying then
+			showTip()
+		else
+			hideTip()
+		end
+	end
 	padHint.Visible = carried and UI.Style.inputKind() == "gamepad"
 	local target = if me and carrying then heldBody(me) else nil
 	local untilTime = target and target:GetAttribute("CarriedUntil")
 	if untilTime then
 		local left = math.max(0, math.ceil(untilTime - serverNow()))
 		timerLabel.Text = string.format("%d:%02d", left // 60, left % 60)
-		throwHint.Text = throwText()
 	end
 	timerLabel.Visible = untilTime ~= nil
-	throwHint.Visible = untilTime ~= nil
+	timerLabel.Position = UDim2.fromOffset(0, if setDownButton.Visible then 0 else 66)
 	local canGetUp = me ~= nil and Ragdoll.isRagdolled(me) and me:GetAttribute("CanGetUp") == true
 	if canGetUp then
 		getUpHint.Text = getUpText()
@@ -1065,7 +1202,9 @@ local function layout()
 	local phone = math.min(size.X, size.Y) < 600
 	local fit = math.clamp(math.min(size.X / 1100, size.Y / 640), 0.55, 1.3)
 	holderScale.Scale = if phone then fit * 0.62 else fit * 0.8
-	holder.Position = if phone then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0.5, 0, 1, -18)
+	tipScale.Scale = if phone then fit * 0.62 else fit * 0.8
+	-- (above Roblox's hotbar: held items live there)
+	holder.Position = if phone then UDim2.new(0.5, 0, 1, -66) else UDim2.new(0.5, 0, 1, -86)
 end
 app.Gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
@@ -1115,6 +1254,7 @@ RunService.RenderStepped:Connect(function()
 		not me
 		or not root
 		or not carryingNow()
+		or me:GetAttribute("SetDownAt") ~= nil -- (setting them down: no throw coming)
 		or Ragdoll.isRagdolled(me)
 		or swinging(movesOf(me), os.clock())
 		or player:GetAttribute("SettingAim") == false -- (Settings: aim line off)

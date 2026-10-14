@@ -221,9 +221,23 @@
   UpperTorso (C0 from the rig's rest attachments), so it moves with the arms; clients soften the carrier's Root +
   Waist walk animation to Grab.CarryBob. Pose loops run on server time on every client, and the server poses carried
   bodies too (Carry's PreSimulation loop), so a throw / drop goes limp from the pose everyone saw (it used to snap to
-  the standing pose: the server never saw the client-side pose). Only the carrier's screen shows the timer (+ "Hold
-  click, let go to throw"). Any let-go blocks those two from grabbing each other for Grab.PairCooldown
-  (`Carry`'s `apart` table; DevTools clears it with `Carry.forgetApart`).
+  the standing pose: the server never saw the client-side pose). Only the carrier's screen shows the timer (bottom
+  middle, lifted above Roblox's hotbar: holder at 1, -86 PC / -66 phones). The throw tip ("Hold click, let go to
+  throw / Press E to set down"; R2 + X on gamepads; touch: SET DOWN) shows at the top middle for 3.5 s, then fades,
+  on your first 3 holds each visit (Brice 2026-10-14: it sat under the hotbar). Any let-go blocks those two from
+  grabbing each other for Grab.PairCooldown (`Carry`'s `apart` table; DevTools clears it with `Carry.forgetApart`).
+- Set down (Brice 2026-10-14: "a set down button where they arent ragdolled ... smooth like when picking up"; "drop
+  someone rather than throw by pressing E"): E / gamepad X (Grab.SetDownPad; ButtonB is Roblox's own) / a green SET
+  DOWN button on touch screens (ESCAPE's size, under the timer) -> remote SetDown -> `Carry.setDown`: SetDownAt on
+  both bodies, CarryWeld attribute Down = the C0 of `standSpot` (Grab.SetDownAhead 3.5 x the carrier's scale in front,
+  facing them, feet on the carrier's floor); every client glides the body Hold -> Down over Grab.SetDown (0.3 s, a
+  0.4-stud lift), the held pose eases to standing and the carrier's arms back to the animation; the server sets C0 =
+  Down and `letGo("SetDown")` 0.1 s after (on their feet, not limp; the other let-gos use standSpot too). While you
+  hold someone the client turns ProximityPromptService off (E is the prompts' key too) and binds E / X at High
+  priority; no throw or charge while setting down (both sides). Analytics action "Set down". Tested in Play: E ->
+  0.3 s glide, at most 0.08 studs a frame, a 0.09-stud settle at the let-go, the noob standing (Running), facing me,
+  3.5 in front, prompts back on; gamepad X the same; phone (iphone_17_pro simulated) tap on SET DOWN the same (a
+  missed tap throws, like any tap on the screen while holding).
 - Being held: the client turns Roblox's reset button off (SetCore ResetButtonCallback false, retried until it works)
   and shows ESCAPE R$ <ShopItems.Escape.Price> (gamepad X). Escape remote: a bought escape left over (player
   attribute Escapes) is used, else ServerStorage.ShopUse buys one (Shop.server.luau: Id 0 = free in Studio, "coming

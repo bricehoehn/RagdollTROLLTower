@@ -8,7 +8,7 @@
 --     playtime walls open at 5 / 10 / 15 / 20): where first-time players leave.
 --   Funnel "Tower climb" (every life): Spawned, Level 2 ... Level 10, Top room: how high people get.
 --   Funnel "Shop" (each look): Looked (a HUD store window or a pedestal / store button), Buy prompt, Bought.
---   Custom events (one name each, the detail in Custom Field 1): Action (Grab, Got grabbed, Throw, Got flung, Troll,
+--   Custom events (one name each, the detail in Custom Field 1): Action (Grab, Got grabbed, Throw, Set down, Got flung, Troll,
 --     Died, Escape, Tried on outfit, Outfit buy prompt, Took item, Rode carpet, Daily spin / claim), Window opened
 --     (Shop, Starter Pack, Daily, Settings, Admin, Animations), Admin power, Bought (item key).
 -- Other server code calls Analytics.action / shopLooked / shopPrompted; the rest is watched here.
@@ -222,6 +222,11 @@ local function watchCharacter(player: Player, character: Model)
 	end
 	character:GetAttributeChangedSignal("ThrowAt"):Connect(function()
 		Analytics.action(player, "Throw")
+	end)
+	character:GetAttributeChangedSignal("SetDownAt"):Connect(function()
+		if character:GetAttribute("SetDownAt") and character:GetAttribute("Carrying") then
+			Analytics.action(player, "Set down")
+		end
 	end)
 	character:GetAttributeChangedSignal("Thrown"):Connect(function()
 		if character:GetAttribute("Thrown") then

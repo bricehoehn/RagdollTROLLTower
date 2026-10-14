@@ -107,6 +107,13 @@ GameConfig.Grab = {
 	-- are like popping out around u": Troll.local pops the locks)
 	Lunge = 0.4, -- the grab: both arms lunge forward, then settle into the hold (Brice: "both your arms lunge to grab")
 	PullIn = 0.25, -- the grabbed body glides into your arms this fast (it starts where it stood)
+	SetDown = 0.3, -- SET DOWN (E / ButtonX / the phone button): the body glides from your arms to standing in front of
+	-- you this fast, its held pose easing to standing, then it's free on its feet, not limp (Brice, 2026-10-14: "a set
+	-- down button where they arent ragdolled, the animation when setting them down should be smooth like when picking
+	-- up"; "simply drop someone rather than throw by pressing E")
+	SetDownAhead = 3.5, -- studs in front of you (x your Admin Size) where they're stood up, facing you
+	SetDownPad = Enum.KeyCode.ButtonX, -- gamepad: SET DOWN (R2 grabs / throws; X is the prompts' key, but they're off
+	-- while you hold someone; ButtonB is Roblox's own back button)
 	CarryBob = 0.5, -- while carrying, the walk animation's torso bob and rock are softened to this much
 	ActionPad = Enum.KeyCode.ButtonR2, -- gamepad: grab, hold to charge a throw (mouse: click / hold, touch: tap / hold)
 	EscapePad = Enum.KeyCode.ButtonX, -- gamepad: the ESCAPE button while you're held
