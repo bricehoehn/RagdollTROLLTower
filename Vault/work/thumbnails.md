@@ -1,18 +1,16 @@
-# Thumbnails: all 9 scenes shot + prompts ready, Brice making them (2026-10-14)
-Prompts: marketing/thumbnail-prompts.md (step 1 enhance each photo, step 2 thumbnails). Photos:
-marketing/thumbnail-refs/. Rules: the thumbnails-ads skill.
+# Thumbnails: 9 scenes + 4 Hug-style remakes shot, prompts ready; Studio clean (2026-10-14)
+Prompts: marketing/thumbnail-prompts.md (enhance step, thumbnails 1-9, the 4 Hug-style remakes at the end).
+Photos: marketing/thumbnail-refs/ (hug/ = the remakes). Rules: the thumbnails-ads skill. Re-shoots:
+tools/studio/thumb_kit.luau.
 
 ## Now
-- Brice picked 9 scenes (2026-10-14): 1 Grab & Yeet, 2 Don't Look Back, 3 So Close (leap / flopped), 4 SWAT (noob
-  mid ragdoll fall, his call), 5 Can You Escape (a grab, not a hug), 6 First Person, 7 Carpet Jealous, 8 Admin Jail,
-  9 Top Troll (a noob held in the game's real grab pose). His workflow: ChatGPT first enhances each photo (same poses
-  and geometry, fixes listed per photo), then the thumbnail prompt uses the enhanced photos.
-- Studio cleaned up (sets deleted, quality + FOV restored). Re-shoots: tools/studio/thumb_kit.luau (troll = Brice's
-  own avatar + Man head 86498048 + trollface decal; the default head's baked face smears decals).
+- Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
+  bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
+- Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
+  official Roblox faces (RAWR! / Glee / crying decal); scene 4 holds the fly swatter (Brice: not a bat).
+- Studio: every set deleted, Edit quality + FOV restored (2026-10-14). The lobby (Workspace.Base) had dropped 50
+  studs (floor y -50, pedestals and tower left at 0; cause unknown); moved back up by exactly 50 (one undo step
+  "Put the lobby back at y 0"); a Play spawned on the floor.
 
 ## Waiting on Brice
-- Making 1-9 in ChatGPT; which ones become the game's thumbnails (the first one matters most), uploading them.
-
-## Watch out
-- The game's real carry pose (captured in Play) has the held body face the carrier: its face hides. Scene 9 turns
-  the held noob's head and drops one arm for the photo; the prompts say both faces show.
+- Making the thumbnails in ChatGPT; which one leads; uploading them (needs his OK); Ctrl+S before publishing.
