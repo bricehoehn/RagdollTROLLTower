@@ -732,6 +732,11 @@ local function grabTarget(): Model?
 	end
 	local look = root.CFrame.LookVector
 	local now = serverNow()
+	-- Admin Size (Brice, 2026-10-14: "a x2 person can grab a .5 person without affecting how a 1.0 would grab"): a big
+	-- body's arms reach farther (the range grows with you, never shrinks), and roots are compared as if both stood on
+	-- the same floor (a root sits ~3 studs x its scale up), so a tall root high above a small one isn't "too far"
+	local myScale = me:GetScale()
+	local range = G.GrabRange * math.max(1, myScale)
 	local best, bestDistance = nil, math.huge
 	local protected, protectedDistance = nil, math.huge
 	for _, other in CollectionService:GetTagged("TrollCharacter") do
@@ -746,10 +751,10 @@ local function grabTarget(): Model?
 		if not humanoid or humanoid.Health <= 0 or not otherRoot then
 			continue
 		end
-		local offset = otherRoot.Position - root.Position
+		local offset = otherRoot.Position - root.Position + Vector3.new(0, 3 * (myScale - other:GetScale()), 0)
 		local flat = Vector3.new(offset.X, 0, offset.Z)
 		local distance = offset.Magnitude
-		if distance > G.GrabRange or (flat.Magnitude > 1 and flat.Unit:Dot(look) < -0.3) then
+		if distance > range or (flat.Magnitude > 1 and flat.Unit:Dot(look) < -0.3) then
 			continue
 		end
 		if (other:GetAttribute("ProtectedUntil") or 0) > now or other:FindFirstChildOfClass("ForceField") then

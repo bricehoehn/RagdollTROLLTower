@@ -202,7 +202,10 @@
   server still poses it at once: Transform doesn't replicate, only its own copy, for a throw's limp start.)
 - Carrying: the pose's Offset, CarrierHip, the throw swing (SwingMove), the charge lean and the aim line's start are
   multiplied by the carrier's GetScale() (Admin Size; Brice 2026-10-14: enlarged, the body wasn't in your hands; tested
-  hands-to-chest x0.5 0.15 / x1 0.40 / x2 0.98 studs). Up to Grab.MaxSeconds (120). Arm-held poses (CarryPoses Torso = true) weld the body to the carrier's
+  hands-to-chest x0.5 0.15 / x1 0.40 / x2 0.98 studs). Grab reach with sizes (Brice: "a x2 person can grab a .5
+  person without affecting how a 1.0 would grab"): client and server compare roots as if on one floor (+3 x the scale
+  difference in y) and the range x max(1, your scale); tested by real clicks: x2 grabbed a x0.5 7 studs away (the old
+  rule missed at 8.3), x1 vs x1 still grabs at 7.9 and not at 8.5. Up to Grab.MaxSeconds (120). Arm-held poses (CarryPoses Torso = true) weld the body to the carrier's
   UpperTorso (C0 from the rig's rest attachments), so it moves with the arms; clients soften the carrier's Root +
   Waist walk animation to Grab.CarryBob. Pose loops run on server time on every client, and the server poses carried
   bodies too (Carry's PreSimulation loop), so a throw / drop goes limp from the pose everyone saw (it used to snap to

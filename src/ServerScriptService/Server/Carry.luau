@@ -201,7 +201,10 @@ local function refusal(carrier: Model, target: Model): string?
 	if keptApart(carrier, target) then
 		return "apart"
 	end
-	if (rootOf(carrier).Position - rootOf(target).Position).Magnitude > G.ServerRange then
+	-- (Admin Size: the same reach rule as the client's, roots compared as if on one floor, a big carrier reaches farther)
+	local carrierScale = carrier:GetScale()
+	local gap = rootOf(target).Position - rootOf(carrier).Position + Vector3.new(0, 3 * (carrierScale - target:GetScale()), 0)
+	if gap.Magnitude > G.ServerRange * math.max(1, carrierScale) then
 		return "far"
 	end
 	return nil
