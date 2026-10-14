@@ -272,6 +272,11 @@
   the aim line stayed 0.02 degrees off the facing, the throw landed 47 studs ahead, 0.5 to the side. Clients draw the swing (the thrower's own starts at release, predicted)
   and, for you, a wind-up while charging; the aim line is one white Beam (attachments in Terrain, curve sizes = the
   exact parabola) to where the throw lands, from ThrowPath.
+- `kits/RagdollKit/` (Brice, 2026-10-14: "extract the code in which the physics for ragdolling works so we can
+  implement it in a new game"): the ragdoll alone for other games, as it went live (d295385): the core module (same
+  code), Config, Flail (no CarryPoses), RagdollServer (falls + flailing from Server/Ragdolls), RagdollClient
+  (startClient, Falls.local, Troll.local's stand-up blend); game attributes swapped for NoFallRagdoll / NoFlail /
+  NoStandBlend. Not Script-Synced here. Its README: install, API, tests. A ragdoll fix here may belong there too.
 - Getting up (`ReplicatedStorage/Ragdoll`): a Settle ragdoll waits MinTime (every ragdoll here: Falls.MinTime /
   Throw.MinTime 1.5), then for the body to rest SettleHold 0.5 plus Settings.GetUpDelay (0 here): 2 s at the earliest
   (Brice, 2026-10-13: "too long, make it like 2 seconds"; was 3.2 for falls, 4.2 for throws; tested: CanGetUp 2.2-2.3
