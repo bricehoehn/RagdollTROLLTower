@@ -38,11 +38,11 @@
   makes a lump in it, so the window placeholder reads COMING SOON!), ON_COLOR 0.12 on buttons, tags and windows.
   `bar(props)`: a wide button (Aspect = width / height), two rows of softer studs (0.35), text centered (an icon and
   the text centered as a group); the same feel (`feel`). Playtime.local's wall buttons (R$ / WATCH AD) are bars.
-- `src/StarterPlayerScripts/Camera.local.luau` (Brice, 2026-10-14): the camera starts START 32 studs from your head
-  (Roblox's 12.5) and FieldOfView is set so you're the size you were in the 80 degree / 16.8 stud view he liked: 47.5
-  (~27 mm; Roblox's 70 is ~17 mm; held there if anything sets it back). On joining exactly START (min and max zoom
+- `src/StarterPlayerScripts/Camera.local.luau` (Brice, 2026-10-14): a 23 mm lens look, FieldOfView 55.1 (LENS_MM;
+  Roblox's 70 is ~17 mm; held there if anything sets it back), the camera START 27 studs from your head (Roblox's
+  12.5) so you're the size you were in the 80 degree / 16.8 stud view he liked. On joining exactly START (min and max zoom
   clamped to it for 0.1 s); after a respawn only if the camera came back closer (Roblox keeps a player's own zoom);
-  zoom-out limit the place's 128 x START / 12.5 (328).
+  zoom-out limit the place's 128 x START / 12.5 (277).
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
