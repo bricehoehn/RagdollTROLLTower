@@ -464,10 +464,10 @@
   top 0.01 above the tiles, so players stand on the checker tiles under it (no lip). Neutral, default 10 s
   ForceField.
 - Workspace.Level02 ... Level10 (Models): 9 wall rings stacked on the base (level k from y 32(k-1) to 32k, top at
-  y = 320), same walls as the base (82 x 82 outside, 80 x 80 inside, 1 thick), but the see-through side is the west
-  one (WallWest T 0.5, no collide / query / touch, + WallWestBlocker, invisible) and the south one is solid (Brice,
-  2026-10-13: "make this wall solid, and make the other wall the see thru one, EXCEPT the bottom one"; the lobby keeps
-  its see-through south side), no floors (open
+  y = 320), same walls as the base (82 x 82 outside, 80 x 80 inside, 1 thick), but the see-through side is the north
+  one (WallNorth T 0.5, no collide / query / touch, + WallNorthBlocker, invisible) and the south one is solid (Brice,
+  2026-10-13: "make this wall solid, and make the other wall the see thru one, EXCEPT the bottom one", then "the
+  complete other side, 180 degrees"; the lobby keeps its see-through south side), no floors (open
   shaft). Colors: a rainbow fade, HSV saturation 0.3, value 0.96, hue +36 degrees per level from the base green:
   base (171,245,186), aqua (171,245,231), sky blue (171,215,245), blue (172,171,245), violet (216,171,245),
   pink (245,171,230), rose (245,171,186), peach (245,201,171), yellow (244,245,171), lime (200,245,171).
