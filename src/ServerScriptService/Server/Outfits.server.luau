@@ -165,6 +165,24 @@ local function buy(player: Player, podium: Instance)
 	end
 end
 
+-- a look on a body that may be Admin-sized (Model:ScaleTo): ApplyDescription rebuilds the body at normal size while
+-- the model keeps its scale, so the next size press scaled from the wrong base (Brice, 2026-10-14: x2, reset, x2
+-- "they are x4"; measured: scale 2 with normal-size parts). Back to x1 first, the look, then the size again (walk
+-- speed and jump kept, like Admin's Size)
+local function applyLook(character: Model, humanoid: Humanoid, description: HumanoidDescription): (boolean, any)
+	local scale = character:GetScale()
+	local speed, height, power = humanoid.WalkSpeed, humanoid.JumpHeight, humanoid.JumpPower
+	if scale ~= 1 then
+		character:ScaleTo(1)
+	end
+	local ok, err = pcall(humanoid.ApplyDescription, humanoid, description)
+	if scale ~= 1 and character.Parent then
+		character:ScaleTo(scale)
+	end
+	humanoid.WalkSpeed, humanoid.JumpHeight, humanoid.JumpPower = speed, height, power
+	return ok, err
+end
+
 -- Try On: your own look is kept to put back (taken before your first try-on: every new body comes in your own look)
 local own: { [Player]: HumanoidDescription } = {}
 local busy: { [Player]: boolean } = {}
@@ -186,7 +204,7 @@ local function tryOn(player: Player, podium: Instance)
 	end
 	local wearing = player:GetAttribute("TryingOn") == slot
 	local description = if wearing then saved else describe(outfit, saved)
-	local ok, err = pcall(humanoid.ApplyDescription, humanoid, description)
+	local ok, err = applyLook(character, humanoid, description)
 	if ok then
 		player:SetAttribute("TryingOn", if wearing then nil else slot)
 	else
@@ -337,7 +355,7 @@ local function reset(player: Player)
 		return
 	end
 	busy[player] = true
-	local ok, err = pcall(humanoid.ApplyDescription, humanoid, saved)
+	local ok, err = applyLook(character, humanoid, saved)
 	if ok then
 		player:SetAttribute("TryingOn", nil)
 	else
@@ -388,7 +406,7 @@ local function respawned(player: Player, character: Model)
 		return
 	end
 	busy[player] = true
-	local ok, err = pcall(humanoid.ApplyDescription, humanoid, describe(outfit, saved))
+	local ok, err = applyLook(character, humanoid, describe(outfit, saved))
 	if not ok then
 		player:SetAttribute("TryingOn", nil)
 		warn("[Outfits] outfit back on after a respawn failed: " .. tostring(err))

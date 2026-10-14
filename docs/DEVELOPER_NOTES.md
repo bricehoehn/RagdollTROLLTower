@@ -416,7 +416,11 @@
   u die u keep ur clothes ur wearing? but u can still use the reset button"): on CharacterAdded `respawned` applies the
   outfit again once the body is in Workspace (TryingOn stays set, so Analytics logs no new try-on). Tested in Play
   2026-10-14: Goth Angel on, died, came back in it (same head / shirt / torso / hair), grabbed + thrown by the noob:
-  limp and got up fine; RESET -> own look; died -> own look. Prompts reach 5 studs (podiums are 4 apart: at 8 the neighbour's
+  limp and got up fine; RESET -> own look; died -> own look. Every look change goes through `applyLook`: an
+  Admin-sized body goes to x1 first, gets the look, then its size back (walk speed / jump kept): ApplyDescription on a
+  sized body rebuilt it at normal size while GetScale kept the old number, so the next Size press scaled from the
+  wrong base (Brice: "x2 ... reset ... x2 again they are x4"; measured scale 2 with x1 parts). Tested: x0.5 + try on
+  -> still x0.5 (head 0.56); then x2 -> head 2.25; x2 pressed at a respawn in an outfit -> head 2.25; x1 -> 1.12. Prompts reach 5 studs (podiums are 4 apart: at 8 the neighbour's
   answered). `StarterPlayerScripts/Outfits.local.luau`: the worn outfit's prompt says Take Off. Troll.local: a click /
   tap on a ClickDetector in reach isn't a grab swing. Tested in Play: all 26 load dressed and stand in the idle pose;
   click -> the bulk prompt listed the outfit's items (seen in CoreGui), no swing; E dressed me in the one I faced, E
