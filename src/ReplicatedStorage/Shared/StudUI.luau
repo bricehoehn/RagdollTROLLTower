@@ -41,7 +41,9 @@ StudUI.Sounds = {
 
 local HOVER_SCALE = 1.07
 local PRESS_SCALE = 0.95
-local LIP = 0.12 -- (the lip's drop under the face, of the tile's height)
+local LIP = 0.085 -- (the lip's drop under the face, of the tile's height; Brice, 2026-10-14: 0.12 looked too big)
+StudUI.LIP = LIP
+local SHADOW_DROP = 0.05 -- (the soft shadow's drop under the button, of the face's height)
 local ICON = 0.64 -- (a picture's size, of the tile's; Brice, 2026-10-14: bigger ones hid the button)
 local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local PRESS_INFO = TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -96,7 +98,8 @@ local function outline(target: GuiObject, ref: GuiObject, ratio: number, color: 
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = color or StudUI.DARK
 	stroke.LineJoinMode = Enum.LineJoinMode.Round
-	local text = target:IsA("TextLabel") or target:IsA("TextButton")
+	-- (a text's outline hugs its letters; a button with no text, like a window's body, gets a border)
+	local text = target:IsA("TextLabel") or (target:IsA("TextButton") and target.Text ~= "")
 	stroke.ApplyStrokeMode = if text then Enum.ApplyStrokeMode.Contextual else Enum.ApplyStrokeMode.Border
 	stroke.Parent = target
 	local function fit()
@@ -137,10 +140,12 @@ local function outline(target: GuiObject, ref: GuiObject, ratio: number, color: 
 end
 StudUI.outline = outline
 
--- white text with a thick dark outline (Fredoka One), scaled to fit its box; the outline is thick enough to fill the holes
--- in a / o / e (Brice, 2026-10-14: thinner, they were see-through)
+-- white text with a dark outline (Fredoka One), scaled to fit its box. Over the world the outline is thick enough to fill
+-- the holes in a / o / e (Brice, 2026-10-14: thinner, they were see-through); on a button, tag or title bar its own
+-- color shows in them, so text there takes a cleaner, thinner one (ON_COLOR).
 local TEXT_OUTLINE = 0.2 -- (of the box's height)
-function StudUI.text(parent: Instance, text: string, props: { [string]: any }?): TextLabel
+local ON_COLOR = 0.12
+function StudUI.text(parent: Instance, text: string, props: { [string]: any }?, outlineRatio: number?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
 	label.BackgroundTransparency = 1
@@ -152,7 +157,7 @@ function StudUI.text(parent: Instance, text: string, props: { [string]: any }?):
 		(label :: any)[key] = value
 	end
 	label.Parent = parent
-	outline(label, label, TEXT_OUTLINE)
+	outline(label, label, outlineRatio or TEXT_OUTLINE)
 	return label
 end
 
@@ -187,9 +192,9 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 	local shadow = Instance.new("Frame")
 	shadow.Name = "Shadow"
 	shadow.Size = UDim2.fromScale(1, 1)
-	shadow.Position = UDim2.fromScale(0, 0.09 * h)
+	shadow.Position = UDim2.fromScale(0, SHADOW_DROP * h)
 	shadow.BackgroundColor3 = Color3.new(0, 0, 0)
-	shadow.BackgroundTransparency = 0.78
+	shadow.BackgroundTransparency = 0.82
 	shadow.BorderSizePixel = 0
 	shadow.ZIndex = 0
 	round(shadow, baseCorner)
@@ -225,7 +230,7 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 		face.Position = UDim2.fromScale(0, y)
 		base.Position = UDim2.fromScale(0, y)
 		base.Size = UDim2.fromScale(1, 1 - y)
-		shadow.Position = UDim2.fromScale(0, y + 0.09 * h)
+		shadow.Position = UDim2.fromScale(0, y + SHADOW_DROP * h)
 		shadow.Size = UDim2.fromScale(1, 1 - y)
 	end
 	return base, face, press
@@ -253,84 +258,9 @@ export type ButtonProps = {
 }
 export type Button = { Holder: TextButton, Body: Frame, Face: Frame, Tag: Frame? }
 
--- The holder is the hit box: a square tile (its width) + the lip + the label under it. Size only the holder: use
--- StudUI.buttonHeight(width, props) for its height.
-function StudUI.buttonHeight(width: number, props: ButtonProps): number
-	return width * (1 + LIP) + (if props.Label then width * (props.LabelHeight or 0.27) else 0)
-end
-
-function StudUI.button(props: ButtonProps): Button
-	local labelH = if props.Label then (props.LabelHeight or 0.27) else 0
-	local tileFrac = (1 + LIP) / (1 + LIP + labelH) -- (the tile's share of the holder's height)
-	local holder = Instance.new("TextButton")
-	holder.Name = props.Name
-	holder.BackgroundTransparency = 1
-	holder.Text = ""
-	holder.AutoButtonColor = false
-	holder.Selectable = true
-	holder.SelectionImageObject = noSelectionBox
-	-- the tile area (grows and shrinks around its middle)
-	local body = Instance.new("Frame")
-	body.Name = "Body"
-	body.BackgroundTransparency = 1
-	body.AnchorPoint = Vector2.new(0.5, 0.5)
-	body.Position = UDim2.fromScale(0.5, tileFrac / 2)
-	body.Size = UDim2.fromScale(1, tileFrac)
-	body.Parent = holder
-	local scale = Instance.new("UIScale")
-	scale.Parent = body
-	local base, face, press = tile(body, props.Color, 1, 3) -- (3 x 3 studs: Brice, 2026-10-14, 4 x 4 were "a lil too small")
-	local edge = base:FindFirstChildOfClass("UIStroke") :: UIStroke
-	if props.Icon then
-		local image = Instance.new("ImageLabel")
-		image.Name = "Icon"
-		image.BackgroundTransparency = 1
-		image.Image = props.Icon
-		image.AnchorPoint = Vector2.new(0.5, 0.5)
-		image.Position = UDim2.fromScale(0.5, 0.5)
-		image.Size = UDim2.fromScale(ICON, ICON)
-		image.ZIndex = 3
-		image.Parent = face
-	end
-	if props.Center then
-		StudUI.text(face, props.Center, {
-			Name = "Center",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.86, if #props.Center <= 2 then 0.6 else 0.34),
-			ZIndex = 3,
-		})
-	end
-	if props.Label then
-		StudUI.text(body, props.Label, {
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 1, 0),
-			Size = UDim2.fromScale(1.75, labelH / (1 + LIP) * 0.95),
-			ZIndex = 3,
-		})
-	end
-	local tagFrame: Frame? = nil
-	if props.Tag then
-		local tag = Instance.new("Frame")
-		tag.Name = "Tag"
-		tag.BackgroundColor3 = Color3.fromRGB(47, 203, 78)
-		tag.AnchorPoint = Vector2.new(0.5, 0.5)
-		tag.Position = UDim2.fromScale(0.92, -0.17 / (1 + LIP))
-		tag.Size = UDim2.fromScale(0.98, 0.21 / (1 + LIP))
-		tag.Rotation = -8
-		tag.ZIndex = 4
-		round(tag, 0.5)
-		outline(tag, tag, 0.16)
-		tag.Parent = body
-		StudUI.text(tag, props.Tag, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.84, 0.74),
-			ZIndex = 5,
-		})
-		tagFrame = tag
-	end
-
+-- the feel shared by every button: mouse hover / gamepad selection grows it with a soft tick (selection also whitens
+-- its outline), a press sinks the face onto the lip with a bright click, letting go springs it back
+local function feel(holder: GuiButton, scale: UIScale, press: (boolean) -> (), edge: UIStroke, onClick: () -> ())
 	local hovered, selected, pressed = false, false, false
 	local downAt = -math.huge
 	local function show(info: TweenInfo)
@@ -386,9 +316,153 @@ function StudUI.button(props: ButtonProps): Button
 			pressed = false
 			show(RELEASE_INFO)
 		end
-		props.OnClick()
+		onClick()
 	end)
+end
+
+-- The holder is the hit box: a square tile (its width) + the lip + the label under it. Size only the holder: use
+-- StudUI.buttonHeight(width, props) for its height.
+function StudUI.buttonHeight(width: number, props: ButtonProps): number
+	return width * (1 + LIP) + (if props.Label then width * (props.LabelHeight or 0.27) else 0)
+end
+
+function StudUI.button(props: ButtonProps): Button
+	local labelH = if props.Label then (props.LabelHeight or 0.27) else 0
+	local tileFrac = (1 + LIP) / (1 + LIP + labelH) -- (the tile's share of the holder's height)
+	local holder = Instance.new("TextButton")
+	holder.Name = props.Name
+	holder.BackgroundTransparency = 1
+	holder.Text = ""
+	holder.AutoButtonColor = false
+	holder.Selectable = true
+	holder.SelectionImageObject = noSelectionBox
+	-- the tile area (grows and shrinks around its middle)
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.BackgroundTransparency = 1
+	body.AnchorPoint = Vector2.new(0.5, 0.5)
+	body.Position = UDim2.fromScale(0.5, tileFrac / 2)
+	body.Size = UDim2.fromScale(1, tileFrac)
+	body.Parent = holder
+	local scale = Instance.new("UIScale")
+	scale.Parent = body
+	local base, face, press = tile(body, props.Color, 1, 3) -- (3 x 3 studs: Brice, 2026-10-14, 4 x 4 were "a lil too small")
+	local edge = base:FindFirstChildOfClass("UIStroke") :: UIStroke
+	if props.Icon then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Icon"
+		image.BackgroundTransparency = 1
+		image.Image = props.Icon
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.Position = UDim2.fromScale(0.5, 0.5)
+		image.Size = UDim2.fromScale(ICON, ICON)
+		image.ZIndex = 3
+		image.Parent = face
+	end
+	if props.Center then
+		StudUI.text(face, props.Center, {
+			Name = "Center",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.86, if #props.Center <= 2 then 0.6 else 0.34),
+			ZIndex = 3,
+		}, ON_COLOR)
+	end
+	if props.Label then
+		StudUI.text(body, props.Label, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 1, 0),
+			Size = UDim2.fromScale(1.75, labelH / (1 + LIP) * 0.95),
+			ZIndex = 3,
+		})
+	end
+	local tagFrame: Frame? = nil
+	if props.Tag then
+		local tag = Instance.new("Frame")
+		tag.Name = "Tag"
+		tag.BackgroundColor3 = Color3.fromRGB(47, 203, 78)
+		tag.AnchorPoint = Vector2.new(0.5, 0.5)
+		tag.Position = UDim2.fromScale(0.92, -0.17 / (1 + LIP))
+		tag.Size = UDim2.fromScale(0.98, 0.21 / (1 + LIP))
+		tag.Rotation = -8
+		tag.ZIndex = 4
+		round(tag, 0.5)
+		outline(tag, tag, 0.16)
+		tag.Parent = body
+		StudUI.text(tag, props.Tag, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.84, 0.74),
+			ZIndex = 5,
+		}, ON_COLOR)
+		tagFrame = tag
+	end
+
+	feel(holder, scale, press, edge, props.OnClick)
 	return { Holder = holder, Body = body, Face = face, Tag = tagFrame }
+end
+
+-- A wide button (the playtime walls' R$ and WATCH AD: Brice, 2026-10-14, "the robux buttons to match"): the same tile,
+-- two rows of studs, text in the middle (an icon just left of it). `aspect` = the holder's width / height. Size and
+-- place the returned holder; it feels like every other button.
+export type BarProps = { Name: string, Color: Color3, Text: string, Icon: string?, Aspect: number, OnClick: () -> () }
+function StudUI.bar(props: BarProps): TextButton
+	local holder = Instance.new("TextButton")
+	holder.Name = props.Name
+	holder.BackgroundTransparency = 1
+	holder.Text = ""
+	holder.AutoButtonColor = false
+	holder.Selectable = true
+	holder.SelectionImageObject = noSelectionBox
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.BackgroundTransparency = 1
+	body.AnchorPoint = Vector2.new(0.5, 0.5)
+	body.Position = UDim2.fromScale(0.5, 0.5)
+	body.Size = UDim2.fromScale(1, 1)
+	body.Parent = holder
+	local scale = Instance.new("UIScale")
+	scale.Parent = body
+	local base, face, press = tile(body, props.Color, props.Aspect * (1 + LIP), 2)
+	local studs = face:FindFirstChild("Studs")
+	if studs and studs:IsA("ImageLabel") then
+		studs.ImageTransparency = 0.35 -- (softer behind the text: it stays easy to read)
+	end
+	local label = StudUI.text(face, props.Text, {
+		AnchorPoint = Vector2.new(if props.Icon then 0 else 0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.84, 0.66),
+		TextXAlignment = if props.Icon then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center,
+		ZIndex = 3,
+	}, ON_COLOR)
+	label.Name = "Label"
+	if props.Icon then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Icon"
+		image.BackgroundTransparency = 1
+		image.Image = props.Icon
+		image.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		image.Size = UDim2.fromScale(0.62, 0.62)
+		image.AnchorPoint = Vector2.new(0, 0.5)
+		image.ZIndex = 3
+		image.Parent = face
+		-- the icon and the text centered together as one group
+		local function center()
+			local width = face.AbsoluteSize.X
+			if width <= 0 then
+				return
+			end
+			local gap = face.AbsoluteSize.Y * 0.1
+			local left = (width - (image.AbsoluteSize.X + gap + label.TextBounds.X)) / 2
+			image.Position = UDim2.new(0, left, 0.5, 0)
+			label.Position = UDim2.new(0, left + image.AbsoluteSize.X + gap, 0.5, 0)
+		end
+		face:GetPropertyChangedSignal("AbsoluteSize"):Connect(center)
+		label:GetPropertyChangedSignal("TextBounds"):Connect(center)
+		center()
+	end
+	feel(holder, scale, press, base:FindFirstChildOfClass("UIStroke") :: UIStroke, props.OnClick)
+	return holder
 end
 
 -- windows --------------------------------------------------------------------------------------------------------------
@@ -473,7 +547,7 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 	round(body, 0.07)
 	outline(body, root, 6 / WINDOW_H)
 	body.Parent = root
-	studs(body, 10, WINDOW_W / (WINDOW_H * (1 - top)), 0.07, 0.7)
+	studs(body, 10, WINDOW_W / (WINDOW_H * (1 - top)), 0.07, 0.88)
 	local content = Instance.new("Frame")
 	content.Name = "Content"
 	content.BackgroundTransparency = 1
@@ -510,7 +584,7 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 		Size = UDim2.fromScale(0.6, 52 / WINDOW_H),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 5,
-	})
+	}, ON_COLOR)
 	local window: Window
 	local closeButton = StudUI.button({
 		Name = "Close",
@@ -531,7 +605,7 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 		Position = UDim2.fromScale(0.5, 0.45),
 		Size = UDim2.fromScale(0.6, 0.16),
 		ZIndex = 3,
-	})
+	}, ON_COLOR)
 
 	local isOpen = false
 	local closing: thread? = nil

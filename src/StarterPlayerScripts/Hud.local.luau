@@ -139,7 +139,7 @@ local function put(key: string, x: number, y: number, size: number)
 end
 
 local function height(spec: Spec, size: number): number
-	return size * 1.12 + (if spec.labelPx then spec.labelPx * size / spec.size else 0)
+	return size * (1 + StudUI.LIP) + (if spec.labelPx then spec.labelPx * size / spec.size else 0)
 end
 
 -- the left four in one column (design px at s = 1, from the column's top = the tag's top)

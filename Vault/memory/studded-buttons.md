@@ -23,5 +23,4 @@ the studded button shows around it.
 **Why:** it matches the game's studded-parts look everywhere else.
 
 **How to apply:** every new button (HUD, shop, prompts, windows) uses `ReplicatedStorage/Shared/StudUI` (square studs,
-picture ~0.64 of the tile). The playtime wall's buttons (StarterPlayerScripts/Playtime.local.luau `button`) still had
-round studs on 2026-10-14. Related: [[study-his-reference-photos]].
+picture ~0.64 of the tile; wide buttons: `StudUI.bar`, as on the playtime walls). Related: [[study-his-reference-photos]].

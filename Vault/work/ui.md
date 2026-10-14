@@ -3,6 +3,8 @@ Work order + his references: docs/HUD_PROMPT.md. Code map: docs/DEVELOPER_NOTES.
 Vault/memory/studded-buttons.md. Figma: "TROLL Ragdoll Tower UI" (figma.com/design/xbqEkMpJjO5VVEo3hNGF6m).
 
 ## Now
+- 2026-10-14 polish (Brice: "clean up the ui make this look professional"): thinner lip, smaller shadow, thinner outline
+  on text over buttons, the playtime wall's R$ / WATCH AD buttons now StudUI bars like the HUD.
 - Hud.local + Shared/StudUI: Starter Pack (x3 VALUE), Shop, Daily, Settings on the left; Admin, Animations on the right;
   Roblox's studs texture, hover tick / press click, windows pop up and shrink away, click outside / X / gamepad B close.
 - Tested in Play (PC 1892 x 1163, iPhone 17 Pro emulator): hover, press, open, click inside stays open, click outside
@@ -10,7 +12,6 @@ Vault/memory/studded-buttons.md. Figma: "TROLL Ragdoll Tower UI" (figma.com/desi
 
 ## Next
 - Fill the windows (shop items, daily rewards, settings toggles, carry poses, admin), music button, hotbar icons.
-- Playtime wall buttons (Playtime.local `button`) still have the old round studs: switch them to StudUI when he says.
 
 ## Waiting on Brice
 - His look in Studio; sound picks by ear (now Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe).
