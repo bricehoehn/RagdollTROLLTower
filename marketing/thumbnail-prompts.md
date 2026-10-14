@@ -140,6 +140,29 @@ FIXES (only these):
 3. The carpet floats level in the air beside the stairs (no shadow pole, nothing holding it up).
 ```
 
+### 8_admin_jail.jpg
+```
+FIXES (only these):
+1. The bacon avatar points straight at the jailed noob with one arm, his other hand on his belly, laughing: his
+   whole trollface grin facing the camera.
+2. The noob inside the dark metal cage grips two of the front bars with both hands, face pressed close between
+   them: shocked and upset, eyebrows up, eyes wide, mouth open. His face shows clearly BETWEEN the bars (no bar
+   across his face).
+3. The cage: dark grey metal, a square floor plate and roof plate with Roblox studs, thick square vertical bars; keep
+   its size and place exactly.
+```
+
+### 9_top_troll.jpg
+```
+FIXES (only these):
+1. The bacon avatar holds a noob up against his chest in a grab (the noob lifted off the floor, legs dangling, one
+   arm thrown out to the side, the other over the troll's shoulder). Both faces show: the troll's trollface grin
+   and the held noob's face, scared, eyes wide, mouth open.
+2. Behind him on the same green floor, a neat heap of THREE limp noobs lying on top of each other like ragdolls
+   (arms and legs flopped, eyes shut or crying), every one lying ON the floor or on another noob, nothing floating,
+   each noob complete (head, torso, two arms, two legs).
+```
+
 ## Step 2: the thumbnails, from the enhanced photos
 
 ### Shared block (paste first, every scene)
@@ -169,12 +192,12 @@ MAKE IT MAKE SENSE: Roblox blocky proportions on both; hands are simple Roblox m
 hold; feet stand flat on tiles; gravity pulls loose limbs down; nothing floats or clips through a floor or wall;
 tiles are whole 4x4 squares lined up on a grid.
 
-TEXT: only the title named below, nothing else. Chunky rounded cartoon letters, white fill, very thick black
-outline, a slight 3D drop shadow, big enough to read on a phone, kept well inside the image (at least 8% from every
-edge), never covering a face.
+TEXT: only the title named below (plus a button or tag only if the scene names it), nothing else. Chunky rounded
+cartoon letters, white fill, very thick black outline, a slight 3D drop shadow, big enough to read on a phone, kept
+well inside the image (at least 8% from every edge), never covering a face.
 
-DO NOT DRAW: any other characters or players, any other text, letters, numbers, logos, watermarks, UI, buttons,
-health bars, name tags, light rays, glows, lens flares, speed lines, sparkles, blood, weapons, realistic humans,
+DO NOT DRAW: any characters, players, text, buttons or tags the scene doesn't name, letters, numbers, logos,
+watermarks, UI, health bars, light rays, glows, lens flares, speed lines, sparkles, blood, weapons, realistic humans,
 fingers, extra limbs, a border or frame.
 ```
 
@@ -321,4 +344,43 @@ TITLE (top center): "SKIP THE TOWER", "SKIP" in bright red.
 
 MAKE IT MAKE SENSE (this scene): the carpet is flat and floats on its own (nothing holds it up); the rider sits on
 it; the noob stands on the stair, not floating.
+```
+
+## 8. Become Admin (attach 8_admin_jail.jpg)
+```
+SCENE: the bright green lobby: green checker floor with studs, a green studded wall behind.
+
+THE ADMIN (left of center): the bacon avatar, laughing, pointing straight at the cage with one arm, his other hand
+on his belly. Trollface grin at the camera. Above his head a floating name tag reading "ADMIN" in chunky letters
+with a rainbow gradient (red, orange, yellow, green, blue, purple) and a thick black outline.
+
+THE CAGE (right of center): a dark grey metal jail cage standing on the floor: square studded floor and roof
+plates, thick square vertical bars. Inside, the noob grips two front bars with both hands, face pressed between
+them: shocked and upset, eyebrows up, eyes wide, mouth open.
+
+TITLE (top center): "BECOME ADMIN", "ADMIN" in the same rainbow gradient as the tag.
+
+MAKE IT MAKE SENSE (this scene): the noob is fully inside the cage; his hands wrap around the bars; the bars are
+straight and evenly spaced; the "ADMIN" tag floats just above the bacon avatar's hair (it is the only other text
+allowed).
+```
+
+## 9. Be the Biggest Troll (attach 9_top_troll.jpg)
+```
+SCENE: the very top floor of the tower (lime green checker tiles with studs), the warm sunset sky, the tower's
+edge with the drop behind on the left.
+
+THE TROLL (center): standing proud, holding a noob up against his chest in a grab (the noob lifted off the floor,
+legs dangling, one arm flung out). Trollface grin at the camera. Floating above his head: "5 Trolls" in chunky
+white letters with a thick RED outline (his troll counter).
+
+THE HELD NOOB: scared, eyes wide, mouth open, looking at the camera.
+
+THE HEAP (behind him on the floor): three limp noobs piled on top of each other like ragdolls, arms and legs
+flopped, crying or eyes shut: the ones he already got.
+
+TITLE (top center): "BE THE BIGGEST TROLL", "TROLL" in bright red.
+
+MAKE IT MAKE SENSE (this scene): every noob in the heap lies on the floor or on another noob, nothing floating;
+each noob is whole; the held noob's weight is in the troll's arms; "5 Trolls" is the only other text allowed.
 ```
