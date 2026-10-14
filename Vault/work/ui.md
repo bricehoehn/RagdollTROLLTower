@@ -20,8 +20,8 @@ First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com
 
 ## Waiting on Brice
 - Sound picks by ear (now Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe).
-- Escape is R$ 8 (he'd said 19): with 8 the pack is worth 40 for 29 and the tag says "x1 VALUE". Escape to 19
-  (x2.5 VALUE), or a "27% OFF" tag, or keep it: his call.
+- Starter Pack tag: Escape stays R$ 8 (on purpose), so the pack is worth 40 for 29 and the tag says "x1 VALUE".
+  "27% OFF" instead, or keep it: his call.
 
 ## Watch out
 - Never drive his mouse / screen (Vault/memory/no-screen-takeover.md); Figma Starter plan: ~20 read calls a month.
