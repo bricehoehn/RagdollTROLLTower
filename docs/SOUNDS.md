@@ -4,7 +4,8 @@ Brice picks by ear. Open a link and press play on the Creator Store page. Every 
 libraries (APMOfficial music, ProSoundEffects), so none of them can be taken down later.
 
 ## In the game (Brice's picks, 2026-10-14; code: docs/DEVELOPER_NOTES.md "Sounds")
-- Music: 1 Cheat Code, 2 Game Lobby, 4 Funky Disco Beats, in turn, looping; mute button bottom right.
+- Music: Funky Disco Beats (9038367768) alone, looping, everywhere (Cheat Code and Game Lobby dropped); only a
+  volume slider in Settings controls it (the corner mute button is gone).
 - Nuke landing: Gas Fire Explosion 3 (9114554567), made bassier and longer ("make it bassy and last longer").
 - Fly swatter hit: Whip Cracks 2 (9120660382).
 - Grapple: shot = Web Whoosh (9120629528); catch / pull = Rising Whoosh fast zip (9125807267).

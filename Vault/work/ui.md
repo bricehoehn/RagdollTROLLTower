@@ -11,15 +11,14 @@ First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com
 - Windows: one outlined body, the title bar inset 8 px, a small red X in the bar's right end; the backdrop is only a
   dim (right-drag turns the camera; a click on nothing closes). Shop grid sized without the pop animation.
 - Buttons: holder attribute Disabled turns one off; StudUI.cover = a dark cover the button's shape (Admin countdowns).
-- Music button (StarterPlayerScripts/Music.local): a small blue StudUI tile bottom right (phones: above the jump
-  button), a white ♪ (emoji drew faint and gray), a red slash when muted. First draft: Brice may want a 3D emoji icon.
 - Pedestals: a red PERMANENT line on passes until owned. Escape: 10 s safe, 3D locks popping around you.
 - Ids in Shared/ShopItems; prices = Roblox's public ones (Brice's account shows his Premium discount, ~20% less).
 
 ## Next
-- Settings window done (Music / Sound effects / Throw aim line ON-OFF bars: Shared/SettingsUI).
+- Settings window done (Shared/SettingsUI): a Music volume slider (no music button anywhere else: Brice), Sound
+  effects and Throw aim line ON / OFF bars.
 - Daily (wheel: docs/DAILY_WHEEL_PROMPT.md, code chat), Animations windows still say COMING SOON: each
-  needs Brice's design. Music button, hotbar icons (a Fluent emoji + outline_emoji.py).
+  needs Brice's design. Hotbar icons (a Fluent emoji + outline_emoji.py).
 - Outfit room: replace the 26 placeholder outfits; Brice to pick the way (bestsellers + his eye / his picks / a mix).
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).
 

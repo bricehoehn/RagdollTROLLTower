@@ -226,9 +226,7 @@ GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) f
 
 GameConfig.Music = { -- background music (StarterPlayerScripts/Music.local.luau; Brice, 2026-10-14: "very slight, turn
 	-- offable, fun energetic, won't get old"; his picks from docs/SOUNDS.md, played in turn, round and round)
-	Tracks = {
-		1837351012, -- Cheat Code (APM)
-		80257380636383, -- Game Lobby (APM)
+	Tracks = { -- (Brice, 2026-10-14: "remove cheat code and game lobby. funky will loop")
 		9038367768, -- Funky Disco Beats (APM)
 	},
 	Volume = 0.075, -- (0.15 at first; Brice, 2026-10-14: "make volume half of what it is now")

@@ -71,12 +71,13 @@
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
 - Settings window (Brice, 2026-10-14: music, sound effects, the aim line; he said no to a shake / flash switch,
-  hiding players and low effects): `Shared/SettingsUI.luau` (fill, Hud's Settings spec): three rows with a studded
-  ON / OFF bar each. They set your own player's attributes, which only your game sees (nil = on): SettingMusic
-  (Music.local, and its corner button flips the same one), SettingSounds (Sounds.play skips every effect, and
-  StudUI.muted + UiFx.setMuted silence the button clicks), SettingAim (Troll.local hides the aim line). Not saved
-  (a save field needs Brice's OK). Tested with real clicks: all three went OFF; music went to 0 with the corner slash
-  showing; effects stopped playing.
+  hiding players and low effects): `Shared/SettingsUI.luau` (fill, Hud's Settings spec): three rows. Music volume:
+  a studded slider 0-100% (drag or tap; steps of 5%), SettingMusicVolume 0..1 (nil = 0.5 = Music.Volume, 100% =
+  twice that, 0 = off). Brice dropped the Music ON / OFF row and the corner mute button for it. Sound effects and
+  Throw aim line: a studded ON / OFF bar, SettingSounds (Sounds.play skips every effect; StudUI.muted +
+  UiFx.setMuted silence the button clicks) and SettingAim (Troll.local hides the aim line). All are your own player's
+  attributes, which only your game sees (nil = on). Not saved (a save field needs Brice's OK). Tested with real
+  clicks and a drag: the toggles went OFF and effects stopped; dragging the slider to 80% set the music to 0.12.
 - Sounds (Brice's picks, 2026-10-14; options and ids: docs/SOUNDS.md): `Shared/Sounds.luau` holds the effects and
   play(name, at?, scale?) (client only; every effect at LOUDNESS 0.75 of its listed volume: Brice, "all sounds 25
   percent quieter", the UI clicks in StudUI / RBLX_UI AudioConfig too; a 3D Sound on a part / attachment / spot, or everywhere when `at` is nil;
@@ -96,12 +97,11 @@
   within 2 frames at its trimmed start; a real step on a TROLL pad played TrollPress; Spin looped and was gone after
   its time; the others from fake Fx. Not tested: a real Robux buy's ding (Studio's buy prompt), a real admin spin. Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).
   Admin BOOM keeps Roblox's own Explosion sound.
-  `StarterPlayerScripts/Music.local.luau`: GameConfig.Music: three APM tracks in turn, Volume 0.075 (Brice halved it), everywhere
+  `StarterPlayerScripts/Music.local.luau`: GameConfig.Music: the APM track(s) in Tracks in turn (just Funky Disco
+  Beats since Brice dropped the other two), Volume 0.075 (Brice halved it), everywhere
   (LobbyOnly false since Brice asked; true = full inside LobbyMin / LobbyMax, the Base box, faded out elsewhere over
-  Fade 1.5 s); a studded blue button with a white
-  note bottom right (PC: the corner; phones: above Roblox's jump button) mutes it (a red slash; this visit only, not
-  saved). Tested in Play: all 8 ids load; music played at 0.15, faded to ~0 on the coil course and back; the button
-  muted and unmuted; Boom (EQ + reverb, 5.8 s), Swat and Land played from a fake Fx / a real throw; a real grapple
+  Fade 1.5 s); only the Settings slider sets its volume. Tested in Play: all 8 ids load; Funky Disco Beats loops at
+  0.075 on the coil course too; Boom (EQ + reverb, 5.8 s), Swat and Land played from a fake Fx / a real throw; a real grapple
   shot played GrappleShot then GrappleZip on the hook.
 - Admin pass (Brice, 2026-10-14; ShopItems Admin, pass 2037182315, R$ 799; GameConfig.Admin): the HUD's ADMIN window is
   `Shared/AdminUI.luau` (fill): without the pass, what it gives + a studded R$ bar (ShopBuy "Admin"; Shop's `sold`
