@@ -1,5 +1,5 @@
 -- Troll gameplay on the client: click / tap / R2 to grab (both arms swing out), hold and let go to throw, E / ButtonX /
--- the SET DOWN button (phones) to set them down on their feet, the throw tip at the top, the timer for the holder, ESCAPE (R$ 19) and no reset for the held player, the aim line, carry poses + the grab swing and
+-- the SET DOWN button (phones) to set them down on their feet, the throw tip at the top, the timer for the holder, ESCAPE (R$ 8) and no reset for the held player, the aim line, carry poses + the grab swing and
 -- throw swing on every carrying / carried body, Trolls counts above heads, and the BONK / YEET pop-ups. The server
 -- decides everything (Server/Carry, Server/Throw).
 local CollectionService = game:GetService("CollectionService")
@@ -950,7 +950,7 @@ end, false, G.ActionPad)
 
 -- bottom middle ------------------------------------------------------------------------------------------------------
 -- While you hold someone: how long you can keep them (only the holder sees it: Brice) and, on phones, SET DOWN. While
--- you're held: ESCAPE for R$ 19 (Shared/ShopItems Escape; free in Studio until the product exists), and no reset button.
+-- you're held: ESCAPE (Shared/ShopItems Escape, R$ 8), and no reset button.
 -- Lying limp: once the body has rested (Ragdoll GetUpDelay), how to get up (jump: Ragdoll.startClient sends it).
 local holder = Instance.new("Frame")
 holder.Name = "TrollHolder"
@@ -989,38 +989,23 @@ local getUpHint = app:Label(holder, {
 	Size = UDim2.new(1, 0, 0, 44),
 	Visible = false,
 })
-local escapeButton = app:Button(holder, {
-	Text = "ESCAPE  R$ " .. ShopItems.Escape.Price,
-	Color = "red",
-	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, 0),
-	Size = UDim2.fromOffset(300, 104),
-	OnActivated = function()
-		escapeRemote:FireServer()
-	end,
-})
-UI.Style.setFont(escapeButton, Enum.Font.FredokaOne)
-local escapeLabel = UI.Style.part(escapeButton, "Label")
-if escapeLabel and escapeLabel:IsA("TextLabel") then
-	escapeLabel.TextScaled = true
+-- ESCAPE and SET DOWN: Shared/StudUI's studded wide buttons, like every other button (Brice, 2026-10-14: "make this
+-- button have studs like all other ui"), in the Shop's red / green. 300 x 104: a thumb-sized target on phones.
+local BUTTON_SIZE = Vector2.new(300, 104)
+local function bottomButton(name: string, text: string, color: Color3, onClick: () -> ()): TextButton
+	local b = StudUI.bar({ Name = name, Color = color, Text = text, Aspect = BUTTON_SIZE.X / BUTTON_SIZE.Y, OnClick = onClick })
+	b.AnchorPoint = Vector2.new(0.5, 1)
+	b.Position = UDim2.new(0.5, 0, 1, 0)
+	b.Size = UDim2.fromOffset(BUTTON_SIZE.X, BUTTON_SIZE.Y)
+	b.Visible = false
+	b.Parent = holder
+	return b
 end
-escapeButton.Visible = false
-
+local escapeButton = bottomButton("Escape", "ESCAPE  R$ " .. ShopItems.Escape.Price, Color3.fromRGB(235, 70, 70), function()
+	escapeRemote:FireServer()
+end)
 -- phones: SET DOWN while you hold someone (keyboard E, gamepad G.SetDownPad: no button on screen)
-local setDownButton = app:Button(holder, {
-	Text = "SET DOWN",
-	Color = "equip", -- (the kit's green)
-	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, 0),
-	Size = UDim2.fromOffset(300, 104), -- (ESCAPE's size: a thumb-sized target on phones)
-	OnActivated = setDown,
-})
-UI.Style.setFont(setDownButton, Enum.Font.FredokaOne)
-local setDownLabel = UI.Style.part(setDownButton, "Label")
-if setDownLabel and setDownLabel:IsA("TextLabel") then
-	setDownLabel.TextScaled = true
-end
-setDownButton.Visible = false
+local setDownButton = bottomButton("SetDown", "SET DOWN", Color3.fromRGB(53, 199, 89), setDown)
 
 local setDownBound = false
 local function bindSetDown(on: boolean)

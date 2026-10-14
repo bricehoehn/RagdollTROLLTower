@@ -32,6 +32,9 @@ the studded button shows around it.
   studs" (with the real Roblox stud texture; with drawn studs he'd found 4 x 4 "a lil too small"). Then: 3 x 3 on the
   small HUD buttons, 4 x 4 on the big ones; title bars 3 rows, bars 3 rows, more on window bodies ("make all ui have a
   lil more studs"); never a half stud at an edge (he saw them "cut off").
+- 2026-10-14: the ESCAPE button was the old kit's flat red: "make this button have studs like all other ui" (now
+  StudUI.bar). Then: "the inside of the 2 circles on the 8 doesnt have the black lining around it": letter holes get
+  the dark outline too (StudUI.text's Lining copies), never the button's color showing through.
 
 **Why:** it matches the game's studded-parts look everywhere else.
 

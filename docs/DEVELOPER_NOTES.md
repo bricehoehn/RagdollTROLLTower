@@ -8,7 +8,8 @@
   Everything is in `archive/game-v1/` (README: each part, its files, what it needs; v1's full code map:
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only); `Troll.local.luau` uses it for the grab / throw HUD
-  (timer, ESCAPE, hints). New UI uses `Shared/StudUI` (below).
+  (timer, hints). ESCAPE and SET DOWN are StudUI.bar buttons (Brice, 2026-10-14: "make this button have studs like all
+  other ui"; red 235,70,70 / green 53,199,89, 300 x 104). New UI uses `Shared/StudUI` (below).
 - HUD (Brice, 2026-10-13; work order docs/archive/HUD_PROMPT.md; design: the Figma file "TROLL Ragdoll Tower UI",
   figma.com/design/xbqEkMpJjO5VVEo3hNGF6m): `StarterPlayerScripts/Hud.local.luau` builds ScreenGui `Hud` (DisplayOrder 8,
   IgnoreGuiInset) with six buttons, each opening its own window (contents below, else "COMING SOON!"): left Starter Pack
@@ -38,7 +39,11 @@
   (EDGE 1/32 of the face's height, in a dark shade of the button's color: Brice found 1/22 near-black "too strong"), its width following the size) + Face (no outline: Brice saw notches where a face
   outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
   `StudUI.STUDS`, props.Studs across a tile (default 3), 3 rows on a bar, 3 on a title bar, 15 down a window body;
-  always whole studs: the count across is rounded so none is cut at the right or bottom edge) + picture (0.8 of the tile) / centered text; label under it; tag. Every outlined
+  always whole studs: the count across is rounded so none is cut at the right or bottom edge) + picture (0.8 of the tile) / centered text; label under it; tag.
+  `StudUI.text`: Roblox's text UIStroke only draws a hairline inside the holes of 8 / o / e / a (they showed the color
+  behind: Brice, 2026-10-14, "the inside of the 2 circles on the 8 doesnt have the black lining"), so each label gets
+  a `<Name>Lining` frame beside it (one ZIndex under, following its box, text, size and visibility) holding 8 dark copies
+  of the text nudged around a circle by half the outline's width: the holes are lined like the outside. Every outlined
   rounded shape (lip, tag, window body) gets a `<Name>Backing` frame in the outline's color, 1 px bigger, one ZIndex
   under it, following its position / size: Roblox leaves a see-through hairline between a rounded fill and its
   UIStroke on the curves (Brice saw the world through the bottom corners while hovering). Press = the

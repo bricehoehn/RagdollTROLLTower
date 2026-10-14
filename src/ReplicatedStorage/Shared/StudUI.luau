@@ -165,6 +165,67 @@ StudUI.outline = outline
 -- color shows in them, so text there takes a cleaner, thinner one (ON_COLOR).
 local TEXT_OUTLINE = 0.11 -- (of the box's height; Brice, 2026-10-14: too strong at 0.2, "too bold" at 0.16)
 local ON_COLOR = 0.1
+
+-- Roblox's text outline only draws a hairline inside the holes of 8 / o / e / a, so they showed the color behind
+-- (Brice, 2026-10-14: "the inside of the 2 circles on the 8 doesnt have the black lining around it"): dark copies of the
+-- text right behind it, nudged around a circle by half the outline's width, line the holes like the outside. They sit
+-- in one frame beside the label (a child would draw over it: the guis sort siblings), matched to the label's box.
+local LINING_COPIES = 8
+local function lining(label: TextLabel, stroke: UIStroke)
+	local box = Instance.new("Frame")
+	box.Name = label.Name .. "Lining"
+	box.BackgroundTransparency = 1
+	local copies: { TextLabel } = {}
+	for i = 1, LINING_COPIES do
+		local copy = Instance.new("TextLabel")
+		copy.Name = "Copy"
+		copy.BackgroundTransparency = 1
+		copy.AnchorPoint = Vector2.new(0.5, 0.5)
+		copy.Size = UDim2.fromScale(1, 1)
+		copy.Parent = box
+		copies[i] = copy
+	end
+	local function place()
+		box.AnchorPoint = label.AnchorPoint
+		box.Position = label.Position
+		box.Size = label.Size
+		box.Rotation = label.Rotation
+		box.Visible = label.Visible
+		box.ZIndex = label.ZIndex - 1
+		box.Parent = label.Parent
+	end
+	local function look()
+		local r = stroke.Thickness * 0.5
+		for i, copy in copies do
+			local a = (i - 1) / LINING_COPIES * 2 * math.pi
+			copy.Position = UDim2.new(0.5, math.cos(a) * r, 0.5, math.sin(a) * r)
+			copy.Text = label.Text
+			copy.FontFace = label.FontFace
+			copy.TextScaled = label.TextScaled
+			copy.TextSize = label.TextSize
+			copy.TextWrapped = label.TextWrapped
+			copy.TextXAlignment = label.TextXAlignment
+			copy.TextYAlignment = label.TextYAlignment
+			copy.TextColor3 = stroke.Color
+			copy.TextTransparency = label.TextTransparency
+			copy.ZIndex = box.ZIndex
+		end
+	end
+	for _, property in { "AnchorPoint", "Position", "Size", "Rotation", "Visible", "ZIndex", "Parent" } do
+		label:GetPropertyChangedSignal(property):Connect(place)
+	end
+	for _, property in { "Text", "FontFace", "TextScaled", "TextSize", "TextWrapped", "TextXAlignment", "TextYAlignment", "TextTransparency", "ZIndex" } do
+		label:GetPropertyChangedSignal(property):Connect(look)
+	end
+	stroke:GetPropertyChangedSignal("Thickness"):Connect(look)
+	stroke:GetPropertyChangedSignal("Color"):Connect(look)
+	label.Destroying:Connect(function()
+		box:Destroy()
+	end)
+	place()
+	look()
+end
+
 function StudUI.text(parent: Instance, text: string, props: { [string]: any }?, outlineRatio: number?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
@@ -177,7 +238,7 @@ function StudUI.text(parent: Instance, text: string, props: { [string]: any }?, 
 		(label :: any)[key] = value
 	end
 	label.Parent = parent
-	outline(label, label, outlineRatio or TEXT_OUTLINE)
+	lining(label, outline(label, label, outlineRatio or TEXT_OUTLINE))
 	return label
 end
 
