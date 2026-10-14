@@ -16,7 +16,11 @@
   left column from y 436 (under Roblox's chat box), right from y 402 (under the player list), 20 px in, scale =
   screen height / 1080 (max 1.3, fitted to the room left; under 0.8 the left four become a 2 x 2 grid); phones (touch,
   no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right. Pictures only, no words under
-  the buttons (Brice, 2026-10-14: "remove the words"; StudUI.button still takes a Label for other uses).
+  the buttons (Brice, 2026-10-14: "remove the words"; StudUI.button still takes a Label for other uses). The left
+  column sits EDGE in from the left, like the right pair from the right (not centered under the Starter Pack). The
+  Starter Pack button hides for good once OwnsStarterPack (0.8 s after buying: its window closes, the rest move up);
+  the creator owns every pass, so in Studio set workspace attribute DevShowStarterPack = true to see it. Studs:
+  4 x 4 on the big buttons (size >= 100: Starter Pack, Admin, Animations), 3 x 3 on Shop / Daily / Settings.
   Windows with contents (a spec's `fill`): Starter Pack and Shop (`Shared/StoreUI.luau`); the rest say COMING SOON.
 - Shop window (`StoreUI.shop`): a scrolling 3-wide grid of cards for `Shared/Store.luau` Order (Nuke, MagicCarpet,
   GrappleHook, FlySwatter, SpeedCoil, JumpCoil, Escape; Store.Blurb = each card's line): a 3D preview (a ViewportFrame
@@ -33,14 +37,17 @@
   shape in the lip color, LIP 0.055 of the face's height showing under it (Brice: 0.12, then 0.085, looked too big), the only outline
   (EDGE 1/32 of the face's height, in a dark shade of the button's color: Brice found 1/22 near-black "too strong"), its width following the size) + Face (no outline: Brice saw notches where a face
   outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
-  `StudUI.STUDS`, 4 x 4 on a tile, 2 rows on a bar: about one stud size everywhere) + picture (0.8 of the tile) / centered text; label under it; tag. Every outlined
+  `StudUI.STUDS`, props.Studs across a tile (default 3), 3 rows on a bar, 3 on a title bar, 15 down a window body;
+  always whole studs: the count across is rounded so none is cut at the right or bottom edge) + picture (0.8 of the tile) / centered text; label under it; tag. Every outlined
   rounded shape (lip, tag, window body) gets a `<Name>Backing` frame in the outline's color, 1 px bigger, one ZIndex
   under it, following its position / size: Roblox leaves a see-through hairline between a rounded fill and its
   UIStroke on the curves (Brice saw the world through the bottom corners while hovering). Press = the
   face and the top of the base sink by the lip's height (no lip left showing) + `click` sound; mouse hover / gamepad selection = grows + `hover` tick
   (gamepad selection also turns the outline white). `windows(gui)` = the layer (black backdrop 0.5 + Lighting
   StudUI_Blur 10, Modal frees the mouse; a click on it closes); `window(layer, props)` = 760 x 500 design (setSize
-  keeps the shape): studded title bar with picture + title, red X, a tinted body with faint studs, `Content` frame;
+  keeps the shape): a tinted body with faint studs filling the whole window (one outline all round), the studded
+  title bar inset 8 px inside it (Brice: a full-width bar's round bottom corners didn't line up with the body's
+  sides), picture + title, red X, `Content` frame (x 0.04, y 95 / 500, 0.92 x 378 / 500: a 1.85-wide box);
   open pops UIScale 0.2 -> 1 (Back out 0.32 s) + `open`, close 1 -> 0 (Back in 0.18 s) + `close`, gamepad B closes,
   one window at a time. Body and title bar are TextButtons: an Active Frame let clicks through. The backdrop is
   only a dim Frame (not a button), so a right-click drag on it still turns the camera (Brice, 2026-10-14); a short,

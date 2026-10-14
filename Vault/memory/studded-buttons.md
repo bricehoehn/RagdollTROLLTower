@@ -29,7 +29,9 @@ the studded button shows around it.
 - 2026-10-14: "make the corners of the ui a little sharper for all of them": tiles 0.15 of the short side (was
   0.22), tags 0.3 (not a full pill), windows 0.05 (StudUI CORNER / TAG_CORNER / WINDOW_CORNER).
 - 2026-10-14: "all buttons are 3x3 roblox studs, can we make it 4x4? same exact setup vibe and looks. just more
-  studs" (with the real Roblox stud texture; with drawn studs he'd found 4 x 4 "a lil too small").
+  studs" (with the real Roblox stud texture; with drawn studs he'd found 4 x 4 "a lil too small"). Then: 3 x 3 on the
+  small HUD buttons, 4 x 4 on the big ones; title bars 3 rows, bars 3 rows, more on window bodies ("make all ui have a
+  lil more studs"); never a half stud at an edge (he saw them "cut off").
 
 **Why:** it matches the game's studded-parts look everywhere else.
 

@@ -107,6 +107,12 @@ local function panel(content: Frame)
 	list.ScrollBarThickness = 4
 	list.ZIndex = 3
 	list.Parent = content
+	-- (room inside the list's clipping edge for a button growing under the mouse: Brice, 2026-10-14, YOU's edges
+	-- were cut off on hover)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 8)
+	pad.PaddingTop = UDim.new(0.07, 0)
+	pad.Parent = list
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
 	layout.SortOrder = Enum.SortOrder.LayoutOrder

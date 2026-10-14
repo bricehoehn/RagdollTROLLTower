@@ -79,4 +79,6 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   Phone layout: Studio's emulator still reports a keyboard, so set the Studio-only workspace attribute
   `DevTouchUI = true` in Edit before Play (clear it after); device by name via GetDeviceListAsync /
   GetDeviceInfoAsync (iPhone 17 Pro = id "iphone_17_pro", viewport 749 x 381), StopSimulationAsync after.
+  Starter Pack button: Brice owns every pass (creator), so it's hidden for him; workspace attribute
+  `DevShowStarterPack = true` (Studio only, any time) shows it, clearing it hides it again (the bought path).
 - (add each reusable test recipe here; scripts in tools/studio/)

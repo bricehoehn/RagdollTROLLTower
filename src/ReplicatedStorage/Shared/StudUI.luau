@@ -179,7 +179,7 @@ end
 -- Roblox's own studs, 1 to 1 (Brice, 2026-10-14: "i want it to look 1-1 to roblox studs"): the Studs surface's tile
 -- (2 x 2 studs, from the client's PlatformContent/pc/textures/studs.dds) made into a light / shadow overlay
 -- (marketing/ui-icons/StudsOverlay.png: its flat grey is see-through, lighter = white, darker = black), so it shades any
--- color the way a studded part does. Tiled over `face`: `across` studs over its height, square on screen.
+-- color the way a studded part does. Tiled over `face`: `across` studs over its height, whole ones across.
 StudUI.STUDS = "rbxassetid://124500078427869"
 local function studs(face: GuiObject, across: number, aspect: number, corner: number, transparency: number?)
 	local image = Instance.new("ImageLabel")
@@ -188,7 +188,10 @@ local function studs(face: GuiObject, across: number, aspect: number, corner: nu
 	image.Image = StudUI.STUDS
 	image.ImageTransparency = transparency or 0
 	image.ScaleType = Enum.ScaleType.Tile
-	image.TileSize = UDim2.fromScale(2 / across / aspect, 2 / across)
+	-- (whole studs both ways, never a half one at the right or bottom edge: Brice, 2026-10-14, they looked cut off;
+	-- the image holds 2 x 2 studs, so a half image at the end is still a whole stud)
+	local columns = math.max(1, math.floor(aspect * across + 0.5))
+	image.TileSize = UDim2.fromScale(2 / columns, 2 / across)
 	image.Size = UDim2.fromScale(1, 1)
 	image.ZIndex = face.ZIndex
 	round(image, corner)
@@ -269,6 +272,7 @@ export type ButtonProps = {
 	Label: string?, -- white text under the tile
 	LabelHeight: number?, -- (of the tile's width; default 0.27)
 	Tag: string?, -- a small green tag over the top right corner ("x3 VALUE")
+	Studs: number?, -- studs across the tile (default 3; Brice, 2026-10-14: 4 on the big HUD buttons)
 	OnClick: () -> (),
 }
 export type Button = { Holder: TextButton, Body: Frame, Face: Frame, Tag: Frame? }
@@ -362,7 +366,7 @@ function StudUI.button(props: ButtonProps): Button
 	body.Parent = holder
 	local scale = Instance.new("UIScale")
 	scale.Parent = body
-	local base, face, press = tile(body, props.Color, 1, 4) -- (4 x 4 studs: Brice, 2026-10-14; 3 x 3 before)
+	local base, face, press = tile(body, props.Color, 1, props.Studs or 3)
 	local edge = base:FindFirstChildOfClass("UIStroke") :: UIStroke
 	if props.Icon then
 		local image = Instance.new("ImageLabel")
@@ -440,7 +444,8 @@ function StudUI.bar(props: BarProps): TextButton
 	body.Parent = holder
 	local scale = Instance.new("UIScale")
 	scale.Parent = body
-	local base, face, press = tile(body, props.Color, props.Aspect * (1 + LIP), 2)
+	local base, face, press = tile(body, props.Color, props.Aspect * (1 + LIP), 3) -- (3 rows; 2 until Brice, 2026-10-14:
+	-- "make all ui have a lil more studs")
 	local studs = face:FindFirstChild("Studs")
 	if studs and studs:IsA("ImageLabel") then
 		studs.ImageTransparency = 0.35 -- (softer behind the text: it stays easy to read)
@@ -557,7 +562,8 @@ function StudUI.windows(gui: ScreenGui): Layer
 	return layer
 end
 
-local WINDOW_W, WINDOW_H, BAR_H = 760, 500, 86 -- (design size; the window keeps this shape)
+local WINDOW_W, WINDOW_H, BAR_H = 760, 500, 80 -- (design size; the window keeps this shape)
+local BAR_INSET = 8 -- (the title bar sits this far inside the window's edge)
 
 function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Window
 	local root = Instance.new("Frame")
@@ -574,25 +580,25 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 	pop.Parent = root
 	-- body: a soft tint of the color with faint studs (a button, so clicks on it don't reach the backdrop behind it:
 	-- an Active frame let them through)
-	local top = 50 / WINDOW_H
+	-- (the whole window, the title bar inside it: one outline all the way round; Brice, 2026-10-14: where a full-width
+	-- title bar's round bottom corners met the body's sides, the lines didn't line up)
 	local body = Instance.new("TextButton")
 	body.Name = "Body"
 	body.Text = ""
 	body.AutoButtonColor = false
 	body.Selectable = false
-	body.Position = UDim2.fromScale(0, top)
-	body.Size = UDim2.fromScale(1, 1 - top)
+	body.Size = UDim2.fromScale(1, 1)
 	body.BackgroundColor3 = props.Color:Lerp(StudUI.WHITE, 0.86)
 	body.ClipsDescendants = true
 	round(body, WINDOW_CORNER)
 	outline(body, root, 4 / WINDOW_H, edgeColor(props.Color))
 	body.Parent = root
-	studs(body, 10, WINDOW_W / (WINDOW_H * (1 - top)), WINDOW_CORNER, 0.88)
+	studs(body, 15, WINDOW_W / WINDOW_H, WINDOW_CORNER, 0.88) -- (15 down: 10 until Brice wanted more studs)
 	local content = Instance.new("Frame")
 	content.Name = "Content"
 	content.BackgroundTransparency = 1
-	content.Position = UDim2.fromScale(0.04, 0.1)
-	content.Size = UDim2.fromScale(0.92, 0.84)
+	content.Position = UDim2.fromScale(0.04, 95 / WINDOW_H) -- (a 1.85-wide box: Shop / Starter Pack / Admin rely on it)
+	content.Size = UDim2.fromScale(0.92, 378 / WINDOW_H)
 	content.ZIndex = 2
 	content.Parent = body
 	-- title bar: a long studded tile with the picture poking out on the left and the title beside it
@@ -602,17 +608,18 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 	bar.AutoButtonColor = false
 	bar.Selectable = false
 	bar.BackgroundTransparency = 1
-	bar.Size = UDim2.fromScale(1, BAR_H / WINDOW_H)
+	bar.Position = UDim2.fromScale(BAR_INSET / WINDOW_W, BAR_INSET / WINDOW_H)
+	bar.Size = UDim2.fromScale(1 - 2 * BAR_INSET / WINDOW_W, BAR_H / WINDOW_H)
 	bar.ZIndex = 3
 	bar.Parent = root
-	tile(bar, props.Color, WINDOW_W / (BAR_H / (1 + LIP)), 2)
+	tile(bar, props.Color, (WINDOW_W - 2 * BAR_INSET) / (BAR_H / (1 + LIP)), 3) -- (3 rows: Brice, 2026-10-14)
 	local titleX = 30 / WINDOW_W
 	if props.Icon then
 		local image = Instance.new("ImageLabel")
 		image.Name = "Icon"
 		image.BackgroundTransparency = 1
 		image.Image = props.Icon
-		image.Position = UDim2.fromScale(14 / WINDOW_W, -30 / WINDOW_H)
+		image.Position = UDim2.fromScale(14 / WINDOW_W, -24 / WINDOW_H)
 		image.Size = UDim2.fromScale(104 / WINDOW_W, 104 / WINDOW_H)
 		image.ZIndex = 5
 		image.Parent = root
@@ -620,7 +627,7 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 	end
 	StudUI.text(root, props.Title, {
 		Name = "Title",
-		Position = UDim2.fromScale(titleX, 12 / WINDOW_H),
+		Position = UDim2.fromScale(titleX, 18 / WINDOW_H),
 		Size = UDim2.fromScale(0.6, 52 / WINDOW_H),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 5,

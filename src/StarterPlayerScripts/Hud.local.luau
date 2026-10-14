@@ -111,6 +111,7 @@ for _, spec in ALL do
 		Icon = StudUI.Icons[spec.key],
 		Center = spec.center,
 		Tag = spec.tag,
+		Studs = if spec.size >= 100 then 4 else 3, -- (Brice, 2026-10-14: 4 x 4 on the big ones, 3 x 3 on the small)
 		OnClick = function()
 			toggle(item)
 		end,
@@ -143,16 +144,37 @@ local function height(size: number): number
 	return size * (1 + StudUI.LIP)
 end
 
--- the left four in one column (design px at s = 1, from the column's top = the tag's top)
-local function columnHeight(): number
-	local y = LEFT[1].size * TAG_ABOVE
-	for i, spec in LEFT do
-		y += height(spec.size) + (if i < #LEFT then GAP else 0)
+-- the Starter Pack is gone once you own it (Brice, 2026-10-14: "when u purchase the starter pack the button goes away
+-- and u dont see it again"; the creator owns every pass: the Studio-only workspace attribute DevShowStarterPack = true
+-- shows it anyway)
+local function packGone(): boolean
+	local show = if RunService:IsStudio() then Workspace:GetAttribute("DevShowStarterPack") else nil
+	return player:GetAttribute("OwnsStarterPack") == true and show ~= true
+end
+local function leftShown(): { Spec }
+	local list = {}
+	for _, spec in LEFT do
+		if not (spec.key == "StarterPack" and packGone()) then
+			table.insert(list, spec)
+		end
+	end
+	return list
+end
+-- room above the column for the first button's tag
+local function tagRoom(left: { Spec }, size: number): number
+	return if left[1] and left[1].tag then size * TAG_ABOVE else 0
+end
+
+-- the left ones in one column (design px at s = 1, from the column's top = the tag's top)
+local function columnHeight(left: { Spec }): number
+	local y = tagRoom(left, left[1].size)
+	for i, spec in left do
+		y += height(spec.size) + (if i < #left then GAP else 0)
 	end
 	return y
 end
-local function gridHeight(): number
-	return GRID_TILE * TAG_ABOVE + 2 * height(GRID_TILE) + GAP
+local function gridHeight(left: { Spec }): number
+	return tagRoom(left, GRID_TILE) + math.ceil(#left / 2) * height(GRID_TILE) + GAP
 end
 local function rightHeight(): number
 	return height(RIGHT[1].size) + GAP + height(RIGHT[2].size)
@@ -164,6 +186,10 @@ local function layout()
 	-- the phone layout)
 	local touch = (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
 		or (RunService:IsStudio() and Workspace:GetAttribute("DevTouchUI") == true)
+	local left = leftShown()
+	for _, spec in LEFT do
+		items[spec.key].button.Holder.Visible = table.find(left, spec) ~= nil
+	end
 	local s, grid, leftTop, rightTop, edge
 	if touch then
 		-- (a phone / tablet: no chat box to dodge; keep clear of the thumbstick (lower left) and jump (lower right))
@@ -171,16 +197,16 @@ local function layout()
 		leftTop = GuiService:GetGuiInset().Y + 8
 		rightTop = leftTop
 		grid = true
-		s = math.min(1, (view.Y * 0.66 - leftTop) / gridHeight(), view.X * 0.4 / (GRID_PITCH + GRID_TILE))
+		s = math.min(1, (view.Y * 0.66 - leftTop) / gridHeight(left), view.X * 0.4 / (GRID_PITCH + GRID_TILE))
 	else
 		edge = EDGE
 		leftTop = CHAT_BOTTOM
 		rightTop = LIST_BOTTOM
 		local room = view.Y - CHAT_BOTTOM - 16
-		s = math.min(view.Y / 1080, room / columnHeight(), 1.3)
+		s = math.min(view.Y / 1080, room / columnHeight(left), 1.3)
 		grid = s < 0.8
 		if grid then
-			s = math.min(view.Y / 1080, room / gridHeight(), 1)
+			s = math.min(view.Y / 1080, room / gridHeight(left), 1)
 		end
 		s = math.min(s, (view.Y - LIST_BOTTOM - 16) / rightHeight())
 	end
@@ -188,19 +214,19 @@ local function layout()
 	local e = edge * s
 	if grid then
 		local t = GRID_TILE * s
-		local top = leftTop + GRID_TILE * TAG_ABOVE * s
+		local top = leftTop + tagRoom(left, GRID_TILE) * s
 		local rowH = height(GRID_TILE) * s + GAP * s
-		for i, spec in LEFT do
+		for i, spec in left do
 			local col, row = (i - 1) % 2, (i - 1) // 2
 			put(spec.key, e + col * GRID_PITCH * s, top + row * rowH, t)
 		end
 	else
-		local x0 = e
-		local y = leftTop + LEFT[1].size * TAG_ABOVE * s
-		local widest = LEFT[1].size * s
-		for _, spec in LEFT do
+		-- (every one as far in from the edge as the right ones: Brice, 2026-10-14, centered under the Starter Pack they
+		-- sat oddly far in once it's gone)
+		local y = leftTop + tagRoom(left, left[1].size) * s
+		for _, spec in left do
 			local t = spec.size * s
-			put(spec.key, x0 + (widest - t) / 2, y, t)
+			put(spec.key, e, y, t)
 			y += height(spec.size) * s + GAP * s
 		end
 	end
@@ -226,6 +252,21 @@ local function watchCamera()
 end
 Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
 watchCamera()
+
+-- bought the Starter Pack: a moment to see it OWNED, then its window closes and its button goes
+local function packChanged()
+	task.delay(if packGone() then 0.8 else 0, function()
+		local window = items.StarterPack.window
+		if packGone() and window and window:isOpen() then
+			window:close()
+		end
+		layout()
+	end)
+end
+player:GetAttributeChangedSignal("OwnsStarterPack"):Connect(packChanged)
+if RunService:IsStudio() then
+	Workspace:GetAttributeChangedSignal("DevShowStarterPack"):Connect(packChanged)
+end
 
 -- load the pictures and sounds now, so the first hover / click / window doesn't wait for them
 task.spawn(function()
