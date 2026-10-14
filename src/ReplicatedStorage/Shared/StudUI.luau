@@ -44,6 +44,12 @@ local PRESS_SCALE = 0.95
 local LIP = 0.085 -- (the lip's drop under the face, of the tile's height; Brice, 2026-10-14: 0.12 looked too big)
 StudUI.LIP = LIP
 local SHADOW_DROP = 0.05 -- (the soft shadow's drop under the button, of the face's height)
+-- the outline around a button, tag or window: thin, in a dark shade of its own color, not black (Brice, 2026-10-14:
+-- "the lines around all the ui however are too strong"; it was 1/22 of the face, near-black)
+local EDGE = 1 / 32
+local function edgeColor(color: Color3): Color3
+	return color:Lerp(Color3.new(0, 0, 0), 0.62)
+end
 local ICON = 0.64 -- (a picture's size, of the tile's; Brice, 2026-10-14: bigger ones hid the button)
 local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local PRESS_INFO = TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -143,8 +149,8 @@ StudUI.outline = outline
 -- white text with a dark outline (Fredoka One), scaled to fit its box. Over the world the outline is thick enough to fill
 -- the holes in a / o / e (Brice, 2026-10-14: thinner, they were see-through); on a button, tag or title bar its own
 -- color shows in them, so text there takes a cleaner, thinner one (ON_COLOR).
-local TEXT_OUTLINE = 0.2 -- (of the box's height)
-local ON_COLOR = 0.12
+local TEXT_OUTLINE = 0.16 -- (of the box's height; Brice, 2026-10-14: the lines were too strong at 0.2)
+local ON_COLOR = 0.1
 function StudUI.text(parent: Instance, text: string, props: { [string]: any }?, outlineRatio: number?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
@@ -223,7 +229,7 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 	})
 	shine.Parent = face
 	face.Parent = parent
-	outline(base, face, 1 / 22)
+	outline(base, face, EDGE, edgeColor(color))
 	studs(face, across, aspect, 0.22)
 	local function press(down: boolean)
 		local y = if down then 1 - h else 0
@@ -263,11 +269,12 @@ export type Button = { Holder: TextButton, Body: Frame, Face: Frame, Tag: Frame?
 local function feel(holder: GuiButton, scale: UIScale, press: (boolean) -> (), edge: UIStroke, onClick: () -> ())
 	local hovered, selected, pressed = false, false, false
 	local downAt = -math.huge
+	local normal = edge.Color
 	local function show(info: TweenInfo)
 		local target = if pressed then PRESS_SCALE elseif hovered or selected then HOVER_SCALE else 1
 		TweenService:Create(scale, info, { Scale = target }):Play()
 		press(pressed)
-		edge.Color = if selected then StudUI.WHITE else StudUI.DARK
+		edge.Color = if selected then StudUI.WHITE else normal
 	end
 	holder.MouseEnter:Connect(function()
 		if hovered or touchInput() then
@@ -387,7 +394,7 @@ function StudUI.button(props: ButtonProps): Button
 		tag.Rotation = -8
 		tag.ZIndex = 4
 		round(tag, 0.5)
-		outline(tag, tag, 0.16)
+		outline(tag, tag, 0.11, edgeColor(tag.BackgroundColor3))
 		tag.Parent = body
 		StudUI.text(tag, props.Tag, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -545,7 +552,7 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 	body.BackgroundColor3 = props.Color:Lerp(StudUI.WHITE, 0.86)
 	body.ClipsDescendants = true
 	round(body, 0.07)
-	outline(body, root, 6 / WINDOW_H)
+	outline(body, root, 4 / WINDOW_H, edgeColor(props.Color))
 	body.Parent = root
 	studs(body, 10, WINDOW_W / (WINDOW_H * (1 - top)), 0.07, 0.88)
 	local content = Instance.new("Frame")
