@@ -221,4 +221,18 @@ GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) f
 	Cooldown = 1, -- between shots, yanks included (Brice took back a longer wait after a yank, 2026-10-13)
 }
 
+GameConfig.Music = { -- background music (StarterPlayerScripts/Music.local.luau; Brice, 2026-10-14: "very slight, turn
+	-- offable, fun energetic, won't get old"; his picks from docs/SOUNDS.md, played in turn, round and round)
+	Tracks = {
+		1837351012, -- Cheat Code (APM)
+		80257380636383, -- Game Lobby (APM)
+		9038367768, -- Funky Disco Beats (APM)
+	},
+	Volume = 0.15,
+	LobbyOnly = true, -- true: full in the lobby (Workspace.Base's box below), faded out on the tower and the courses
+	LobbyMin = Vector3.new(-52, -20, -85),
+	LobbyMax = Vector3.new(120, 32, 41), -- (the tower's level 2 starts at y 32)
+	Fade = 1.5, -- seconds to fade in or out
+}
+
 return GameConfig

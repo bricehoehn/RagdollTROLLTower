@@ -11,6 +11,8 @@ First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com
 - Windows: one outlined body, the title bar inset 8 px, a small red X in the bar's right end; the backdrop is only a
   dim (right-drag turns the camera; a click on nothing closes). Shop grid sized without the pop animation.
 - Buttons: holder attribute Disabled turns one off; StudUI.cover = a dark cover the button's shape (Admin countdowns).
+- Music button (StarterPlayerScripts/Music.local): a small blue StudUI tile bottom right (phones: above the jump
+  button), a white ♪ (emoji drew faint and gray), a red slash when muted. First draft: Brice may want a 3D emoji icon.
 - Pedestals: a red PERMANENT line on passes until owned. Escape: 10 s safe, 3D locks popping around you.
 - Ids in Shared/ShopItems; prices = Roblox's public ones (Brice's account shows his Premium discount, ~20% less).
 

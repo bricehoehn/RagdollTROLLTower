@@ -1,8 +1,14 @@
 # Sounds: music and sound effects (options for Brice, 2026-10-14)
 
 Brice picks by ear. Open a link and press play on the Creator Store page. Every option is from Roblox's licensed
-libraries (APMOfficial music, ProSoundEffects), so none of them can be taken down later. Nothing is in the game yet.
-Once he picks, the chosen ids go here and the agent wires them in.
+libraries (APMOfficial music, ProSoundEffects), so none of them can be taken down later.
+
+## In the game (Brice's picks, 2026-10-14; code: docs/DEVELOPER_NOTES.md "Sounds")
+- Music: 1 Cheat Code, 2 Game Lobby, 4 Funky Disco Beats, in turn, looping; mute button bottom right.
+- Nuke landing: Gas Fire Explosion 3 (9114554567), made bassier and longer ("make it bassy and last longer").
+- Fly swatter hit: Whip Cracks 2 (9120660382).
+- Grapple: shot = Web Whoosh (9120629528); catch / pull = Rising Whoosh fast zip (9125807267).
+- Ragdoll landing: Body Fall Heavy 3 (9113470178), "a lil louder".
 
 ## Lobby music (Brice: "very slight, turn offable, fun energetic, won't get old")
 Plan: plays only in the lobby (Workspace.Base), at a low volume (~0.15), and fades out on the tower and courses. A

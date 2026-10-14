@@ -21,6 +21,8 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   Player list: Playtime H:MM:SS.
 - Pass pedestals (carpet, swatter, grapple, coils): a red PERMANENT line between name and price until owned.
 - Grapple: someone hooked from below arcs up over your head and lands behind you on your ledge (Grapple.YankOver).
+- Sounds (docs/SOUNDS.md): lobby music (3 tracks, quiet, lobby only, mute button bottom right), nuke boom, swatter
+  whip crack, grapple whoosh + zip, ragdoll landing thud. Brice wants to pick more next (list in SOUNDS.md).
 
 ## Next
 - Daily Rewards wheel: docs/DAILY_WHEEL_PROMPT.md section 1; ask Brice its 5 open picks first (both coils 3%? the

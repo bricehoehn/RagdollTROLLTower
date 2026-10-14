@@ -70,6 +70,20 @@
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
+- Sounds (Brice's picks, 2026-10-14; options and ids: docs/SOUNDS.md): `Shared/Sounds.luau` holds the effects and
+  play(name, at?, scale?) (client only: a 3D Sound on a part / attachment / spot, or everywhere when `at` is nil;
+  Boom gets an EQ bass boost and a reverb tail and plays at 0.7 speed, ~5.8 s). Each game plays its own copy from what
+  it already sees, nothing extra on the network: `StarterPlayerScripts/Sfx.local.luau`: Fx "Boom" (the nuke) ->
+  Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit; any limp body (TrollCharacter + Ragdolled) whose torso was
+  faster than 28 studs/s and lost over half its speed and 24 studs/s in one frame -> Land (louder the harder; 0.35 s
+  between two). Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).
+  Admin BOOM keeps Roblox's own Explosion sound.
+  `StarterPlayerScripts/Music.local.luau`: GameConfig.Music: three APM tracks in turn, Volume 0.15, LobbyOnly (full
+  inside LobbyMin / LobbyMax, the Base box, faded out elsewhere over Fade 1.5 s); a studded blue button with a white
+  note bottom right (PC: the corner; phones: above Roblox's jump button) mutes it (a red slash; this visit only, not
+  saved). Tested in Play: all 8 ids load; music played at 0.15, faded to ~0 on the coil course and back; the button
+  muted and unmuted; Boom (EQ + reverb, 5.8 s), Swat and Land played from a fake Fx / a real throw; a real grapple
+  shot played GrappleShot then GrappleZip on the hook.
 - Admin pass (Brice, 2026-10-14; ShopItems Admin, pass 2037182315, R$ 799; GameConfig.Admin): the HUD's ADMIN window is
   `Shared/AdminUI.luau` (fill): without the pass, what it gives + a studded R$ bar (ShopBuy "Admin"; Shop's `sold`
   allows it); with it (player attribute OwnsAdmin, set by Shop's pass check) a panel: a row of player bars (YOU

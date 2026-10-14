@@ -18,6 +18,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Ragdoll = require(ReplicatedStorage:WaitForChild("Ragdoll"))
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
+local Sounds = require(ReplicatedStorage.Shared:WaitForChild("Sounds"))
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local useRemote = remotes:WaitForChild("UseItem") :: RemoteEvent
 local fxRemote = remotes:WaitForChild("Fx") :: RemoteEvent
@@ -144,6 +145,16 @@ local function shoot(character: Model, point: Vector3, victim: Model?, at: numbe
 		travel = (point - muzzle.WorldPosition).Magnitude / R.HookSpeed,
 		hold = hold,
 	}
+	-- the shot's whoosh, and a zip when it catches something (a wall / floor or a player: it holds on)
+	Sounds.play("GrappleShot", muzzle)
+	if hold > 0 then
+		local shot = shots[character]
+		task.delay(math.max(0, at + shot.travel - serverNow()), function()
+			if shots[character] == shot then
+				Sounds.play("GrappleZip", hook)
+			end
+		end)
+	end
 end
 
 RunService.RenderStepped:Connect(function()
