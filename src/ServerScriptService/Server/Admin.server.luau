@@ -157,13 +157,19 @@ local function use(player: Player, power: string, who: any, value: any): string?
 		if Ragdoll.isRagdolled(character) then
 			return "Wait until they're up"
 		end
-		-- the same walking speed at any size (Brice, 2026-10-14: "1/2 is same speed as 2x and 1x"): ScaleTo scales
-		-- WalkSpeed with the body (x0.5 walked at 8, x2 at 32), so put it back
+		-- the same walking speed and jump at any size (Brice, 2026-10-14: "1/2 is same speed as 2x and 1x"; "ur jump and
+		-- speed should all be the same"): ScaleTo scales WalkSpeed and the jump with the body (x0.5 walked at 8, x2 at
+		-- 32), so put them back
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		local speed = humanoid and humanoid.WalkSpeed
+		local speed, height, power
+		if humanoid then
+			speed, height, power = humanoid.WalkSpeed, humanoid.JumpHeight, humanoid.JumpPower
+		end
 		character:ScaleTo(value)
-		if humanoid and speed then
+		if humanoid then
 			humanoid.WalkSpeed = speed
+			humanoid.JumpHeight = height
+			humanoid.JumpPower = power
 		end
 	elseif power == "Rocket" then
 		Throw.fly(character, sideways() * 6 + Vector3.new(0, A.RocketUp, 0), me, { Fx = "Hit", Text = "ROCKET!", Fire = true, Spin = 4 })

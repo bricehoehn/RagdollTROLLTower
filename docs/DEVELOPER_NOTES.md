@@ -107,8 +107,9 @@
   with the body) for JailTime 10, character attribute Jailed; Spin = an AngularVelocity on the root (the server makes
   it, the player's own game spins the body) for SpinTime 3, then Throw.fly ("DIZZY!"); Explode = an Explosion (looks
   only, BlastPressure 0) + Throw.fly sideways 70 + up 55 ("BOOM!", fire); Size = Model:ScaleTo (until death; not while
-  limp), then WalkSpeed put back (ScaleTo scales it: x0.5 walked 8, x2 32; Brice: every size walks like x1; tested
-  16 studs/s at x0.5 / x2 / x1; jump height still scales); Time = Lighting.ClockTime tweened, back to the place's own when the admin who set it leaves. Refusals: a
+  limp), then WalkSpeed, JumpHeight and JumpPower put back (ScaleTo scales them: x0.5 walked 8, x2 32; Brice:
+  every size walks and jumps like x1; tested through the real panel: x2 and x0.5 both 16 studs/s, JumpHeight 7.2,
+  JumpPower 50); Time = Lighting.ClockTime tweened, back to the place's own when the admin who set it leaves. Refusals: a
   toast (Remotes.notify). Throws blame the admin (Trolls). Troll.local: a rainbow ADMIN BillboardGui above the
   Trolls count, and TextChatService.OnIncomingMessage puts a rainbow [ADMIN] before an owner's chat messages.
   Tested in Play (Brice owns the pass as the creator): the window opens with the panel; JAIL caged me (the bar showed
