@@ -7,7 +7,7 @@
 -- sand with a red ring around the edge, an arch over the walkway's end saying ARENA. Grab / throw do the fighting.
 local V = Vector3.new
 local FACES = { "TopSurface", "BottomSurface", "FrontSurface", "BackSurface", "LeftSurface", "RightSurface" }
-local GREEN_L, GREEN_D = Color3.fromRGB(178, 245, 191), Color3.fromRGB(159, 227, 173)
+local GREEN_L, GREEN_D = Color3.fromRGB(134, 227, 152), Color3.fromRGB(116, 211, 135)
 local SAND = Color3.fromRGB(226, 200, 148)
 local RING = Color3.fromRGB(205, 55, 50)
 local STONE = Color3.fromRGB(196, 186, 170)

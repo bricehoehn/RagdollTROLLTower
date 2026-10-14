@@ -18,6 +18,8 @@ local function levelColor(k: number): Color3
 	return Color3.new(1, 1, 1)
 end
 
+-- (the same step darkened the whole tower once, 2026-10-13: Brice, "darken the pastels a little, but still keep
+-- the contrast": every wall / floor took its pieces' old color, the pieces one step more)
 local function pieceColor(wall: Color3): Color3
 	local h, s, v = wall:ToHSV()
 	return Color3.fromHSV(h, math.min(1, s * 1.5), v * 0.93)

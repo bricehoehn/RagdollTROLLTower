@@ -29,7 +29,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 
 ## Waiting on Brice
 - Ctrl+S in Studio: the map, obby, rooms, pedestals, outfit podiums, PlaytimePedestal1's item, the troll course,
-  PoorCarpetPedestal and Art.PoorCarpet, the coil course and its two coil pedestals, the arena live only in the open place.
+  PoorCarpetPedestal and Art.PoorCarpet, the coil course and its two coil pedestals, the arena, the darker tower colors live only in the open place.
 - The floor under the troll course (lava?): later. Prices: swatter + grapple (199), playtime skip (16); pass /
   product Ids when he wants them live; his 2-player test.
 - Ads need: him ID-verified + 2-step, the game public with ~2,000+ visitors a month, Creator Hub > Monetization > Ads

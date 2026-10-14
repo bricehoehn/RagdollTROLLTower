@@ -107,7 +107,7 @@ end
 -- 1. the start: 16 x 12 off the exit path's end (x 20..36), then three hop tiles stepping up
 section("Start")
 -- (green and 1 thick like the exit path it carries on from: Brice, 2026-10-13)
-slab("Start", -16, 0, 0, 12, 0, 1, { Light = Color3.fromRGB(178, 245, 191), Dark = Color3.fromRGB(159, 227, 173) })
+slab("Start", -16, 0, 0, 12, 0, 1, { Light = Color3.fromRGB(134, 227, 152), Dark = Color3.fromRGB(116, 211, 135) })
 -- (the last one off to the side: a body the trolled belt throws back off its start misses it and falls)
 for i, t in { { 4, 4, 1 }, { 12, 0, 2 }, { 20, 8, 3 } } do
 	slab("Hop", t[1], t[1] + 4, t[2], t[2] + 4, t[3])
