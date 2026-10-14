@@ -4,11 +4,10 @@
 -- not too large". North of the base: a green walkway (the exit path's two shades, 1 thick, 16 wide) from the coil
 -- course's start platform (x 20..36, z -96) straight north to a round floor, no rail (off the edge = the void). Agent's
 -- picks: 36 across, then 72 (Brice: x2) (a full throw flies ~49, a tap ~15: from the middle a tap keeps you on, near the edge it doesn't),
--- sand with a red ring around the edge, an arch over the walkway's end saying ARENA. Grab / throw do the fighting.
+-- the walkway's green (sand at first: Brice, "the sand stands out its kinda ugly") with a red ring around the edge, an arch over the walkway's end saying ARENA. Grab / throw do the fighting.
 local V = Vector3.new
 local FACES = { "TopSurface", "BottomSurface", "FrontSurface", "BackSurface", "LeftSurface", "RightSurface" }
 local GREEN_L, GREEN_D = Color3.fromRGB(134, 227, 152), Color3.fromRGB(116, 211, 135)
-local SAND = Color3.fromRGB(226, 200, 148)
 local RING = Color3.fromRGB(205, 55, 50)
 local STONE = Color3.fromRGB(196, 186, 170)
 
@@ -58,11 +57,11 @@ for z = -100, last, -4 do -- (z = each row's north edge)
 	end
 end
 
--- the floor: a sand disc, a red ring around its edge (both 1 thick, tops at 0), a darker center mark
+-- the floor: a green disc, a red ring around its edge (both 1 thick, tops at 0), a darker center mark
 local up = CFrame.Angles(0, 0, math.pi / 2) -- (a cylinder's axis is its X: stand it up)
 part({ Name = "Ring", Shape = Enum.PartType.Cylinder, Size = V(1, RADIUS * 2, RADIUS * 2), CFrame = CFrame.new(CENTER + V(0, -0.5, 0)) * up, Color = RING })
 -- (the sand and the mark are thin, sitting in the ring's top: no face shares the ring's bottom, so no flicker from below)
-part({ Name = "Floor", Shape = Enum.PartType.Cylinder, Size = V(0.5, RADIUS * 2 - 8, RADIUS * 2 - 8), CFrame = CFrame.new(CENTER + V(0, -0.21, 0)) * up, Color = SAND, Material = Enum.Material.Sand, Smooth = true })
+part({ Name = "Floor", Shape = Enum.PartType.Cylinder, Size = V(0.5, RADIUS * 2 - 8, RADIUS * 2 - 8), CFrame = CFrame.new(CENTER + V(0, -0.21, 0)) * up, Color = GREEN_D })
 part({ Name = "Mark", Shape = Enum.PartType.Cylinder, Size = V(0.3, 12, 12), CFrame = CFrame.new(CENTER + V(0, -0.07, 0)) * up, Color = RING, Smooth = true })
 
 -- the arch where the walkway meets the ring: two stone posts on its edges, a beam, ARENA on both faces
