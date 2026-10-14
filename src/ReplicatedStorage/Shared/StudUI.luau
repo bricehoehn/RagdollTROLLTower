@@ -53,6 +53,11 @@ local EDGE = 1 / 32
 local function edgeColor(color: Color3): Color3
 	return color:Lerp(Color3.new(0, 0, 0), 0.62)
 end
+-- corners, of the shorter side (Brice, 2026-10-14: "make the corners of the ui a little sharper": tiles were 0.22,
+-- tags a full pill 0.5, windows 0.07)
+local CORNER = 0.15
+local TAG_CORNER = 0.3
+local WINDOW_CORNER = 0.05
 local ICON = 0.8 -- (a picture's size, of the tile's; Brice, 2026-10-14: flat ones this big hid the button; the 3D
 -- emoji at 0.64 were too small to read: he picked 0.8)
 local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
@@ -198,7 +203,7 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 	local h = 1 / (1 + LIP)
 	-- (a corner's scale is of the shorter side: on a wide tile the base is taller than the face, so scale it down to
 	-- give both the same corner)
-	local baseCorner = if aspect >= 1 + LIP then 0.22 * h else 0.22
+	local baseCorner = if aspect >= 1 + LIP then CORNER * h else CORNER
 	local shadow = Instance.new("Frame")
 	shadow.Name = "Shadow"
 	shadow.Size = UDim2.fromScale(1, 1)
@@ -223,7 +228,7 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 	face.BackgroundColor3 = Color3.new(1, 1, 1)
 	face.BorderSizePixel = 0
 	face.ZIndex = 2
-	round(face, 0.22)
+	round(face, CORNER)
 	local shine = Instance.new("UIGradient")
 	shine.Rotation = 90
 	shine.Color = ColorSequence.new({
@@ -234,7 +239,7 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 	shine.Parent = face
 	face.Parent = parent
 	outline(base, face, EDGE, edgeColor(color))
-	studs(face, across, aspect, 0.22)
+	studs(face, across, aspect, CORNER)
 	local function press(down: boolean)
 		local y = if down then 1 - h else 0
 		face.Position = UDim2.fromScale(0, y)
@@ -398,7 +403,7 @@ function StudUI.button(props: ButtonProps): Button
 		tag.Size = UDim2.fromScale(0.98, 0.21 / (1 + LIP))
 		tag.Rotation = -8
 		tag.ZIndex = 4
-		round(tag, 0.5)
+		round(tag, TAG_CORNER)
 		outline(tag, tag, 0.11, edgeColor(tag.BackgroundColor3))
 		tag.Parent = body
 		StudUI.text(tag, props.Tag, {
@@ -556,10 +561,10 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 	body.Size = UDim2.fromScale(1, 1 - top)
 	body.BackgroundColor3 = props.Color:Lerp(StudUI.WHITE, 0.86)
 	body.ClipsDescendants = true
-	round(body, 0.07)
+	round(body, WINDOW_CORNER)
 	outline(body, root, 4 / WINDOW_H, edgeColor(props.Color))
 	body.Parent = root
-	studs(body, 10, WINDOW_W / (WINDOW_H * (1 - top)), 0.07, 0.88)
+	studs(body, 10, WINDOW_W / (WINDOW_H * (1 - top)), WINDOW_CORNER, 0.88)
 	local content = Instance.new("Frame")
 	content.Name = "Content"
 	content.BackgroundTransparency = 1

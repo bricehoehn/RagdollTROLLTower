@@ -26,6 +26,8 @@ the studded button shows around it.
 - 2026-10-14, HUD: "remove the words" (pictures only, no labels under the buttons), and "the emojis need to be nice
   ... the lil emojis are ass" about my flat drawn pictures: now Microsoft's Fluent 3D emoji with a thin dark outline,
   0.8 of the tile (he picked bigger once they were 3D). Text outlines over the world: "too bold" at 0.16.
+- 2026-10-14: "make the corners of the ui a little sharper for all of them": tiles 0.15 of the short side (was
+  0.22), tags 0.3 (not a full pill), windows 0.05 (StudUI CORNER / TAG_CORNER / WINDOW_CORNER).
 
 **Why:** it matches the game's studded-parts look everywhere else.
 

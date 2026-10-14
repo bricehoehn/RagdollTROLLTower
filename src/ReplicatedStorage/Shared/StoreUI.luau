@@ -97,7 +97,7 @@ local function escapeTile(parent: GuiObject, big: string, small: string)
 	tile.SizeConstraint = Enum.SizeConstraint.RelativeYY
 	tile.BackgroundColor3 = RED
 	tile.ZIndex = parent.ZIndex + 1
-	StudUI.round(tile, 0.24)
+	StudUI.round(tile, 0.16)
 	tile.Parent = parent
 	StudUI.outline(tile, tile, 0.04, RED:Lerp(Color3.new(0, 0, 0), 0.62))
 	StudUI.text(tile, big, {
@@ -159,7 +159,7 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 	frame.LayoutOrder = order
 	frame.BackgroundColor3 = Color3.new(1, 1, 1)
 	frame.ZIndex = 3
-	StudUI.round(frame, 0.1)
+	StudUI.round(frame, 0.07)
 	frame.Parent = parent
 	edgeLine(frame, 0.012, edge)
 	local art = Instance.new("Frame")
@@ -168,7 +168,7 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 	art.Size = UDim2.fromScale(0.86, 0.47)
 	art.BackgroundColor3 = Color3.fromRGB(236, 243, 252)
 	art.ZIndex = 4
-	StudUI.round(art, 0.12)
+	StudUI.round(art, 0.08)
 	art.Parent = frame
 	if key == "Escape" then
 		escapeTile(art, "ESCAPE", "BREAK FREE")
@@ -277,7 +277,7 @@ function StoreUI.starterPack(content: Frame, color: Color3)
 		frame.Size = UDim2.fromScale(width, 0.6)
 		frame.BackgroundColor3 = Color3.new(1, 1, 1)
 		frame.ZIndex = 3
-		StudUI.round(frame, 0.1)
+		StudUI.round(frame, 0.07)
 		frame.Parent = content
 		edgeLine(frame, 0.012, edge)
 		local art = Instance.new("Frame")
@@ -286,7 +286,7 @@ function StoreUI.starterPack(content: Frame, color: Color3)
 		art.Size = UDim2.fromScale(0.84, 0.68)
 		art.BackgroundColor3 = Color3.fromRGB(236, 243, 252)
 		art.ZIndex = 4
-		StudUI.round(art, 0.12)
+		StudUI.round(art, 0.08)
 		art.Parent = frame
 		if slot.key == "Escape" then
 			escapeTile(art, "x" .. pack.Escapes, "ESCAPES")
