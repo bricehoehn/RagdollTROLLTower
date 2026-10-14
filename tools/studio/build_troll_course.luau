@@ -9,7 +9,8 @@
 -- plank bridge (TROLL pad after it pops it), tiny cubes, studded balls, big blocks, white vanishing stairs, and the end
 -- box: the tower's top room's size, open toward the course, with the Poor Man's Carpet. TROLL pads: tag TrollButton,
 -- Server/TrollButtons.server.luau. Walkable tops are whole 4 x 4 checker tiles on the base's 4-stud grid (the ramp's
--- are 4 x 4 along its slope); the box's walls stand outside its floor (CLAUDE.md building rules).
+-- are 4 x 4 along its slope); the box's walls stand outside its floor (CLAUDE.md building rules). Blocks and slabs are
+-- 2 thick at most (Brice, 2026-10-13: "make any 4 stud thickness areas here 2 studs", tops kept, bottoms shaved).
 local V = Vector3.new
 local FACES = { "TopSurface", "BottomSurface", "FrontSurface", "BackSurface", "LeftSurface", "RightSurface" }
 local WHITE = Color3.fromRGB(248, 248, 252)
@@ -88,7 +89,7 @@ local function at(f: number, w: number, y: number): Vector3
 end
 -- whole tiles f0..f1, w0..w1 (multiples of 4), top at y, t thick
 local function slab(name: string, f0, f1, w0, w1, top, t)
-	t = t or 4
+	t = t or 2
 	for f = f0, f1 - 4, 4 do
 		for w = w0, w1 - 4, 4 do
 			cube(name, at(f, w, top - t), at(f + 4, w + 4, top))
@@ -112,7 +113,7 @@ end
 -- 1. hop tiles west out of the cutout landing (single 4 x 4 tiles), to the corner landing
 section("HopTiles")
 for _, t in { { -56, -32, 8 }, { -64, -28, 9 }, { -72, -32, 10 } } do
-	cube("Hop", V(t[1] - 4, t[3] - 4, t[2] - 4), V(t[1], t[3], t[2]))
+	cube("Hop", V(t[1] - 4, t[3] - 2, t[2] - 4), V(t[1], t[3], t[2]))
 end
 section("Corner")
 slab("Corner", -12, 0, 0, 12, 10) -- (x -92..-80, z -32..-20: where it turns north)
