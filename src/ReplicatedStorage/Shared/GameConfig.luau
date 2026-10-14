@@ -71,9 +71,10 @@ GameConfig.Admin = { -- the Admin pass's panel (Server/Admin.server.luau, Shared
 	},
 }
 
-GameConfig.Lava = { -- (no lava in the map yet: Ragdolls.burn is ready for when it comes back)
-	Launch = 75, -- lava throws you up this fast...
-	Time = 1.3, -- ...and you're back on your checkpoint this long after touching it
+GameConfig.Lava = { -- the lava sea under the map (Server/Obby.server.luau -> Ragdolls.burn)
+	Launch = 75, -- lava throws you up this fast, limp and on fire...
+	Time = 1.3, -- ...and you die this long after touching it (back in the lobby after Players.RespawnTime)
+	Drift = 0.6, -- studs/s the lava's surface slowly drifts (StarterPlayerScripts/Lava.local.luau)
 }
 
 GameConfig.Flail = { -- limp bodies flying through the air flail like they're scared (Shared/Flail)

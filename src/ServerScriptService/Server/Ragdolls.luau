@@ -1,6 +1,6 @@
 -- This game's uses of the reusable ragdoll (ReplicatedStorage/Ragdoll):
 --   * big falls: dropping Falls.RagdollHeight studs turns you into a ragdoll mid-air; you get up wherever you land
---   * lava: it throws you up limp and on fire, then calls `respawn` (Ragdolls.burn; no lava in the map yet)
+--   * lava: it throws you up limp and on fire, then you die (Ragdolls.burn; the lava sea: Server/Obby.server.luau)
 --   * flail: ragdolls flying through the air flail their arms and legs, scared (falls, lava, throws)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -127,12 +127,17 @@ local function fallLoop()
 	end)
 end
 
--- lava: launch up limp with fire, then call `respawn` (Progress puts them on their checkpoint)
-function Ragdolls.burn(player: Player, respawn: () -> ())
+-- lava: launch up limp with fire, then dead (still limp: a death a throw caused counts as a Troll for the thrower,
+-- Server/Trolls.luau) and back in the lobby after Players.RespawnTime
+function Ragdolls.burn(player: Player)
 	local character = player.Character
 	local torso = character and torsoOf(character)
-	if burning[player] or not character or not torso or character:GetAttribute("Carried") then
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if burning[player] or not character or not torso or not humanoid or humanoid.Health <= 0 then
 		return
+	end
+	if character:GetAttribute("Carried") then
+		return -- (whoever holds them is over the lava: they burn first and drop them)
 	end
 	burning[player] = true
 	Remotes.event("Fx"):FireAllClients("Burn", character, "HOT!")
@@ -153,11 +158,8 @@ function Ragdolls.burn(player: Player, respawn: () -> ())
 	smoke.Parent = torso
 	task.delay(L.Time, function()
 		burning[player] = nil
-		fire:Destroy()
-		smoke:Destroy()
 		if character.Parent then
-			Ragdoll.stop(character)
-			respawn()
+			humanoid.Health = 0 -- (not TakeDamage: a spawn bubble doesn't save you from lava)
 		end
 	end)
 end

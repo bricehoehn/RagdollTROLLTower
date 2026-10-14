@@ -188,7 +188,7 @@ local function refusal(carrier: Model, target: Model): string?
 	end
 	local targetPlayer = Players:GetPlayerFromCharacter(target)
 	if targetPlayer and Ragdolls.isBurning(targetPlayer) then
-		return "busy" -- lava is about to put them back on their checkpoint
+		return "busy" -- burning in the lava: about to die
 	end
 	if os.clock() - (lastLetGo[carrier] or -math.huge) < G.Cooldown then
 		return "cooldown"

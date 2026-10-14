@@ -1,4 +1,4 @@
-# Code: the whole v2 game playable; outfit room, daily wheel, sounds, settings done (2026-10-14)
+# Code: the whole v2 game playable; lava sea, saved Trolls, outfit room, daily wheel done (2026-10-14)
 Detail: docs/DEVELOPER_NOTES.md "State" (every part's size and place), docs/GAME_DESIGN.md (decisions, the agent's
 picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts to bring back)
 
@@ -9,8 +9,10 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Grab / carry / throw / ragdoll: click / tap / R2 (range 8), hold to throw (farthest ~24 studs, Brice halved it),
   120 s holds, ESCAPE, 3 s pair block; falls ragdoll after 40 studs; "N Trolls" overhead, red outline at 5; player
   list Trolls (all-time kills, saved) then Playtime H:MM:SS. Camera: Roblox's stock.
-- Troll course, coil course, arena (builders in tools/studio/). Items: carpet, swatter (the whole swatter hits),
-  grapple (works while limp), coils on the arm, nuke (dramatic blast + siren), escape. x2 Throw pass (R$ 49).
+- Lava sea under the whole map (tools/studio/build_lava.luau, top 50 studs under the base; his dark-rock pick, our turned-pieces
+  picture 81966121622783): touch = flung up on fire, dead, lobby; warm orange horizon (Atmosphere). Troll course, coil course, arena (builders in
+  tools/studio/). Items: carpet, swatter (the whole swatter hits), grapple (works while limp), coils on the arm, nuke
+  (dramatic blast + siren), escape. x2 Throw pass (R$ 49).
 - Playtime hall: 5 / 10 / 15 / 20 min walls per player; rooms swatter, jump coil, speed coil, Rusty Grapple.
 - Admin pass (R$ 799): Rocket / Flop / Jail / Spin / Boom (1 min each) / Size x0.5-2 (same speed and jump at every
   size) / time of day; blocked while the admin is held; rainbow ADMIN tag.

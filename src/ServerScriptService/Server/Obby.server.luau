@@ -3,12 +3,15 @@
 -- Obby.StripEvery seconds per body (character attribute StripHitAt, os.clock; a spawn bubble blocks it); white
 -- stairs (tag Vanish) disappear completely a moment after someone steps on them (invisible, can't be stood on) and
 -- come back a few seconds later. The pieces are built into the place (tools/studio/build_tower_obby.luau).
+-- The lava sea under the whole map (tag Lava, Brice, 2026-10-14: "do lava"; tools/studio/build_lava.luau): touching it
+-- launches you up limp and on fire, then you die and respawn in the lobby (Ragdolls.burn).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local Ragdolls = require(script.Parent.Ragdolls)
 
 local O = GameConfig.Obby
 
@@ -67,7 +70,20 @@ local function addVanish(part: Instance)
 	end)
 end
 
-for tag, fn in { Kill = addKill, Vanish = addVanish } do
+local function addLava(part: Instance)
+	if not part:IsA("BasePart") then
+		return
+	end
+	part.Touched:Connect(function(hit)
+		local hum = humanoidOf(hit)
+		local player = hum and Players:GetPlayerFromCharacter(hum.Parent)
+		if player and hum.Health > 0 then
+			Ragdolls.burn(player)
+		end
+	end)
+end
+
+for tag, fn in { Kill = addKill, Vanish = addVanish, Lava = addLava } do
 	CollectionService:GetInstanceAddedSignal(tag):Connect(fn)
 	for _, part in CollectionService:GetTagged(tag) do
 		fn(part)

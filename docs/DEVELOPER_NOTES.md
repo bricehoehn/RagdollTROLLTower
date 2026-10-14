@@ -158,7 +158,7 @@
   archive/game-v1/docs/DEVELOPER_NOTES.md "Grab, carry, throw"): `ReplicatedStorage/Ragdoll` (the reusable ragdoll),
   `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations
   menu comes back), `Server/Remotes` (Notify, Fx, Grab, Throw, Escape), `Server/Ragdolls` (big falls
-  ragdoll you mid-air, flailing via `Shared/Flail`; `burn` kept for when lava comes back), `Server/Carry`, `Server/Throw`,
+  ragdoll you mid-air, flailing via `Shared/Flail`; `burn`: the lava sea, Workspace.Lava below), `Server/Carry`, `Server/Throw`,
   `Server/DevTools` (Studio: the test noob + switches, docs/STUDIO_TESTING.md), `Server/Trolls` (the Trolls count),
   `Server/Main.server.luau` (starts Ragdolls, Trolls, Carry, DevTools), `StarterPlayerScripts/Troll.local.luau`
   (click / tap / R2 input, the holder's timer, the ESCAPE button, carry poses, aim line, Trolls over heads, pop-ups).
@@ -548,6 +548,22 @@
   disc 64 across (the walkway's darker green; sand first, Brice: "kinda ugly"), studded on top by a Texture (round parts
   show no stud surfaces: image 7447638591 from Creator Store decal 7447638611, 1 stud a tile, tinted the part's color) and a red center Mark sitting in its top (none shares the ring's bottom face: it flickered); no rail; a stone arch with ARENA where the walkway meets it (the walkway's last row 0.01 lower, under the
   ring). Fighting = the normal grab / throw. Not tested with players.
+- Workspace.Lava (Brice, 2026-10-14: "do lava", over toxic slime / clouds / soft ground; tools/studio/build_lava.luau,
+  rebuilds from scratch): 9 parts LavaSea (2048 x 4 x 2048, the largest allowed; a 3 x 3 grid centred (44, -156),
+  ~3000 studs out), top at y = -51: 50 studs under the base, the course starts and the arena (flush under them first,
+  then Brice: "drop the lava like 50 studs down"), so a fall into it ragdolls you on the way down before it burns;
+  SmoothPlastic (40, 20, 15) under a Top Texture, image 81966121622783 (70 studs a picture), tag Lava. The picture
+  (tools/lava_texture.py): Brice's pick, Creator Store decal 17893658813 (dark rock, glowing cracks), whose edges didn't
+  match (straight lines) and looked uniform ("twist and turn them randomly"): 3 x 3 pieces of it turned 0-315 in 45s or
+  flipped, blended along wavy edges, wrapping seamlessly; uploaded with his OK. Plain Neon glared the whole screen white
+  (Bloom): never Neon. `StarterPlayerScripts/Lava.local.luau` drifts the textures (GameConfig.Lava.Drift 0.6 studs/s, a
+  third of that sideways). Touch (Server/Obby.server.luau, tag Lava) -> Ragdolls.burn: limp, flung up (Lava.Launch 75)
+  with Fire + Smoke on the torso and the "HOT HOT HOT!" pop-up, then Health = 0 after Lava.Time 1.3 s while still limp
+  (a spawn bubble doesn't save you; a death a throw caused counts as a Troll), back in the lobby after RespawnTime 3 s.
+  A carried body doesn't burn (its carrier burns first and drops it). Anything that used to fall to -500 lands in it.
+  Tested in Play: dropped at the base's edge -> limp at 0.6 s, on fire at 0.8 s, dead at 2.1 s lying on the lava's
+  surface (only the invisible root falls on through), respawned in the lobby; the texture drifts. Not tested: a thrown
+  player's death counting as a Troll (needs 2 players), carpet / grapple over it.
 - Workspace.CoilCourse (Brice, 2026-10-13, drawn: "another line of obbys" the other way, not ending too close, "2
   troll buttons ... be creative, something different", the free coils at the end; built by
   tools/studio/build_coil_course.luau in Edit, rebuilds from scratch; 256 parts; light purple, agent's pick): off the
@@ -681,7 +697,9 @@
   (170,170,176) (indoor light), OutdoorAmbient (190,190,196) (bright shady side), EnvironmentDiffuse 0.2 / Specular
   0.6. Sky = Roblox's classic sky (rbxasset://textures/sky/sky512_*.tex: blue below the horizon with soft cloud
   reflections, like the reference; the place's previous sky was 6444884337 bk/ft, 6444884785 dn, 6412503613 up).
-  Atmosphere Density 0 (no haze: crisp horizon, colors stay their own), ColorCorrection saturation 0.25 / contrast
+  Atmosphere (Brice, 2026-10-14, with the lava: "put some warmness in the sky"): Density 0.3, Offset 0.1, Color
+  (255, 140, 70), Decay (255, 75, 25), Glare 0.4, Haze 1.6: an orange glow at the horizon fading into warm clouds,
+  blue overhead (Haze 2.4 turned the whole sky orange; Haze 0.9 made a flat brown band). Before it: Density 0, ColorCorrection saturation 0.25 / contrast
   0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5, Terrain Clouds cover 0.68 / density 0.45. Lighting keeps the values v1 set
   (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
 - Saves (the game's first, 2026-10-14): `Server/Playtime.server.luau`, DataStore PlayerData_v1 (Studio:

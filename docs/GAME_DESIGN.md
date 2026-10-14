@@ -10,7 +10,7 @@ re-check each with him as its part comes back.
   cutout, and the tower obby (one lap per level: checker-topped pieces in each level's color, vanishing white
   stairs, glowing white strips that take a third of your health per touch, trusses, hanging platforms on a bar;
   Brice, 2026-10-13: 33% per touch, not a kill). Brice: "the obby is good, I like the
-  tower". Open: stronger colors / brighter walls and a lava sea outside (offered, his call), the top, the outside
+  tower". Open: stronger colors / brighter walls (offered, his call); the lava sea is in (2026-10-14), the top, the outside
   obby past the cutout.
 
 ## Grab and throw, v2 (Brice, 2026-10-13; work order: docs/archive/GRAB_THROW_PROMPT.md): built, waiting for his look
@@ -103,7 +103,9 @@ re-check each with him as its part comes back.
   stairs, and a box the size of the top room with the Poor Man's Carpet: brown, raggedy, patched, free, slow (Brice:
   half the magic carpet's speed, then slower: 26 studs/s). TROLL pads (Brice): small, flat, sleek and studded, green, red while they wait (10 s); a
   sign names who pressed it; a death they cause is a Troll for the presser. About 3x the first version's obby
-  (Brice). The floor under it (lava?) comes later (Brice).
+  (Brice). Under it all, a lava sea 50 studs down (Brice, 2026-10-14: "do lava"; his pick of dark rock with glowing
+  cracks, turned pieces so it isn't uniform; a warm orange horizon above it): touching it flings you up limp and on
+  fire, then you die and respawn in the lobby.
 - Leaderboard (Brice, same day): the player list shows Playtime, highest at the top. 2026-10-14: all the time ever
   played (saved), not this visit ("ALL playtime should count"); the playtime hall's walls still count this visit.
 - Magic Carpet (Brice, 2026-10-13): sold in the lobby (399, yours for good, still taken from that pedestal) and free
@@ -228,8 +230,8 @@ re-check each with him as its part comes back.
 - Escape (v2: the R$ 8 ESCAPE button above, gamepad X): it knocks the carrier over, then 10 s nobody can grab or
   knock you, little locks popping out around you (Brice, 2026-10-14). No free struggle: the
   2-minute cap is the free way out. (v1 also had escapes from a Starter Pack: not decided for v2.)
-- Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then sends you to your
-  checkpoint.
+- Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then you die
+  (v2: no checkpoints; back in the lobby).
 
 ## Open
 - The prizes at the top and in the outside room (the reference's Rainbow / Golden Carpet for now).
