@@ -55,7 +55,7 @@ Rules to build:
   Studio-only check, then removed); a spin with none left is refused; a forever win survives a rejoin; the timer
   and streak tick correctly with a Studio-only clock shift.
 
-## 2. Admin panel (after the wheel; **[Brice]** picks the powers and the price)
+## 2. Admin panel: DONE 2026-10-14 (Brice's picks; docs/DEVELOPER_NOTES.md "Admin pass"). The proposal below is history.
 A game pass (the HUD's ADMIN button: not owned -> the buy prompt; owned -> the panel). "Nothing crazy, but enough to
 want to buy it." Agent's proposal, every power on its own cooldown, server-checked, never usable on someone in a
 spawn bubble, held, or already limp, and never kick / ban / speed hacks:

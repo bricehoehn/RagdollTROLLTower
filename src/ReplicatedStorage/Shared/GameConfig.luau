@@ -51,6 +51,24 @@ GameConfig.Swings = { -- the troll course's swings (StarterPlayerScripts/Swings.
 	Angle = 14, -- degrees out from hanging straight down, each way (agent's pick: ~4 studs each way on 16-stud ropes)
 }
 
+GameConfig.Admin = { -- the Admin pass's panel (Server/Admin.server.luau, Shared/AdminUI.luau; Brice, 2026-10-14)
+	-- seconds between uses of each power, per admin (Jail: Brice's "10 seconds with 1 min cooldown"; the rest agent's)
+	Cooldown = { Rocket = 30, Ragdoll = 20, Jail = 60, Spin = 30, Explode = 45, Size = 15, Time = 10 },
+	JailTime = 10, -- (Brice)
+	RocketUp = 170, -- studs/s straight up (they come down limp)
+	SpinTime = 3, -- seconds spinning, then limp (Brice: "make a player spin then they ragdoll when spinning ends")
+	SpinRate = 24, -- radians a second
+	ExplodePush = 70, -- studs/s away, plus ExplodeUp
+	ExplodeUp = 55,
+	Sizes = { 0.5, 0.75, 1, 1.5, 2 }, -- (Brice: "shrink or grow a player up to x2 including self"; until they die)
+	Times = { -- the map's time of day (Brice: back to normal when the admin who changed it leaves)
+		{ Name = "Morning", Clock = 7 },
+		{ Name = "Day", Clock = 14 },
+		{ Name = "Sunset", Clock = 18 },
+		{ Name = "Night", Clock = 0 },
+	},
+}
+
 GameConfig.Lava = { -- (no lava in the map yet: Ragdolls.burn is ready for when it comes back)
 	Launch = 75, -- lava throws you up this fast...
 	Time = 1.3, -- ...and you're back on your checkpoint this long after touching it

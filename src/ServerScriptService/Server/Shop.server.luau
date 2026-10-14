@@ -151,7 +151,7 @@ useEvent.Event:Connect(use)
 useEvent.Parent = ServerStorage
 
 -- the HUD's windows: buy an item from the Shop's list or the Starter Pack (an owned pass: nothing)
-local sold: { [string]: boolean } = { StarterPack = true }
+local sold: { [string]: boolean } = { StarterPack = true, Admin = true } -- (Admin: the HUD's ADMIN window)
 for _, key in Store.Order do
 	sold[key] = true
 end

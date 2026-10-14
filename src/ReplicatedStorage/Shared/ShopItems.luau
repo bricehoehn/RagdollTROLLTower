@@ -49,6 +49,9 @@ local ShopItems = {
 	Balloons = { Name = "Balloons", Kind = "Group", Art = "Balloons" },
 	-- the ESCAPE button while you're held (Server/Carry uses it right away; bought outside a hold it's kept
 	-- for the next one, saved: Server/Saves)
+	-- the Admin pass (Brice, 2026-10-14: R$ 799): the HUD's ADMIN button opens its panel (Shared/AdminUI.luau,
+	-- Server/Admin.server.luau)
+	Admin = { Name = "Admin", Kind = "Pass", Id = 2037182315, Price = 799 },
 	Escape = { Name = "Escape", Kind = "Product", Id = 3718508664, Price = 8 },
 	-- the HUD's Starter Pack (Brice, 2026-10-14: "Both coils + 3 Escapes, R$ 29"): a pass; owning it owns Includes (as if
 	-- bought) and hands out Escapes once ever (saved: Server/Saves)

@@ -63,6 +63,24 @@
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
+- Admin pass (Brice, 2026-10-14; ShopItems Admin, pass 2037182315, R$ 799; GameConfig.Admin): the HUD's ADMIN window is
+  `Shared/AdminUI.luau` (fill): without the pass, what it gives + a studded R$ bar (ShopBuy "Admin"; Shop's `sold`
+  allows it); with it (player attribute OwnsAdmin, set by Shop's pass check) a panel: a row of player bars (YOU
+  first), five power bars (ROCKET / FLOP / JAIL / SPIN / BOOM), five size bars (x0.5-x2), four time bars (Morning
+  7 / Day 14 / Sunset 18 / Night 0); each power's bars dim with a countdown from the server's answer.
+  `Server/Admin.server.luau`: remote AdminUse(power, who, value): pass, per-power cooldown (Cooldown table; Jail 60,
+  Brice), a target in the server not in a spawn bubble or held / holding (yourself allowed). Rocket = Throw.fly up
+  RocketUp 170; Ragdoll = Throw.fly 6 up ("FLOP!"); Jail = an anchored 18-part cage (floor, roof, 16 bars, scaled
+  with the body) for JailTime 10, character attribute Jailed; Spin = an AngularVelocity on the root (the server makes
+  it, the player's own game spins the body) for SpinTime 3, then Throw.fly ("DIZZY!"); Explode = an Explosion (looks
+  only, BlastPressure 0) + Throw.fly sideways 70 + up 55 ("BOOM!", fire); Size = Model:ScaleTo (until death; not while
+  limp); Time = Lighting.ClockTime tweened, back to the place's own when the admin who set it leaves. Refusals: a
+  toast (Remotes.notify). Throws blame the admin (Trolls). Troll.local: a rainbow ADMIN BillboardGui above the
+  Trolls count, and TextChatService.OnIncomingMessage puts a rainbow [ADMIN] before an owner's chat messages.
+  Tested in Play (Brice owns the pass as the creator): the window opens with the panel; JAIL caged me (the bar showed
+  54), a real click on ROCKET launched me limp, x2 -> scale 2.00, SPIN turned me at 24 rad/s then I went limp, Night
+  -> ClockTime 0, BOOM threw me limp (44 studs/s) and a second BOOM inside its cooldown was refused, FLOP answered.
+  Not tested: on another player (2-player test), the time going back when its admin leaves.
 - Ragdoll + grab / carry / throw, back from v1 unchanged except where noted (how each works: v1's code map,
   archive/game-v1/docs/DEVELOPER_NOTES.md "Grab, carry, throw"): `ReplicatedStorage/Ragdoll` (the reusable ragdoll),
   `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations

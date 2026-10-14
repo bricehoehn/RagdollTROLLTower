@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 
 local StudUI = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StudUI"))
 local StoreUI = require(ReplicatedStorage.Shared:WaitForChild("StoreUI"))
+local AdminUI = require(ReplicatedStorage.Shared:WaitForChild("AdminUI"))
 
 local player = Players.LocalPlayer
 
@@ -50,7 +51,7 @@ local LEFT: { Spec } = {
 	{ key = "Settings", title = "Settings", color = Color3.fromRGB(140, 150, 168), size = 80 },
 }
 local RIGHT: { Spec } = {
-	{ key = "Admin", title = "Admin", center = "ADMIN", color = Color3.fromRGB(38, 38, 44), size = 104 },
+	{ key = "Admin", title = "Admin", center = "ADMIN", color = Color3.fromRGB(38, 38, 44), size = 104, fill = AdminUI.fill },
 	{ key = "Animations", title = "Animations", color = Color3.fromRGB(166, 107, 255), size = 104 },
 }
 

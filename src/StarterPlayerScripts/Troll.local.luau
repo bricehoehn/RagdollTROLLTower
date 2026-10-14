@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
+local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 
 local Ragdoll = require(ReplicatedStorage:WaitForChild("Ragdoll"))
@@ -1203,11 +1204,67 @@ local function addCounter(character: Instance)
 	end
 	update()
 	local conn = owner:GetAttributeChangedSignal("Trolls"):Connect(update)
+	-- the Admin pass's rainbow ADMIN tag, above the Trolls count (Brice, 2026-10-14; Server/Admin.server.luau)
+	local tag = Instance.new("BillboardGui")
+	tag.Name = "AdminTag"
+	tag.Adornee = head
+	tag.LightInfluence = 0
+	tag.Size = UDim2.fromScale(3.4, 0.8)
+	tag.StudsOffsetWorldSpace = Vector3.new(0, 3.75, 0)
+	tag.MaxDistance = 90
+	tag.ResetOnSpawn = false
+	local word = Instance.new("TextLabel")
+	word.BackgroundTransparency = 1
+	word.Size = UDim2.fromScale(1, 1)
+	word.Font = Enum.Font.FredokaOne
+	word.TextScaled = true
+	word.Text = "ADMIN"
+	word.TextColor3 = Color3.new(1, 1, 1)
+	word.TextStrokeTransparency = 0
+	word.TextStrokeColor3 = Color3.fromRGB(20, 20, 30)
+	word.Parent = tag
+	local rainbow = Instance.new("UIGradient")
+	rainbow.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 70, 90)),
+		ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 170, 40)),
+		ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 235, 60)),
+		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(80, 225, 110)),
+		ColorSequenceKeypoint.new(0.8, Color3.fromRGB(60, 160, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 100, 255)),
+	})
+	rainbow.Offset = Vector2.new(-0.5, 0)
+	rainbow.Parent = word
+	TweenService:Create(rainbow, TweenInfo.new(1.6, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, true), { Offset = Vector2.new(0.5, 0) }):Play()
+	local function admin()
+		tag.Enabled = owner:GetAttribute("OwnsAdmin") == true
+	end
+	admin()
+	local adminConn = owner:GetAttributeChangedSignal("OwnsAdmin"):Connect(admin)
+	tag.Parent = playerGui
 	gui.Destroying:Connect(function()
 		conn:Disconnect()
+		adminConn:Disconnect()
+		tag:Destroy()
 	end)
 	gui.Parent = playerGui
 	counters[character] = gui
+end
+
+-- the Admin pass's [ADMIN] tag in front of its owner's chat messages, in rainbow letters
+local RAINBOW = { "#ff465a", "#ffaa28", "#ffeb3c", "#50e16e", "#3ca0ff" }
+local adminPrefix = ""
+for i, letter in { "A", "D", "M", "I", "N" } do
+	adminPrefix ..= string.format('<font color="%s">%s</font>', RAINBOW[i], letter)
+end
+TextChatService.OnIncomingMessage = function(message: TextChatMessage)
+	local source = message.TextSource
+	local speaker = source and Players:GetPlayerByUserId(source.UserId)
+	if speaker and speaker:GetAttribute("OwnsAdmin") == true then
+		local properties = Instance.new("TextChatMessageProperties")
+		properties.PrefixText = "[" .. adminPrefix .. "] " .. message.PrefixText
+		return properties
+	end
+	return nil
 end
 
 CollectionService:GetInstanceAddedSignal("TrollCharacter"):Connect(function(character)

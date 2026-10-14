@@ -16,6 +16,7 @@ purchase; products are granted through ProcessReceipt.
 | KILL EVERYONE (Nuke) | Developer product | 3718508624 | R$ 89 | lobby pedestal, Shop |
 | Escape (Escape) | Developer product | 3718508664 | R$ 8 | ESCAPE button while held, Shop |
 | Unlock Now (PlaytimeSkip) | Developer product | 3718508721 | R$ 16 | playtime wall's R$ button + WATCH AD reward |
+| Admin (Admin) | Game pass | 2037182315 | R$ 799 | HUD ADMIN button |
 
 All ids in since 2026-10-14 (checked with Roblox: names and prices match).
 
@@ -37,6 +38,8 @@ All ids in since 2026-10-14 (checked with Roblox: names and prices match).
 - **KILL EVERYONE**: "Drop a giant nuke on the tower and blast every other player off it!"
 - **Escape**: "Someone's got you? Break free instantly!"
 - **Unlock Now**: "Open the next playtime reward room right now, no waiting."
+- **Admin**: "Rocket, jail, spin, blow up, shrink or grow anyone in the server, change day and night, and get a rainbow
+  ADMIN tag. Yours forever."
 - **Starter Pack**: "Start strong! The Speed Coil, the Jump Coil and 3 Escapes in one cheap pack. The coils are yours
   forever."
 

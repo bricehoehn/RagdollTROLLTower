@@ -147,6 +147,14 @@ re-check each with him as its part comes back.
   Magic Carpet 399, Grapple Hook 399, Fly Swatter 89, coils 8 / 8, KILL EVERYONE 89, Escape 8, Unlock Now 16. The
   game shows the same (Shared/ShopItems Price). Creator Hub and Studio show Brice ~20% less: his Premium discount.
 
+## Admin pass (Brice, 2026-10-14)
+- R$ 799, the HUD's ADMIN button. Powers on anyone in the server (yourself too), each with its own wait, never on
+  someone in a spawn bubble or being held, no kick / ban / fly / god mode: Rocket (launched up, limp), Flop (collapses
+  limp), Jail (a cage for 10 s, then 1 min before the next: Brice), Spin (spins, then goes limp when it ends), Boom
+  (blown up, limp), Size (x0.5 to x2, yourself too, until you die), the map's time of day for everyone (back to
+  normal when that admin leaves), a rainbow ADMIN tag over your head and in chat. Waits (agent's picks): Rocket 30 s,
+  Flop 20, Spin 30, Boom 45, Size 15, Time 10.
+
 ## Camera (Brice, 2026-10-14)
 - A longer lens than Roblox's (70 degrees, ~17 mm): he asked for 50-55 mm, tried 50 mm ("way too strong"), then 35, then
   30 (the agent's thought: a bit narrow for judging jumps and seeing grabbers coming, ~26 suggested), 23 and 20, then
