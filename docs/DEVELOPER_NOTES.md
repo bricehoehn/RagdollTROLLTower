@@ -9,6 +9,7 @@
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
+- `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - Ragdoll + grab / carry / throw, back from v1 unchanged except where noted (how each works: v1's code map,
   archive/game-v1/docs/DEVELOPER_NOTES.md "Grab, carry, throw"): `ReplicatedStorage/Ragdoll` (the reusable ragdoll),
   `Shared/GameConfig` (all the numbers), `Shared/CarryPoses` (7 poses; everyone uses Classic until the Animations
@@ -314,17 +315,24 @@
   Vanish (white stairs) fades out fully 0.35 s after a player touches it, can't be stood on for 3 s, comes back.
 - Workspace.TrollCourse (Brice, 2026-10-13, the trend from his reference's outside course, our own layout; then "turn
   and go straight", the boulder down a ramp, small green studded pads, studded balls, "roughly triple the length";
-  built by tools/studio/build_troll_course.luau in Edit, rebuilds from scratch; 371 parts): from the west cutout's
-  landing 3 hop tiles west to a Corner landing (x -92..-80, z -32..-20), then straight north (f = studs north of z
-  -32, w = east of x -92, the course w 0..12), sky blue whole 4 x 4 checker tiles (all 2 thick; the
+  built by tools/studio/build_troll_course.luau in Edit, rebuilds from scratch; 390 parts): from the west cutout's
+  landing 3 hop tiles west to a Corner landing (x -92..-80, z -32..-20), then north (f = studs north of z
+  -32, w = east of x -92, the course w 0..12), turning east at PlankBridge (below), sky blue whole 4 x 4 checker tiles (all 2 thick; the
   platforms were 4 until Brice had their bottoms shaved, 2026-10-13): Blocks (3), BoulderRamp (a 12 x 12 foot, a ramp 12 wide climbing 20 over 48: 13 tiles along the slope on a
   WedgePart body, a 12 x 12 top with the Boulder pad; BoulderDrop = the spot 12 below the top, its up = the ramp's,
   Roll south), Pads (5), Bubbles (4 studded balls, tag TrollPop group Bubbles; a 12 x 12 with the Pop pad), StripLane
-  (4 steps, a Kill strip each), Zigzag, TrussClimb (a 4-deep, 12-high truss block), Pegs (5), PlankBridge (6 white
+  (4 steps, a Kill strip each), Zigzag, TrussClimb (a 4-deep, 12-high truss block), Swings (Brice: "swinging parts ... bars suspending
+  them": a peg, then 3 boards of two 4 x 4 tiles on two 16-stud ropes, 5.25 apart, under a frame of 4 posts on the
+  platforms either side, 2 edge beams and a bar over each; each board's Model tagged Swing, attributes Pivot / Axis /
+  Phase, StreamingMode Atomic: `StarterPlayerScripts/Swings.local.luau` swings them on each client by server time in
+  PreSimulation, boards level, velocity set so riders are carried; GameConfig.Swings Period 3, Angle 14; the server's
+  copy hangs still), PlankBridge (6 white
   planks 4 deep with 3-stud gaps, Brice: "spread these out"; tag TrollPop group Planks; the Pop pad after), Tiny (6), Balls (5 studded), BigBlocks (4, up 2 each),
-  WhiteStairs (4, tag Vanish), EndBox (the top room's size, floor top y 71 at f 608..636, x -100..-72, walls W / E / N
-  outside the floor, open south, ceiling sheet). 636 studs north (the first version went 270 west). No floor under
-  it yet (Brice: later). Workspace.Shop.PoorCarpetPedestal in the box's middle (-86, 71, -654), facing south.
+  WhiteStairs (4, tag Vanish), EndBox (the top room's size, floor top y 71, x 156..184, z -412..-384, walls outside
+  the floor, open west, ceiling sheet). The turn (Brice, 2026-10-13: "L shaped like shown"): PlankBridge's first
+  platform (center -86, -398) is the corner; PlankBridge through EndBox are built north, then turned a quarter about
+  it to run east. 372 studs north, then 264 east. No floor under it yet (Brice: later).
+  Workspace.Shop.PoorCarpetPedestal in the box's middle (170, 71, -398), facing west.
   `Server/TrollButtons.server.luau`: Models tagged TrollButton (a thin dark studded Frame, a 2.8 x 2.8 studded Cap you
   step on; attributes Effect, Target): green, a step by a living player (not limp or held) presses it: the cap turns
   red and sinks 0.15 for TrollButtons.Cooldown 10 s, its sign (BillboardGui Sign) says "<name> trolled! n", then

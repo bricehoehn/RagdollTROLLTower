@@ -4,7 +4,7 @@
 -- entire thing is to troll others"), then "turn and go straight", the boulder rolling down a ramp, small green studded
 -- TROLL pads, studded balls, "roughly triple the length". In the air for now (Brice decides the floor later).
 -- Out of the lobby's west cutout (Base.CutoutLanding, x -52..-40, z -36..-16, top y 8): hop tiles west, a corner
--- landing, then straight north (-z): blocks, the boulder ramp (TROLL pad at the top drops a boulder that rolls down
+-- landing, then north (-z), turning east at the plank bridge (Brice: "L shaped"): blocks, the boulder ramp (TROLL pad at the top drops a boulder that rolls down
 -- it), pads, four bubbles (TROLL pad after them pops them), a kill-strip lane, a zigzag, a truss climb, pegs, a white
 -- plank bridge (TROLL pad after it pops it), tiny cubes, studded balls, big blocks, white vanishing stairs, and the end
 -- box: the tower's top room's size, open toward the course, with the Poor Man's Carpet. TROLL pads: tag TrollButton,
@@ -225,11 +225,44 @@ y += 12
 slab("Plank", f + 16, f + 28, 0, 12, y)
 f += 28
 
--- 9. pegs: five cylinders across the path, 4 thick, 3 apart
-section("Pegs")
-for i = 1, 5 do
-	local c = at(f + 3 + 7 * (i - 1) + 2, 6, y - 2)
-	part({ Name = "Peg", Shape = Enum.PartType.Cylinder, Size = V(12, 4, 4), CFrame = CFrame.new(c), Color = if i % 2 == 0 then LIGHT else DARK })
+-- 9. swings (Brice, 2026-10-13: "swinging parts like this ... make sure bars are suspending them", in place of four of
+-- five pegs): a peg across the path, then three 8 x 4 boards hanging on two ropes each, 16 below a frame (four posts
+-- on the truss climb's top plank and the bridge's first platform, a beam along each edge, a bar over each board).
+-- Each board's model is tagged Swing (StarterPlayerScripts/Swings.local.luau swings it on each client; boards a sixth
+-- of a swing apart; GameConfig.Swings).
+section("Swings")
+part({ Name = "Peg", Shape = Enum.PartType.Cylinder, Size = V(12, 4, 4), CFrame = CFrame.new(at(f + 5, 6, y - 2)), Color = DARK })
+do
+	local top = y + 17 -- the frame's top; the bars' undersides (where the ropes hang from) are 16 above the boards
+	local f0, f1 = f - 1, f + 41 -- (the posts: the truss plank's north corners, the bridge platform's south ones)
+	for _, ff in { f0, f1 - 1 } do
+		for _, w in { 0, 11 } do
+			cube("Post", at(ff, w, y), at(ff + 1, w + 1, top - 1), { Color = WALL })
+		end
+		cube("Bar", at(ff, 1, top - 1), at(ff + 1, 11, top), { Color = WALL })
+	end
+	for _, w in { 0, 11 } do
+		cube("Beam", at(f0, w, top - 1), at(f1, w + 1, top), { Color = WALL })
+	end
+	for i, c in { 14.25, 23.5, 32.75 } do -- (boards at f + 12.25..16.25 etc.: 5.25 apart at rest, peg to bridge)
+		cube("Bar", at(f + c - 0.5, 1, top - 1), at(f + c + 0.5, 11, top), { Color = WALL })
+		local m = Instance.new("Model")
+		m.Name = "Swing"
+		m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+		for j, w in { 2, 6 } do
+			cube("Board", at(f + c - 2, w, y - 1), at(f + c + 2, w + 4, y), { Color = if (i + j) % 2 == 0 then LIGHT else DARK, Parent = m })
+		end
+		for _, w in { 2.5, 9.5 } do
+			local rope = part({ Name = "Rope", Shape = Enum.PartType.Cylinder, Size = V(16, 0.3, 0.3), CFrame = CFrame.new(at(f + c, w, y + 8)) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(70, 74, 82), Smooth = true, Parent = m })
+			rope.Material = Enum.Material.SmoothPlastic
+			rope.CanCollide, rope.CanQuery, rope.CanTouch = false, false, false
+		end
+		m:SetAttribute("Pivot", at(f + c, 6, top - 1))
+		m:SetAttribute("Axis", V(1, 0, 0))
+		m:SetAttribute("Phase", (i - 1) / 6)
+		m:AddTag("Swing")
+		m.Parent = parent
+	end
 end
 f += 40
 
@@ -237,6 +270,9 @@ f += 40
 -- TrollPop, group Planks), a 12 x 12 with the TROLL pad that pops them
 section("PlankBridge")
 slab("BridgeStart", f, f + 12, 0, 12, y)
+-- the course turns right here (Brice, 2026-10-13: "have the entire thing turn ... L shaped like shown"): everything
+-- from this platform on is built going north as before, then turned a quarter about its middle to go east (below)
+local corner = at(f + 6, 6, 0)
 f += 12
 for i = 0, 5 do
 	cube("Plank", at(f + 3 + 7 * i, 2, y - 1), at(f + 7 + 7 * i, 10, y), { Color = WHITE, Tags = { "TrollPop" }, Attributes = { Group = "Planks" } })
@@ -296,7 +332,23 @@ cube("WallEast", at(f, 20, y - 1), at(f + 29, 21, y + 21), { Color = WALL })
 cube("WallNorth", at(f + 28, -8, y - 1), at(f + 29, 20, y + 21), { Color = WALL })
 local ceiling = cube("Ceiling", at(f, -8, y + 19.95), at(f + 28, 20, y + 20), { Color = WALL, Smooth = true })
 ceiling.CanCollide, ceiling.CanQuery, ceiling.CanTouch, ceiling.CastShadow = false, false, false, false
-local prize = at(f + 14, 6, y)
+
+-- the turn (see the bridge): everything from the bridge's first platform on goes east instead of north
+local turn = CFrame.new(corner) * CFrame.Angles(0, -math.pi / 2, 0) * CFrame.new(-corner)
+for _, name in { "PlankBridge", "Tiny", "Balls", "BigBlocks", "WhiteStairs", "EndBox" } do
+	local m = root:FindFirstChild(name) :: Model
+	m:PivotTo(turn * m:GetPivot())
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then -- (back onto exact numbers: the quarter turn leaves ~0.00003 errors)
+			local c = { p.CFrame:GetComponents() }
+			for k, v in c do
+				c[k] = if k <= 3 then math.round(v * 1000) / 1000 else math.round(v * 1e6) / 1e6
+			end
+			p.CFrame = CFrame.new(table.unpack(c))
+		end
+	end
+end
+local prize = turn * at(f + 14, 6, y)
 
 root.Parent = workspace
 
@@ -319,8 +371,8 @@ if shop and not pedestal then
 	end
 end
 if pedestal then
-	-- facing the way you come in (south)
-	;(pedestal :: Model):PivotTo(CFrame.lookAt(prize, prize + V(0, 0, 1)))
+	-- facing the way you come in (west, since the turn)
+	;(pedestal :: Model):PivotTo(CFrame.lookAt(prize, prize + turn:VectorToWorldSpace(V(0, 0, 1))))
 end
 
 local n = 0
@@ -329,4 +381,4 @@ for _, dd in root:GetDescendants() do
 		n += 1
 	end
 end
-return string.format("%d parts; course %d studs north, end box floor y %d; pedestal %s", n, f + 28, y, tostring(prize))
+return string.format("%d parts; course %d studs long, end box floor y %d; pedestal %s", n, f + 28, y, tostring(prize))

@@ -91,7 +91,10 @@ re-check each with him as its part comes back.
   west cutout, a few hop tiles, then it turns and goes straight (Brice's drawing), in the air, sky blue: blocks, a
   big ramp with a TROLL pad at the top that drops a giant boulder which rolls down the ramp onto whoever is climbing
   it (50% of your health on impact and limp; Brice: "see the ramp to make the ball fall"), pads, four candy bubbles
-  with a TROLL pad after them that pops them for 3 s, a kill-strip lane, a zigzag, a truss climb, pegs, white
+  with a TROLL pad after them that pops them for 3 s, a kill-strip lane, a zigzag, a truss climb, a peg and three
+  swings (boards on ropes hanging from a frame, swinging back and forth along the path; Brice: "make sure bars are
+  suspending them"; agent's picks: 3 s a swing, ~4 studs each way, each a sixth of a swing behind the one before),
+  then the course turns right (Brice's drawing: "L shaped") onto white
   planks spread out to jump across with a TROLL pad after them that pops them, tiny cubes, studded balls, big blocks, white vanishing
   stairs, and a box the size of the top room with the Poor Man's Carpet: brown, raggedy, patched, free, slow (Brice:
   half the magic carpet's speed, then slower: 26 studs/s). TROLL pads (Brice): small, flat, sleek and studded, green, red while they wait (10 s); a

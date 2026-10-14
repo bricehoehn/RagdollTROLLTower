@@ -36,6 +36,11 @@ GameConfig.TrollButtons = { -- the troll course's red buttons (Server/TrollButto
 	PopTime = 3, -- seconds the stepping balls stay gone (Brice: they "completely disappear")
 }
 
+GameConfig.Swings = { -- the troll course's swings (StarterPlayerScripts/Swings.local.luau; Brice, 2026-10-13)
+	Period = 3, -- seconds for one swing out and back (agent's pick)
+	Angle = 14, -- degrees out from hanging straight down, each way (agent's pick: ~4 studs each way on 16-stud ropes)
+}
+
 GameConfig.Lava = { -- (no lava in the map yet: Ragdolls.burn is ready for when it comes back)
 	Launch = 75, -- lava throws you up this fast...
 	Time = 1.3, -- ...and you're back on your checkpoint this long after touching it
