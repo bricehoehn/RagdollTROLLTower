@@ -316,8 +316,8 @@
   and go straight", the boulder down a ramp, small green studded pads, studded balls, "roughly triple the length";
   built by tools/studio/build_troll_course.luau in Edit, rebuilds from scratch; 371 parts): from the west cutout's
   landing 3 hop tiles west to a Corner landing (x -92..-80, z -32..-20), then straight north (f = studs north of z
-  -32, w = east of x -92, the course w 0..12), sky blue whole 4 x 4 checker tiles (2 thick: Brice shaved the 4 thick ones,
-  pads): Blocks (3), BoulderRamp (a 12 x 12 foot, a ramp 12 wide climbing 20 over 48: 13 tiles along the slope on a
+  -32, w = east of x -92, the course w 0..12), sky blue whole 4 x 4 checker tiles (all 2 thick; the
+  platforms were 4 until Brice had their bottoms shaved, 2026-10-13): Blocks (3), BoulderRamp (a 12 x 12 foot, a ramp 12 wide climbing 20 over 48: 13 tiles along the slope on a
   WedgePart body, a 12 x 12 top with the Boulder pad; BoulderDrop = the spot 12 below the top, its up = the ramp's,
   Roll south), Pads (5), Bubbles (4 studded balls, tag TrollPop group Bubbles; a 12 x 12 with the Pop pad), StripLane
   (4 steps, a Kill strip each), Zigzag, TrussClimb (a 4-deep, 12-high truss block), Pegs (5), PlankBridge (6 white
