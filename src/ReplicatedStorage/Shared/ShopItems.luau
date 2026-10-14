@@ -53,8 +53,9 @@ local ShopItems = {
 	-- Server/Admin.server.luau)
 	Admin = { Name = "Admin", Kind = "Pass", Id = 2037182315, Price = 799 },
 	-- x2 Throw (Brice, 2026-10-14: "a sellable for x2 throw strength permanent for 49"): your throws fly twice as far
-	-- (GameConfig.Throw.PassBoost, Shared/ThrowPath.strength); sold in the HUD's Shop window (Shared/Store)
-	StrongThrow = { Name = "x2 Throw", Kind = "Pass", Id = 2037842320, Price = 49 },
+	-- (GameConfig.Throw.PassBoost, Shared/ThrowPath.strength); sold in the HUD's Shop window (Shared/Store). Icon = an
+	-- image id for a Shop card with no 3D model (StoreUI): the pass icon Brice uploaded (its displayIconImageAssetId)
+	StrongThrow = { Name = "x2 Throw", Kind = "Pass", Id = 2037842320, Price = 49, Icon = 111380216989857 },
 	Escape = { Name = "Escape", Kind = "Product", Id = 3718508664, Price = 8 },
 	-- the HUD's Starter Pack (Brice, 2026-10-14: "Both coils + 3 Escapes, R$ 29"): a pass; owning it owns Includes (as if
 	-- bought) and hands out Escapes once ever (saved: Server/Saves)

@@ -172,6 +172,17 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 	art.Parent = frame
 	if key == "Escape" then
 		escapeTile(art, "ESCAPE", "BREAK FREE")
+	elseif item.Icon then
+		local icon = Instance.new("ImageLabel") -- (a pass's own icon: ShopItems Icon)
+		icon.Name = "Icon"
+		icon.BackgroundTransparency = 1
+		icon.AnchorPoint = Vector2.new(0.5, 0.5)
+		icon.Position = UDim2.fromScale(0.5, 0.5)
+		icon.Size = UDim2.fromScale(0.92, 0.92)
+		icon.ScaleType = Enum.ScaleType.Fit
+		icon.Image = "rbxassetid://" .. item.Icon
+		icon.ZIndex = 5
+		icon.Parent = art
 	elseif not preview(art, key) then
 		plain(art, item.Name, { Size = UDim2.fromScale(1, 1), TextColor3 = SOFT_INK, ZIndex = 5 })
 	end
