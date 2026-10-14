@@ -133,11 +133,13 @@
   shot played GrappleShot then GrappleZip on the hook.
 - Admin pass (Brice, 2026-10-14; ShopItems Admin, pass 2037182315, R$ 799; GameConfig.Admin): the HUD's ADMIN window is
   `Shared/AdminUI.luau` (fill): without the pass, what it gives + a studded R$ bar (ShopBuy "Admin"; Shop's `sold`
-  allows it); with it (player attribute OwnsAdmin, set by Shop's pass check) a panel: a row of player bars (YOU
-  first), five power bars (ROCKET / FLOP / JAIL / SPIN / BOOM), five size bars (x0.5-x2), four time bars (Morning
-  7 / Day 14 / Sunset 18 / Night 0); while a power cools down its bar wears a dark StudUI.cover over the whole tile
-  with the countdown (its word hidden) and is off (holder attribute Disabled: no grow, sound or click); sizes have
-  no countdown. The player row has an 8 px / 7% UIPadding so YOU isn't clipped when it grows under the mouse.
+  allows it); with it (player attribute OwnsAdmin, set by Shop's pass check) a panel (Brice, 2026-10-14: list on the
+  left, buttons on the right): PLAYERS, a vertical ScrollingFrame on the left (x 0.02, w 0.28; YOU first, then by name;
+  rows sized in pixels from the list, ~5.3 in view, rebuilt 0.15 s after the list's size settles; mouse wheel / swipe);
+  on the right TROLL THEM five power bars (3 + 2, ROCKET / FLOP / JAIL / SPIN / BOOM), SIZE five bars (x0.5-x2), TIME
+  2 x 2 (Morning 7 / Day 14 / Sunset 18 / Night 0); while a power cools down its bar wears a dark StudUI.cover over the
+  whole tile with the countdown (its word hidden) and is off (holder attribute Disabled: no grow, sound or click); sizes
+  have no countdown. Tested in Play: 12 rows scroll with the wheel, x2 from the new spot works.
   `Server/Admin.server.luau`: remote AdminUse(power, who, value): pass, per-power cooldown (Cooldown table: the five
   powers 60 s, Brice 2026-10-14; Size 0.5 only against spam; Time 10), a target in the server not in a spawn bubble or held / holding (yourself allowed). Rocket = Throw.fly up
   RocketUp 170; Ragdoll = Throw.fly 6 up ("FLOP!"); Jail = an anchored 18-part cage (floor, roof, 16 bars, scaled

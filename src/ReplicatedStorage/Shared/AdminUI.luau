@@ -1,7 +1,7 @@
 --!strict
 -- The HUD's Admin window (client; StarterPlayerScripts/Hud.local.luau fills it; Brice, 2026-10-14). Without the pass:
--- what it gives and a studded R$ 799 bar (remote ShopBuy "Admin"). With it: the panel. Pick a player in the top row
--- (YOU first, then everyone else), then a power (ROCKET, FLOP, JAIL, SPIN, BOOM), a size (x0.5 ... x2: you or them)
+-- what it gives and a studded R$ 799 bar (remote ShopBuy "Admin"). With it: the panel. Pick a player in the list on
+-- the left (YOU first, then everyone else; it scrolls), then on the right a power (ROCKET, FLOP, JAIL, SPIN, BOOM), a size (x0.5 ... x2: you or them)
 -- or the map's time of day (everyone sees it). Each power dims with its own countdown while it cools down. The server
 -- checks and does everything (Server/Admin.server.luau, remote AdminUse); a refusal shows as a toast.
 local Players = game:GetService("Players")
@@ -93,32 +93,54 @@ local function panel(content: Frame)
 	local readyAt: { [string]: number } = {}
 	local waits: { [string]: { frame: Frame, label: TextLabel, button: TextButton, word: GuiObject? } } = {}
 
-	-- the players: YOU, then everyone else by name
-	plain(content, "PICK A PLAYER", 0.02, 0.0, 0.5, 0.075)
+	-- the players on the left (Brice, 2026-10-14: "a drop down on the left with a scroll wheel and all the buttons on
+	-- the right"; the old sideways row slid too much): one column, YOU first, then everyone else by name, about 5 rows
+	-- in view, the mouse wheel / a swipe / the gamepad scrolls it
+	plain(content, "PLAYERS", 0.02, 0.0, 0.28, 0.075)
+	local well = Instance.new("Frame") -- (a light well behind the list so it reads as one box)
+	well.Name = "PlayersWell"
+	well.BackgroundColor3 = Color3.fromRGB(226, 230, 238)
+	well.BorderSizePixel = 0
+	well.Position = UDim2.fromScale(0.02, 0.085)
+	well.Size = UDim2.fromScale(0.28, 0.89)
+	well.ZIndex = 2
+	well.Parent = content
+	local wellCorner = Instance.new("UICorner")
+	wellCorner.CornerRadius = UDim.new(0.06, 0)
+	wellCorner.Parent = well
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "Players"
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
 	list.Position = UDim2.fromScale(0.02, 0.085)
-	list.Size = UDim2.fromScale(0.96, 0.16)
+	list.Size = UDim2.fromScale(0.28, 0.89)
 	list.CanvasSize = UDim2.new()
-	list.AutomaticCanvasSize = Enum.AutomaticSize.X
-	list.ScrollingDirection = Enum.ScrollingDirection.X
-	list.ScrollBarThickness = 4
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.ScrollBarThickness = 6
+	list.ScrollBarImageColor3 = Color3.fromRGB(120, 126, 140)
+	list.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
 	list.ZIndex = 3
 	list.Parent = content
 	-- (room inside the list's clipping edge for a button growing under the mouse: Brice, 2026-10-14, YOU's edges
 	-- were cut off on hover)
 	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 8)
-	pad.PaddingTop = UDim.new(0.07, 0)
+	pad.PaddingTop = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 8)
 	pad.Parent = list
 	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.FillDirection = Enum.FillDirection.Vertical
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0.015, 0)
+	layout.Padding = UDim.new(0, 6)
 	layout.Parent = list
-	local listBox = 0.96 * BOX / 0.16 -- (the list's width per height)
+	local ROWS = 5.3 -- (rows in view: a cut-off sixth one shows there's more to scroll)
+	local function rowSize(): (number, number) -- a row's pixel width and height, from the list's size on screen
+		local size = list.AbsoluteSize
+		local w = math.max(1, size.X - list.ScrollBarThickness - 16)
+		local h = math.max(1, size.Y / ROWS - layout.Padding.Offset)
+		return w, h
+	end
 	local function rebuild()
 		for _, child in list:GetChildren() do
 			if child:IsA("GuiButton") then
@@ -135,18 +157,41 @@ local function panel(content: Frame)
 			end
 			return a.DisplayName:lower() < b.DisplayName:lower()
 		end)
+		local w, h = rowSize()
 		for i, who in everyone do
-			local button = bar(list, "Pick_" .. who.UserId, if who == player then "YOU" else who.DisplayName,
-				if who == target then GREEN else GRAY, listBox, 0, 0, 0.22, 0.86, function()
+			local button = StudUI.bar({
+				Name = "Pick_" .. who.UserId,
+				Color = if who == target then GREEN else GRAY,
+				Text = if who == player then "YOU" else who.DisplayName,
+				Aspect = w / h,
+				OnClick = function()
 					target = who
 					rebuild()
-				end)
+				end,
+			})
+			button.Size = UDim2.fromOffset(w, h)
+			button.ZIndex = 4
 			button.LayoutOrder = i
+			button.Parent = list
 		end
 	end
 	Players.PlayerAdded:Connect(rebuild)
 	Players.PlayerRemoving:Connect(function()
 		task.defer(rebuild)
+	end)
+	-- (rows are sized in pixels from the list's size: build again when the window is resized / first laid out)
+	-- once it has settled (the window's pop-open tween changes the size every frame)
+	local lastSize = Vector2.zero
+	local sizeToken = 0
+	list:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		sizeToken += 1
+		local mine = sizeToken
+		task.delay(0.15, function()
+			if mine == sizeToken and (list.AbsoluteSize - lastSize).Magnitude > 2 then
+				lastSize = list.AbsoluteSize
+				rebuild()
+			end
+		end)
 	end)
 	rebuild()
 
@@ -167,29 +212,36 @@ local function panel(content: Frame)
 		useRemote:FireServer(power, if power == "Time" then nil else target, value)
 	end
 
-	-- powers
-	plain(content, "TROLL THEM", 0.02, 0.27, 0.5, 0.075)
+	-- everything else on the right of the list: powers (3 + 2), sizes (5 across), time of day (2 x 2)
+	local RIGHT_X, RIGHT_W = 0.33, 0.65
+	plain(content, "TROLL THEM", RIGHT_X, 0.0, 0.4, 0.075)
+	local pw, pgap = 0.205, 0.0175 -- (3 powers to a row)
 	for i, power in POWERS do
-		local x = 0.02 + (i - 1) * 0.195
-		local button = bar(content, power.key, power.text, power.color, BOX, x, 0.355, 0.18, 0.15, function()
+		local col, row = (i - 1) % 3, (i - 1) // 3
+		local x = RIGHT_X + col * (pw + pgap) + (if row == 1 then (pw + pgap) / 2 else 0) -- (the second row centered)
+		local button = bar(content, power.key, power.text, power.color, BOX, x, 0.085 + row * 0.155, pw, 0.14, function()
 			ask(power.key)
 		end)
 		cover(power.key, button)
 	end
 	-- sizes (no countdown on them: Brice, 2026-10-14)
-	plain(content, "SIZE", 0.02, 0.555, 0.14, 0.075)
+	plain(content, "SIZE", RIGHT_X, 0.405, 0.2, 0.07)
+	local sw, sgap = 0.12, (RIGHT_W - 5 * 0.12) / 4
 	for i, size in A.Sizes do
 		local text = if size == 0.5 then "x½" elseif size == 0.75 then "x¾" elseif size == 1.5 then "x1½" else "x" .. size
-		bar(content, "Size_" .. i, text, Color3.fromRGB(255, 197, 49), BOX, 0.17 + (i - 1) * 0.165, 0.535, 0.15, 0.13, function()
+		bar(content, "Size_" .. i, text, Color3.fromRGB(255, 197, 49), BOX, RIGHT_X + (i - 1) * (sw + sgap), 0.48, sw, 0.13, function()
 			ask("Size", size)
 		end)
 	end
 	-- time of day
-	plain(content, "TIME", 0.02, 0.77, 0.14, 0.075)
+	plain(content, "TIME", RIGHT_X, 0.635, 0.2, 0.07)
+	local tw = (RIGHT_W - 0.02) / 2
 	for i, option in A.Times do
-		local button = bar(content, "Time_" .. option.Name, option.Name:upper(), Color3.fromRGB(40, 44, 70), BOX, 0.17 + (i - 1) * 0.205, 0.75, 0.19, 0.13, function()
-			ask("Time", option.Name)
-		end)
+		local col, row = (i - 1) % 2, (i - 1) // 2
+		local button = bar(content, "Time_" .. option.Name, option.Name:upper(), Color3.fromRGB(40, 44, 70), BOX,
+			RIGHT_X + col * (tw + 0.02), 0.71 + row * 0.135, tw, 0.12, function()
+				ask("Time", option.Name)
+			end)
 		cover("Time", button)
 	end
 
