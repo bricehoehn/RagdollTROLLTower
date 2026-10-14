@@ -8,9 +8,10 @@ tools/studio/thumb_kit.luau.
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
   official Roblox faces (RAWR! / Glee / crying decal); scene 4 holds the fly swatter (Brice: not a bat).
-- Studio: every set deleted, Edit quality + FOV restored (2026-10-14). The lobby (Workspace.Base) had dropped 50
-  studs (floor y -50, pedestals and tower left at 0; cause unknown); moved back up by exactly 50 (one undo step
-  "Put the lobby back at y 0"); a Play spawned on the floor.
+- Studio: every set deleted, Edit quality + FOV restored (2026-10-14). The lobby (Workspace.Base) had moved by
+  (-2, -50, +2) between ~07:10 and ~07:50 (cause unknown; pedestals and tower stayed): put back in two undo steps
+  ("Put the lobby back at y 0", "Line the lobby up with the tower"); floor now x / z -40..40 at y 0, walls flush with
+  Level02 (Brice saw the lava seam live), rooms centered on their pedestals, a Play spawned on the floor.
 
 ## Waiting on Brice
-- Making the thumbnails in ChatGPT; which one leads; uploading them (needs his OK); Ctrl+S before publishing.
+- Ctrl+S then publish: the live game still has the shifted lobby (his screenshot). Then the thumbnails.
