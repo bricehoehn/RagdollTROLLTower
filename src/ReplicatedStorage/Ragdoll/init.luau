@@ -44,7 +44,8 @@ Ragdoll.Settings = {
 	Floppiness = 0.6, -- 0 = Roblox's stiff joints, 1 = no joint friction at all
 	SettleSpeed = 4, -- studs/s: below this the body counts as resting
 	SettleHold = 0.5, -- seconds it must stay below SettleSpeed
-	GetUpDelay = 1.5, -- then this much longer still before you can get up (Brice: "a 1-2 second delay")
+	GetUpDelay = 0, -- then this much longer still before you can get up (TROLL: 0, Brice 2026-10-13: "like 2 seconds"
+	-- in all; the game's MinTime covers it)
 	JumpToGetUp = true, -- players stay limp until they jump (NPCs get up by themselves)
 }
 
@@ -329,6 +330,9 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			task.wait(minTime)
 			while active[character] == state and state.token == token do
 				local dt = task.wait(0.1)
+				if active[character] ~= state or state.token ~= token then
+					break -- (up, or limp again, during the wait: CanGetUp came back on after getting up)
+				end
 				if speedOf(character) < Ragdoll.Settings.SettleSpeed then
 					still += dt
 				else
@@ -490,15 +494,28 @@ local function redraw(character: Instance)
 	end)
 end
 
--- client: while you're limp the camera follows a smoothed point instead of your torso (an alpha-beta filter:
--- predict from the last speed, then take a share of the miss), so the uneven steps don't shake the view
+-- client: while you're limp the camera follows a smoothed point instead of your torso. A body the server simulates
+-- reaches your screen in steps (Studio: ~15 a second), each one correcting the guess in between: at a steady 50
+-- studs/s the torso moved 0.05-0.6 studs a frame, and it turned up to 21 degrees in one frame while sliding to a stop.
+-- The point moves on at the body's reported speed (that only changes at each step) and closes in on the torso
+-- gently, so the steps don't shake the view. Getting up, it glides to where Roblox's camera follows a standing
+-- character, then hands the camera back (switching at once jumped the view ~2 studs up).
+local CAMERA_FOLLOW = 6 -- 1/s: how fast the point closes in on the torso
+local CAMERA_SPEED = 10 -- 1/s: how fast its speed takes on the body's
+local CAMERA_HANDBACK = 0.5 -- seconds of the glide after getting up
+local R15_HEAD = Vector3.new(0, 1.5, 0) -- (Roblox's camera follows this far above a scaled R15 character's root part)
+
 local function smoothCamera(player: Player)
 	local focus: Part? = nil
 	local pos, vel = Vector3.zero, Vector3.zero
+	local upAt: number? = nil -- got up at (gliding back)
+	local upFrom = Vector3.zero
 	RunService:BindToRenderStep("RagdollCamera", Enum.RenderPriority.Camera.Value - 1, function(dt: number)
 		local camera = workspace.CurrentCamera
 		local character = player.Character
 		local torso = character and (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso"))
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if character and torso and torso:IsA("BasePart") and Ragdoll.isRagdolled(character) then
 			if not focus then
 				local part = Instance.new("Part")
@@ -514,19 +531,31 @@ local function smoothCamera(player: Player)
 				pos, vel = torso.Position, torso.AssemblyLinearVelocity
 				camera.CameraSubject = part
 			end
-			local step = math.max(dt, 1 / 240)
-			local predicted = pos + vel * step
-			local miss = torso.Position - predicted
-			pos = predicted + miss * 0.35
-			vel += miss * (0.08 / step)
+			upAt = nil
+			local step = math.clamp(dt, 1 / 240, 0.1)
+			vel = vel:Lerp(torso.AssemblyLinearVelocity, 1 - math.exp(-CAMERA_SPEED * step))
+			pos = (pos + vel * step):Lerp(torso.Position, 1 - math.exp(-CAMERA_FOLLOW * step))
 			if (torso.Position - pos).Magnitude > 20 then
 				pos, vel = torso.Position, torso.AssemblyLinearVelocity -- (teleported: catch up at once)
 			end
 			(focus :: Part).CFrame = CFrame.new(pos)
 		elseif focus then
+			if humanoid and root and root:IsA("BasePart") and humanoid.Health > 0 then
+				if not upAt then
+					upAt = os.clock()
+					upFrom = pos
+				end
+				local k = (os.clock() - (upAt :: number)) / CAMERA_HANDBACK
+				if k < 1 then
+					local target = root.CFrame:PointToWorldSpace(R15_HEAD + humanoid.CameraOffset)
+					pos = upFrom:Lerp(target, k * k * (3 - 2 * k))
+					focus.CFrame = CFrame.new(pos)
+					return
+				end
+			end
 			focus:Destroy()
 			focus = nil
-			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			upAt = nil
 			if humanoid then
 				camera.CameraSubject = humanoid
 			end

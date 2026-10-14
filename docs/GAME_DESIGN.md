@@ -35,7 +35,9 @@ re-check each with him as its part comes back.
 - Reach and distance (Brice, same day: "the range is a little too strong", both): grab reach 6 studs (was 9), the
   farthest throw ~49 studs (was ~65; a tap ~15). Ragdolls should look smooth, not stuttery (his ask: keep refining).
 - Getting up (Brice, same day): you stay ragdolled until you jump, and only once your body has stopped moving for a
-  moment (1.5 s after it comes to rest). Thrown bodies leave no trail. (NPCs get up by themselves.)
+  moment: 2 seconds after going limp at the earliest (Brice, same day: "make it like 2 seconds"; it was 3-4.5 s).
+  Standing up is a smooth half-second rise from how you lay, on every screen (Brice: "a smooth look for both the
+  player and those watching"). Thrown bodies leave no trail. (NPCs get up by themselves.)
 
 ## Group balloons (Brice, 2026-10-13): built, waiting for his look
 - A see-through, studded wall in the lobby (the spot he circled: the small room's doorway on the east wall) with the

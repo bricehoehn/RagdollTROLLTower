@@ -31,7 +31,9 @@
   (Brice: "a red line around the curves of ur body when u get 5 trolls"; outline only, OutlineColor red, DepthMode
   Occluded: not seen through walls; Roblox's outline width is fixed, thin); removed below 5, so dying (count 0)
   takes it off. Tested: 4 none, 5 on, 6 still one, 0 off, died at 5: off, the new body has none.
-- Grabbing: a click (tap, R2) fires Grab(target?) with the nearest player the client sees within Grab.GrabRange and
+- Grabbing: a click (tap, R2) fires Grab(target?) with the nearest player the client sees within Grab.GrabRange (7,
+  root to root; Brice: "about a stud further than the length of the arms"; measured: the lunge's fingertips reach 2.66
+  in front of the root, and 6 already grabbed at 5.8; tested: grabbed at 6.8) and
   not behind (a protected one only if nobody else is there) and plays the swing at once (predicted). Moving faster
   than 2 studs/s when the swing starts (Moves.grabMoving, decided once: checked every frame, a body slowing down
   mid-swing flickered between lunge and walk), the swing leaves the hips, knees and Root to the walk animation (only
@@ -72,12 +74,25 @@
   (a tap) to the full throw over ChargeTime. Clients draw the swing (the thrower's own starts at release, predicted)
   and, for you, a wind-up while charging; the aim line is one white Beam (attachments in Terrain, curve sizes = the
   exact parabola) to where the throw lands, from ThrowPath.
-- Getting up (`ReplicatedStorage/Ragdoll`): a Settle ragdoll waits for the body to rest (SettleHold) plus
-  Settings.GetUpDelay; then NPCs stand up and players get CanGetUp = true and stay limp until they jump
+- Getting up (`ReplicatedStorage/Ragdoll`): a Settle ragdoll waits MinTime (every ragdoll here: Falls.MinTime /
+  Throw.MinTime 1.5), then for the body to rest SettleHold 0.5 plus Settings.GetUpDelay (0 here): 2 s at the earliest
+  (Brice, 2026-10-13: "too long, make it like 2 seconds"; was 3.2 for falls, 4.2 for throws; tested: CanGetUp 2.2-2.3
+  s after a throw); then NPCs stand up and players get CanGetUp = true and stay limp until they jump
   (Ragdoll.startClient sends UserInputService.JumpRequest to the folder's GetUp RemoteEvent; the server checks
   CanGetUp). The escape knock-over is a Settle ragdoll too. Troll.local shows "Press Space / Tap jump / Press A to get
   up". Ragdolled bodies also carry the tag Ragdolled: when it goes, every client nudges the body's joints for one frame
   (a client doesn't re-pose a body it doesn't simulate: the noob kept its limp arms ~0.5 s after getting up).
+  The settle loop stops as soon as the body is up or limp again (it used to finish its 0.1 s wait and set CanGetUp
+  back on after getting up). Standing up looks smooth on every screen (Brice: "a smooth look for both the player and
+  those watching"): the server still stands the body up in one step (root part upright, joints on), and
+  Troll.local's standUp blends every joint over Falls.StandBlend 0.5 s from the last limp frame (Moves.limp: each
+  part's spot, kept while limp) to its pose now; the root joint is blended in the world, from where the lower torso
+  lay to where it stands on the root part, turning the same way round every frame (turnLerp: a body face down turns
+  ~180 degrees, and CFrame:Lerp's shortest way flipped sides mid-blend: an 80-degree jump in one frame). The camera
+  glides from the lying body to where Roblox's camera follows a standing character (Ragdoll CAMERA_HANDBACK 0.5 s)
+  before handing back (it jumped ~2 studs). Tested: my torso rose 0.67 -> 3.47 over 0.5 s, turning 540 deg/s at
+  most (the expected peak for 180 degrees), twice; the noob watched from my screen: 362 deg/s at most, joints at
+  rest after.
 - Falls (`Server/Ragdolls` fallLoop + `StarterPlayerScripts/Falls.local.luau`, GameConfig.Falls): limp mid-air once
   you've dropped RagdollHeight (20) studs below your highest point since leaving the ground while falling faster
   than FallingSpeed (40). Your client watches its own fall (exact) and fires FallRagdoll(cframe, velocity); the server
@@ -106,8 +121,13 @@
 - Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls move their limbs smoothly
   (now the flailing pull above; before it, eased spin waves: the old random 22 rad/s kicks every 0.12 s doubled the
   limb twitch). Your camera follows a smoothed point while you're limp
-  (`Ragdoll.startClient`: an alpha-beta filter on the torso; a "RagdollCameraFocus" part under the camera is the
-  CameraSubject): the camera's frame-to-frame jerk halved vs the body's. Bodies on the ground come to rest in ~1.5 s
+  (`Ragdoll.startClient`; a "RagdollCameraFocus" part under the camera is the CameraSubject): it moves on at the
+  body's reported speed (which only changes at each network step) and closes in on the torso at CAMERA_FOLLOW 6 / s
+  (was an alpha-beta filter on the torso: Brice, 2026-10-13, "your player camera kind of twitches"). Measured on a
+  thrown body (server-simulated, ~15 steps a second in Studio): the torso's step changed up to 2.1 studs from one
+  frame to the next, the camera's 0.14. The body itself still shows those steps on your screen (up to 21 degrees in
+  one frame while it slides to a stop; perfectly still once at rest): only simulating it on your own game would end
+  that (asked Brice: the hard rule keeps throws server-owned). Bodies on the ground come to rest in ~1.5 s
   with no jitter. Server-owned bodies still reach other screens in network steps (Studio solo shows the most).
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
@@ -218,7 +238,7 @@
   twisting, then eases back, blended in and out of the hold animation with weights); HitDelay 0.18 later the
   closest hittable character within Range 9, in front or beside you, gets Throw.fly((away - your right) x Push + up
   x Up, Fx "Hit" "SWAT!"): knocked away and to your left. A hit sets the Tool's HitReadyAt (server time) to when
-  the one hit could get up at the earliest (Throw.MinTime + Ragdoll GetUpDelay) + Swatter.AfterGetUp 1 s (Brice: "so
+  the one hit could get up at the earliest (Throw.MinTime + Ragdoll SettleHold + GetUpDelay = 2 s) + Swatter.AfterGetUp 1 s (Brice: "so
   u arent abused by it"); no slaps till then (client and server); a miss waits only Cooldown 0.8. Not the grapple's
   yank: Brice took that back (2026-10-13), it keeps its 1 s between shots. Tested: 3 R2 presses over 2.6 s after a
   hit = 1 swing. Overlay weights: Troll.local mixes a weighted joint from the animation's pose this frame.

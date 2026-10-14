@@ -60,8 +60,9 @@ local ITEMS = {
 }
 
 local fx = Remotes.event("Fx")
--- how long until someone you hit can get up at the earliest (limp at least Throw.MinTime, then still for GetUpDelay)
-local GET_UP = GameConfig.Throw.MinTime + Ragdoll.Settings.GetUpDelay
+-- how long until someone you hit can get up at the earliest (limp at least Throw.MinTime, then still for SettleHold +
+-- GetUpDelay)
+local GET_UP = GameConfig.Throw.MinTime + Ragdoll.Settings.SettleHold + Ragdoll.Settings.GetUpDelay
 local lastUse: { [Player]: number } = {}
 local grappleToken: { [Model]: number } = {}
 

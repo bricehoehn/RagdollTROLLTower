@@ -336,7 +336,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 		return
 	end
 	if how == "Drop" then
-		Ragdoll.start(target, { Settle = true, MinTime = 1, MaxTime = 6 })
+		Ragdoll.start(target, { Settle = true, MinTime = GameConfig.Falls.MinTime, MaxTime = 6 })
 		launch(target, Vector3.new(0, 20, 0))
 		if entry then
 			unpose(entry)
@@ -362,7 +362,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 		if alive(carrier) then
 			-- the escape knocks the carrier over
 			local carrierRoot = rootOf(carrier)
-			Ragdoll.start(carrier, { Settle = true, MinTime = 1 }) -- (down until they jump, like every knock)
+			Ragdoll.start(carrier, { Settle = true, MinTime = GameConfig.Falls.MinTime }) -- (down until they jump, like every knock)
 			launch(carrier, -carrierRoot.CFrame.LookVector * 30 + Vector3.new(0, 25, 0))
 		end
 	end

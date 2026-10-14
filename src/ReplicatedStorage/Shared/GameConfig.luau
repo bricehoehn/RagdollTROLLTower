@@ -5,8 +5,11 @@ local GameConfig = {}
 GameConfig.Falls = {
 	RagdollHeight = 20, -- dropping this far below your highest point since leaving the ground ragdolls you mid-air
 	FallingSpeed = 40, -- ...while falling faster than this (a 20-stud drop reaches ~88; climbing down never does)
-	MinTime = 1.2, -- limp at least this long, then up once the body comes to rest
+	MinTime = 1.5, -- limp at least this long (every ragdoll: falls, knocks, drops; throws use Throw.MinTime), then you
+	-- can get up (jump) once the body has rested Ragdoll SettleHold 0.5 s: 2 s at the earliest (Brice, 2026-10-13: "too
+	-- long, make it like 2 seconds"; was 1.2 + 0.5 + a 1.5 s GetUpDelay)
 	MaxTime = 7,
+	StandBlend = 0.5, -- seconds: getting up, every screen blends the body from how it lay to standing (Troll.local)
 }
 
 GameConfig.Obby = { -- the tower's pieces (Server/Obby.server.luau)
@@ -38,7 +41,9 @@ GameConfig.Flail = { -- limp bodies flying through the air flail like they're sc
 
 GameConfig.Grab = {
 	-- Brice: click (tap / R2) to grab: both arms swing out and grab the nearest player this close, or nothing
-	GrabRange = 6, -- (in front or to the side, not behind; Brice: 9 was "a little too strong")
+	GrabRange = 7, -- root to root (in front or to the side, not behind; Brice: 9 was "a little too strong", then 6
+	-- "increase the range a bit, about a stud further than the length of the arms": the lunge's fingertips reach 2.66
+	-- in front of the root, a body's front is 0.5 in front of its root; 6 already grabbed at 5.8)
 	ServerRange = 14, -- the server allows a little more (lag)
 	MaxSeconds = 120, -- Brice: held two minutes at most; the only other way out is the Escape product (no reset)
 	Cooldown = 1, -- after a throw or a let-go before you can grab again
@@ -74,7 +79,7 @@ GameConfig.Throw = {
 	KnockSpeed = 30, -- ...while it moves faster than this
 	KnockFling = 45,
 	BonkDrop = 40, -- losing this much speed in one step = a BONK (stars around the head)
-	MinTime = 2.2, -- limp at least this long after a throw (about 1.5 s on the ground after a normal throw)
+	MinTime = 1.5, -- limp at least this long after a throw, then up once rested (2 s at the earliest: Falls.MinTime)
 	MaxTime = 9,
 }
 

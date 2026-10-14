@@ -55,7 +55,7 @@ local function knockNear(target: Model, thrower: Model?, velocity: Vector3, sinc
 				local push = Vector3.new(velocity.X, 0, velocity.Z)
 				push = if push.Magnitude > 1 then push.Unit else Vector3.zero
 				Trolls.blame(other, thrower) -- (a death from this counts for whoever threw the body)
-				Ragdoll.start(other, { Settle = true, MinTime = 1, MaxTime = 5 })
+				Ragdoll.start(other, { Settle = true, MinTime = GameConfig.Falls.MinTime, MaxTime = 5 })
 				Ragdoll.fling(other, push * T.KnockFling + Vector3.new(0, 28, 0), rng:NextUnitVector() * 6)
 				fx:FireAllClients("Knock", other)
 			end

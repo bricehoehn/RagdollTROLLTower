@@ -199,6 +199,10 @@ type Moves = {
 	carried: any, -- the CarriedPose last seen: a new one blends in from the pose the body was in (carriedFrom, per
 	carriedStart: number, -- joint, read on its first frame) over G.PullIn, with the glide into the arms
 	carriedFrom: { [string]: CFrame }?,
+	limp: { [string]: CFrame }?, -- while limp: each body part's spot as last shown (by part name)
+	standStart: number, -- got up at: the body blends from how it lay (standFrom) to standing over Falls.StandBlend
+	standFrom: { [string]: CFrame }?,
+	standAxis: Vector3?, -- the way round the lower torso turns to stand (picked on the first frame)
 }
 local moves: { [Model]: Moves } = {}
 
@@ -221,6 +225,7 @@ local function movesOf(character: Model): Moves
 			throwStart = -math.huge,
 			predicted = -math.huge,
 			carriedStart = -math.huge,
+			standStart = -math.huge,
 		}
 		moves[character] = m
 	end
@@ -509,6 +514,69 @@ local function overlay(
 	return out, weights
 end
 
+-- a joint's two parts and its frame on each (part1 * f1 = part0 * f0 * Transform: an AnimationConstraint's
+-- attachments, a Motor6D's C0 / C1)
+local function jointFrames(joint: any): (BasePart?, CFrame, BasePart?, CFrame)
+	if joint:IsA("Motor6D") then
+		return joint.Part0, joint.C0, joint.Part1, joint.C1
+	end
+	local a0, a1 = joint.Attachment0, joint.Attachment1
+	if not a0 or not a1 then
+		return nil, CFrame.identity, nil, CFrame.identity
+	end
+	return a0.Parent, a0.CFrame, a1.Parent, a1.CFrame
+end
+
+-- getting up (Brice, 2026-10-13: "should be made and repaired so its a smooth look for both the player and those
+-- watching"): the server stands the body up in one step (root part upright on the ground, joints back on), so every
+-- screen blends each joint from how the body lay (the limp frame before) to its pose now over Falls.StandBlend. The
+-- root joint is blended in the world, from where the lower torso lay to where it stands on the root part: the body
+-- rises off the ground instead of popping up. (A body with no animation playing, a noob or one just getting up,
+-- ends at rest.)
+local STAND_TIME = GameConfig.Falls.StandBlend
+
+-- k of the way from a to b, turning about the same axis every frame (hint: last frame's; CFrame:Lerp takes the
+-- shortest way round, and a body lying face down turns ~180 degrees to stand: the shortest way flipped sides between
+-- two frames, an 80-degree jump)
+local function turnLerp(a: CFrame, b: CFrame, k: number, hint: Vector3?): (CFrame, Vector3)
+	local axis, angle = (a:Inverse() * b):ToAxisAngle()
+	if hint and angle > math.pi / 2 and axis:Dot(hint) < 0 then
+		axis, angle = -axis, 2 * math.pi - angle -- (the same turn, the other way round; a small turn's axis can wobble)
+	end
+	return CFrame.new(a.Position:Lerp(b.Position, k)) * a.Rotation * CFrame.fromAxisAngle(axis, angle * k), axis
+end
+
+local function standUp(character: Model, m: Moves, clock: number)
+	local lay = m.standFrom :: { [string]: CFrame }
+	local p = (clock - m.standStart) / STAND_TIME
+	local k = smooth(p)
+	local still = not animated(character)
+	local wrote = posed[character]
+	for name, joint in jointsOf(character) do
+		if not joint.Parent then
+			continue
+		end
+		local part0, f0, part1, f1 = jointFrames(joint)
+		local lay0 = part0 and lay[part0.Name]
+		local lay1 = part1 and lay[part1.Name]
+		if not part0 or not part1 or not lay0 or not lay1 then
+			continue
+		end
+		local target = if still and not (wrote and wrote[name]) then CFrame.identity else joint.Transform
+		if name == "Root" or name == "RootJoint" then
+			local standing = part0.CFrame * f0 * target * f1:Inverse()
+			local world, axis = turnLerp(lay1, standing, k, m.standAxis)
+			m.standAxis = axis
+			joint.Transform = (part0.CFrame * f0):Inverse() * world * f1
+		else
+			joint.Transform = ((lay0 * f0):Inverse() * (lay1 * f1)):Lerp(target, k)
+		end
+	end
+	if p >= 1 then
+		m.standFrom = nil
+	end
+end
+
 RunService.PreSimulation:Connect(function()
 	local t = serverNow()
 	local clock = os.clock()
@@ -527,6 +595,21 @@ RunService.PreSimulation:Connect(function()
 		-- just grabbed: the held pose blends in from the pose the body was in, with the glide into the arms (Brice: it
 		-- changed to the held pose before the grab began; measured: the arms jumped 138 degrees in one frame)
 		local intro = if m.carriedFrom then smooth((clock - m.carriedStart) / G.PullIn) else 1
+		if Ragdoll.isRagdolled(character) then
+			local snap = m.limp or {}
+			for _, part in character:GetChildren() do
+				if part:IsA("BasePart") then
+					snap[part.Name] = part.CFrame
+				end
+			end
+			m.limp = snap
+			m.standFrom = nil
+		elseif m.limp then
+			m.standFrom = if carriedPose then nil else m.limp
+			m.standStart = clock
+			m.standAxis = nil
+			m.limp = nil
+		end
 		local angles = nil
 		local weights = nil
 		if not Ragdoll.isRagdolled(character) then
@@ -580,6 +663,13 @@ RunService.PreSimulation:Connect(function()
 			posed[character] = now
 		elseif posed[character] then
 			unpose(character)
+		end
+		if m.standFrom then
+			if carriedPose or carryPose then
+				m.standFrom = nil -- (grabbed or grabbing while getting up: the carry poses take over)
+			else
+				standUp(character, m, clock)
+			end
 		end
 		if not carriedPose then
 			if carryPose and not Ragdoll.isRagdolled(character) then
