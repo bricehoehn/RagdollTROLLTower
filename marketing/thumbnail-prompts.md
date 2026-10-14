@@ -4,7 +4,98 @@ Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
 image: fix it with ChatGPT's select / edit, don't re-prompt everything.
 
-## Shared block (paste first, every scene)
+## Step 1: enhance each photo (one photo per chat, attach only that photo)
+Brice (2026-10-14): first turn each Studio photo into a clean, polished version of itself (same poses, same
+geometry), then use the enhanced photos as the references for the thumbnail prompts below. Paste the enhance
+block, then that photo's block.
+
+### Enhance block (paste first, every photo)
+```
+Enhance the attached Roblox Studio screenshot into a polished, high-quality 3D render of the EXACT same picture.
+
+KEEP EXACTLY (zero creative freedom): the same camera angle, framing, zoom and aspect ratio; every character in the
+same place, the same pose, every arm, leg, hand, foot and head at the same angle; every block, tile, wall, platform,
+strip and object in the same place, size, shape, count and color; the same sky and the same light direction. Do not
+add, remove, move, resize or re-pose anything except the fixes listed below.
+
+IMPROVE: a glossy, bright 3D render like the most popular Roblox game thumbnails: soft clean lighting with gentle
+shadows and ambient occlusion where things touch, crisp sharp edges, smooth plastic surfaces, crisp square Roblox
+studs on the tiles, richer saturated colors, a smooth clean sky, slight depth of field on the far background only.
+Faces printed crisp and sharp, like clean Roblox face decals.
+
+THE CHARACTERS (keep their exact look):
+- The bacon-hair avatar: messy orange-brown bacon hair, very light grey skin, an open black jacket over a blue
+  t-shirt with a black motorcycle print, dark textured black jeans, white sneakers, the slim Roblox "Man" body. His
+  face is the black-and-white trollface meme grin printed flat on the front of his head.
+- The noob: bright yellow head and arms, blue torso, lime-green legs, blocky classic Roblox body, a simple Roblox
+  cartoon face (black outlined eyes, simple mouth) printed flat on the front of his head.
+
+MAKE IT MAKE SENSE: Roblox blocky proportions; hands are simple Roblox mitts that close around what they hold;
+nothing clips through a floor, wall or another body; tiles are whole squares on a grid.
+
+DO NOT DRAW: any text, letters, numbers, logos, watermarks, UI, name tags, extra characters, light rays, glows, lens
+flares, speed lines, sparkles, blood, realistic humans, fingers, extra limbs, a border or frame.
+```
+
+### 1a_yeet_pose.jpg
+```
+FIXES (only these):
+1. The noob hangs UPSIDE DOWN, so his face is upside down too: it stays printed on the front of his head, but in the
+   picture his mouth is ABOVE his eyes (nearer his neck) and his eyebrows are BELOW his eyes (nearer the top of his
+   head, which points at the ground). Draw that upside-down face clearly and correctly, facing the camera: upset and
+   scared, eyebrows raised in worry, eyes wide open, mouth open in a wail, eyes looking down at the drop. It must
+   read instantly as a scared face, upside down.
+2. The bacon avatar's raised hand stays at his chin, snickering, but must not cover his trollface grin: the whole
+   grin and both eyes show.
+3. His other hand is clearly closed tight around the noob's ankle (a mitt gripping the green leg just above the
+   foot).
+```
+
+### 1b_yeet_drop_below.jpg
+```
+No characters in this photo. FIXES (only these): make the deep shaft read clearly as a very tall tower seen from the
+top looking down: crisp edges on every platform, each pastel level band clearly separated, the far bottom (the
+green checker lobby floor) slightly hazy from the distance. Keep every platform, strip, ball and slab where it is.
+```
+
+### 2_dont_look_back.jpg
+```
+FIXES (only these):
+1. The noob's face (the one with the yellow head, right of center): a clear nervous, scared face looking down at his
+   feet: eyebrows raised, eyes wide, small open worried mouth, plus one big cartoon sweat drop on the side of his head.
+2. The bacon avatar behind him: both hands open, reaching for the noob's back (not touching yet), his full trollface
+   grin visible.
+3. The two glowing white strips on the floor stay bright white, flat in the floor between the tiles.
+```
+
+### 3a_so_close_leap.jpg
+```
+FIXES (only these): the noob's face becomes a huge happy open-mouth grin with wide excited eyes (same direction, same
+head angle). He is in the air between the two platforms: back foot just left the near platform, front foot about
+to land on the far platform's edge; nothing touches except where it does in the photo.
+```
+
+### 3b_back_to_start_flopped.jpg
+```
+FIXES (only these):
+1. The noob's face: crying hard, eyes squeezed shut, big tears streaming down both sides, mouth wide open in a wail,
+   readable at a glance.
+2. His arms lie limp and flat on the floor (keep where they point), not bent up in the air; his whole body lies on
+   the floor like a limp ragdoll, nothing floating.
+3. Remove nothing else (the dark star mark on the floor in the corner stays).
+```
+
+### 3c_looking_up_the_tower.jpg
+```
+No characters in this photo. FIXES (only these): make it read clearly as looking straight up a very tall tower from
+the floor: crisp edges on every platform, each pastel level band clearly separated, the far top slightly hazy from
+the distance, the orange-and-aqua square of the top room's floor seen from below at the very center. Keep every
+platform where it is.
+```
+
+## Step 2: the thumbnails, from the enhanced photos
+
+### Shared block (paste first, every scene)
 ```
 Make a 1920x1080 (16:9) Roblox game thumbnail for the game "Ragdoll Troll Tower", using the attached Studio photos as
 the exact reference for the characters, their poses and the place. Copy them; do not invent.
