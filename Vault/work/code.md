@@ -26,9 +26,6 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Ragdoll package for other games: Documents/RBLX_Creations/RBLX_Ragdoll (not git; has the own-falls change).
 
 ## Next
-- NEXT UP (Brice, 2026-10-13, after the context reset): a grab teleports the body into your arms instead of a smooth
-  grab. Look at Carry.grab's weld (starts where the target stood, server sets the hold after G.PullIn) and
-  Troll.local holdBody's client glide; find why it isn't smooth (test with the noob, measure frame by frame).
 - Brice's look: outfits, podium spacing (4 apart), playtime times, nuke / carpet / swatter / grapple feel (numbers
   in GameConfig Swatter / Grapple; a yanked player slides a few studs past you).
 - Items for the 4 empty playtime pedestals; a hotbar icon for the carpet; saves + progress; look polish (colors, lava sea).

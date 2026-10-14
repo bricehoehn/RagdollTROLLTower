@@ -48,6 +48,11 @@
   it stands (CarryWeld attributes From / Hold = its C0 there / in the arms) and sets GrabAt; every client plays the
   swing (arms shoot out, settle into the hold by Grab.Lunge, or back down on a miss) and glides a caught body in with
   a little hop (Grab.PullIn, timed from when that client first sees the weld); the server sets C0 = Hold after PullIn.
+  The held pose (CarryPoses Target) blends in over the same PullIn from the pose each joint was in on the first
+  carried frame (Moves carried / carriedStart / carriedFrom; Brice: the body changed to the held pose before the grab
+  began: measured, the arms jumped 138 degrees in one frame). Tested side-on on the noob: the arm rose 0 -> 168 over
+  0.24 s, at most 8 degrees a frame; the body's turn into the arms 1-5 a frame; thrown, it got up at rest. (The
+  server still poses it at once: Transform doesn't replicate, only its own copy, for a throw's limp start.)
 - Carrying: up to Grab.MaxSeconds (120). Arm-held poses (CarryPoses Torso = true) weld the body to the carrier's
   UpperTorso (C0 from the rig's rest attachments), so it moves with the arms; clients soften the carrier's Root +
   Waist walk animation to Grab.CarryBob. Pose loops run on server time on every client, and the server poses carried

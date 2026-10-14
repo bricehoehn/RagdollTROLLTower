@@ -196,6 +196,9 @@ type Moves = {
 	lastC0: CFrame?, -- your wind-up's body spot, where your swing starts
 	fromC0: CFrame?,
 	wrote: boolean?, -- this client moved the body off the server's spot
+	carried: any, -- the CarriedPose last seen: a new one blends in from the pose the body was in (carriedFrom, per
+	carriedStart: number, -- joint, read on its first frame) over G.PullIn, with the glide into the arms
+	carriedFrom: { [string]: CFrame }?,
 }
 local moves: { [Model]: Moves } = {}
 
@@ -217,6 +220,7 @@ local function movesOf(character: Model): Moves
 			pullStart = -math.huge,
 			throwStart = -math.huge,
 			predicted = -math.huge,
+			carriedStart = -math.huge,
 		}
 		moves[character] = m
 	end
@@ -515,6 +519,14 @@ RunService.PreSimulation:Connect(function()
 		local carryPose = character:GetAttribute("CarryPose")
 		local carriedPose = character:GetAttribute("CarriedPose")
 		local m = movesOf(character)
+		if carriedPose ~= m.carried then
+			m.carried = carriedPose
+			m.carriedStart = clock
+			m.carriedFrom = if carriedPose then {} else nil
+		end
+		-- just grabbed: the held pose blends in from the pose the body was in, with the glide into the arms (Brice: it
+		-- changed to the held pose before the grab began; measured: the arms jumped 138 degrees in one frame)
+		local intro = if m.carriedFrom then smooth((clock - m.carriedStart) / G.PullIn) else 1
 		local angles = nil
 		local weights = nil
 		if not Ragdoll.isRagdolled(character) then
@@ -537,6 +549,12 @@ RunService.PreSimulation:Connect(function()
 					local w = weights and weights[name]
 					if w and w < 1 then
 						cf = joint.Transform:Lerp(cf, w) -- (from the animation's pose this frame)
+					end
+					if intro < 1 then
+						local before = m.carriedFrom :: { [string]: CFrame }
+						local from = before[name] or joint.Transform
+						before[name] = from
+						cf = from:Lerp(cf, intro)
 					end
 					joint.Transform = cf
 					now[name] = cf
