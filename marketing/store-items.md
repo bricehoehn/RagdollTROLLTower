@@ -19,8 +19,8 @@ purchase; products are granted through ProcessReceipt.
 | Admin (Admin) | Game pass | 2037182315 | R$ 799 | HUD ADMIN button |
 | x2 Throw (StrongThrow) | Game pass | 2037842320 | R$ 49 | HUD Shop window |
 
-All ids in since 2026-10-14 (checked with Roblox: names and prices match), x2 Throw added the same day ("x2 Throw Strength" on Roblox:
-not for sale yet when its id went in: Brice sets it for sale at R$ 49).
+All ids in since 2026-10-14 (checked with Roblox: names and prices match), x2 Throw added the same day ("x2 Throw Strength" on Roblox,
+R$ 49, for sale: checked).
 
 - The price shown in the game comes from `Price` in ShopItems: keep it the same as the Creator Hub price. Check prices
   logged out (passes: apis.roblox.com/game-passes/v1/universes/10770502464/game-passes?passView=Full; products:
