@@ -100,7 +100,8 @@ re-check each with him as its part comes back.
   half the magic carpet's speed, then slower: 26 studs/s). TROLL pads (Brice): small, flat, sleek and studded, green, red while they wait (10 s); a
   sign names who pressed it; a death they cause is a Troll for the presser. About 3x the first version's obby
   (Brice). The floor under it (lava?) comes later (Brice).
-- Leaderboard (Brice, same day): the player list shows Playtime (minutes this visit), highest at the top.
+- Leaderboard (Brice, same day): the player list shows Playtime, highest at the top. 2026-10-14: all the time ever
+  played (saved), not this visit ("ALL playtime should count"); the playtime hall's walls still count this visit.
 - Magic Carpet (Brice, 2026-10-13): sold in the lobby (399, yours for good, still taken from that pedestal) and free
   from a pedestal in the middle of the box at the top of the tower (you have to get there); 3x faster (120
   studs/s), then a third slower (80; Brice, same day: "too fast"); a little smoke trail behind it; at rest it

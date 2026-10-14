@@ -5,8 +5,14 @@
 -- (Studio: a free test while its Id is 0), remote WatchAd plays a Roblox rewarded video ad whose reward is that same
 -- product (AdService; Roblox grants it through Shop's ProcessReceipt). Either way, once granted: player attribute
 -- PlaytimeSkipped = the wall it opened. Leaving the server forgets all of it (a new JoinedAt next time).
--- Studio: DevPlaytime = n seconds (Workspace attribute, Server) moves everyone's JoinedAt n seconds earlier.
+-- The player list's Playtime is all-time (Brice, 2026-10-14: "ALL playtime should count not just session"; the walls
+-- stay per visit, his pick): saved playtime (DataStore PlayerData_v1, key u<UserId>, field Playtime = seconds; the
+-- game's first save) + this visit. Saves only ever ADD the visit's seconds not yet saved (UpdateAsync), so two
+-- servers or a retry can't overwrite or lose time: every minute, on leaving and when the server closes. Studio uses its
+-- own store (PlayerData_Studio_v1): tests never touch real players' saves.
+-- Studio: DevPlaytime = n seconds (Workspace attribute, Server) moves everyone's JoinedAt n seconds earlier (not saved).
 local AdService = game:GetService("AdService")
+local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -17,13 +23,96 @@ local Remotes = require(script.Parent.Remotes)
 local ShopItems = require(ReplicatedStorage.Shared.ShopItems)
 
 local ASK_EVERY = 1 -- seconds between one player's skip / ad requests
+local AUTOSAVE = 60 -- seconds between saves
+local STORE = if RunService:IsStudio() then "PlayerData_Studio_v1" else "PlayerData_v1"
 
--- the player list's Playtime column: time played this visit as H:MM:SS (Brice, 2026-10-13: "X:XX:XX EXAMPLE
--- 8:58:12"; it was whole minutes). Kept the first leaderstats value (Roblox's list sorts by it; Brice asked for
+-- saved playtime ---------------------------------------------------------------------------------------------------
+local store: DataStore? = nil
+do
+	local ok, result = pcall(DataStoreService.GetDataStore, DataStoreService, STORE)
+	if ok then
+		store = result
+	else
+		warn("[Playtime] no DataStore (Studio: Game Settings > Security > Enable Studio Access to API Services): " .. tostring(result))
+	end
+end
+local savedVisit: { [Player]: number } = {} -- seconds of this visit already added to the save
+local saving: { [Player]: boolean } = {}
+
+-- seconds played this visit (Studio's DevPlaytime shifts aren't play: PlaytimeShift)
+local function visitSeconds(player: Player): number
+	local at = player:GetAttribute("JoinedAt")
+	local shift = player:GetAttribute("PlaytimeShift") or 0
+	return if typeof(at) == "number" then math.max(0, workspace:GetServerTimeNow() - at - shift) else 0
+end
+
+local function key(player: Player): string
+	return "u" .. player.UserId
+end
+
+-- Studio with API access off: say so once and stop trying (the list still shows this visit)
+local function blocked(err: any): boolean
+	if string.find(tostring(err), "Studio access to APIs is not allowed", 1, true) then
+		if store then
+			warn("[Playtime] saves off in this Studio: Game Settings > Security > Enable Studio Access to API Services")
+		end
+		store = nil
+		return true
+	end
+	return false
+end
+
+-- saved playtime before this visit -> player attribute PlaytimeBefore (the list shows it + this visit)
+local function load(player: Player)
+	if not store then
+		return
+	end
+	for attempt = 1, 3 do
+		local ok, data = pcall((store :: DataStore).GetAsync, store, key(player))
+		if ok then
+			if player.Parent then
+				player:SetAttribute("PlaytimeBefore", if typeof(data) == "table" then tonumber(data.Playtime) or 0 else 0)
+			end
+			return
+		elseif blocked(data) or not store then
+			return
+		end
+		warn("[Playtime] load failed for " .. player.Name .. ": " .. tostring(data))
+		task.wait(attempt * 2)
+	end
+end
+
+-- adds the visit's seconds not saved yet (one save per player at a time: two at once would add them twice)
+local function save(player: Player)
+	if not store then
+		return
+	end
+	while saving[player] do
+		task.wait()
+	end
+	saving[player] = true
+	local now = math.floor(visitSeconds(player))
+	local add = now - (savedVisit[player] or 0)
+	if add > 0 then
+		local ok, err = pcall((store :: DataStore).UpdateAsync, store, key(player), function(old)
+			local data = if typeof(old) == "table" then old else {}
+			data.Playtime = (tonumber(data.Playtime) or 0) + add
+			return data
+		end)
+		if ok then
+			savedVisit[player] = now
+		elseif not blocked(err) then
+			warn("[Playtime] save failed for " .. player.Name .. ": " .. tostring(err))
+		end
+	end
+	saving[player] = nil
+end
+
+-- the player list's Playtime column: all the time ever played (saved + this visit) as H:MM:SS (Brice, 2026-10-13:
+-- "X:XX:XX EXAMPLE 8:58:12"; it was whole minutes). Kept the first leaderstats value (Roblox's list sorts by it; Brice asked for
 -- highest at the top). A StringValue: Roblox ranks text as text, which Brice chose knowing it may not rank by time.
 local function clock(player: Player): string
-	local at = player:GetAttribute("JoinedAt")
-	local t = if typeof(at) == "number" then math.max(0, math.floor(workspace:GetServerTimeNow() - at)) else 0
+	local t = math.floor((player:GetAttribute("PlaytimeBefore") or 0) + visitSeconds(player))
 	return string.format("%d:%02d:%02d", t // 3600, t // 60 % 60, t % 60)
 end
 
@@ -40,6 +129,7 @@ local function joined(player: Player)
 		playtime.Parent = stats
 		stats.Parent = player
 	end
+	task.spawn(load, player)
 end
 
 Players.PlayerAdded:Connect(joined)
@@ -117,9 +207,35 @@ task.spawn(function()
 	end)
 end)
 
+task.spawn(function()
+	while true do
+		task.wait(AUTOSAVE)
+		for _, player in Players:GetPlayers() do
+			task.spawn(save, player)
+		end
+	end
+end)
+
 Players.PlayerRemoving:Connect(function(player)
 	lastAsk[player] = nil
 	watching[player] = nil
+	save(player)
+	savedVisit[player] = nil
+end)
+
+game:BindToClose(function()
+	local left = 0
+	for _, player in Players:GetPlayers() do
+		left += 1
+		task.spawn(function()
+			save(player)
+			left -= 1
+		end)
+	end
+	local started = os.clock()
+	while left > 0 and os.clock() - started < 25 do
+		task.wait(0.1)
+	end
 end)
 
 if RunService:IsStudio() then
@@ -131,6 +247,7 @@ if RunService:IsStudio() then
 		workspace:SetAttribute("DevPlaytime", nil)
 		for _, player in Players:GetPlayers() do
 			player:SetAttribute("JoinedAt", (player:GetAttribute("JoinedAt") or workspace:GetServerTimeNow()) - seconds)
+			player:SetAttribute("PlaytimeShift", (player:GetAttribute("PlaytimeShift") or 0) + seconds)
 		end
 	end)
 end

@@ -461,8 +461,10 @@
   group door), 60, 80, 100; each a Glass (the group door's glass) + a Blocker (invisible, collides, tag PlaytimeWall,
   attribute Step 1-4). They open by playtime this visit (GameConfig.Playtime.Unlocks 300 / 600 / 900 / 1200 s):
   `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join and makes the player list's
-  leaderstats Playtime (a StringValue H:MM:SS this visit, updated every second; Brice, 2026-10-13: "8:58:12"; the
-  first stat, so Roblox's list sorts by it, but as text: he chose it knowing that; tested: DevPlaytime 8h58m -> 8:58:09); `Shared/Playtime.luau` says
+  leaderstats Playtime (a StringValue H:MM:SS of all-time playtime: saved PlaytimeBefore + this visit, updated every
+  second; Brice, 2026-10-13: "8:58:12"; 2026-10-14: "ALL playtime should count not just session", the walls stay per
+  visit (his pick); the first stat, so Roblox's list sorts by it, but as text: he chose it knowing that; tested:
+  DevPlaytime 8h58m -> 8:58:09); `Shared/Playtime.luau` says
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened
   early; both set only by the server, both gone when you leave); `StarterPlayerScripts/Playtime.local.luau` (every
   0.2 s) opens each open wall on your own screen (glass LocalTransparencyModifier 1, blocker CanCollide off) and puts
@@ -528,7 +530,14 @@
   Atmosphere Density 0 (no haze: crisp horizon, colors stay their own), ColorCorrection saturation 0.25 / contrast
   0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5, Terrain Clouds cover 0.68 / density 0.45. Lighting keeps the values v1 set
   (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
-- Saves: v1 never published, so no player data exists.
+- Saves (the game's first, 2026-10-14): `Server/Playtime.server.luau`, DataStore PlayerData_v1 (Studio:
+  PlayerData_Studio_v1), key u<UserId>, value { Playtime = seconds }. Loaded on join into player attribute
+  PlaytimeBefore (3 tries); saves only ADD the visit's unsaved seconds (UpdateAsync on the stored table, one save per
+  player at a time), every 60 s, on leaving and in BindToClose (up to 25 s): no session lock needed, nothing to
+  overwrite. Studio's DevPlaytime shifts JoinedAt but also PlaytimeShift, which saves leave out. Studio with API access
+  off: one warning, saves off. Other fields may be added to the same table later (keep UpdateAsync, keep old
+  fields). Tested: an empty test key, 19 s played then Stop -> 20; next Play PlaytimeBefore 20, the autosave stored 79,
+  Stop -> 100 (20 + the 80 s visit: no double count).
 - ServerStorage.Coils (imported 2026-10-12, not used yet): Roblox's own gear, loaded with InsertService:LoadAsset.
   SpeedCoil = Speed Coil (gear 99119158, red, 2 scripts); JumpCoil = Gravity Coil (gear 16688968, low gravity jumps,
   1 script). Scripts checked: no require / loadstring / HttpService.

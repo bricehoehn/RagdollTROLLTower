@@ -25,8 +25,10 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   group join prompt is CoreGui: screen_capture can't see it; a second PromptJoinAsync says "already in progress".
 
 ## Test profiles and Brice's test data
-- Disposable profiles: none yet (no save data).
-- Backup keys for the skill's save_backup / save_restore scripts: none yet (no save data).
+- Save data: DataStore PlayerData_Studio_v1 in Studio (never the live PlayerData_v1), key u<UserId>, { Playtime }.
+  Studio API access is on (Game Settings > Security; Brice turned it on 2026-10-14). Playing in Studio adds to
+  Brice's own test key u24843474; a disposable profile isn't needed for playtime.
+- Backup keys for the skill's save_backup / save_restore scripts: PlayerData_Studio_v1 / u24843474.
 
 ## Recipes
 - Getting up in a test: press Space (user_keyboard_input) once CanGetUp is true. A `require` of
