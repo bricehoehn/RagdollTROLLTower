@@ -50,6 +50,7 @@
   Sounds: Roblox's own UI sounds (Small Click / Bright Click / Cute Pop / Paper Swipe, the RBLX_UI kit's ids).
   Pictures: `StudUI.Icons` = Microsoft's Fluent 3D emoji (MIT: marketing/ui-icons/FLUENT_EMOJI_LICENSE.txt) with a
   thin dark outline and a soft shadow (marketing/ui-icons/source/outline_emoji.py; PNGs in marketing/ui-icons/;
+  Shop = the cart; Animations = a classic R6 noob rendered in Blender the same way: source/noob_icon.py, then outlined;
   Brice 2026-10-14: "the emojis need to be nice", flat drawn ones were "ass"). The studs image = Roblox's Studs surface
   tile (client PlatformContent/pc/textures/studs.dds, tile 0: 2 x 2 studs) made into a light / shadow overlay
   (flat grey 128 = clear; darker = black, lighter = white, alpha = the difference): marketing/ui-icons/StudsOverlay.png.

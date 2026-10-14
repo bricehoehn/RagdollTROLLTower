@@ -30,7 +30,7 @@ StudUI.Icons = {
 	Shop = "rbxassetid://116070489244729", -- (shopping cart: Brice picked it over the bags)
 	Daily = "rbxassetid://98162182560737", -- (spiral calendar)
 	Settings = "rbxassetid://140027986202534", -- (gear)
-	Animations = "rbxassetid://136484684829950", -- (man dancing)
+	Animations = "rbxassetid://76549084801859", -- (a dancing classic noob, rendered in the same style: source/noob_icon.py)
 	Lock = "rbxassetid://134420485660399", -- (locked: pops around you after an Escape, Troll.local)
 }
 
