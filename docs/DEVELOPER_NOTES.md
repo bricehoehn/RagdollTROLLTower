@@ -352,6 +352,12 @@
   noob climbing it 1.5 s after the press (100 -> 50), then rolled off the start; the pad turned red, green again
   after 10 s; the plank pop: gone at once, back after 3 s; the earlier course's bubble pop dropped the noob (my
   Trolls went up). Not tested: a full run by a player (no obby bot tests), two players.
+- Workspace.Arena (Brice, 2026-10-13, drawn: "a gladiator arena ... a circle ... small enough where 2-3-4 people can
+  fight on it and throw someone off"; tools/studio/build_arena.luau, rebuilds from scratch): a green Walkway (the
+  exit path's shades, 1 thick, x 20..36) from the coil course's start (z -96) north to a round floor centered (28, 0,
+  -178), 36 across (agent's pick: a full throw flies ~49): a red Ring cylinder, a Sand disc 32 across, a red center
+  Mark; no rail; a stone arch with ARENA where the walkway meets it (the walkway's last row 0.01 lower, under the
+  ring). Fighting = the normal grab / throw. Not tested with players.
 - Workspace.CoilCourse (Brice, 2026-10-13, drawn: "another line of obbys" the other way, not ending too close, "2
   troll buttons ... be creative, something different", the free coils at the end; built by
   tools/studio/build_coil_course.luau in Edit, rebuilds from scratch; 256 parts; light purple, agent's pick): off the
