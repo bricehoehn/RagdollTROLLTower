@@ -163,7 +163,8 @@ re-check each with him as its part comes back.
   flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET / GOTCHA / ESCAPED pop-ups (no
   trail: Brice removed v1's rainbow trail, 2026-10-13). Above every head: Trolls (Brice, 2026-10-13: "1 Troll" for
   each player who dies because of you, thrown / slapped / yanked to their death or dying while you hold them; nothing
-  at 0; back to 0 when you die), colored by tier (10 / 50 / 100 / 500).
+  at 0; back to 0 when you die), colored by tier (10 / 50 / 100 / 500). At 5 Trolls a red line around your body
+  (Brice, same day) until you die; hidden behind walls (agent's pick: not through walls).
 - Escape (v2: the 19 R$ ESCAPE button above, gamepad X): it knocks the carrier over. No free struggle: the
   2-minute cap is the free way out. (v1 also had escapes from a Starter Pack: not decided for v2.)
 - Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then sends you to your

@@ -16,6 +16,11 @@ GameConfig.Obby = { -- the tower's pieces (Server/Obby.server.luau)
 	StripEvery = 1, -- seconds before the strips can hurt the same body again (a touch fires many times)
 }
 
+GameConfig.Trolls = { -- players who died because of you this life (Server/Trolls.luau)
+	Outline = 5, -- this many and your body gets a red line around it (Brice, 2026-10-13), until you die
+	OutlineColor = Color3.fromRGB(255, 0, 0),
+}
+
 GameConfig.Lava = { -- (no lava in the map yet: Ragdolls.burn is ready for when it comes back)
 	Launch = 75, -- lava throws you up this fast...
 	Time = 1.3, -- ...and you're back on your checkpoint this long after touching it

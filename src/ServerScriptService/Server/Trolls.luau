@@ -4,10 +4,13 @@
 -- grapple's yank, a body they threw knocking it over: Throw.fly; the nuke) or grabbed it (Carry), as long as it
 -- hasn't got back up for more than GRACE seconds since (a body dropped onto a kill strip, thrown off the tower, or
 -- dying in your arms). Your own fall or walking into a kill strip by yourself counts for nobody.
+-- At GameConfig.Trolls.Outline (5) your body gets a red line around it (Brice, 2026-10-13: a Highlight named
+-- TrollOutline, outline only, hidden behind walls like the body), gone when you die.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 
 local Trolls = {}
@@ -66,12 +69,42 @@ local function watch(character: Instance)
 	end)
 end
 
-function Trolls.Start()
-	Players.PlayerAdded:Connect(function(player)
-		player:SetAttribute("Trolls", 0)
+-- the red line around the body of a player with enough Trolls
+local function outline(player: Player)
+	local character = player.Character
+	if not character then
+		return
+	end
+	local on = (player:GetAttribute("Trolls") or 0) >= GameConfig.Trolls.Outline
+	local line = character:FindFirstChild("TrollOutline")
+	if on and not line then
+		local highlight = Instance.new("Highlight")
+		highlight.Name = "TrollOutline"
+		highlight.FillTransparency = 1
+		highlight.OutlineColor = GameConfig.Trolls.OutlineColor
+		highlight.OutlineTransparency = 0
+		highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+		highlight.Parent = character
+	elseif not on and line then
+		line:Destroy()
+	end
+end
+
+local function track(player: Player)
+	player:SetAttribute("Trolls", player:GetAttribute("Trolls") or 0)
+	player:GetAttributeChangedSignal("Trolls"):Connect(function()
+		outline(player)
 	end)
+	player.CharacterAdded:Connect(function()
+		outline(player)
+	end)
+	outline(player)
+end
+
+function Trolls.Start()
+	Players.PlayerAdded:Connect(track)
 	for _, player in Players:GetPlayers() do
-		player:SetAttribute("Trolls", player:GetAttribute("Trolls") or 0)
+		track(player)
 	end
 	CollectionService:GetInstanceAddedSignal("TrollCharacter"):Connect(watch)
 	for _, character in CollectionService:GetTagged("TrollCharacter") do

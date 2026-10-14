@@ -27,7 +27,10 @@
   (Ragdoll.Changed off) or are put back on their feet (Carry.letGo). A death (Humanoid.Died of any TrollCharacter)
   counts for the blamed player if the victim hadn't been back up for more than 3 s (GRACE). Tested in Play: slapped
   the noob, killed it while limp: Trolls 1, "1 Troll" over my head; killed after it had been up ~5 s: no count; I
-  died: 0, label hidden.
+  died: 0, label hidden. At GameConfig.Trolls.Outline (5) the server puts a Highlight TrollOutline on your character
+  (Brice: "a red line around the curves of ur body when u get 5 trolls"; outline only, OutlineColor red, DepthMode
+  Occluded: not seen through walls; Roblox's outline width is fixed, thin); removed below 5, so dying (count 0)
+  takes it off. Tested: 4 none, 5 on, 6 still one, 0 off, died at 5: off, the new body has none.
 - Grabbing: a click (tap, R2) fires Grab(target?) with the nearest player the client sees within Grab.GrabRange and
   not behind (a protected one only if nobody else is there) and plays the swing at once (predicted). Moving faster
   than 2 studs/s when the swing starts (Moves.grabMoving, decided once: checked every frame, a body slowing down

@@ -7,7 +7,8 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Grab / carry / throw / ragdoll reworked with Brice (click / tap / R2, hold to throw, 120 s holds, ESCAPE R$ 19,
   5 s pair block, stay limp until jump); falls of 20 studs ragdoll (own falls on your own client: no pause); limp
   bodies flying through the air flail scared; falling out of the map kills you; 5 s spawn bubble = can't be grabbed
-  or knocked (no words). Above heads: "N Trolls" = players who died because of you this life (hidden at 0). The
+  or knocked (no words). Above heads: "N Trolls" = players who died because of you this life (hidden at 0); at 5, a
+  red outline around your body till you die. The
   obby's white strips take 35% health per touch (Brice: 33%, not a kill).
 - Shop row of 4 by the green platform: KILL EVERYONE (a giant nuke falls, everyone else blasted limp), Magic Carpet
   (399, also free at the top room's middle), Fly Swatter (right-to-left slap: ~6 studs, limp),
