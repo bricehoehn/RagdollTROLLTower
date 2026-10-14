@@ -695,13 +695,17 @@
   (ClockTime 15, latitude 15; nothing changes it, so it never gets dark), Brightness 1.4 (more washes the sunny side
   out), GlobalShadows off (no cast shadows: roofed rooms are as evenly bright inside as the reference's), Ambient
   (170,170,176) (indoor light), OutdoorAmbient (190,190,196) (bright shady side), EnvironmentDiffuse 0.2 / Specular
-  0.6. Sky = Roblox's classic sky (rbxasset://textures/sky/sky512_*.tex: blue below the horizon with soft cloud
-  reflections, like the reference; the place's previous sky was 6444884337 bk/ft, 6444884785 dn, 6412503613 up).
-  Atmosphere (Brice, 2026-10-14, with the lava: "put some warmness in the sky"): Density 0.3, Offset 0.1, Color
-  (255, 140, 70), Decay (255, 75, 25), Glare 0.4, Haze 1.6: an orange glow at the horizon fading into warm clouds,
-  blue overhead (Haze 2.4 turned the whole sky orange; Haze 0.9 made a flat brown band). Before it: Density 0, ColorCorrection saturation 0.25 / contrast
-  0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5, Terrain Clouds cover 0.68 / density 0.45. Lighting keeps the values v1 set
-  (sun overhead, ClockTime 12); its Atmosphere and Bloom are the template's.
+  0.6. Sky (Brice, 2026-10-14, with the lava: "put some warmness in the sky", then his pick from a sheet, Creator
+  Store sky 119081206335349: "can we try this sky"): a peach-orange sunset sky with a golden horizon, bright on every
+  side and on top. Faces Bk 458016711, Dn 458016826, Ft 458016532, Lf 458016655, Rt 458016782, Up 458016792 (only the
+  textures copied: that model hid a Script "PoseTexture" + ModuleScript inside, deleted unrun, like sky
+  84935935568052's). Tried first: 253030058 "real sky" (his "wow do this"), but only one side is lit, the rest nearly
+  black ("half the sky is way too dark"). Check all six faces of a sky before using it (a sheet of Lf/Ft/Rt/Bk/Up).
+  Terrain Clouds off (Enabled false; were cover 0.68 / density 0.45: white 3D clouds drawn over the sky picture, Brice:
+  "the clouds are straight white"). Atmosphere Density 0.2, Offset 0, Color (255, 185, 140), Decay (230, 130, 90),
+  Glare 0, Haze 0: the lava fades into the distance; any Haze tinted the sky itself (redder). ColorCorrection
+  saturation 0.25 / contrast 0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5. Before the lava: the
+  classic sky (rbxasset://textures/sky/sky512_*.tex, blue below the horizon, like the reference), Atmosphere Density 0.
 - Saves (the game's first, 2026-10-14): `Server/Playtime.server.luau`, DataStore PlayerData_v1 (Studio:
   PlayerData_Studio_v1), key u<UserId>, value { Playtime = seconds }. Loaded on join into player attribute
   PlaytimeBefore (3 tries); saves only ADD the visit's unsaved seconds (UpdateAsync on the stored table, one save per

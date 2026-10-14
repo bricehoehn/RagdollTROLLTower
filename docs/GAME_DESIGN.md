@@ -104,7 +104,7 @@ re-check each with him as its part comes back.
   half the magic carpet's speed, then slower: 26 studs/s). TROLL pads (Brice): small, flat, sleek and studded, green, red while they wait (10 s); a
   sign names who pressed it; a death they cause is a Troll for the presser. About 3x the first version's obby
   (Brice). Under it all, a lava sea 50 studs down (Brice, 2026-10-14: "do lava"; his pick of dark rock with glowing
-  cracks, turned pieces so it isn't uniform; a warm orange horizon above it): touching it flings you up limp and on
+  cracks, turned pieces so it isn't uniform; a warm sunset sky above it, his pick): touching it flings you up limp and on
   fire, then you die and respawn in the lobby.
 - Leaderboard (Brice, same day): the player list shows Playtime, highest at the top. 2026-10-14: all the time ever
   played (saved), not this visit ("ALL playtime should count"); the playtime hall's walls still count this visit.

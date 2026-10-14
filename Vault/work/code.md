@@ -10,7 +10,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   120 s holds, ESCAPE, 3 s pair block; falls ragdoll after 40 studs; "N Trolls" overhead, red outline at 5; player
   list Trolls (all-time kills, saved) then Playtime H:MM:SS. Camera: Roblox's stock.
 - Lava sea under the whole map (tools/studio/build_lava.luau, top 50 studs under the base; his dark-rock pick, our turned-pieces
-  picture 81966121622783): touch = flung up on fire, dead, lobby; warm orange horizon (Atmosphere). Troll course, coil course, arena (builders in
+  picture 81966121622783): touch = flung up on fire, dead, lobby; warm sunset sky (his pick, sky 119081206335349; Terrain Clouds off). Troll course, coil course, arena (builders in
   tools/studio/). Items: carpet, swatter (the whole swatter hits), grapple (works while limp), coils on the arm, nuke
   (dramatic blast + siren), escape. x2 Throw pass (R$ 49).
 - Playtime hall: 5 / 10 / 15 / 20 min walls per player; rooms swatter, jump coil, speed coil, Rusty Grapple.
