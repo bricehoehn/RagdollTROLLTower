@@ -20,6 +20,10 @@ the studded button shows around it.
   surface's tile from the client's PlatformContent/pc/textures/studs.dds, made into a light / shadow overlay), never
   hand-drawn studs.
 
+- 2026-10-14, cleanup passes: "the lines around all the ui however are too strong" (thin outlines in a dark shade of
+  the button's own color now, not near-black), "the shadows on the bottom of the buttons look a bit too large" twice
+  (the lip is now 0.055 of the tile), "make this look professional": clean, light, nothing heavy.
+
 **Why:** it matches the game's studded-parts look everywhere else.
 
 **How to apply:** every new button (HUD, shop, prompts, windows) uses `ReplicatedStorage/Shared/StudUI` (square studs,
