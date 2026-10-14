@@ -384,3 +384,73 @@ TITLE (top center): "BE THE BIGGEST TROLL", "TROLL" in bright red.
 MAKE IT MAKE SENSE (this scene): every noob in the heap lies on the floor or on another noob, nothing floating;
 each noob is whole; the held noob's weight is in the troll's arms; "5 Trolls" is the only other text allowed.
 ```
+
+## Hug-style remakes (Brice's 4 trend references, rebuilt on our map) - attach marketing/thumbnail-refs/hug/
+Staged with the Man body (Brice's bacon avatar) and Woman bodies (the girls), never plain R15 or R6. Paste the
+shared cast block, then the scene's block.
+
+### Cast + style block (paste first)
+```
+Make a 1920x1080 (16:9) Roblox game thumbnail from the attached Studio photo: same characters, same poses, same
+body angles, same place. Copy them exactly; only polish the render and add what the scene names.
+STYLE: glossy bright 3D render like the most popular Roblox thumbnails, strong contrast, saturated colors, soft
+clean light, faces big and readable.
+THE CAST (exactly as in the photo):
+- THE BACON (the troll): Roblox "Man" body (slim, straight arms and legs, not blocky), messy orange-brown bacon
+  hair, very light grey skin, open black jacket over a blue t-shirt with a black motorcycle print, black textured
+  jeans, white sneakers. Face: a smug smirk, one eyebrow raised, toothy grin.
+- THE REDHEAD: Roblox "Woman" body, a tall messy orange bun, very light grey skin, a dark blue denim jacket over a
+  grey-and-white striped shirt, magenta pants.
+- THE GIRL: Roblox "Woman" body, long straight hair (color named in the scene), eyes happily shut, big smile.
+Faces are classic flat Roblox faces printed on the head.
+THE PLACE: Ragdoll Troll Tower's obby over a lava sea: bright blue studded checker platforms, dark lava with glowing
+red-orange cracks far below, a warm peach-orange sunset sky with a golden horizon (or, where named, the green
+studded arena floor).
+MAKE IT MAKE SENSE: Roblox proportions; hands are mitts that close around what they hold; a carried girl's weight
+sits in both of his arms; feet stand flat on the platform; nothing floats or clips.
+DO NOT DRAW: other characters, other text, logos, watermarks, health bars, light rays, glows, lens flares, sparkles,
+blood, realistic humans, fingers, extra limbs, a border.
+```
+
+### 1. HUG (pink) - attach 1_hug_pink.jpg
+```
+SCENE: the bacon stands center-right on a blue studded platform over the lava, facing the camera with his smug
+grin, carrying the girl bridal style in both arms. The girl: platinum white long hair, a light pink frilly ruffle
+dress, eyes shut, blissful smile, head resting by his shoulder on the right. Behind on the left the redhead stands
+on the platform, furious (angry eyebrows, open mouth), one arm reaching toward them.
+TEXT AND UI (the only text): "YOU" above the bacon's head in huge chunky red letters with a thick black outline,
+an arrow from the lower left pointing at the bacon (thick red with a black outline), and at the bottom center a
+rounded pill button with a thick rainbow-gradient border, black inside, the word "HUG" in chunky white letters.
+```
+
+### 2. Jail (blonde) - attach 2_hug_jail.jpg
+```
+SCENE: on the green studded arena floor under the sunset sky. Left: a dark metal jail cage (thick square bars,
+studded floor and roof plates); inside, the redhead grips the bars, furious, looking at the couple. Right of the
+cage: the bacon facing the camera with his smug grin, carrying the girl bridal style. The girl: long blonde hair,
+black crop top, white skirt, eyes shut, happy smile.
+TEXT AND UI (the only text): at the bottom center a wide dark rounded button bar with a thick rainbow border: a
+round black key cap with a white "E" on the left, then "HUG!" in chunky letters with a rainbow gradient.
+```
+
+### 3. HUG (butterfly) - attach 3_hug_carry.jpg
+```
+SCENE: close on the bacon (center) on a blue studded platform over the lava, facing the camera with his smug grin,
+carrying the girl bridal style. The girl: platinum white long hair, a light blue hoodie with orange butterflies, a
+pink skirt, eyes shut, big happy smile, head by his shoulder on the right. Behind on the left the redhead, furious,
+one arm reaching out.
+TEXT AND UI (the only text): "YOU" in huge chunky red letters with a thick black outline above the bacon, a thick
+red arrow with a black outline from the lower left pointing at him, and a rounded pill button at the bottom
+center with a thick rainbow border, black inside, "HUG" in chunky white letters.
+```
+
+### 4. TROLL! (bat) - attach 4_troll_bat.jpg
+```
+SCENE: foreground left, big and close to the camera: the redhead running toward the camera in a panic, arms flung
+out and up, one knee kicked up, crying hard (eyes squeezed shut, tears streaming, teeth gritted), two white motion
+swooshes behind her. Behind her on the right, smaller: the bacon on a blue studded platform, grinning, holding a
+wooden baseball bat up over his shoulder, ready to swing. Blue platforms over the lava, the sunset sky.
+TEXT AND UI (the only text): "YOU" in chunky red letters with a black outline above the bacon; bottom right a dark
+rounded banner with a rainbow border: a round trollface icon on the left and "TROLL!" in chunky rainbow-gradient
+letters.
+```

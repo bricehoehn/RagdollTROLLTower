@@ -11,6 +11,11 @@ Kit.FACES = {
 	crying = "rbxassetid://87296127405163", -- decal 82389533714051
 	sad = "rbxassetid://125905886338008", -- decal 127774857965151
 	smile = "rbxasset://textures/face.png",
+	smug = "rbxassetid://16722237139", -- decal 16722237162 (the bacon's smirk in Brice's Hug Tower references)
+	-- official Roblox faces (fan decals often carry a grey box behind the face: Brice saw it, use these)
+	rawr = "rbxassetid://7076211", -- face 7076224 RAWR! (angry)
+	glee = "rbxassetid://7074712", -- face 7074729 Glee (eyes shut, happy)
+	joy = "rbxassetid://209713384", -- face 209995366 Joyful Smile
 }
 
 local NOOB = {
@@ -62,6 +67,41 @@ function Kit.noob(name, face)
 	d.LeftLegColor = NOOB.Legs
 	d.RightLegColor = NOOB.Legs
 	d.Head = 86498048
+	return finish(Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15), name, face)
+end
+
+-- Hug Tower style cast (Brice, 2026-10-14: "no r6 or r15 they should use the man and women body!!!!")
+-- the bacon: Brice's own avatar on the Man body (Man head 86498048 so a face decal shows)
+function Kit.baconMan(name, face)
+	local d = Players:GetHumanoidDescriptionFromUserId(24843474)
+	d.Head = 86498048
+	d.Face = 0
+	d.BodyTypeScale = 0
+	d.ProportionScale = 0
+	return finish(Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15), name, face)
+end
+
+-- a girl on the Woman body (bundle 239 parts): look = { Hair, Shirt, Pants, Skin, Torso, Legs }
+-- clothes: InsertService:LoadAsset(shirt / pants id) and parent the Shirt / Pants into the rig works in Edit too
+function Kit.woman(name, face, look)
+	local d = Instance.new("HumanoidDescription")
+	d.Torso, d.RightArm, d.LeftArm, d.LeftLeg, d.RightLeg = 86499666, 86499698, 86499716, 86499753, 86499793
+	d.Head = 86498048
+	d.BodyTypeScale = 0
+	d.ProportionScale = 0
+	local skin = look.Skin or Color3.fromRGB(234, 184, 146)
+	d.HeadColor, d.LeftArmColor, d.RightArmColor = skin, skin, skin
+	d.TorsoColor = look.Torso or skin
+	d.LeftLegColor, d.RightLegColor = look.Legs or skin, look.Legs or skin
+	if look.Hair then
+		d.HairAccessory = tostring(look.Hair)
+	end
+	if look.Shirt then
+		d.Shirt = look.Shirt
+	end
+	if look.Pants then
+		d.Pants = look.Pants
+	end
 	return finish(Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15), name, face)
 end
 
@@ -142,11 +182,14 @@ function Kit.pin(rig, partName, target)
 	end
 end
 
--- lifts / drops a standing rig so its lowest foot corner sits on floorY
+-- lifts / drops a standing rig so its lowest foot corner sits on floorY (R15 feet or R6 legs)
 function Kit.ground(rig, floorY)
 	local low = math.huge
-	for _, n in { "LeftFoot", "RightFoot" } do
+	for _, n in { "LeftFoot", "RightFoot", "Left Leg", "Right Leg" } do
 		local f = rig:FindFirstChild(n)
+		if not f then
+			continue
+		end
 		local cf, s = f.CFrame, f.Size
 		for _, dx in { -1, 1 } do
 			for _, dy in { -1, 1 } do
