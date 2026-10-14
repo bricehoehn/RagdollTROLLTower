@@ -9,7 +9,9 @@
 --   more thumps at 0.83 and 1.45 s; Brice heard it "a bit late" (2026-10-14).
 --   Round 2 (Brice's picks, 2026-10-14): Throw (you're thrown), Grab (someone grabs you), Bought (a Robux buy: only
 --   the buyer hears it), TrollPress (a TROLL pad pressed), Escape, Rocket (admin), Spin (admin: loops while you spin),
---   Jail (admin: the cage slams down).
+--   Jail (admin: the cage slams down). NukeFall + NukeSiren: while the nuke drops (GameConfig.Nuke.Fall 2.6 s),
+--   everywhere; the siren cut to the fall and "not super loud" (Brice). Measured: the fall clip is even for 2 s and
+--   fades out by 3 s, so it leads into the boom; the siren is a steady klaxon for 6.9 s.
 -- `from` / `to`: play only that part of the clip (seconds into it; each clip's silent start and quiet end measured
 -- with AudioAnalyzer RMS, 2026-10-14).
 local SoundService = game:GetService("SoundService")
@@ -30,6 +32,8 @@ Sounds.List = {
 	Escape = { id = 9125640290, volume = 1.2, from = 0.05 }, -- Magic Poofs Short Breathy Bursts (SFX)
 	Rocket = { id = 12222065, volume = 0.9 }, -- Roblox's Launching rocket.wav
 	Jail = { id = 9116632772, volume = 1 }, -- Metal Gate Slam 1 (SFX): the admin's cage dropping
+	NukeFall = { id = 9126223866, volume = 1.5 }, -- White Noise to Rumble, Descending Synth Burst (SFX)
+	NukeSiren = { id = 9118805558, volume = 0.45, to = 2.6 }, -- Sci-Fi Alarm, Buzzy Whining Klaxon 1 (SFX)
 	Spin = { id = 9125419776, volume = 1.2, from = 0.42, to = 0.8 }, -- Cable Swish, Thick Spinning (SFX): one swish, looped
 } :: { [string]: Def }
 

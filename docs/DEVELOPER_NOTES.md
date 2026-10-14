@@ -83,7 +83,8 @@
   each sound in SoundService.SfxTemplates and every play clones it: a brand-new Sound took 0.2 s+ to load before it
   made a sound; a clone starts in 1-2 frames (measured). Round 2 (Brice's picks): Fx "Throw" / "SuperThrow" -> Throw,
   "Grab" -> Grab, "Escape" -> Escape, "Hit" + "ROCKET!" -> Rocket, "AdminSpin" (Admin.server's spin, with SpinTime)
-  -> Spin looped that long, "AdminJail" (Admin.server's jail) -> Jail, "TrollPress" (TrollButtons.server on a press, the cap) -> TrollPress, "Bought" (Shop's
+  -> Spin looped that long, "AdminJail" (Admin.server's jail) -> Jail, "Nuke"
+  (the drop starts) -> NukeSiren (0.45, cut at 2.6 s) + NukeFall, everywhere, "TrollPress" (TrollButtons.server on a press, the cap) -> TrollPress, "Bought" (Shop's
   grant, to the buyer only, passes and products) -> Bought (a ding, everywhere). Tested in Play: every sound starts
   within 2 frames at its trimmed start; a real step on a TROLL pad played TrollPress; Spin looped and was gone after
   its time; the others from fake Fx. Not tested: a real Robux buy's ding (Studio's buy prompt), a real admin spin. Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).

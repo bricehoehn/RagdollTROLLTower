@@ -1,5 +1,6 @@
 -- Sound effects from what this game already sees (Shared/Sounds has the sounds; Brice, 2026-10-14):
---   the nuke landing (Fx "Boom"): the big boom, everywhere; the fly swatter's hit (Fx "Hit" with "SWAT!"): a whip crack
+--   the nuke announced and falling (Fx "Nuke"): a quiet siren and the falling rumble, everywhere; landing (Fx
+--   "Boom"): the big boom, everywhere; the fly swatter's hit (Fx "Hit" with "SWAT!"): a whip crack
 --   on the one hit; a limp body slamming into something (any player's, yours too): a heavy body fall, always at full
 --   volume (Brice, 2026-10-14: softer hits played quieter, he didn't want that). A slam, in one frame: falling faster
 --   than LAND_FROM and LAND_LOST of that fall stopped (hitting the ground, even at a slant), or faster than LAND_FROM
@@ -30,6 +31,10 @@ end
 fxRemote.OnClientEvent:Connect(function(kind: string, thing: Instance?, extra: any)
 	if kind == "Boom" then
 		Sounds.play("Boom")
+		return
+	elseif kind == "Nuke" then
+		Sounds.play("NukeSiren")
+		Sounds.play("NukeFall")
 		return
 	elseif kind == "Bought" then
 		Sounds.play("Bought")

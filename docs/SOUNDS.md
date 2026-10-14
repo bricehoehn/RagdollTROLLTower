@@ -12,7 +12,8 @@ libraries (APMOfficial music, ProSoundEffects), so none of them can be taken dow
 - Round 2: thrown = whoosh 1 (9126229255); grab = 3 (9116258509); buying = 5, the sparkly ding (9126073001); TROLL
   pad press = 1 (16480560696); escape = 3, magic poof (9125640290); admin rocket = 1, Roblox's rocket launch
   (12222065); admin spin = 2, spinning cable whip (9125419776, looped while spinning); admin jail = 1, heavy metal gate
-  slam (9116632772). The TROLL pad warning: waiting on Brice.
+  slam (9116632772). Nuke falling = hiss into rumble (9126223866) + a quiet sci-fi klaxon (9118805558, "dont make it
+  super loud"). The TROLL pad warning: waiting on Brice.
 
 ## Lobby music (Brice: "very slight, turn offable, fun energetic, won't get old")
 Plan: plays only in the lobby (Workspace.Base), at a low volume (0.075: Brice halved 0.15), and fades out on the tower and courses. A
