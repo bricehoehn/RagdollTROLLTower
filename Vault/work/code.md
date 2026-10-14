@@ -39,7 +39,6 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
 - Sounds still open: TROLL pad warning, kill strips, top-of-tower win, coils, BONK / OOF (options: docs/SOUNDS.md).
 
 ## Waiting on Brice
-- Ctrl+S + publish: live still has the shifted lobby and none of today's fixes (Vault/work/thumbnails.md).
 - His 2-player test (grab / throw, Trolls column, troll pads, arena, admin powers on someone else, wheel buys).
 - Outfit room: swap the heart tiara (podium 12) and punk hair (podium 19)? Some clients can't read their meshes
   ("unknown version" in his error report). His picks: save Settings between visits (a new save field: needs his OK); a TROLL pad warning sound or not; rewarded ads: turn on Rewarded Video with Unlock Now in Creator Hub once eligible.

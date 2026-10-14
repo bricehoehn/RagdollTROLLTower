@@ -2,8 +2,7 @@
 What's live + game-wide warnings only (under ~20 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = game v2 at some commit of 2026-10-14 (unconfirmed which: real saves exist in PlayerData_v1 and his own was
-  written by a live server that day, Trolls 31 -> 32 while he played). Ask him which publish before calling a fix live.
+- LIVE = master up to ed067d1 (Brice published 2026-10-14 ~16:20: "its live now"; nothing was uncommitted then).
 - master = game v2 (map, tower obby, troll + coil courses, grab / throw, items, HUD + Shop, saves).
   The scrapped v1 is in archive/game-v1/ (README) and git tag `game-v1`; parts come back when he asks.
 - 2026-10-14: his real save's Playtime wiped to 0 at his ask (was 15428 s; Trolls kept); backup in that chat only.
