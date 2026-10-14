@@ -387,6 +387,12 @@ local function checkPasses(player: Player)
 			end
 		end
 	end
+	for _, key in GameConfig.Gifts[player.UserId] or {} do
+		if ShopItems[key] and ShopItems[key].Kind == "Pass" then
+			player:SetAttribute("Owns" .. key, true) -- (a pass Brice gave them: GameConfig.Gifts)
+			bundle(player, key)
+		end
+	end
 	player:SetAttribute("PassesChecked", true) -- (the HUD shows its buttons from now: no Starter Pack flash for owners)
 end
 -- owned passes' items: into the hotbar on every spawn and as soon as they're owned

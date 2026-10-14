@@ -347,7 +347,9 @@
   ServerStorage.ItemTake (player, key, free, stow = true) for each owned one in Store.Order (one at a time: the hotbar
   keeps arrival order) on every spawn, once the join check sets PassesChecked, and when an Owns<Key> turns on after
   that (purchase, Starter Pack); Items / Carpet `give` with stow parent the Tool to the Backpack without EquipTool;
-  Analytics skips stow (no "Took" per spawn). A pass's label (Shop.server `label`) has a red PERMANENT line between its
+  Analytics skips stow (no "Took" per spawn). Gifted passes (Roblox can't hand out a pass): GameConfig.Gifts
+  (UserId -> keys) are set Owns<Key> in Shop's join check before PassesChecked, same as owning them; first:
+  bela075466 (11436451905) the Grapple Hook (Brice, 2026-10-14). Remove a line to take a gift back. A pass's label (Shop.server `label`) has a red PERMANENT line between its
   name and price (Brice, 2026-10-14; not the nuke, a product). Owned: the pedestal's prompt is hidden (Enabled false),
   PERMANENT hides and the price says OWNED (moved up under the name), for the owner only (Pedestals.local: the
   prompt's part PromptPoint is tagged ShopPrompt with the Item attribute); a press anyway (ShopUse) only restocks the

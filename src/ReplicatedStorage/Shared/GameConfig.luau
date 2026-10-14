@@ -266,4 +266,10 @@ GameConfig.Daily = { -- the Daily Rewards wheel (Server/Daily.server.luau, Share
 	},
 }
 
+-- passes Brice gives away (Roblox can't hand out a game pass itself): UserId -> ShopItems keys the game treats as owned
+-- (Server/Shop's join check), the same as buying them, for as long as they're listed here
+GameConfig.Gifts = {
+	[11436451905] = { "GrappleHook" }, -- bela075466 (Brice, 2026-10-14: "give this person the grapple please")
+}
+
 return GameConfig
