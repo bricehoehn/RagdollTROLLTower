@@ -10,8 +10,9 @@
 --       Duration = n        stand up after n seconds
 --       Settle = true       get up once the body has come to rest (after MinTime) and stayed still GetUpDelay more:
 --                           NPCs stand up then; players (Settings.JumpToGetUp) stay limp until they jump (the
---                           character gets CanGetUp = true; the client's jump asks the server). MaxTime: ready to get
---                           up by then even if the body never settles.
+--                           character gets CanGetUp = true; the client's jump asks the server) or, with
+--                           Settings.AutoGetUp, stand up by themselves that long after going limp. MaxTime: ready to
+--                           get up by then even if the body never settles.
 --       MinTime, MaxTime    for Settle (defaults 1.2 / 8)
 --       Floppiness = 0..1   how loose the joints are (default Ragdoll.Settings.Floppiness)
 --       Owner = player      the body's own player keeps simulating it while limp (their own fall: no mid-air pause
@@ -48,7 +49,9 @@ Ragdoll.Settings = {
 	SettleHold = 0.5, -- seconds it must stay below SettleSpeed
 	GetUpDelay = 0, -- then this much longer still before you can get up (TROLL: 0, Brice 2026-10-13: "like 2 seconds"
 	-- in all; the game's MinTime covers it)
-	JumpToGetUp = true, -- players stay limp until they jump (NPCs get up by themselves)
+	JumpToGetUp = true, -- players stay limp until they jump (NPCs get up by themselves)...
+	AutoGetUp = 10, -- ...or until this many seconds after going limp, once ready (nil: until they jump; TROLL, Brice
+	-- 2026-10-14: "auto stand up from ragdoll after 10 seconds")
 	-- a player's limp body the server simulates (a throw, a knock) goes back to its own player once it has landed and
 	-- all but stopped: slower than HandBackBelow with ground within HandBackGround under the torso, two checks in a
 	-- row (0.2 s apart). The flight and the slide stay the server's; on their own screen the body then lies still
@@ -381,6 +384,11 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 					end
 				elseif ready ~= (character:GetAttribute("CanGetUp") == true) then
 					character:SetAttribute("CanGetUp", if ready then true else nil)
+				end
+				local auto = Ragdoll.Settings.AutoGetUp
+				if byJump and ready and auto and os.clock() - started >= auto then
+					Ragdoll.stop(character) -- (never jumped: up by themselves)
+					break
 				end
 			end
 		end)

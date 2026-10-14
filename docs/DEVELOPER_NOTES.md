@@ -270,8 +270,10 @@
 - Getting up (`ReplicatedStorage/Ragdoll`): a Settle ragdoll waits MinTime (every ragdoll here: Falls.MinTime /
   Throw.MinTime 1.5), then for the body to rest SettleHold 0.5 plus Settings.GetUpDelay (0 here): 2 s at the earliest
   (Brice, 2026-10-13: "too long, make it like 2 seconds"; was 3.2 for falls, 4.2 for throws; tested: CanGetUp 2.2-2.3
-  s after a throw); then NPCs stand up and players get CanGetUp = true and stay limp until they jump
-  (Ragdoll.startClient sends UserInputService.JumpRequest to the folder's GetUp RemoteEvent; the server checks
+  s after a throw); then NPCs stand up and players get CanGetUp = true and stay limp until they jump, or stand up by
+  themselves Settings.AutoGetUp 10 s after going limp (Brice, 2026-10-14: "auto stand up from ragdoll after 10
+  seconds"; counted from the latest knock; carried bodies aren't Settle ragdolls, so holds are untouched; tested: a
+  fall, no jump: CanGetUp at 2.1 s, up by itself after 10.04 s limp, Running) (Ragdoll.startClient sends UserInputService.JumpRequest to the folder's GetUp RemoteEvent; the server checks
   CanGetUp). The escape knock-over is a Settle ragdoll too. Troll.local shows "Press Space / Tap jump / Press A to get
   up". Ragdolled bodies also carry the tag Ragdolled: when it goes, every client nudges the body's joints for one frame
   (a client doesn't re-pose a body it doesn't simulate: the noob kept its limp arms ~0.5 s after getting up).

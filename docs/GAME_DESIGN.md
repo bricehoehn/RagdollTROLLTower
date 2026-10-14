@@ -38,6 +38,7 @@ re-check each with him as its part comes back.
   ~65; a tap ~7). Ragdolls should look smooth, not stuttery (his ask: keep refining).
 - Getting up (Brice, same day): you stay ragdolled until you jump, and only once your body has stopped moving for a
   moment: 2 seconds after going limp at the earliest (Brice, same day: "make it like 2 seconds"; it was 3-4.5 s).
+  No jump: you stand up by yourself 10 seconds after going limp (Brice, 2026-10-14).
   Standing up is a smooth half-second rise from how you lay, on every screen (Brice: "a smooth look for both the
   player and those watching"). Thrown bodies leave no trail. (NPCs get up by themselves.)
 
