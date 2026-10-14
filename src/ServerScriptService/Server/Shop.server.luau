@@ -154,7 +154,8 @@ useEvent.Event:Connect(use)
 useEvent.Parent = ServerStorage
 
 -- the HUD's windows: buy an item from the Shop's list or the Starter Pack (an owned pass: nothing)
-local sold: { [string]: boolean } = { StarterPack = true, Admin = true } -- (Admin: the HUD's ADMIN window)
+local sold: { [string]: boolean } = { StarterPack = true, Admin = true, Spins1 = true, Spins5 = true } -- (Admin: the HUD's
+-- ADMIN window; Spins: the Daily wheel's buy bars)
 for _, key in Store.Order do
 	sold[key] = true
 end
@@ -199,6 +200,15 @@ Remotes.event("ShopBuy").OnServerEvent:Connect(function(player, key)
 	end
 	if ShopItems[key].Kind == "Pass" and player:GetAttribute("Owns" .. key) then
 		return
+	end
+	if ShopItems[key].PaidRandom then
+		-- (paid random items: not sold where the player's country restricts them)
+		local ok, policy = pcall(game:GetService("PolicyService").GetPolicyInfoForPlayerAsync, game:GetService("PolicyService"), player)
+		local restricted = if ok and typeof(policy) == "table" then policy.ArePaidRandomItemsRestricted == true else not STUDIO
+		if restricted then
+			tell(player, "Spins can't be bought here")
+			return
+		end
 	end
 	use(player, key)
 end)
@@ -344,6 +354,7 @@ local function checkPasses(player: Player)
 			end
 		end
 	end
+	player:SetAttribute("PassesChecked", true) -- (the HUD shows its buttons from now: no Starter Pack flash for owners)
 end
 Players.PlayerAdded:Connect(checkPasses)
 for _, player in Players:GetPlayers() do

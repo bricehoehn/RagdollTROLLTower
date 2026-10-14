@@ -10,7 +10,8 @@ wheel). Read first: CLAUDE.md, docs/DEVELOPER_NOTES.md (HUD, StudUI, Saves, Shop
 Vault/memory/studded-buttons.md, Vault/work/ui.md and code.md. The HUD's Daily (calendar) and Admin buttons already
 open empty "COMING SOON" windows (StarterPlayerScripts/Hud.local.luau): fill those windows.
 
-## 1. Daily Rewards = a wheel spin (Brice, 2026-10-14)
+## 1. Daily Rewards = a wheel spin: DONE 2026-10-14 (docs/DEVELOPER_NOTES.md "Daily Rewards wheel"; Brice's picks: the
+## odds below + x2 Throw forever 1% (Fly Swatter 14%), day N of the streak = N spins, buyable 1 / 5, duplicate = 3 spins)
 "a wheel spin and its RNG showing the spin": open Daily, see a big studded wheel, press SPIN, it spins and slows to
 the prize. Brice's odds: 0.1% a permanent Grapple Hook, 1% a permanent Magic Carpet, 3% a permanent Speed Coil (and
 3% a permanent Jump Coil: **[Brice]** confirm "3 percent for each" meant both coils). The rest is the agent's

@@ -1,7 +1,8 @@
 -- The Admin pass (Brice, 2026-10-14; ShopItems Admin, R$ 799): its owner's HUD ADMIN window (Shared/AdminUI.luau)
 -- asks for powers through remote AdminUse(power, who, value); this checks the pass (player attribute OwnsAdmin), the
 -- power's own cooldown (GameConfig.Admin.Cooldown) and the target, then does it. Targets: any player in the server,
--- yourself too, but never someone in a spawn bubble or held / holding someone. Powers (Brice's picks):
+-- yourself too, but never someone in a spawn bubble or held / holding someone. An admin who is being held can't use any
+-- power (time of day too) until they're let go (Brice, 2026-10-14). Powers (Brice's picks):
 --   Rocket: straight up, limp (Throw.fly, "ROCKET!").      Ragdoll: collapses limp where they stand ("FLOP!").
 --   Jail: a cage drops around them for JailTime (10 s).    Spin: they spin for SpinTime, then go limp ("DIZZY!").
 --   Explode: an explosion throws them limp ("BOOM!").      Size: x0.5 / 0.75 / 1 / 1.5 / 2 until they die.
@@ -136,6 +137,9 @@ local function use(player: Player, power: string, who: any, value: any): string?
 	local me = player.Character
 	if not me then
 		return "Spawn in first"
+	end
+	if me:GetAttribute("Carried") then
+		return "You can't use admin while you're being held" -- (Brice, 2026-10-14: until they let go)
 	end
 	if power == "Time" then
 		for _, option in A.Times do

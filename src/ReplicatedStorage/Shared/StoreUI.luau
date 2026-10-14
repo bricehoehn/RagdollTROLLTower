@@ -179,8 +179,14 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 		icon.AnchorPoint = Vector2.new(0.5, 0.5)
 		icon.Position = UDim2.fromScale(0.5, 0.5)
 		icon.Size = UDim2.fromScale(0.92, 0.92)
-		icon.ScaleType = Enum.ScaleType.Fit
+		icon.ScaleType = Enum.ScaleType.Stretch
 		icon.Image = "rbxassetid://" .. item.Icon
+		-- (cropped to its circle: the 150 x 150 icon's middle 132 px, rounded; Brice: "crop all the circle icons")
+		icon.ImageRectOffset = Vector2.new(9, 9)
+		icon.ImageRectSize = Vector2.new(132, 132)
+		local ratio = Instance.new("UIAspectRatioConstraint")
+		ratio.Parent = icon
+		StudUI.round(icon, 0.5)
 		icon.ZIndex = 5
 		icon.Parent = art
 	elseif not preview(art, key) then

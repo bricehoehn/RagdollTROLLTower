@@ -57,6 +57,10 @@ local ShopItems = {
 	-- image id for a Shop card with no 3D model (StoreUI): the pass icon Brice uploaded (its displayIconImageAssetId)
 	StrongThrow = { Name = "x2 Throw", Kind = "Pass", Id = 2037842320, Price = 49, Icon = 111380216989857 },
 	Escape = { Name = "Escape", Kind = "Product", Id = 3718508664, Price = 8 },
+	-- daily wheel spins (Brice, 2026-10-14: "1 for R$ 25, 5 for R$ 99"; Server/Daily adds Spins): paid random items, so
+	-- the wheel shows its odds before buying and the buy is refused where PolicyService says ArePaidRandomItemsRestricted
+	Spins1 = { Name = "1 Spin", Kind = "Product", Id = 3718533179, Price = 25, Spins = 1, PaidRandom = true },
+	Spins5 = { Name = "5 Spins", Kind = "Product", Id = 3718533265, Price = 99, Spins = 5, PaidRandom = true },
 	-- the HUD's Starter Pack (Brice, 2026-10-14: "Both coils + 3 Escapes, R$ 29"): a pass; owning it owns Includes (as if
 	-- bought) and hands out Escapes once ever (saved: Server/Saves)
 	StarterPack = { Name = "Starter Pack", Kind = "Pass", Id = 2037188308, Price = 29, Includes = { "SpeedCoil", "JumpCoil" }, Escapes = 3 },

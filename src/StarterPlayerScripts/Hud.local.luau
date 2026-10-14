@@ -20,6 +20,7 @@ local StudUI = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("St
 local StoreUI = require(ReplicatedStorage.Shared:WaitForChild("StoreUI"))
 local AdminUI = require(ReplicatedStorage.Shared:WaitForChild("AdminUI"))
 local SettingsUI = require(ReplicatedStorage.Shared:WaitForChild("SettingsUI"))
+local DailyUI = require(ReplicatedStorage.Shared:WaitForChild("DailyUI"))
 
 local player = Players.LocalPlayer
 
@@ -41,6 +42,7 @@ type Spec = {
 	tag: string?,
 	size: number, -- (the tile's width in the 1920 x 1080 column)
 	fill: ((content: Frame, color: Color3) -> ())?, -- (what goes in its window; else "coming soon")
+	width: number?, -- (its window's width on a big screen; 760 when not set)
 }
 type Item = { spec: Spec, props: StudUI.ButtonProps, button: StudUI.Button, window: StudUI.Window? }
 
@@ -48,7 +50,7 @@ local LEFT: { Spec } = {
 	{ key = "StarterPack", title = "Starter Pack", color = Color3.fromRGB(255, 197, 49), tag = StoreUI.packTag(),
 		size = 116, fill = StoreUI.starterPack },
 	{ key = "Shop", title = "Shop", color = Color3.fromRGB(53, 199, 89), size = 80, fill = StoreUI.shop },
-	{ key = "Daily", title = "Daily Rewards", color = Color3.fromRGB(58, 160, 255), size = 80 },
+	{ key = "Daily", title = "Daily Rewards", color = Color3.fromRGB(58, 160, 255), size = 80, fill = DailyUI.fill, width = 960 },
 	{ key = "Settings", title = "Settings", color = Color3.fromRGB(140, 150, 168), size = 80, fill = SettingsUI.fill },
 }
 local RIGHT: { Spec } = {
@@ -66,11 +68,13 @@ local GRID_PITCH = GRID_TILE + GAP -- (tile to tile across the grid)
 
 local items: { [string]: Item } = {}
 
-local function fitWindow(window: StudUI.Window)
+-- `width`: the window's width on a big screen (760; the Daily wheel's is wider: spec.width), shrunk to fit smaller ones
+local function fitWindow(window: StudUI.Window, width: number?)
+	local w = width or 760
 	local view = (Workspace.CurrentCamera :: Camera).ViewportSize
 	local inset = GuiService:GetGuiInset().Y
-	local s = math.min(1, (view.X - 40) / 800, (view.Y - inset - 60) / 560)
-	window:setSize(760 * s)
+	local s = math.min(1, (view.X - 40) / (w + 40), (view.Y - inset - 60) / (w * 560 / 760))
+	window:setSize(w * s)
 end
 
 local function toggle(item: Item)
@@ -96,7 +100,7 @@ local function toggle(item: Item)
 	if w:isOpen() then
 		w:close()
 	else
-		fitWindow(w)
+		fitWindow(w, item.spec.width)
 		w:open()
 	end
 end
@@ -148,6 +152,11 @@ end
 -- the Starter Pack is gone once you own it (Brice, 2026-10-14: "when u purchase the starter pack the button goes away
 -- and u dont see it again"; the creator owns every pass: the Studio-only workspace attribute DevShowStarterPack = true
 -- shows it anyway)
+-- the buttons wait for the server's pass check (player attribute PassesChecked, Server/Shop): before it, an owner's
+-- Starter Pack showed for a moment on spawn and then hid itself (Brice, 2026-10-14); they all appear together once it's in
+local function checked(): boolean
+	return player:GetAttribute("PassesChecked") == true
+end
 local function packGone(): boolean
 	local show = if RunService:IsStudio() then Workspace:GetAttribute("DevShowStarterPack") else nil
 	return player:GetAttribute("OwnsStarterPack") == true and show ~= true
@@ -189,7 +198,10 @@ local function layout()
 		or (RunService:IsStudio() and Workspace:GetAttribute("DevTouchUI") == true)
 	local left = leftShown()
 	for _, spec in LEFT do
-		items[spec.key].button.Holder.Visible = table.find(left, spec) ~= nil
+		items[spec.key].button.Holder.Visible = checked() and table.find(left, spec) ~= nil
+	end
+	for _, spec in RIGHT do
+		items[spec.key].button.Holder.Visible = checked()
 	end
 	local s, grid, leftTop, rightTop, edge
 	if touch then
@@ -239,7 +251,7 @@ local function layout()
 	end
 	for _, item in items do
 		if item.window then
-			fitWindow(item.window)
+			fitWindow(item.window, item.spec.width)
 		end
 	end
 end
@@ -265,6 +277,7 @@ local function packChanged()
 	end)
 end
 player:GetAttributeChangedSignal("OwnsStarterPack"):Connect(packChanged)
+player:GetAttributeChangedSignal("PassesChecked"):Connect(layout)
 if RunService:IsStudio() then
 	Workspace:GetAttributeChangedSignal("DevShowStarterPack"):Connect(packChanged)
 end

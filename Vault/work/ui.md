@@ -17,7 +17,8 @@ First work order: docs/archive/HUD_PROMPT.md. Figma mockup (outdated): figma.com
 ## Next
 - Settings window done (Shared/SettingsUI): a Music volume slider (no music button anywhere else: Brice), Sound
   effects and Throw aim line ON / OFF bars.
-- Daily (wheel: docs/DAILY_WHEEL_PROMPT.md, code chat), Animations windows still say COMING SOON: each
+- Daily window done (the wheel, Shared/DailyUI; wider window: Hud spec width 960).
+- The Animations window still says COMING SOON: it
   needs Brice's design. Hotbar icons (a Fluent emoji + outline_emoji.py).
 - Outfit room: replace the 26 placeholder outfits; Brice to pick the way (bestsellers + his eye / his picks / a mix).
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).

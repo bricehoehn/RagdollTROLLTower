@@ -18,6 +18,8 @@ purchase; products are granted through ProcessReceipt.
 | Unlock Now (PlaytimeSkip) | Developer product | 3718508721 | R$ 16 | playtime wall's R$ button + WATCH AD reward |
 | Admin (Admin) | Game pass | 2037182315 | R$ 799 | HUD ADMIN button |
 | x2 Throw (StrongThrow) | Game pass | 2037842320 | R$ 49 | HUD Shop window |
+| 1 Spin (Spins1) | Developer product | 3718533179 | R$ 25 | Daily wheel window |
+| 5 Spins (Spins5) | Developer product | 3718533265 | R$ 99 | Daily wheel window |
 
 All ids in since 2026-10-14 (checked with Roblox: names and prices match), x2 Throw added the same day ("x2 Throw Strength" on Roblox,
 R$ 49, for sale: checked).

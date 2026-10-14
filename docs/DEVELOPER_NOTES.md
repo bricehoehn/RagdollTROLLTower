@@ -69,7 +69,35 @@
   lens script Camera.local was removed, it's in git history before this). Zoom-out limit: the place's StarterPlayer 128.
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
+- HUD buttons wait for Shop's pass check (player attribute PassesChecked, set at the end of checkPasses): an owner's
+  Starter Pack flashed on spawn before (Brice, 2026-10-14). Tested: not shown before the check, buttons after it.
+- Chevrons.local: the lobby's arrows (paths inside Workspace.Base) are off (LOBBY_ARROWS false, Brice: keep the code);
+  the coil course belt's still show.
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
+- Daily Rewards wheel (Brice, 2026-10-14; GameConfig.Daily, odds Brice OK'd): `Server/Daily.server.luau` owns it,
+  remote Daily. "Claim": Saves.claimDaily gives the streak day's spins (day N = N spins, 1-7, then day 1 again) once
+  Daily.Every (24 h) after the last claim; claimed again within Daily.Grace (48 h) the streak goes on, else day 1
+  (agent's pick). "Spin": costs 1 Spins, the server rolls Daily.Prizes by Chance and answers ("Result", slice); a
+  Forever / Spin prize is given at once (leaving mid-spin keeps it), the rest after SpinTime + 0.2 s. Forever ->
+  Saves.markWon (already owned: Daily.Duplicate 3 spins); Life -> ItemTake free (MagicCarpetTop also sets
+  OwnsMagicCarpetTop); Grant -> ItemGranted (Escape x1 / x3, PlaytimeSkip, Nuke); Spin -> +1. Chance <= Daily.Rare (1%)
+  -> a toast to the whole server. Bought spins: products Spins1 (3718533179, R$ 25) / Spins5 (3718533265, R$ 99),
+  ShopItems Spins = count, PaidRandom = refused in Shop's ShopBuy where PolicyService says
+  ArePaidRandomItemsRestricted (Studio: allowed if the check fails). Studio only: workspace DevDailyReady = true skips
+  the 24 h once. `Shared/DailyUI.luau` (Hud's Daily spec, window width 960): the wheel never turns as a GUI object
+  (Roblox stops clipping inside rotated things: Brice saw colors spill); buildWheel's setAngle redraws it each frame:
+  two half-wheel holders (ClipsDescendants) each painted with round half-discs cut by a hard-step UIGradient
+  (Rotation = a - 180 leaves a .. a + 180 opaque), first the slice across the holder's start, then each slice starting
+  inside it by start; lines (over everything), pictures and words on spokes turned to their angle. Pictures:
+  DailyUI.roundIcon (the store icons are 150 x 150: middle 132 px, rounded), sized to fit inside their slice
+  (ICON_AT 0.35 out, 2 * ICON_AT * sin(STEP / 2) * 0.95 across). The spin eases out (quint) 5 rounds onto the
+  slice in Daily.SpinTime with a tick per slice; then a pop-up, confetti, a gold flash for a rare prize. Right
+  column: day tiles, spins, SPIN, CLAIM / countdown, buy bars (hidden where restricted), ODDS (% and 1 in N).
+  Tested in Play with real clicks: claim gave 1 (day 1), DevDailyReady claim gave 2 (day 2); spins landed where the
+  server rolled (spin again +1, fly swatter in hand, carpet till you die in hand, playtime room opened, 1 escape
+  0 -> 1); saved Spins / DailyAt / Streak and loaded back after a rejoin; 100,000 rolls of the server's method
+  matched every Chance; the wheel looked right at rest and mid-spin (screenshots). Not tested: a real Robux spin buy,
+  a forever win / duplicate, the rare toast, the nuke prize.
 - Settings window (Brice, 2026-10-14: music, sound effects, the aim line; he said no to a shake / flash switch,
   hiding players and low effects): `Shared/SettingsUI.luau` (fill, Hud's Settings spec): three rows. Music volume:
   a studded slider 0-100% (drag or tap; steps of 5%), SettingMusicVolume 0..1 (nil = 0.5 = Music.Volume, 100% =
@@ -119,7 +147,8 @@
   limp), then WalkSpeed, JumpHeight and JumpPower put back (ScaleTo scales them: x0.5 walked 8, x2 32; Brice:
   every size walks and jumps like x1; tested through the real panel: x2 and x0.5 both 16 studs/s, JumpHeight 7.2,
   JumpPower 50); Time = Lighting.ClockTime tweened, back to the place's own when the admin who set it leaves. Refusals: a
-  toast (Remotes.notify). Throws blame the admin (Trolls). Troll.local: a rainbow ADMIN BillboardGui above the
+  toast (Remotes.notify); an admin being held (Carried) can't use any power until let go (Brice, 2026-10-14; tested:
+  FLOP refused with the toast while held). Throws blame the admin (Trolls). Troll.local: a rainbow ADMIN BillboardGui above the
   Trolls count, and TextChatService.OnIncomingMessage puts a rainbow [ADMIN] before an owner's chat messages.
   Tested in Play (Brice owns the pass as the creator): the window opens with the panel; JAIL caged me (the bar showed
   54), a real click on ROCKET launched me limp, x2 -> scale 2.00, SPIN turned me at 24 rad/s then I went limp, Night
@@ -654,7 +683,9 @@
   off: one warning, saves off. Other fields may be added to the same table later (keep UpdateAsync, keep old
   fields). `Server/Saves.luau` (started by Main) adds Escapes (the player attribute, loaded on join on top of any this
   visit already got; its change is added every 10 s, on leaving, at close) and StarterGiven (set in the same store
-  call that adds the pack's escapes, so it can't happen twice). Tested: bought the pack -> Escapes 3, save
+  call that adds the pack's escapes, so it can't happen twice), and the daily wheel's fields (2026-10-14, added, none
+  renamed): Spins (like Escapes: the attribute's change is added), DailyAt + Streak (claimDaily checks and writes the
+  claim in one store call), Won = { [item] = true } (markWon, written at once; each sets Owns<item> on join). Tested: bought the pack -> Escapes 3, save
   StarterGiven / Escapes 3; bought again -> still 3; spent one -> saved 2; rejoined -> 2. Playtime tested: an empty test key, 19 s played then Stop -> 20; next Play PlaytimeBefore 20, the autosave stored 79,
   Stop -> 100 (20 + the 80 s visit: no double count).
 - ServerStorage.Coils (imported 2026-10-12, not used yet): Roblox's own gear, loaded with InsertService:LoadAsset.

@@ -3,9 +3,14 @@
 -- PlayerData_v1, Studio PlayerData_Studio_v1, key u<UserId>; docs/DEVELOPER_NOTES.md "Saves"):
 --   Escapes = escapes bought or given and not used yet (player attribute Escapes; Server/Carry spends them),
 --   StarterGiven = true once the Starter Pack's escapes were handed out (once ever, whatever server you're on).
+--   The daily wheel (Server/Daily.server.luau; Brice, 2026-10-14; fields added, nothing renamed):
+--   Spins = wheel spins not used yet (player attribute Spins), DailyAt = server time of the last free-spin claim,
+--   Streak = days in a row claimed (1-7; player attributes DailyAt / Streak), Won = { [key] = true } for forever items
+--   won on the wheel (each makes player attribute Owns<key> true on join, like a pass).
 -- Like playtime, a save only ADDS what changed (UpdateAsync on the stored table), so two servers can't overwrite each
--- other: the Escapes attribute is watched, its change since the last save is added every few seconds, on leaving and
--- when the server closes.
+-- other: the Escapes and Spins attributes are watched, their change since the last save is added every few seconds, on
+-- leaving and when the server closes. A daily claim and a forever win are written at once, checked inside the same
+-- store call (claimDaily / markWon).
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -24,6 +29,7 @@ do
 end
 
 local savedEscapes: { [Player]: number } = {} -- the Escapes the save already holds (as this server knows it)
+local savedSpins: { [Player]: number } = {} -- the same for Spins
 local loaded: { [Player]: boolean } = {}
 local busy: { [Player]: boolean } = {}
 local sessionStarter: { [Player]: boolean } = {} -- (no saves here: Studio with API access off)
@@ -61,11 +67,24 @@ local function load(player: Player)
 	for attempt = 1, 3 do
 		local ok, data = pcall((store :: DataStore).GetAsync, store, key(player))
 		if ok then
-			local saved = if typeof(data) == "table" then tonumber(data.Escapes) or 0 else 0
+			local t = if typeof(data) == "table" then data else {}
+			local saved = tonumber(t.Escapes) or 0
 			if player.Parent then
-				-- (any escapes this visit already got stay on top of the saved ones)
+				-- (any escapes or spins this visit already got stay on top of the saved ones)
 				savedEscapes[player] = saved
 				player:SetAttribute("Escapes", saved + (player:GetAttribute("Escapes") or 0))
+				local spins = tonumber(t.Spins) or 0
+				savedSpins[player] = spins
+				player:SetAttribute("Spins", spins + (player:GetAttribute("Spins") or 0))
+				player:SetAttribute("DailyAt", tonumber(t.DailyAt) or 0)
+				player:SetAttribute("Streak", tonumber(t.Streak) or 0)
+				if typeof(t.Won) == "table" then
+					for won, yes in t.Won do
+						if typeof(won) == "string" and yes == true then
+							player:SetAttribute("Owns" .. won, true)
+						end
+					end
+				end
 				loaded[player] = true
 			end
 			return
@@ -77,26 +96,109 @@ local function load(player: Player)
 	loaded[player] = true -- (unreadable: changes this visit are still added to the save)
 end
 
--- adds the Escapes change since the last save
+-- adds the Escapes and Spins changes since the last save
 local function save(player: Player)
 	if not store or not loaded[player] then
 		return
 	end
 	exclusive(player, function()
-		local now = player:GetAttribute("Escapes") or 0
-		local add = now - (savedEscapes[player] or 0)
-		if add == 0 then
+		local add = (player:GetAttribute("Escapes") or 0) - (savedEscapes[player] or 0)
+		local addSpins = (player:GetAttribute("Spins") or 0) - (savedSpins[player] or 0)
+		if add == 0 and addSpins == 0 then
 			return
 		end
 		local ok, err = pcall((store :: DataStore).UpdateAsync, store, key(player), function(old)
 			local data = if typeof(old) == "table" then old else {}
 			data.Escapes = math.max(0, (tonumber(data.Escapes) or 0) + add)
+			data.Spins = math.max(0, (tonumber(data.Spins) or 0) + addSpins)
 			return data
 		end)
 		if ok then
 			savedEscapes[player] = (savedEscapes[player] or 0) + add
+			savedSpins[player] = (savedSpins[player] or 0) + addSpins
 		elseif usable(err) then
-			warn("[Saves] escapes save failed for " .. player.Name .. ": " .. tostring(err))
+			warn("[Saves] escapes / spins save failed for " .. player.Name .. ": " .. tostring(err))
+		end
+	end)
+end
+
+local function waitLoaded(player: Player): boolean
+	while not loaded[player] and player.Parent do
+		task.wait(0.2)
+	end
+	return player.Parent ~= nil
+end
+
+-- the next streak day after one claimed at `at` (day `streak`), claimed now: one more while it's within `grace`
+-- seconds and under `days`, else day 1
+function Saves.nextStreak(at: number, streak: number, now: number, grace: number, days: number): number
+	if at > 0 and now - at <= grace and streak >= 1 and streak < days then
+		return streak + 1
+	end
+	return 1
+end
+
+-- the daily free spins: once `every` seconds since the last claim, as many as the streak's day (checked and written in
+-- one store call, so two servers can't both give them). Returns the spins given (0 = not ready yet).
+function Saves.claimDaily(player: Player, now: number, every: number, grace: number, days: number): number
+	if not waitLoaded(player) then
+		return 0
+	end
+	local given, at, streak = 0, 0, 0
+	local function decide(lastAt: number, lastStreak: number): boolean
+		if lastAt > 0 and now < lastAt + every then
+			return false
+		end
+		streak = Saves.nextStreak(lastAt, lastStreak, now, grace, days)
+		given, at = streak, now
+		return true
+	end
+	if not store then
+		decide(player:GetAttribute("DailyAt") or 0, player:GetAttribute("Streak") or 0)
+	else
+		exclusive(player, function()
+			local ok, err = pcall((store :: DataStore).UpdateAsync, store, key(player), function(old)
+				local data = if typeof(old) == "table" then old else {}
+				given = 0
+				if not decide(tonumber(data.DailyAt) or 0, tonumber(data.Streak) or 0) then
+					return nil -- (not yet: change nothing)
+				end
+				data.DailyAt = at
+				data.Streak = streak
+				data.Spins = (tonumber(data.Spins) or 0) + given
+				return data
+			end)
+			if not ok then
+				given = 0
+				warn("[Saves] daily claim failed for " .. player.Name .. ": " .. tostring(err))
+			elseif given > 0 then
+				savedSpins[player] = (savedSpins[player] or 0) + given -- (already in the save)
+			end
+		end)
+	end
+	if given > 0 then
+		player:SetAttribute("DailyAt", at)
+		player:SetAttribute("Streak", streak)
+		player:SetAttribute("Spins", (player:GetAttribute("Spins") or 0) + given)
+	end
+	return given
+end
+
+-- a forever item won on the wheel: saved now (Won[key] = true) and owned from now on
+function Saves.markWon(player: Player, won: string)
+	player:SetAttribute("Owns" .. won, true)
+	if not store or not waitLoaded(player) then
+		return
+	end
+	exclusive(player, function()
+		local ok, err = pcall((store :: DataStore).UpdateAsync, store, key(player), function(old)
+			local data = if typeof(old) == "table" then old else {}
+			data.Won = if typeof(data.Won) == "table" then data.Won else {}
+			data.Won[won] = true
+			return data
+		end)
+		if not ok then
+			warn("[Saves] wheel win save failed for " .. player.Name .. ": " .. tostring(err))
 		end
 	end)
 end
@@ -154,6 +256,7 @@ function Saves.start()
 	Players.PlayerRemoving:Connect(function(player)
 		save(player)
 		savedEscapes[player] = nil
+		savedSpins[player] = nil
 		loaded[player] = nil
 		sessionStarter[player] = nil
 	end)

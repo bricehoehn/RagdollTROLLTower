@@ -1,4 +1,4 @@
-# Code: map, tower, two courses, arena, items, playtime hall, Admin pass; next the daily wheel (2026-10-14)
+# Code: map, tower, two courses, arena, items, playtime hall, Admin pass, daily wheel, sounds (2026-10-14)
 Detail: docs/DEVELOPER_NOTES.md "State" (every part's size and place), docs/GAME_DESIGN.md (decisions, the agent's
 picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts to bring back)
 
@@ -20,14 +20,15 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   overhead and in chat. Cooling bars: dark cover + countdown, can't be hovered or clicked. Outfit room RESET pillar.
   Player list: Playtime H:MM:SS.
 - Pass pedestals (carpet, swatter, grapple, coils): a red PERMANENT line between name and price until owned.
+- Daily wheel (HUD Daily; Server/Daily, Shared/DailyUI): 13 slices, streak day N = N spins, buy 1 / 5 (ids in),
+  duplicate forever = 3 spins. Settings: music slider, sound effects, aim line. x2 Throw pass (R$ 49).
 - Grapple: someone hooked from below arcs up over your head and lands behind you on your ledge (Grapple.YankOver).
-- Sounds (docs/SOUNDS.md): lobby music (3 tracks, quiet, lobby only, mute button bottom right), nuke boom, swatter
-  whip crack, grapple whoosh + zip, ragdoll landing thud. Brice wants to pick more next (list in SOUNDS.md).
+- Sounds (docs/SOUNDS.md): Funky Disco Beats looping everywhere (volume slider in Settings), nuke siren + fall +
+  boom (dramatic blast), swatter, grapple, landing, throw, grab, buy ding, TROLL pad press, escape, admin rocket /
+  spin / jail. Still open: TROLL pad warning, kill strips, top-of-tower win, coils, BONK / OOF.
 
 ## Next
-- Daily Rewards wheel: docs/DAILY_WHEEL_PROMPT.md section 1; ask Brice its 5 open picks first (both coils 3%? the
-  rest of the slices, 24 h vs calendar day, buyable spins, a duplicate forever win).
-- Then (his list): controls hints for new players, lobby leaderboards (playtime, Trolls), badges, arena reward.
+- His list: controls hints for new players, lobby leaderboards (playtime, Trolls), badges, arena reward.
 
 ## Waiting on Brice
 - Ctrl+S in Studio: the map and everything built in the place (courses, arena, pedestals, Art.RustyGrapple, RESET
