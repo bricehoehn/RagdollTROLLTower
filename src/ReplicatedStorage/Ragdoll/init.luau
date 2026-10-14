@@ -30,9 +30,11 @@
 -- the moment it gets up (a client doesn't re-pose a body it doesn't simulate: an NPC kept its limp arms ~0.5 s).
 --
 -- While limp, the server simulates the whole body (network owner = server), so every player sees the same fall and
--- a client can't wriggle out of it (except with Owner). The character model gets the attribute Ragdolled = true and
--- the tag Ragdolled; RagdollSelf = true while its own player simulates it (Owner): limb velocities the server sets
--- (flailing) didn't reach a body it doesn't simulate, so that player's game waves its own limbs.
+-- a client can't wriggle out of it (except with Owner). With Settings.HandBack, a player's body goes back to them once
+-- it has landed and nearly stopped (their own screen then shows it smooth instead of in network steps). The
+-- character model gets the attribute Ragdolled = true and the tag Ragdolled; RagdollSelf = true while its own player
+-- simulates it (Owner, HandBack): limb velocities the server sets (flailing) didn't reach a body it doesn't simulate,
+-- so that player's game waves its own limbs.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -47,6 +49,15 @@ Ragdoll.Settings = {
 	GetUpDelay = 0, -- then this much longer still before you can get up (TROLL: 0, Brice 2026-10-13: "like 2 seconds"
 	-- in all; the game's MinTime covers it)
 	JumpToGetUp = true, -- players stay limp until they jump (NPCs get up by themselves)
+	-- a player's limp body the server simulates (a throw, a knock) goes back to its own player once it has landed and
+	-- all but stopped: slower than HandBackBelow with ground within HandBackGround under the torso, two checks in a
+	-- row (0.2 s apart). The flight and the slide stay the server's; on their own screen the body then lies still
+	-- (TROLL, Brice 2026-10-13: "it doesnt stay at rest when ur ragdolled": in the server's network steps a body nearly
+	-- at rest still jiggled up to 6-16 degrees a frame; handed back, 2-5). Not sooner: at the hand-back the body jumps
+	-- on its own screen by about its speed x 0.1-0.3 s (12 studs/s: 3.9 studs, 6: 0.5-0.9; one check at 2 caught bounces)
+	HandBack = true,
+	HandBackBelow = 2, -- studs/s
+	HandBackGround = 3.5, -- studs
 }
 
 -- ball socket limits for classic Motor6D rigs (joint upgrade rigs bring their own): cone angle, twist range
@@ -80,7 +91,8 @@ type State = {
 	joints: { Instance }, -- what got disabled
 	requiresNeck: boolean,
 	autoOwner: boolean, -- an NPC whose network owner Roblox picked (players always get their own body back)
-	owner: Player?, -- who simulates the limp body: its own player (Owner), else the server
+	owner: Player?, -- who simulates the limp body: its own player (Owner, or HandBack once landed), else the server
+	slow: number, -- HandBack: checks in a row it has been all but still on the ground
 	ancestry: RBXScriptConnection?, -- forgets the state if the character is removed while limp
 	vital: { RBXScriptConnection }, -- kills the body if it loses its head, torso or root while limp
 }
@@ -180,6 +192,30 @@ local function speedOf(character: Model): number
 	return 0
 end
 
+-- slow, with ground just under the torso (HandBack)
+local landedParams = RaycastParams.new()
+landedParams.FilterType = Enum.RaycastFilterType.Exclude
+local function landed(character: Model): boolean
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	if not torso or not torso:IsA("BasePart") or speedOf(character) >= Ragdoll.Settings.HandBackBelow then
+		return false
+	end
+	landedParams.FilterDescendantsInstances = { character }
+	return workspace:Raycast(torso.Position, Vector3.new(0, -Ragdoll.Settings.HandBackGround, 0), landedParams) ~= nil
+end
+
+-- give the limp body to whoever simulates it (state.owner, or the server), now and again on the next frame
+local function own(character: Model, state: State)
+	setOwner(character, state.owner)
+	character:SetAttribute("RagdollSelf", if state.owner then true else nil)
+	task.spawn(function()
+		RunService.Heartbeat:Wait()
+		if active[character] == state then
+			setOwner(character, state.owner)
+		end
+	end)
+end
+
 -- Roblox hands a player's body back to them when its assemblies change (a weld or joint goes away), at the end of
 -- that frame: claim it again on the next frame, and keep checking while it's limp (bodies their player simulates
 -- are left alone)
@@ -197,6 +233,14 @@ local function watchOwners()
 				if not state.owner and root and root:GetNetworkOwner() ~= nil then
 					setOwner(character, nil)
 				end
+				local player = Players:GetPlayerFromCharacter(character)
+				if not state.owner and player and Ragdoll.Settings.HandBack then
+					state.slow = if landed(character) then state.slow + 1 else 0
+					if state.slow >= 2 then
+						state.owner = player -- (landed: theirs from here; a new throw or knock takes it back)
+						own(character, state)
+					end
+				end
 			end
 		end
 	end)
@@ -211,18 +255,6 @@ local function forget(state: State)
 		connection:Disconnect()
 	end
 	table.clear(state.vital)
-end
-
--- give the limp body to whoever simulates it (state.owner, or the server), now and again on the next frame
-local function own(character: Model, state: State)
-	setOwner(character, state.owner)
-	character:SetAttribute("RagdollSelf", if state.owner then true else nil)
-	task.spawn(function()
-		RunService.Heartbeat:Wait()
-		if active[character] == state then
-			setOwner(character, state.owner)
-		end
-	end)
 end
 
 function Ragdoll.isRagdolled(character: Model?): boolean
@@ -247,6 +279,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			requiresNeck = humanoid.RequiresNeck,
 			autoOwner = (select(2, pcall(root.GetNetworkOwnershipAuto, root))) == true,
 			owner = if opts.Owner and Players:GetPlayerFromCharacter(character) == opts.Owner then opts.Owner else nil,
+			slow = 0,
 			vital = {},
 		}
 		active[character] = state
@@ -312,6 +345,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 		own(character, state)
 	end
 	state.token += 1
+	state.slow = 0
 	local token = state.token
 	character:SetAttribute("CanGetUp", nil)
 	if opts.Duration then
@@ -498,10 +532,11 @@ end
 -- reaches your screen in steps (Studio: ~15 a second), each one correcting the guess in between: at a steady 50
 -- studs/s the torso moved 0.05-0.6 studs a frame, and it turned up to 21 degrees in one frame while sliding to a stop.
 -- The point moves on at the body's reported speed (that only changes at each step) and closes in on the torso
--- gently, so the steps don't shake the view. Getting up, it glides to where Roblox's camera follows a standing
--- character, then hands the camera back (switching at once jumped the view ~2 studs up).
+-- gently, so the steps don't shake the view, but never gets ahead of the torso along its motion: landing from a fall,
+-- a point still carried on by the fall's speed went 3.4 studs into the floor and the camera dipped under the map for a
+-- moment (Brice). Getting up, it glides to where Roblox's camera follows a standing character, then hands the camera
+-- back (switching at once jumped the view ~2 studs up).
 local CAMERA_FOLLOW = 6 -- 1/s: how fast the point closes in on the torso
-local CAMERA_SPEED = 10 -- 1/s: how fast its speed takes on the body's
 local CAMERA_HANDBACK = 0.5 -- seconds of the glide after getting up
 local R15_HEAD = Vector3.new(0, 1.5, 0) -- (Roblox's camera follows this far above a scaled R15 character's root part)
 
@@ -533,8 +568,16 @@ local function smoothCamera(player: Player)
 			end
 			upAt = nil
 			local step = math.clamp(dt, 1 / 240, 0.1)
-			vel = vel:Lerp(torso.AssemblyLinearVelocity, 1 - math.exp(-CAMERA_SPEED * step))
-			pos = (pos + vel * step):Lerp(torso.Position, 1 - math.exp(-CAMERA_FOLLOW * step))
+			vel = torso.AssemblyLinearVelocity
+			local ahead = pos + vel * step
+			local speed = vel.Magnitude
+			if speed > 0.1 then
+				local past = (ahead - torso.Position):Dot(vel / speed)
+				if past > 0 then
+					ahead -= vel / speed * past -- (not past the torso)
+				end
+			end
+			pos = ahead:Lerp(torso.Position, 1 - math.exp(-CAMERA_FOLLOW * step))
 			if (torso.Position - pos).Magnitude > 20 then
 				pos, vel = torso.Position, torso.AssemblyLinearVelocity -- (teleported: catch up at once)
 			end

@@ -40,9 +40,6 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   with ~2,000+ visitors a month, and Creator Hub > Monetization > Ads > Settings has Rewarded Video serving on with
   the "Unlock Now" product (ShopItems PlaytimeSkip, its Id filled in).
 - His call: the thrower's screen can hold a thrown body still ~0.1-0.25 s right after release (throws only).
-- His call (asked 2026-10-13): a thrown body twitches on its own player's screen while it slides to a stop (the
-  server's steps, up to 21 degrees a frame in Studio). Fix = hand the body to its own player once it has landed
-  (smooth on their screen; others unchanged) = a change to the hard rule "throws stay server-owned".
 
 ## Watch out
 - Project hard rule: own floors / code; colors and sizes from his reference photos are fine. Building rules in

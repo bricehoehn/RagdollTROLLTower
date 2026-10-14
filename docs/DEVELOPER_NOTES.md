@@ -125,12 +125,19 @@
   (now the flailing pull above; before it, eased spin waves: the old random 22 rad/s kicks every 0.12 s doubled the
   limb twitch). Your camera follows a smoothed point while you're limp
   (`Ragdoll.startClient`; a "RagdollCameraFocus" part under the camera is the CameraSubject): it moves on at the
-  body's reported speed (which only changes at each network step) and closes in on the torso at CAMERA_FOLLOW 6 / s
-  (was an alpha-beta filter on the torso: Brice, 2026-10-13, "your player camera kind of twitches"). Measured on a
-  thrown body (server-simulated, ~15 steps a second in Studio): the torso's step changed up to 2.1 studs from one
-  frame to the next, the camera's 0.14. The body itself still shows those steps on your screen (up to 21 degrees in
-  one frame while it slides to a stop; perfectly still once at rest): only simulating it on your own game would end
-  that (asked Brice: the hard rule keeps throws server-owned). Bodies on the ground come to rest in ~1.5 s
+  body's reported speed (which only changes at each network step) and closes in on the torso at CAMERA_FOLLOW 6 / s,
+  never getting ahead of the torso along its motion (was an alpha-beta filter on the torso: Brice, 2026-10-13, "your
+  player camera kind of twitches"; then "when ur falling and hit the ground ur camera goes under the map for a
+  second": a point still carried on by the fall's speed went 3.4 studs into the floor; tested after: drops from 60
+  and 120, the camera stayed above y 3.7, the point at most 0.5 under the torso). Measured on a thrown body
+  (server-simulated, ~15 steps a second in Studio): the torso's step changed up to 2.1 studs from one frame to the
+  next, the camera's 0.14. The body itself shows those steps on your screen while it slides (6-9 frames over 10
+  degrees a throw). Hand-back (Ragdoll Settings.HandBack; Brice OK'd the rule change): once the body has landed and
+  is under HandBackBelow 2 studs/s for two checks in a row (0.2 s), its own player simulates it (RagdollSelf), so it
+  lies still on their screen. Tested, 3 throws: handed back at 1.6-2.2 s, the switch moved it 0.00-0.03 studs, no
+  frame over 10 degrees after it, the worst turn while nearly still 0.1-2 degrees (before: 8-11). Not sooner: the
+  switch jumps the body on its own screen by about its speed x 0.1-0.3 s (tried: 12 studs/s 3.9 studs, 6: 0.5-0.9,
+  2 with one check caught a bounce: 0.5), so the slide itself still shows the steps. Bodies on the ground come to rest in ~1.5 s
   with no jitter. Server-owned bodies still reach other screens in network steps (Studio solo shows the most).
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second

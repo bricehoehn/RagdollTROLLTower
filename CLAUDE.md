@@ -11,7 +11,9 @@ TROLL Ragdoll Tower only.
 - Grab, throw and ragdoll are server-owned: clients only request; the server checks range, cooldown and the target's
   state, so exploiters can't grab or fling people. One exception (Brice OK'd it, 2026-10-13): while you're limp from
   your own fall, your own client may simulate your body (no mid-air pause); anything another player causes (throws,
-  knocks, drops, the escape knock-over) stays server-owned.
+  knocks, drops, the escape knock-over) stays server-owned until the body has landed and all but stopped, then goes
+  back to its own player (Brice OK'd it, 2026-10-13: "give your limp body back to your own game ... do this"; it lay
+  still on their screen instead of jiggling in network steps; Ragdoll Settings.HandBack).
 - Every action works on touch, keyboard/mouse and gamepad.
 - Building (Brice, 2026-10-12, "a rule to follow making this game"): walls and floors are 1 stud thick. Walls stand
   alongside a floor's edge, outside it, never on top: keep the floor its full size, put each wall's inner face on the

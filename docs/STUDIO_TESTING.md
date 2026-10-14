@@ -29,6 +29,9 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 - Backup keys for the skill's save_backup / save_restore scripts: none yet (no save data).
 
 ## Recipes
+- Getting up in a test: press Space (user_keyboard_input) once CanGetUp is true. A `require` of
+  ReplicatedStorage.Ragdoll in execute_luau is its own copy: its Ragdoll.stop finds no limp body and does nothing.
+  Thrown by the noob: DevDummyGrab then DevDummyThrow = "Noob" (wait out your spawn bubble and the 5 s pair block).
 - Brice (2026-10-12, said twice): no bot-testing of the obby and no new test tools: screenshots + spot checks
   (Vault/memory/no-obby-bot-tests.md).
 - Map preview without Play (Edit), for a map built from code: clone its module folder into ServerStorage, require
