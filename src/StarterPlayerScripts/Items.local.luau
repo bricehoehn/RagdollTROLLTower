@@ -1,7 +1,8 @@
 -- Held items on your screen (Server/Items.server.luau owns them): the fly swatter and the grapple hook. Their Tools
 -- activate only from the game's click / tap / R2 (Troll.local calls Activate instead of grabbing).
--- Swatter: tells the server and swings your arm at once (SwingAt: the time the server uses too); not until the Tool's
--- HitReadyAt after a hit (the server's: until the one you hit could get up, plus a second). The whole swatter hits,
+-- Swatter: tells the server and swings your arm at once (SwingAt: the time the server uses too); every
+-- Swatter.Cooldown, hit or miss; the one you just hit is skipped until the Tool's LastHitSafeUntil (the server's: until
+-- they could get up, plus a second). The whole swatter hits,
 -- handle and net (Brice, 2026-10-14): during the sweep (Swatter.HitWindow) your game checks the Tool's HitBox (along all of it) where your
 -- swinging arm really has it, after each physics step, and reports the first player inside it; the server checks it.
 -- Grapple: aims where you click / tap (gamepad: the screen's middle), GameConfig.Grapple.Range from you. A player on
@@ -295,7 +296,7 @@ local lastWait = 0 -- (what the last grapple shot makes you wait: a miss the nor
 local swing: { tool: Tool, at: number }? = nil
 
 local function swat(tool: Tool, me: Model)
-	if os.clock() - lastUse < S.Cooldown or serverNow() < (tool:GetAttribute("HitReadyAt") or 0) then
+	if os.clock() - lastUse < S.Cooldown then
 		return
 	end
 	lastUse = os.clock()
@@ -337,7 +338,10 @@ RunService.PostSimulation:Connect(function()
 	inBox.FilterDescendantsInstances = others
 	for _, part in workspace:GetPartBoundsInBox(box.CFrame, box.Size, inBox) do
 		local victim = characterOf(part)
-		if victim and catchable(victim, me) then
+		local safe = victim ~= nil
+			and current.tool:GetAttribute("LastHit") == victim.Name
+			and serverNow() < (current.tool:GetAttribute("LastHitSafeUntil") or 0)
+		if victim and not safe and catchable(victim, me) then
 			swing = nil
 			useRemote:FireServer(current.tool.Name, current.at, "Hit", nil, victim)
 			return

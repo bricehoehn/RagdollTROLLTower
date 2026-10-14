@@ -492,11 +492,14 @@
   takes it out to 5.3 right by 0.13 s, across to 3.0 left by 0.27 s, back by 0.45 s. Tested on the noob: in front
   at 4 and front-left at 4.1: hit (0.24 s); 1.6 in front (only the handle passes): two swings, no hit. A Tool given
   free (a playtime room's: Tool attribute Free) works like a bought one: UseItem took only owners before (Brice and a
-  friend's swats never landed: the suspected cause, a free swatter). A hit sets the Tool's HitReadyAt (server time) to when
-  the one hit could get up at the earliest (Throw.MinTime + Ragdoll SettleHold + GetUpDelay = 2 s) + Swatter.AfterGetUp 1 s (Brice: "so
-  u arent abused by it"); no slaps till then (client and server); a miss waits only Cooldown 0.8. Not the grapple's
-  yank: Brice took that back (2026-10-13), it keeps its 1 s between shots. Tested: 3 R2 presses over 2.6 s after a
-  hit = 1 swing. Overlay weights: Troll.local mixes a weighted joint from the animation's pose this frame.
+  friend's swats never landed: the suspected cause, a free swatter). A hit sets the Tool's LastHit (their name) and
+  LastHitSafeUntil (server time) = when the one hit could get up at the earliest (Throw.MinTime + Ragdoll SettleHold +
+  GetUpDelay = 2 s) + Swatter.AfterGetUp 1 s: until then your swatter goes through them (the client's sweep skips them,
+  the server refuses them) but you keep swinging every Cooldown 0.8 and can slap anyone else (Brice, 2026-10-14: "u
+  can still hit, it just doesnt affect the person u last hit ... so they have about a second to get up and respond";
+  before, every slap was locked out). Not the grapple's yank: Brice took that back (2026-10-13), it keeps its 1 s
+  between shots. Tested: hit the noob, put it back in front: a swing 1.1 s later did nothing to it, one at 2.8 s
+  (landing 3.05 s after the first hit) hit it again; swings went out each time. Overlay weights: Troll.local mixes a weighted joint from the animation's pose this frame.
   A joint it stops posing goes back to rest only on a body with no animation playing (a noob): animations rewrite
   every joint each frame (resetting a player's showed one frame of the rest pose: the arm snapped back after the
   swing). It can't compare the joint with what it wrote: a Transform reads back rounded (0.001 rad came back

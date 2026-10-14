@@ -7,8 +7,11 @@
 --     the whole swatter hits, handle and net (Brice, 2026-10-14: "make the entire thing slap not just the top"; it was
 --     only the net before): the Tool's invisible HitBox along all of it; your own game watches it during the sweep (HitWindow) and reports the first player it
 --     touches (UseItem(name, at, "Hit", nil, victim)); the server checks that swing, the time, Range and that they're
---     in front or beside you, then knocks them a few studs away and to your left, limp (Throw.fly; "SWAT!"). A hit: no more slaps until they could get up + Swatter.AfterGetUp (Tool
---     attribute HitReadyAt, server time; Brice: not abused by it). Not the grapple's yank (Brice took that back).
+--     in front or beside you, then knocks them a few studs away and to your left, limp (Throw.fly; "SWAT!"). You
+--     keep swinging (Swatter.Cooldown), but the one you just hit is safe from your swatter until they could get up +
+--     Swatter.AfterGetUp (Tool attributes LastHit = their name, LastHitSafeUntil = server time; Brice, 2026-10-14:
+--     "u can still hit, it just doesnt affect the person u last hit ... so they have about a second to get up and
+--     respond"; it was every slap locked out). Not the grapple's yank (Brice took that back).
 --   Grapple (GameConfig.Grapple; UseItem(name, at, kind, point, victim)): kind "Wall" (the hook caught something
 --     solid: your own game pulls you there; the server only marks you Grappling so falls don't count, and shows it to
 --     everyone), "Miss" (nothing in range: out and back) or "Player" (checked here: in range, in sight, not bubbled or
@@ -313,9 +316,14 @@ local function hittable(other: Instance, me: Model): boolean
 	return humanoid ~= nil and humanoid.Health > 0 and rootOf(other :: Model) ~= nil
 end
 
--- a hit landed: no more hits with this Tool until the one hit could get up, plus a moment
-local function hitLanded(tool: Tool)
-	tool:SetAttribute("HitReadyAt", now() + GET_UP + S.AfterGetUp)
+-- a hit landed: the one hit is safe from this Tool until they could get up, plus a moment (others can be hit)
+local function hitLanded(tool: Tool, victim: Model)
+	tool:SetAttribute("LastHit", victim.Name)
+	tool:SetAttribute("LastHitSafeUntil", now() + GET_UP + S.AfterGetUp)
+end
+
+local function safeFrom(tool: Tool, victim: Model): boolean
+	return tool:GetAttribute("LastHit") == victim.Name and now() < (tool:GetAttribute("LastHitSafeUntil") or 0)
 end
 
 -- each player's last swing (the one a "Hit" report belongs to)
@@ -338,7 +346,7 @@ local function swatHit(player: Player, tool: Tool, character: Model, victim: any
 		return
 	end
 	local root = rootOf(character)
-	if not root or not hittable(victim, character) then
+	if not root or not hittable(victim, character) or safeFrom(tool, victim) then
 		return
 	end
 	local offset = (rootOf(victim) :: BasePart).Position - root.Position
@@ -351,7 +359,7 @@ local function swatHit(player: Player, tool: Tool, character: Model, victim: any
 	local away = if flat.Magnitude > 0.1 then flat.Unit else root.CFrame.LookVector
 	local push = away - root.CFrame.RightVector -- (away, and along with the slap: to your left)
 	push = if push.Magnitude > 0.1 then push.Unit else root.CFrame.LookVector
-	hitLanded(tool)
+	hitLanded(tool, victim)
 	Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
 end
 
@@ -507,9 +515,6 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 		else ((tool :: Tool):GetAttribute("Cooldown") or R.Cooldown)
 	at = math.clamp(at, now() - 0.5, now()) -- (when the client used it: its swing and hook stay in step with ours)
 	if def.Use == "Swat" then
-		if now() < (tool:GetAttribute("HitReadyAt") or 0) then
-			return -- (just hit someone)
-		end
 		swat(player, tool :: Tool, character, at)
 	else
 		grapple(tool :: Tool, character, at, kind, point, victim)

@@ -203,10 +203,10 @@ GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) sl
 	Push = 12, -- studs/s away from you...
 	Up = 18, -- ...and up: a few studs, limp, sliding included (Brice: "push them a few studs ragdolling them"; a
 	-- dummy went 19 studs at 30 / 22, 7.6 at 15 / 20, 6 at 12 / 18)
-	Cooldown = 0.8, -- between swings that miss
-	AfterGetUp = 1, -- a hit: no more slaps until the one you hit could get up, plus this long (Brice: "1 second
-	-- longer than the time it takes for someone to get up ... so u arent abused by it"; not the grapple: Brice took
-	-- that back)
+	Cooldown = 0.8, -- between swings (hit or miss)
+	AfterGetUp = 1, -- a hit: the one you hit is safe from your swatter until they could get up, plus this long
+	-- (Brice: "1 second longer than the time it takes for someone to get up ... so u arent abused by it"; 2026-10-14:
+	-- "u can still hit, it just doesnt affect the person u last hit": others can be slapped meanwhile; not the grapple)
 	HitWindow = 0.3, -- seconds after the click while the head can hit (the sweep across your front; Troll.local's
 	-- swing lasts 0.45, the sweep ends at 0.27)
 	HoldBob = 0.4, -- holding it, the run's torso bob and rock are softened to this much (Brice, 2026-10-14: "it should
