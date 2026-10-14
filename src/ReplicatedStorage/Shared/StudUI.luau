@@ -1,0 +1,559 @@
+--!strict
+-- The game's studded UI look and feel (Brice, 2026-10-13: "make it studded, interactive, hovering over them has a click
+-- sound, clicking them has a different prominent click sound ... when u press it it goes down like a button"; design:
+-- the Figma file "TROLL Ragdoll Tower UI", docs/HUD_PROMPT.md). Client only.
+--   StudUI.button(props): a chunky tile (rounded face covered in Roblox's studs, a darker lip under it, dark
+--     outline), an optional picture in its middle, centered text, a label under it and a tag; hover grows it with a soft
+--     tick, a press sinks the face onto its lip with a loud click, letting go springs it back.
+--   StudUI.window(layer, props): a popup (studded title bar, picture, title, red X, a body for contents) that pops up
+--     from nothing and shrinks away; StudUI.windows(gui) makes the layer (dim backdrop: a click on it closes).
+-- Every part is sized by scale inside its holder, so callers only size the holder (outline widths follow the size).
+local Lighting = game:GetService("Lighting")
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local StudUI = {}
+
+StudUI.FONT = Font.new("rbxasset://fonts/families/FredokaOne.json")
+StudUI.DARK = Color3.fromRGB(25, 25, 25)
+StudUI.WHITE = Color3.new(1, 1, 1)
+StudUI.RED = Color3.fromRGB(255, 75, 75)
+
+-- pictures drawn in the Figma file (marketing/ui-icons/*.png), uploaded by Brice's account
+StudUI.Icons = {
+	StarterPack = "rbxassetid://109676449389380",
+	Shop = "rbxassetid://111931448044759",
+	Daily = "rbxassetid://89986039267351",
+	Settings = "rbxassetid://92862826666342",
+	Animations = "rbxassetid://83895909986544",
+}
+
+-- Roblox's own UI sounds (the ones Brice's RBLX_UI kit uses): a soft tick on hover, a bright click on press
+StudUI.Sounds = {
+	hover = { id = 15675032796, volume = 0.18, speed = 1.25 }, -- Roblox_UI_Small_Click
+	click = { id = 15675059323, volume = 0.55, speed = 1 }, -- Roblox_UI_Bright_Click
+	open = { id = 15675055424, volume = 0.3, speed = 1.08 }, -- Roblox_UI_Cute_Pop
+	close = { id = 15675037413, volume = 0.25, speed = 1.2 }, -- Roblox_UI_Paper_Swipe
+}
+
+local HOVER_SCALE = 1.07
+local PRESS_SCALE = 0.95
+local LIP = 0.12 -- (the lip's drop under the face, of the tile's height)
+local ICON = 0.64 -- (a picture's size, of the tile's; Brice, 2026-10-14: bigger ones hid the button)
+local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local PRESS_INFO = TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local RELEASE_INFO = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local OPEN_INFO = TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local CLOSE_INFO = TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+local FADE_INFO = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local BACKDROP = 0.5 -- (the backdrop's transparency while a window is open)
+local BLUR = 10
+
+-- sounds -------------------------------------------------------------------------------------------------------------
+local sounds: { [string]: Sound } = {}
+local lastPlayed: { [string]: number } = {}
+StudUI.muted = false
+
+function StudUI.play(kind: string)
+	local def = StudUI.Sounds[kind]
+	if StudUI.muted or not def then
+		return
+	end
+	if kind == "hover" and os.clock() - (lastPlayed[kind] or 0) < 0.06 then
+		return -- (sweeping across buttons ticks, it doesn't buzz)
+	end
+	lastPlayed[kind] = os.clock()
+	local sound = sounds[kind]
+	if not sound then
+		sound = Instance.new("Sound")
+		sound.Name = "StudUI_" .. kind
+		sound.SoundId = "rbxassetid://" .. def.id
+		sound.Volume = def.volume
+		sound.PlaybackSpeed = def.speed
+		sound.Parent = SoundService
+		sounds[kind] = sound
+	end
+	sound.TimePosition = 0
+	sound:Play()
+end
+
+-- parts ----------------------------------------------------------------------------------------------------------------
+local function round(frame: GuiObject, radius: number)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(radius, 0)
+	corner.Parent = frame
+end
+StudUI.round = round
+
+-- a dark outline whose width follows `ref`'s height on screen (ratio of it, at least 1 px)
+local function outline(target: GuiObject, ref: GuiObject, ratio: number, color: Color3?): UIStroke
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = color or StudUI.DARK
+	stroke.LineJoinMode = Enum.LineJoinMode.Round
+	stroke.ApplyStrokeMode = if target:IsA("TextLabel") or target:IsA("TextButton")
+		then Enum.ApplyStrokeMode.Contextual
+		else Enum.ApplyStrokeMode.Border
+	stroke.Parent = target
+	local function fit()
+		stroke.Thickness = math.max(1, math.floor(ref.AbsoluteSize.Y * ratio + 0.5))
+	end
+	ref:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+	return stroke
+end
+StudUI.outline = outline
+
+-- white text with a thick dark outline (Fredoka One), scaled to fit its box; the outline is thick enough to fill the holes
+-- in a / o / e (Brice, 2026-10-14: thinner, they were see-through)
+local TEXT_OUTLINE = 0.2 -- (of the box's height)
+function StudUI.text(parent: Instance, text: string, props: { [string]: any }?): TextLabel
+	local label = Instance.new("TextLabel")
+	label.Name = "Label"
+	label.BackgroundTransparency = 1
+	label.FontFace = StudUI.FONT
+	label.TextScaled = true
+	label.TextColor3 = StudUI.WHITE
+	label.Text = text
+	for key, value in props or {} do
+		(label :: any)[key] = value
+	end
+	label.Parent = parent
+	outline(label, label, TEXT_OUTLINE)
+	return label
+end
+
+-- Roblox's own studs, 1 to 1 (Brice, 2026-10-14: "i want it to look 1-1 to roblox studs"): the Studs surface's tile
+-- (2 x 2 studs, from the client's PlatformContent/pc/textures/studs.dds) made into a light / shadow overlay
+-- (marketing/ui-icons/StudsOverlay.png: its flat grey is see-through, lighter = white, darker = black), so it shades any
+-- color the way a studded part does. Tiled over `face`: `across` studs over its height, square on screen.
+StudUI.STUDS = "rbxassetid://124500078427869"
+local function studs(face: GuiObject, across: number, aspect: number, corner: number, transparency: number?)
+	local image = Instance.new("ImageLabel")
+	image.Name = "Studs"
+	image.BackgroundTransparency = 1
+	image.Image = StudUI.STUDS
+	image.ImageTransparency = transparency or 0
+	image.ScaleType = Enum.ScaleType.Tile
+	image.TileSize = UDim2.fromScale(2 / across / aspect, 2 / across)
+	image.Size = UDim2.fromScale(1, 1)
+	image.ZIndex = face.ZIndex
+	round(image, corner)
+	image.Parent = face
+end
+
+-- the lip and the face of a tile filling `parent` (the face is `1 / (1 + LIP)` of its height; the lip shows under it)
+local function tile(parent: GuiObject, color: Color3, aspect: number, across: number): (Frame, Frame)
+	local h = 1 / (1 + LIP)
+	local lip = Instance.new("Frame")
+	lip.Name = "Lip"
+	lip.Size = UDim2.fromScale(1, h)
+	lip.Position = UDim2.fromScale(0, 1 - h)
+	lip.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35)
+	lip.BorderSizePixel = 0
+	round(lip, 0.22)
+	lip.Parent = parent
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.Size = UDim2.fromScale(1, h)
+	face.BackgroundColor3 = color
+	face.BorderSizePixel = 0
+	face.ZIndex = 2
+	round(face, 0.22)
+	face.Parent = parent
+	outline(lip, face, 1 / 22)
+	outline(face, face, 1 / 22)
+	studs(face, across, aspect, 0.22)
+	return lip, face
+end
+StudUI.tile = tile
+
+-- buttons --------------------------------------------------------------------------------------------------------------
+local noSelectionBox = Instance.new("Frame")
+noSelectionBox.Name = "StudUI_NoSelectionBox"
+noSelectionBox.BackgroundTransparency = 1
+
+local function touchInput(): boolean
+	return UserInputService:GetLastInputType() == Enum.UserInputType.Touch
+end
+
+export type ButtonProps = {
+	Name: string,
+	Color: Color3,
+	Icon: string?, -- a picture in the middle of the tile (small enough that the studs show around it: Brice)
+	Center: string?, -- text on the tile ("ADMIN", "X")
+	Label: string?, -- white text under the tile
+	LabelHeight: number?, -- (of the tile's width; default 0.27)
+	Tag: string?, -- a small green tag over the top right corner ("x3 VALUE")
+	OnClick: () -> (),
+}
+export type Button = { Holder: TextButton, Body: Frame, Face: Frame, Tag: Frame? }
+
+-- The holder is the hit box: a square tile (its width) + the lip + the label under it. Size only the holder: use
+-- StudUI.buttonHeight(width, props) for its height.
+function StudUI.buttonHeight(width: number, props: ButtonProps): number
+	return width * (1 + LIP) + (if props.Label then width * (props.LabelHeight or 0.27) else 0)
+end
+
+function StudUI.button(props: ButtonProps): Button
+	local labelH = if props.Label then (props.LabelHeight or 0.27) else 0
+	local tileFrac = (1 + LIP) / (1 + LIP + labelH) -- (the tile's share of the holder's height)
+	local holder = Instance.new("TextButton")
+	holder.Name = props.Name
+	holder.BackgroundTransparency = 1
+	holder.Text = ""
+	holder.AutoButtonColor = false
+	holder.Selectable = true
+	holder.SelectionImageObject = noSelectionBox
+	-- the tile area (grows and shrinks around its middle)
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.BackgroundTransparency = 1
+	body.AnchorPoint = Vector2.new(0.5, 0.5)
+	body.Position = UDim2.fromScale(0.5, tileFrac / 2)
+	body.Size = UDim2.fromScale(1, tileFrac)
+	body.Parent = holder
+	local scale = Instance.new("UIScale")
+	scale.Parent = body
+	local _, face = tile(body, props.Color, 1, 3) -- (3 x 3 studs: Brice, 2026-10-14, 4 x 4 were "a lil too small")
+	local faceStroke = face:FindFirstChildOfClass("UIStroke") :: UIStroke
+	if props.Icon then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Icon"
+		image.BackgroundTransparency = 1
+		image.Image = props.Icon
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.Position = UDim2.fromScale(0.5, 0.5)
+		image.Size = UDim2.fromScale(ICON, ICON)
+		image.ZIndex = 3
+		image.Parent = face
+	end
+	if props.Center then
+		StudUI.text(face, props.Center, {
+			Name = "Center",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.86, if #props.Center <= 2 then 0.6 else 0.34),
+			ZIndex = 3,
+		})
+	end
+	if props.Label then
+		StudUI.text(body, props.Label, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 1, 0),
+			Size = UDim2.fromScale(1.75, labelH / (1 + LIP) * 0.95),
+			ZIndex = 3,
+		})
+	end
+	local tagFrame: Frame? = nil
+	if props.Tag then
+		local tag = Instance.new("Frame")
+		tag.Name = "Tag"
+		tag.BackgroundColor3 = Color3.fromRGB(47, 203, 78)
+		tag.AnchorPoint = Vector2.new(0.5, 0.5)
+		tag.Position = UDim2.fromScale(0.92, -0.17 / (1 + LIP))
+		tag.Size = UDim2.fromScale(0.98, 0.21 / (1 + LIP))
+		tag.Rotation = -8
+		tag.ZIndex = 4
+		round(tag, 0.5)
+		outline(tag, tag, 0.16)
+		tag.Parent = body
+		StudUI.text(tag, props.Tag, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.84, 0.74),
+			ZIndex = 5,
+		})
+		tagFrame = tag
+	end
+
+	local hovered, selected, pressed = false, false, false
+	local downAt = -math.huge
+	local function show(info: TweenInfo)
+		local target = if pressed then PRESS_SCALE elseif hovered or selected then HOVER_SCALE else 1
+		TweenService:Create(scale, info, { Scale = target }):Play()
+		face.Position = UDim2.fromScale(0, if pressed then 1 - 1 / (1 + LIP) else 0)
+		faceStroke.Color = if selected then StudUI.WHITE else StudUI.DARK
+	end
+	holder.MouseEnter:Connect(function()
+		if hovered or touchInput() then
+			return -- (already over it: one tick; a finger has no hover)
+		end
+		hovered = true
+		show(HOVER_INFO)
+		StudUI.play("hover")
+	end)
+	holder.MouseLeave:Connect(function()
+		hovered, pressed = false, false
+		show(RELEASE_INFO)
+	end)
+	holder.SelectionGained:Connect(function()
+		selected = true
+		show(HOVER_INFO)
+		StudUI.play("hover")
+	end)
+	holder.SelectionLost:Connect(function()
+		selected, pressed = false, false
+		show(RELEASE_INFO)
+	end)
+	holder.MouseButton1Down:Connect(function()
+		pressed = true
+		downAt = os.clock()
+		show(PRESS_INFO)
+		StudUI.play("click")
+	end)
+	holder.MouseButton1Up:Connect(function()
+		pressed = false
+		show(RELEASE_INFO)
+	end)
+	holder.Activated:Connect(function()
+		if os.clock() - downAt > 1 then
+			-- (a gamepad press: no down / up came with it, so press and spring back here)
+			StudUI.play("click")
+			pressed = true
+			show(PRESS_INFO)
+			task.delay(0.08, function()
+				pressed = false
+				show(RELEASE_INFO)
+			end)
+		end
+		if touchInput() then
+			hovered = false
+			pressed = false
+			show(RELEASE_INFO)
+		end
+		props.OnClick()
+	end)
+	return { Holder = holder, Body = body, Face = face, Tag = tagFrame }
+end
+
+-- windows --------------------------------------------------------------------------------------------------------------
+export type Layer = { Frame: Frame, Backdrop: TextButton, current: any? }
+export type WindowProps = { Name: string, Title: string, Color: Color3, Icon: string?, Center: string? }
+export type Window = {
+	Root: Frame,
+	Content: Frame,
+	Close: TextButton,
+	open: (self: Window) -> (),
+	close: (self: Window, instant: boolean?) -> (),
+	isOpen: (self: Window) -> boolean,
+	setSize: (self: Window, width: number) -> (),
+}
+
+local blur: BlurEffect? = nil
+local function setBlur(size: number)
+	if not blur or not blur.Parent then
+		local effect = Instance.new("BlurEffect")
+		effect.Name = "StudUI_Blur"
+		effect.Size = 0
+		effect.Parent = Lighting
+		blur = effect
+	end
+	TweenService:Create(blur :: BlurEffect, FADE_INFO, { Size = size }):Play()
+end
+
+-- the layer windows open in: fills the screen, a dim backdrop behind the open window (a click on it closes it)
+function StudUI.windows(gui: ScreenGui): Layer
+	local frame = Instance.new("Frame")
+	frame.Name = "Windows"
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.ZIndex = 10
+	frame.Visible = false
+	frame.Parent = gui
+	local backdrop = Instance.new("TextButton")
+	backdrop.Name = "Backdrop"
+	backdrop.Text = ""
+	backdrop.AutoButtonColor = false
+	backdrop.Selectable = false
+	backdrop.BackgroundColor3 = Color3.new(0, 0, 0)
+	backdrop.BackgroundTransparency = 1
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.Parent = frame
+	local layer: Layer = { Frame = frame, Backdrop = backdrop, current = nil }
+	backdrop.Activated:Connect(function()
+		if layer.current then
+			layer.current:close()
+		end
+	end)
+	return layer
+end
+
+local WINDOW_W, WINDOW_H, BAR_H = 760, 500, 86 -- (design size; the window keeps this shape)
+
+function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Window
+	local root = Instance.new("Frame")
+	root.Name = "Window_" .. props.Name
+	root.BackgroundTransparency = 1
+	root.AnchorPoint = Vector2.new(0.5, 0.5)
+	root.Position = UDim2.fromScale(0.5, 0.52)
+	root.Size = UDim2.fromOffset(WINDOW_W, WINDOW_H)
+	root.Visible = false
+	root.ZIndex = 2
+	root.Parent = layer.Frame
+	local pop = Instance.new("UIScale")
+	pop.Scale = 0
+	pop.Parent = root
+	-- body: a soft tint of the color with faint studs (a button, so clicks on it don't reach the backdrop behind it:
+	-- an Active frame let them through)
+	local top = 50 / WINDOW_H
+	local body = Instance.new("TextButton")
+	body.Name = "Body"
+	body.Text = ""
+	body.AutoButtonColor = false
+	body.Selectable = false
+	body.Position = UDim2.fromScale(0, top)
+	body.Size = UDim2.fromScale(1, 1 - top)
+	body.BackgroundColor3 = props.Color:Lerp(StudUI.WHITE, 0.86)
+	body.ClipsDescendants = true
+	round(body, 0.07)
+	outline(body, root, 6 / WINDOW_H)
+	body.Parent = root
+	studs(body, 10, WINDOW_W / (WINDOW_H * (1 - top)), 0.07, 0.7)
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.Position = UDim2.fromScale(0.04, 0.1)
+	content.Size = UDim2.fromScale(0.92, 0.84)
+	content.ZIndex = 2
+	content.Parent = body
+	-- title bar: a long studded tile with the picture poking out on the left and the title beside it
+	local bar = Instance.new("TextButton")
+	bar.Name = "TitleBar"
+	bar.Text = ""
+	bar.AutoButtonColor = false
+	bar.Selectable = false
+	bar.BackgroundTransparency = 1
+	bar.Size = UDim2.fromScale(1, BAR_H / WINDOW_H)
+	bar.ZIndex = 3
+	bar.Parent = root
+	tile(bar, props.Color, WINDOW_W / (BAR_H / (1 + LIP)), 2)
+	local titleX = 30 / WINDOW_W
+	if props.Icon then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Icon"
+		image.BackgroundTransparency = 1
+		image.Image = props.Icon
+		image.Position = UDim2.fromScale(14 / WINDOW_W, -30 / WINDOW_H)
+		image.Size = UDim2.fromScale(104 / WINDOW_W, 104 / WINDOW_H)
+		image.ZIndex = 5
+		image.Parent = root
+		titleX = 128 / WINDOW_W
+	end
+	StudUI.text(root, props.Title, {
+		Name = "Title",
+		Position = UDim2.fromScale(titleX, 12 / WINDOW_H),
+		Size = UDim2.fromScale(0.6, 52 / WINDOW_H),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 5,
+	})
+	local window: Window
+	local closeButton = StudUI.button({
+		Name = "Close",
+		Color = StudUI.RED,
+		Center = "X",
+		OnClick = function()
+			window:close()
+		end,
+	})
+	closeButton.Holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	closeButton.Holder.Position = UDim2.fromScale(1 - 13 / WINDOW_W, 14 / WINDOW_H)
+	closeButton.Holder.Size = UDim2.fromScale(66 / WINDOW_W, 66 * (1 + LIP) / WINDOW_H)
+	closeButton.Holder.ZIndex = 6
+	closeButton.Holder.Parent = root
+	StudUI.text(content, "Coming soon!", {
+		Name = "ComingSoon",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.fromScale(0.6, 0.16),
+		ZIndex = 3,
+	})
+
+	local isOpen = false
+	local closing: thread? = nil
+	local actionName = "StudUI_Close_" .. props.Name
+	window = {
+		Root = root,
+		Content = content,
+		Close = closeButton.Holder,
+	} :: any
+	function window.isOpen(_self: Window): boolean
+		return isOpen
+	end
+	function window.setSize(_self: Window, width: number)
+		root.Size = UDim2.fromOffset(width, width * WINDOW_H / WINDOW_W)
+	end
+	function window.open(self: Window)
+		if isOpen then
+			return
+		end
+		if layer.current and layer.current ~= self then
+			layer.current:close(true) -- (one window at a time: swap)
+		end
+		if closing then
+			task.cancel(closing)
+			closing = nil
+		end
+		isOpen = true
+		layer.current = self
+		layer.Frame.Visible = true
+		layer.Backdrop.Modal = true -- (frees the mouse in first person / shift lock)
+		root.Visible = true
+		pop.Scale = 0.2
+		TweenService:Create(pop, OPEN_INFO, { Scale = 1 }):Play()
+		TweenService:Create(layer.Backdrop, FADE_INFO, { BackgroundTransparency = BACKDROP }):Play()
+		setBlur(BLUR)
+		StudUI.play("open")
+		if GuiService.SelectedObject then
+			GuiService.SelectedObject = closeButton.Holder -- (a gamepad user lands on the X)
+		end
+		ContextActionService:BindActionAtPriority(actionName, function(_, state)
+			if state == Enum.UserInputState.Begin then
+				self:close()
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.ButtonB)
+	end
+	function window.close(self: Window, instant: boolean?)
+		if not isOpen then
+			return
+		end
+		isOpen = false
+		ContextActionService:UnbindAction(actionName)
+		local selected = GuiService.SelectedObject
+		if selected and selected:IsDescendantOf(root) then
+			GuiService.SelectedObject = if opener and opener.Visible then opener else nil
+		end
+		if layer.current == self then
+			layer.current = nil
+		end
+		local swapping = layer.current ~= nil or instant
+		if not swapping then
+			layer.Backdrop.Modal = false
+			TweenService:Create(layer.Backdrop, FADE_INFO, { BackgroundTransparency = 1 }):Play()
+			setBlur(0)
+		end
+		if instant then
+			pop.Scale = 0
+			root.Visible = false
+			if not layer.current then
+				layer.Frame.Visible = false
+			end
+			return
+		end
+		StudUI.play("close")
+		TweenService:Create(pop, CLOSE_INFO, { Scale = 0 }):Play()
+		closing = task.delay(CLOSE_INFO.Time, function()
+			closing = nil
+			root.Visible = false
+			if not layer.current then
+				layer.Frame.Visible = false
+			end
+		end)
+	end
+	return window
+end
+
+return StudUI

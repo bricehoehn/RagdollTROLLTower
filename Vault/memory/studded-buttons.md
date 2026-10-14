@@ -1,15 +1,27 @@
 ---
 name: studded-buttons
-description: Brice wants game buttons chunky and studded (round studs on the face), not diamond/pattern textures
+description: Brice wants game buttons chunky and studded with square Roblox-style studs (not circles), pictures small enough that the button shows
 metadata:
   type: feedback
 ---
 
-Buttons in the game's UI are chunky and studded: a rounded face covered in round studs, a darker lip under it, white
-text with a dark outline (Roblox-classic look). Brice, 2026-10-13, showing a reference's WATCH AD button with a diamond
-pattern: "the buttons i want studded not like this".
+Buttons in the game's UI are chunky and studded: a rounded face covered in raised studs, a darker lip under it, white
+text with a dark outline (Roblox-classic look). The studs are rounded squares like Roblox's stud texture (a raised
+square: lighter top-left edge, darker bottom-right edge), never circles. A picture on a button stays small enough that
+the studded button shows around it.
+
+- 2026-10-13, showing a reference's WATCH AD button with a diamond pattern: "the buttons i want studded not like this".
+- 2026-10-14, on the HUD mockup (round studs, pictures filling the tile), with a close-up of Roblox's square studs:
+  "icons are too large on the buttons they eat up too much of the button and cant see the buttons because of it ... it
+  shouldnt be circle it should be just like roblox as seen in SS. see they square".
+
+- 2026-10-14, after square studs drawn from frames: "the buttons dont look like" his close-ups of a real Roblox stud;
+  "i want it to look 1-1 to roblox studs! ... remember tht". So the studs are Roblox's own studs texture (the Studs
+  surface's tile from the client's PlatformContent/pc/textures/studs.dds, made into a light / shadow overlay), never
+  hand-drawn studs.
 
 **Why:** it matches the game's studded-parts look everywhere else.
 
-**How to apply:** any new button (HUD, shop, prompts) follows this; the playtime wall's buttons
-(StarterPlayerScripts/Playtime.local.luau `button`) are the working example. A separate UI chat will do the HUD.
+**How to apply:** every new button (HUD, shop, prompts, windows) uses `ReplicatedStorage/Shared/StudUI` (square studs,
+picture ~0.64 of the tile). The playtime wall's buttons (StarterPlayerScripts/Playtime.local.luau `button`) still had
+round studs on 2026-10-14. Related: [[study-his-reference-photos]].

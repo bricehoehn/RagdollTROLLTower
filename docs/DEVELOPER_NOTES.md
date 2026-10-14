@@ -7,7 +7,29 @@
 - No game code from v1. Brice scrapped game v1 (the whole game + map) to start over and bring parts back one at a time.
   Everything is in `archive/game-v1/` (README: each part, its files, what it needs; v1's full code map:
   `archive/game-v1/docs/DEVELOPER_NOTES.md`) and in git tag `game-v1`.
-- `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only; nothing uses it until a HUD comes back).
+- `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only); `Troll.local.luau` uses it for the grab / throw HUD
+  (timer, ESCAPE, hints). New UI uses `Shared/StudUI` (below).
+- HUD (Brice, 2026-10-13; work order docs/HUD_PROMPT.md; design: the Figma file "TROLL Ragdoll Tower UI",
+  figma.com/design/xbqEkMpJjO5VVEo3hNGF6m): `StarterPlayerScripts/Hud.local.luau` builds ScreenGui `Hud` (DisplayOrder 8,
+  IgnoreGuiInset) with six buttons, each opening its own window (empty: "Coming soon!"): left Starter Pack (green "x3
+  VALUE" tag, pulsing), Shop, Daily, Settings; right Admin (black, "ADMIN" on it), Animations. Layout: PC / console:
+  left column from y 436 (under Roblox's chat box), right from y 402 (under the player list), 20 px in, scale =
+  screen height / 1080 (max 1.3, fitted to the room left; under 0.8 the left four become a 2 x 2 grid); phones (touch,
+  no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right. Every label one text size.
+- `Shared/StudUI.luau`: the studded look and feel. `button(props)`: a holder TextButton (the hit box) > Body (UIScale:
+  hover 1.07, press 0.95) > Lip + Face (rounded 0.22, dark outlines that follow the size) + Roblox's studs (an
+  ImageLabel tiling `StudUI.STUDS`, 3 x 3 on a tile) + picture (0.64 of the tile) / centered text + label under it
+  + tag. Press = the face sinks onto the lip + `click` sound; mouse hover / gamepad selection = grows + `hover` tick
+  (gamepad selection also turns the outline white). `windows(gui)` = the layer (black backdrop 0.5 + Lighting
+  StudUI_Blur 10, Modal frees the mouse; a click on it closes); `window(layer, props)` = 760 x 500 design (setSize
+  keeps the shape): studded title bar with picture + title, red X, a tinted body with faint studs, `Content` frame;
+  open pops UIScale 0.2 -> 1 (Back out 0.32 s) + `open`, close 1 -> 0 (Back in 0.18 s) + `close`, gamepad B closes,
+  one window at a time. Body and title bar are TextButtons: an Active Frame let clicks through to the backdrop.
+  Sounds: Roblox's own UI sounds (Small Click / Bright Click / Cute Pop / Paper Swipe, the RBLX_UI kit's ids).
+  Pictures: `StudUI.Icons` (Brice's uploads, PNGs in marketing/ui-icons/). The studs image = Roblox's Studs surface
+  tile (client PlatformContent/pc/textures/studs.dds, tile 0: 2 x 2 studs) made into a light / shadow overlay
+  (flat grey 128 = clear; darker = black, lighter = white, alpha = the difference): marketing/ui-icons/StudsOverlay.png.
+  Text: Fredoka One, white, outline 0.2 of the box height (fills the holes in a / o / e).
 - `src/StarterPlayerScripts/Chevrons.local.luau`: the moving floor arrows (see ChevronPath below).
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).

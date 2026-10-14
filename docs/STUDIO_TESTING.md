@@ -63,4 +63,11 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 - Balloons: rising next to the tower walls can catch a truss (you climb it and hang there): test floating in the open
   middle (e.g. x -6, z 6). Falls: teleport up (the fall count restarts on a teleport) and record the Y when the
   Ragdolled attribute turns on.
+- HUD (Hud.local / Shared/StudUI): the Hud gui ignores the inset, so a button's AbsolutePosition is already in
+  user_mouse_input's space: x/y = AbsolutePosition + AbsoluteSize / 2 as read. Press = mouseButtonDown, ~100 ms,
+  mouseButtonUp in ONE call (a lone mouseButtonUp in a later call fails: "duplicate button state"). Check sounds by
+  hooking SoundService.StudUI_* Played into an attribute; open windows: Hud.Windows.Window_<key> Visible + UIScale.
+  Phone layout: Studio's emulator still reports a keyboard, so set the Studio-only workspace attribute
+  `DevTouchUI = true` in Edit before Play (clear it after); device by name via GetDeviceListAsync /
+  GetDeviceInfoAsync (iPhone 17 Pro = id "iphone_17_pro", viewport 749 x 381), StopSimulationAsync after.
 - (add each reusable test recipe here; scripts in tools/studio/)
