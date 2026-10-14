@@ -551,8 +551,10 @@
   `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join and makes the player list's
   leaderstats Playtime (a StringValue H:MM:SS of all-time playtime: saved PlaytimeBefore + this visit, updated every
   second; Brice, 2026-10-13: "8:58:12"; 2026-10-14: "ALL playtime should count not just session", the walls stay per
-  visit (his pick); the first stat, so Roblox's list sorts by it, but as text: he chose it knowing that; tested:
-  DevPlaytime 8h58m -> 8:58:09); `Shared/Playtime.luau` says
+  visit (his pick); tested: DevPlaytime 8h58m -> 8:58:09). Before it, leaderstats Trolls (IntValue; Brice,
+  2026-10-14: "ADD A TROLL COUNT(KILLS)"): every death Trolls.luau credits you with this visit (not saved; dying
+  doesn't reset it); the first column, so Roblox's list now ranks by Trolls. Tested: the column shows first at 0; a
+  real kill adding 1 not tested (execute_luau's require is its own copy of Trolls.luau). `Shared/Playtime.luau` says
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened
   early; both set only by the server, both gone when you leave); `StarterPlayerScripts/Playtime.local.luau` (every
   0.2 s) opens each open wall on your own screen (glass LocalTransparencyModifier 1, blocker CanCollide off) and puts

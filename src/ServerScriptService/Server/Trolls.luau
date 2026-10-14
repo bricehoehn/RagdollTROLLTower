@@ -1,5 +1,6 @@
 -- Trolls (Brice, 2026-10-13): how many players died because of you this life, shown above your head ("1 Troll",
--- "2 Trolls"...; nothing at 0; back to 0 when you die). Player attribute Trolls (Troll.local draws it).
+-- "2 Trolls"...; nothing at 0; back to 0 when you die). Player attribute Trolls (Troll.local draws it). Each one
+-- also adds to the player list's Trolls column (leaderstats.Trolls, made by Playtime.server: this visit's total).
 -- A death counts for whoever it's blamed on: the last one who sent that body flying (a throw, the fly swatter, the
 -- grapple's yank, a body they threw knocking it over: Throw.fly; the nuke) or grabbed it (Carry), as long as it
 -- hasn't got back up for more than GRACE seconds since (a body dropped onto a kill strip, thrown off the tower, or
@@ -49,6 +50,11 @@ local function died(victim: Model)
 	local by = blame.by
 	if by.Parent and by ~= owner then
 		by:SetAttribute("Trolls", (by:GetAttribute("Trolls") or 0) + 1)
+		local stats = by:FindFirstChild("leaderstats")
+		local total = stats and stats:FindFirstChild("Trolls")
+		if total and total:IsA("IntValue") then
+			total.Value += 1
+		end
 	end
 end
 

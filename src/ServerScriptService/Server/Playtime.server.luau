@@ -109,8 +109,10 @@ local function save(player: Player)
 end
 
 -- the player list's Playtime column: all the time ever played (saved + this visit) as H:MM:SS (Brice, 2026-10-13:
--- "X:XX:XX EXAMPLE 8:58:12"; it was whole minutes). Kept the first leaderstats value (Roblox's list sorts by it; Brice asked for
--- highest at the top). A StringValue: Roblox ranks text as text, which Brice chose knowing it may not rank by time.
+-- "X:XX:XX EXAMPLE 8:58:12"; it was whole minutes). A StringValue. Before it, the Trolls column (Brice, 2026-10-14:
+-- "ADD A TROLL COUNT(KILLS)", his reference: Kills then Playtime): everyone your trolls killed this visit (Trolls.luau
+-- adds them; not saved, and dying doesn't reset it, unlike the count over your head). Roblox's list sorts by the first
+-- column, so the list now ranks by Trolls, a number.
 local function clock(player: Player): string
 	local t = math.floor((player:GetAttribute("PlaytimeBefore") or 0) + visitSeconds(player))
 	return string.format("%d:%02d:%02d", t // 3600, t // 60 % 60, t % 60)
@@ -123,6 +125,9 @@ local function joined(player: Player)
 	if not player:FindFirstChild("leaderstats") then
 		local stats = Instance.new("Folder")
 		stats.Name = "leaderstats"
+		local trolls = Instance.new("IntValue")
+		trolls.Name = "Trolls"
+		trolls.Parent = stats
 		local playtime = Instance.new("StringValue")
 		playtime.Name = "Playtime"
 		playtime.Value = clock(player)
