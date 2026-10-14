@@ -42,7 +42,11 @@
   StudUI_Blur 10, Modal frees the mouse; a click on it closes); `window(layer, props)` = 760 x 500 design (setSize
   keeps the shape): studded title bar with picture + title, red X, a tinted body with faint studs, `Content` frame;
   open pops UIScale 0.2 -> 1 (Back out 0.32 s) + `open`, close 1 -> 0 (Back in 0.18 s) + `close`, gamepad B closes,
-  one window at a time. Body and title bar are TextButtons: an Active Frame let clicks through to the backdrop.
+  one window at a time. Body and title bar are TextButtons: an Active Frame let clicks through. The backdrop is
+  only a dim Frame (not a button), so a right-click drag on it still turns the camera (Brice, 2026-10-14); a short,
+  still click or tap that no button took (UserInputService, gameProcessed false) closes the window; a hidden
+  FreeMouse TextButton carries Modal (frees the mouse in first person / shift lock). The Shop's grid sizes its cards
+  from the scroll's width without the windows' UIScale (StoreUI unscaledWidth): the pop's overshoot made 2 a row.
   Sounds: Roblox's own UI sounds (Small Click / Bright Click / Cute Pop / Paper Swipe, the RBLX_UI kit's ids).
   Pictures: `StudUI.Icons` = Microsoft's Fluent 3D emoji (MIT: marketing/ui-icons/FLUENT_EMOJI_LICENSE.txt) with a
   thin dark outline and a soft shadow (marketing/ui-icons/source/outline_emoji.py; PNGs in marketing/ui-icons/;

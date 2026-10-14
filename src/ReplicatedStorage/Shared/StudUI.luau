@@ -27,7 +27,7 @@ StudUI.RED = Color3.fromRGB(255, 75, 75)
 -- emojis need to be nice"; flat drawn ones were "ass"): PNGs, license and the outline script in marketing/ui-icons/
 StudUI.Icons = {
 	StarterPack = "rbxassetid://74919618576438", -- (wrapped gift)
-	Shop = "rbxassetid://140545885125936", -- (shopping bags)
+	Shop = "rbxassetid://116070489244729", -- (shopping cart: Brice picked it over the bags)
 	Daily = "rbxassetid://98162182560737", -- (spiral calendar)
 	Settings = "rbxassetid://140027986202534", -- (gear)
 	Animations = "rbxassetid://136484684829950", -- (man dancing)
@@ -483,7 +483,7 @@ function StudUI.bar(props: BarProps): TextButton
 end
 
 -- windows --------------------------------------------------------------------------------------------------------------
-export type Layer = { Frame: Frame, Backdrop: TextButton, current: any? }
+export type Layer = { Frame: Frame, Backdrop: Frame, FreeMouse: TextButton, current: any? }
 export type WindowProps = { Name: string, Title: string, Color: Color3, Icon: string?, Center: string? }
 export type Window = {
 	Root: Frame,
@@ -516,18 +516,41 @@ function StudUI.windows(gui: ScreenGui): Layer
 	frame.ZIndex = 10
 	frame.Visible = false
 	frame.Parent = gui
-	local backdrop = Instance.new("TextButton")
+	-- (only a dim: not a button, so a right-click drag on it still turns the camera; Brice, 2026-10-14: "when u have
+	-- something up u should be able to still right click so u can turn")
+	local backdrop = Instance.new("Frame")
 	backdrop.Name = "Backdrop"
-	backdrop.Text = ""
-	backdrop.AutoButtonColor = false
-	backdrop.Selectable = false
 	backdrop.BackgroundColor3 = Color3.new(0, 0, 0)
 	backdrop.BackgroundTransparency = 1
+	backdrop.BorderSizePixel = 0
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.Parent = frame
-	local layer: Layer = { Frame = frame, Backdrop = backdrop, current = nil }
-	backdrop.Activated:Connect(function()
-		if layer.current then
+	-- (Modal only works on a button: this one frees the mouse in first person / shift lock while a window is open)
+	local freeMouse = Instance.new("TextButton")
+	freeMouse.Name = "FreeMouse"
+	freeMouse.Text = ""
+	freeMouse.BackgroundTransparency = 1
+	freeMouse.Selectable = false
+	freeMouse.Size = UDim2.fromOffset(0, 0)
+	freeMouse.Parent = frame
+	local layer: Layer = { Frame = frame, Backdrop = backdrop, FreeMouse = freeMouse, current = nil }
+	-- a click or tap on nothing (no button, no window under it) closes the window; a drag doesn't (it turns the
+	-- camera: a phone's swipe starts as a touch too)
+	local pressed: { [InputObject]: { at: Vector3, time: number } } = {}
+	UserInputService.InputBegan:Connect(function(input, processed)
+		local kind = input.UserInputType
+		local tap = kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch
+		if tap and not processed and layer.current then
+			pressed[input] = { at = input.Position, time = os.clock() }
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		local press = pressed[input]
+		if not press then
+			return
+		end
+		pressed[input] = nil
+		if layer.current and (input.Position - press.at).Magnitude < 12 and os.clock() - press.time < 0.6 then
 			layer.current:close()
 		end
 	end)
@@ -652,7 +675,7 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 		isOpen = true
 		layer.current = self
 		layer.Frame.Visible = true
-		layer.Backdrop.Modal = true -- (frees the mouse in first person / shift lock)
+		layer.FreeMouse.Modal = true -- (frees the mouse in first person / shift lock)
 		root.Visible = true
 		pop.Scale = 0.2
 		TweenService:Create(pop, OPEN_INFO, { Scale = 1 }):Play()
@@ -684,7 +707,7 @@ function StudUI.window(layer: Layer, props: WindowProps, opener: GuiObject?): Wi
 		end
 		local swapping = layer.current ~= nil or instant
 		if not swapping then
-			layer.Backdrop.Modal = false
+			layer.FreeMouse.Modal = false
 			TweenService:Create(layer.Backdrop, FADE_INFO, { BackgroundTransparency = 1 }):Play()
 			setBlur(0)
 		end

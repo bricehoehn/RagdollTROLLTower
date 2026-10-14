@@ -212,6 +212,22 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 	return title, blurb
 end
 
+-- a frame's width without the windows' pop-up animation (their UIScale): AbsoluteSize shrinks and grows with it, and
+-- pixel sizes set inside it are scaled again (Brice, 2026-10-14: the shop showed 2 cards a row, then 3, while the
+-- window popped open, overshooting to ~1.1); nil while it's nearly closed
+local function unscaledWidth(gui: GuiObject): number?
+	local scale = 1
+	local node: Instance? = gui
+	while node and not node:IsA("LayerCollector") do
+		local uiScale = node:FindFirstChildOfClass("UIScale")
+		if uiScale then
+			scale *= uiScale.Scale
+		end
+		node = node.Parent
+	end
+	return if scale > 0.05 then gui.AbsoluteSize.X / scale else nil
+end
+
 function StoreUI.shop(content: Frame, color: Color3)
 	local scroll = Instance.new("ScrollingFrame")
 	scroll.Name = "Items"
@@ -237,8 +253,14 @@ function StoreUI.shop(content: Frame, color: Color3)
 	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.Parent = scroll
 	local texts: { { TextLabel } } = {}
+	local lastWidth = 0
 	local function fit()
-		local width = scroll.AbsoluteSize.X - 18
+		local full = unscaledWidth(scroll)
+		if not full or math.abs(full - lastWidth) < 1 then
+			return
+		end
+		lastWidth = full
+		local width = full - 18
 		local gap = math.max(6, math.floor(width * 0.03))
 		local cell = math.floor((width - gap * 2) / 3)
 		grid.CellPadding = UDim2.fromOffset(gap, gap)
