@@ -105,11 +105,12 @@ local function makeTool(character: Model): Tool?
 			end
 		end
 	end
-	-- where the strings sit in the hand: their bottom at the fingertips, the bunch along the arm (upside down in the
-	-- hand's frame); Roblox puts the Handle at hand * RightGripAttachment * Grip:Inverse()
-	local cf, size = model:GetBoundingBox()
-	local bottom = CFrame.new(cf.Position - Vector3.new(0, size.Y / 2, 0))
-	local inHand = CFrame.new(0, -0.45, 0) * CFrame.Angles(math.pi, 0, 0) * bottom:ToObjectSpace(handle.CFrame)
+	-- where the strings sit in the hand: their knot (the model's origin: the strings meet there, short tails hang below
+	-- it) in the fist, the bunch along the arm (upside down in the hand's frame). Brice, 2026-10-14: "this aint lined
+	-- up right its too far": the tails' ends were put at the fingertips, which left the knot a stud above the hand.
+	-- Roblox puts the Handle at hand * RightGripAttachment * Grip:Inverse()
+	local knot = model:GetPivot()
+	local inHand = CFrame.new(0, -0.1, 0) * CFrame.Angles(math.pi, 0, 0) * knot:ToObjectSpace(handle.CFrame)
 	tool.Grip = inHand:Inverse() * (gripAt :: Attachment).CFrame
 	for _, d in model:GetChildren() do
 		d.Parent = tool

@@ -185,7 +185,9 @@
   collide / query), GroupWallBlocker (invisible, collides, tag GroupWall), GroupSign (SurfaceGui on the glass, y 12-19).
   `Server/Group.server.luau`: player attribute InGroup (IsInGroup on join; GetGroupsAsync again on GroupJoined),
   Balloons (ItemGranted "Balloons": a Tool "Balloons" in the Backpack, not StarterGear, so it's gone on death; the
-  Art.Balloons clone with the strings as Handle, the rest Welded to it, Grip = upside down in the hand. Equipped: a
+  Art.Balloons clone with the strings as Handle, the rest Welded to it, Grip = upside down in the hand with the strings'
+  knot (the model's origin; short tails hang below it) 0.1 into the fist (Brice, 2026-10-14: the tails' ends at the
+  fingertips left the knot a stud above the hand: "too far"). Equipped: a
   LinearVelocity on the root (Line: up at GameConfig.Balloons.Rise, eased to TopY and held; Vector: sliding out at
   Balloons.Drift toward the nearest spot with 30 studs of open sky when something is within 4 studs over your head)
   and an AlignOrientation keeping you upright; character attribute Balloons. Unequipped / Carried / Carrying /
