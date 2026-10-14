@@ -113,10 +113,11 @@ GameConfig.Grab = {
 
 GameConfig.Throw = {
 	-- the farthest throw (Brice: ~65 studs was "a little too strong": a quarter shorter, ~49 studs; then 2026-10-14:
-	-- "halve the power throwing has": half as far, ~24 studs, then "lets half it again": ~12 studs; distance goes with
-	-- speed squared, so each half is both speeds x0.707: 69 / 68 -> 49 / 48 -> 35 / 34); Shared/ThrowPath has the formula
-	Speed = 35, -- forward, the way the thrower's character faces (not the camera)
-	Up = 34, -- plus this much up (a high arc, ~12 studs on flat ground)
+	-- "halve the power throwing has": half as far, ~24 studs; he tried half again (~12) and went back to this half;
+	-- distance goes with speed squared, so half is both speeds x0.707: 69 / 68 -> 49 / 48); Shared/ThrowPath has the
+	-- formula
+	Speed = 49, -- forward, the way the thrower's character faces (not the camera)
+	Up = 48, -- plus this much up (a high arc, ~24 studs on flat ground)
 	ChargeTime = 1.2, -- hold the click (screen / R2) this long for the farthest throw; let go to throw
 	MinPower = 0.3, -- a quick tap throws this share of the farthest distance (~15 studs)
 	Swing = 0.14, -- the throw swing: arms and body swing up and forward, the body leaves the hands after this long
