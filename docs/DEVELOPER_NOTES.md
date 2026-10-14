@@ -406,7 +406,9 @@
   parts named WallNorth). Base.OutfitRoom: floor 32 x 44 (x -16..16, z -84..-40, the base grid, so it runs on
   through the doorway), side walls x +-16..17 and a back wall at z -85..-84 alongside it from y = -1, roof 32 x 44
   (top y = 21, its own grid from the tower's outer face z = -41 to -85, resting on the back wall); inside height 20
-  = the opening; 44 deep, not Brice's 46 (46 would need a cut tile row). Base.PlaytimeRoom: through a doorway in
+  = the opening; 44 deep, not Brice's 46 (46 would need a cut tile row). OutfitRoom.ResetPillar (tag OutfitReset): a 4 x 12 x 4 studded
+  pillar in the room's middle (0, -62) with a red studded RESET button on each face; click / tap it or E / ButtonX
+  (Server/Outfits reset: back to your own look). Base.PlaytimeRoom: through a doorway in
   the east wall (4 studs from the north corner, z -36..-16, 20 wide, 20 high; WallEast is 3 parts), floor 80 deep x
   20 wide (x 40..120, base grid), side walls z -37..-36 and -16..-15 and a back wall at x 120..121 alongside it from
   y = -1, roof 80 x 20 (top y = 21, own grid from the tower's outer face x = 41, resting on the back wall).

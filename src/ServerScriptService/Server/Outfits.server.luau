@@ -4,6 +4,9 @@
 -- every item in the outfit (MarketplaceService:PromptBulkPurchase: server only, at most 20 items). Try On (E /
 -- ButtonX) dresses your character in it (your body, head, face and skin stay; clothes and accessories swap) until you
 -- press it again, try another one or respawn. A podium with no outfit shows nothing (its BUY sign is turned off).
+-- RESET (Brice, 2026-10-13, his reference's red RESET button: "reset to ur regular roblox character after trying
+-- clothes on"): any Model tagged OutfitReset (the pillar in the outfit room's middle, red RESET buttons on its four
+-- faces) puts your own look back: click / tap it or E / ButtonX at it.
 local CollectionService = game:GetService("CollectionService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -256,6 +259,52 @@ local function setup(podium: Instance)
 	click.Parent = base
 	task.spawn(mannequin, podium, outfit, slot)
 end
+
+-- RESET: back to your own look (nothing to do if you aren't trying anything on)
+local function reset(player: Player)
+	local saved = own[player]
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not saved or saved.character ~= character or not humanoid or humanoid.Health <= 0 or busy[player] then
+		return
+	end
+	if player:GetAttribute("TryingOn") == nil then
+		return
+	end
+	busy[player] = true
+	local ok, err = pcall(humanoid.ApplyDescription, humanoid, saved.description)
+	if ok then
+		player:SetAttribute("TryingOn", nil)
+	else
+		warn("[Outfits] reset failed: " .. tostring(err))
+	end
+	busy[player] = nil
+end
+
+local function setupReset(model: Instance)
+	local pillar = model:IsA("Model") and (model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart"))
+	if not pillar then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Reset"
+	prompt.ObjectText = "Your own look"
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Triggered:Connect(reset)
+	prompt.Parent = pillar
+	local click = Instance.new("ClickDetector")
+	click.MaxActivationDistance = 24
+	click.MouseClick:Connect(reset)
+	click.Parent = model
+end
+
+for _, model in CollectionService:GetTagged("OutfitReset") do
+	task.spawn(setupReset, model)
+end
+CollectionService:GetInstanceAddedSignal("OutfitReset"):Connect(setupReset)
 
 Players.PlayerAdded:Connect(function(player)
 	player.CharacterAdded:Connect(function()

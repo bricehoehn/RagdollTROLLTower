@@ -21,7 +21,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   taken from pedestals and kept till death. Pass / product Ids are 0 (free in Studio, "coming soon" live).
 - Playtime hall: walls open at 5 / 10 / 15 / 20 min; the next wall shows its item, the time, R$ 16 and WATCH AD
   (rewarded ad; hidden until Roblox allows ads). Room 1: the fly swatter (free till death); rooms 2-4 empty.
-- Outfit room: 26 podiums (placeholder outfits); BUY = one bulk purchase, E = Try On. Group room: balloons.
+- Outfit room: 26 podiums (placeholder outfits); BUY = one bulk purchase, E = Try On, a RESET pillar puts your own look back. Group room: balloons.
 
 ## Next
 - Brice runs the troll course and the playtime walls; his look at outfits, playtime times, item feel.
