@@ -166,7 +166,7 @@
   still counted (player attribute Throws) but not shown or saved.
 - Trolls (Brice, 2026-10-13): above every player's head "1 Troll" / "N Trolls" = players who died because of you this
   life; nothing at 0; dying sets yours back to 0 (player attribute Trolls; Troll.local's BillboardGui TrollCount,
-  hidden at 0, tier colors 10 / 50 / 100 / 500; it and the AdminTag follow a new Head when an outfit try-on swaps it: pinned to the destroyed head they floated at the map's origin, fixed + tested 2026-10-14). `Server/Trolls.luau`: Trolls.blame(victim, by) from Throw.fly
+  hidden at 0, tier colors 10 / 50 / 100 / 500; it and the AdminTag follow a new Head when an outfit try-on swaps it: pinned to the destroyed head they floated at the map's origin, fixed + tested 2026-10-14; a label is also destroyed when its body leaves Workspace, so none outlives a death). `Server/Trolls.luau`: Trolls.blame(victim, by) from Throw.fly
   (throws, the swatter, the grapple's yank), knockNear (a thrown body knocking someone over: the thrower), Carry.grab
   (dying in your arms or dropped somewhere deadly) and the nuke (the buyer); Trolls.freed when they get up
   (Ragdoll.Changed off) or are put back on their feet (Carry.letGo). A death (Humanoid.Died of any TrollCharacter)

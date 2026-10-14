@@ -1264,6 +1264,13 @@ local function addCounter(character: Instance)
 	end
 	local addedConn = character.ChildAdded:Connect(follow)
 	local removedConn = character.ChildRemoved:Connect(follow)
+	-- (and gone with the body: a count left over from your last life must never float on after you respawn)
+	character.AncestryChanged:Connect(function()
+		if not character:IsDescendantOf(workspace) and counters[character] == gui then
+			counters[character] = nil
+			gui:Destroy()
+		end
+	end)
 	tag.Parent = playerGui
 	gui.Destroying:Connect(function()
 		conn:Disconnect()
