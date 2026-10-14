@@ -104,9 +104,9 @@ GameConfig.Nuke = { -- KILL EVERYONE (ShopItems.Nuke): a giant nuke falls on the
 }
 
 GameConfig.Carpet = { -- the Magic Carpet pass: a hotbar item; equipped, you sit on it and fly
-	Speed = 120, -- studs/s toward where your camera looks while you move (look up to climb, down to dive; Brice,
-	-- 2026-10-13: "x3 faster", was 40)
-	Rise = 66, -- studs/s straight up while you hold jump (x3 too, was 22)
+	Speed = 80, -- studs/s toward where your camera looks while you move (look up to climb, down to dive; Brice,
+	-- 2026-10-13: "x3 faster" from 40 to 120, then "too fast, slow it down 1/3rd")
+	Rise = 44, -- studs/s straight up while you hold jump (scaled with Speed: 22, 66, 44)
 	Force = 60000, -- the most force / torque that flies and turns you (plenty for any avatar)
 	Turn = 50, -- how quickly you turn to face where the camera looks (Brice: 12 couldn't keep up with sharp turns)
 	Pitch = 50, -- degrees: you and the carpet tip up / down with the camera this far at most (Brice: look up = it

@@ -82,7 +82,7 @@ re-check each with him as its part comes back.
   studs in front of you ("YOINK!"), 1 s between shots; a grapple pull isn't a fall.
 - Magic Carpet (Brice, 2026-10-13): sold in the lobby (399, yours for good, still taken from that pedestal) and free
   from a pedestal in the middle of the box at the top of the tower (you have to get there); 3x faster (120
-  studs/s); a little smoke trail behind it.
+  studs/s), then a third slower (80; Brice, same day: "too fast"); a little smoke trail behind it.
 - Coils (Brice, same day): Roblox's classic coil, the red Speed Coil (run 2x) and the blue Jump Coil (jump 2.5x: 18
   studs), 8 R$ each, on their own pair of pedestals on the ground floor, against the lobby's east wall by the group
   room's doorway (Brice drew the spot).

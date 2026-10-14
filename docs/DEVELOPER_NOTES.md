@@ -184,7 +184,7 @@
   the character gets Flying = true (Troll.local's overlay sits everyone on it: legs straight out, arms at the sides,
   Brice's 2026-10-12 reference; the old bent-knee carpet pose replaced). Unequip / carried / carrying / limp: off.
   `StarterPlayerScripts/Carpet.local.luau` flies your own body (your game simulates it): PlatformStand, a local
-  LinearVelocity = (camera look x forward + right x sideways) x Speed 120 (Brice: x3; + Rise 66 while jump is held;
+  LinearVelocity = (camera look x forward + right x sideways) x Speed 80 (Brice: x3 to 120, then a third slower; + Rise 44 while jump is held;
   MoveDirection from Roblox's controls, so keys, thumbstick and touch stick all work), a dive slowing to a stop ~0.4
   above the floor under the carpet (the ray looks |down speed| / 12 further ahead; down speed capped at room x 12;
   tested: a 45-degree dive at 120 bottomed out at root y 1.88), and an AlignOrientation turning you (and the welded carpet) the way the camera looks, tipped up
