@@ -87,7 +87,7 @@
   within 2 frames at its trimmed start; a real step on a TROLL pad played TrollPress; Spin looped and was gone after
   its time; the others from fake Fx. Not tested: a real Robux buy's ding (Studio's buy prompt), a real admin spin. Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).
   Admin BOOM keeps Roblox's own Explosion sound.
-  `StarterPlayerScripts/Music.local.luau`: GameConfig.Music: three APM tracks in turn, Volume 0.15, LobbyOnly (full
+  `StarterPlayerScripts/Music.local.luau`: GameConfig.Music: three APM tracks in turn, Volume 0.075 (Brice halved it), LobbyOnly (full
   inside LobbyMin / LobbyMax, the Base box, faded out elsewhere over Fade 1.5 s); a studded blue button with a white
   note bottom right (PC: the corner; phones: above Roblox's jump button) mutes it (a red slash; this visit only, not
   saved). Tested in Play: all 8 ids load; music played at 0.15, faded to ~0 on the coil course and back; the button

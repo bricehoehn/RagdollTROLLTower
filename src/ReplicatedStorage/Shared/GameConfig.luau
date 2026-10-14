@@ -228,7 +228,7 @@ GameConfig.Music = { -- background music (StarterPlayerScripts/Music.local.luau;
 		80257380636383, -- Game Lobby (APM)
 		9038367768, -- Funky Disco Beats (APM)
 	},
-	Volume = 0.15,
+	Volume = 0.075, -- (0.15 at first; Brice, 2026-10-14: "make volume half of what it is now")
 	LobbyOnly = true, -- true: full in the lobby (Workspace.Base's box below), faded out on the tower and the courses
 	LobbyMin = Vector3.new(-52, -20, -85),
 	LobbyMax = Vector3.new(120, 32, 41), -- (the tower's level 2 starts at y 32)
