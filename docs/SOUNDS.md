@@ -69,6 +69,83 @@ Tip: pick 2-3 and the game rotates them, so no single track gets old.
 | 4 | Body Fall Heavy 3: heavy, slappy | https://create.roblox.com/store/asset/9113470178 |
 | 5 | Body Fall Master 31: slam | https://create.roblox.com/store/asset/9113473249 |
 
+## Round 2 options (2026-10-14): Brice picks by number
+
+### Thrown (whoosh as you fly)
+| # | Sound | Link |
+|---|---|---|
+| 1 | Fast airy whoosh + thud | https://create.roblox.com/store/asset/9126229255 |
+| 2 | Rising whoosh, sharp and airy | https://create.roblox.com/store/asset/9125805579 |
+| 3 | Heavy whip whoosh by | https://create.roblox.com/store/asset/9125959352 |
+| 4 | Magic zoom up, fast hiss | https://create.roblox.com/store/asset/9125648149 |
+| 5 | Slide whistle (cartoon) | https://create.roblox.com/store/asset/9119198140 |
+
+### Grab
+| # | Sound | Link |
+|---|---|---|
+| 1 | Body grab, cloth struggle | https://create.roblox.com/store/asset/9113482967 |
+| 2 | Macho arm grab, cloth hit | https://create.roblox.com/store/asset/9113534863 |
+| 3 | Leg grab, hold | https://create.roblox.com/store/asset/9116258509 |
+| 4 | Beefy punch hit | https://create.roblox.com/store/asset/9117969687 |
+
+### Ka-ching (buying)
+| # | Sound | Link |
+|---|---|---|
+| 1 | Cash register 1 | https://create.roblox.com/store/asset/9113728042 |
+| 2 | Cash register 2 | https://create.roblox.com/store/asset/9113728049 |
+| 3 | Cash register 4 (longer) | https://create.roblox.com/store/asset/9113728183 |
+| 4 | Coin drops (vending) | https://create.roblox.com/store/asset/9113704038 |
+| 5 | Sparkly bell ding | https://create.roblox.com/store/asset/9126073001 |
+
+### TROLL pad press
+| # | Sound | Link |
+|---|---|---|
+| 1 | Giant pinball button 2 | https://create.roblox.com/store/asset/16480560696 |
+| 2 | Giant pinball button 5 | https://create.roblox.com/store/asset/16480559878 |
+| 3 | Big plastic button | https://create.roblox.com/store/asset/16480556621 |
+
+### TROLL pad warning
+| # | Sound | Link |
+|---|---|---|
+| 1 | Old klaxon 'ahooga' | https://create.roblox.com/store/asset/9119663313 |
+| 2 | Klaxon, long + short | https://create.roblox.com/store/asset/9119662934 |
+| 3 | Sci-fi alarm klaxon | https://create.roblox.com/store/asset/9118805749 |
+| 4 | Alarm buzzer | https://create.roblox.com/store/asset/9113085438 |
+| 5 | Clown bike horn | https://create.roblox.com/store/asset/9113438364 |
+
+### Escape (breaking free)
+| # | Sound | Link |
+|---|---|---|
+| 1 | Chains + metal clanks | https://create.roblox.com/store/asset/9113764330 |
+| 2 | Chain rattle | https://create.roblox.com/store/asset/9113763589 |
+| 3 | Magic poof | https://create.roblox.com/store/asset/9125640290 |
+| 4 | Power-up rise | https://create.roblox.com/store/asset/9119816546 |
+| 5 | Magic chime glow | https://create.roblox.com/store/asset/9116395089 |
+
+### Admin rocket
+| # | Sound | Link |
+|---|---|---|
+| 1 | Roblox classic 'Launching rocket' | https://create.roblox.com/store/asset/12222065 |
+| 2 | Roblox 'Rocket shot' | https://create.roblox.com/store/asset/12222084 |
+| 3 | Cartoon rocket jet whoosh | https://create.roblox.com/store/asset/9126009936 |
+| 4 | Missile fly-by, jet whoosh | https://create.roblox.com/store/asset/9117089870 |
+
+### Admin jail (clang)
+| # | Sound | Link |
+|---|---|---|
+| 1 | Metal gate slam, heavy | https://create.roblox.com/store/asset/9116632772 |
+| 2 | Metal gate slam 2 | https://create.roblox.com/store/asset/9116632786 |
+| 3 | Jail cell door | https://create.roblox.com/store/asset/9114885622 |
+| 4 | Prison door + latch rattle | https://create.roblox.com/store/asset/9117911726 |
+
+### Admin spin
+| # | Sound | Link |
+|---|---|---|
+| 1 | Magic twirl, spinning chime | https://create.roblox.com/store/asset/9125644661 |
+| 2 | Spinning cable whip | https://create.roblox.com/store/asset/9125419776 |
+| 3 | Toy wheel spin, wind down | https://create.roblox.com/store/asset/9120657420 |
+| 4 | Office chair spin | https://create.roblox.com/store/asset/9113780152 |
+
 ## Still missing (agent's list: Brice says which he wants)
 - Throw: a whoosh when you're thrown (https://create.roblox.com/store/asset/9126229255).
 - Grab: a small grab / lift sound.
