@@ -1253,10 +1253,23 @@ local function addCounter(character: Instance)
 	end
 	admin()
 	local adminConn = owner:GetAttributeChangedSignal("OwnsAdmin"):Connect(admin)
+	-- trying on an outfit with its own head swaps the Head part: follow the new one (pinned to the old, destroyed head
+	-- the count floated at the map's middle, Brice's screenshot 2026-10-14)
+	local function follow(child: Instance)
+		if child.Name == "Head" then
+			local now = character:FindFirstChild("Head")
+			gui.Adornee = now
+			tag.Adornee = now
+		end
+	end
+	local addedConn = character.ChildAdded:Connect(follow)
+	local removedConn = character.ChildRemoved:Connect(follow)
 	tag.Parent = playerGui
 	gui.Destroying:Connect(function()
 		conn:Disconnect()
 		adminConn:Disconnect()
+		addedConn:Disconnect()
+		removedConn:Disconnect()
 		tag:Destroy()
 	end)
 	gui.Parent = playerGui
