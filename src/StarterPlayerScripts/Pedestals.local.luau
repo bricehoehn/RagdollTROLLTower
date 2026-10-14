@@ -1,6 +1,6 @@
 -- Pedestal displays (client): every model tagged FloatSpin (made by Server/Shop.server.luau) slowly turns around its
 -- middle and bobs up and down, on each client (smooth, no network). A held item you own (Shared/ShopItems Equip):
--- its pedestal has no prompt (it's in your hotbar) and its price says OWNED, on your screen only. Shop notices show
+-- its pedestal's prompt says Take (into your hotbar) and its price says OWNED, on your screen only. Shop notices show
 -- as a Roblox notification for now (the real HUD is another chat's job).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -50,8 +50,8 @@ ReplicatedStorage:WaitForChild("ShopNotice").OnClientEvent:Connect(function(text
 	pcall(StarterGui.SetCore, StarterGui, "SendNotification", { Title = "Shop", Text = text, Duration = 3 })
 end)
 
--- Buy -> no prompt once you own it: the item is in your hotbar every life (Server/Shop stocks it; the prompt's part:
--- tag ShopPrompt, attribute Item; made by Server/Shop.server.luau)
+-- Buy -> Take once you own it: a press puts it in your hotbar (Server/Shop; the prompt's part: tag ShopPrompt,
+-- attribute Item; made by Server/Shop.server.luau)
 local function relabel(point: Instance)
 	local key = point:GetAttribute("Item")
 	local item = ShopItems[key]
@@ -60,7 +60,7 @@ local function relabel(point: Instance)
 		return -- (free items always say Take / FREE)
 	end
 	local owned = player:GetAttribute("Owns" .. key) == true
-	prompt.Enabled = not owned
+	prompt.ActionText = if owned then "Take" else "Buy"
 	local label = point:FindFirstChild("Label")
 	local price = label and label:FindFirstChild("Price")
 	local permanent = label and label:FindFirstChild("Permanent")

@@ -341,23 +341,23 @@
   gives it free as a test, live says "coming soon". This script owns MarketplaceService.ProcessReceipt (no saved
   receipt history yet). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
   client and shows ReplicatedStorage.ShopNotice messages as Roblox notifications (the HUD look is another chat's).
-  Held items (ShopItems Equip: MagicCarpet, FlySwatter, GrappleHook, SpeedCoil, JumpCoil). An owned pass's item is in
-  the hotbar every life, never put in the hand (Brice, 2026-10-14: "when owned rather than equip can it just go to
-  hotbar? not equipped in hand"; it was "grab them from the pedistool to equipt"): Shop.server `stock` fires
-  ServerStorage.ItemTake (player, key, free, stow = true) for each owned one in Store.Order (one at a time: the hotbar
-  keeps arrival order) on every spawn, once the join check sets PassesChecked, and when an Owns<Key> turns on after
-  that (purchase, Starter Pack); Items / Carpet `give` with stow parent the Tool to the Backpack without EquipTool;
-  Analytics skips stow (no "Took" per spawn). Gifted passes (Roblox can't hand out a pass): GameConfig.Gifts
+  Held items (ShopItems Equip: MagicCarpet, FlySwatter, GrappleHook, SpeedCoil, JumpCoil). Owned from before (join
+  check, a gift, a wheel win): nothing on spawn; the pedestal's prompt says Take for its owner and a press puts the
+  Tool in the hotbar, never in the hand (Brice, 2026-10-14: "i dont want them to always be in hot bar when theyre perm
+  owned.. walk up to it and put it in ur inventory rather than immediately equipping"; for a few minutes they were
+  stocked every spawn, which he didn't want). Bought during the visit: Shop `grant` puts it (and the Starter Pack's
+  coils) in the hotbar at once. Both go through ServerStorage.ItemTake (player, key, free, stow = true): Items /
+  Carpet `give` parent the Tool to the Backpack without EquipTool; Analytics skips stow (no "Took"). A pass's label
+  (Shop.server `label`) has a red PERMANENT line between its name and price (Brice, 2026-10-14; not the nuke, a
+  product); owned: PERMANENT hides and the price says OWNED (moved up under the name), for the owner only
+  (Pedestals.local: the prompt's part PromptPoint is tagged ShopPrompt with the Item attribute). Free held items (the
+  top room's carpet, PoorCarpet, the playtime rooms, the daily wheel's "till you die" prizes) still go straight into
+  the hand. Tools live in the Backpack (not StarterGear): gone on death. Gifted passes (Roblox can't hand out a pass): GameConfig.Gifts
   (UserId -> keys) are set Owns<Key> in Shop's join check before PassesChecked, same as owning them; first:
-  bela075466 (11436451905) the Grapple Hook (Brice, 2026-10-14). Remove a line to take a gift back. A pass's label (Shop.server `label`) has a red PERMANENT line between its
-  name and price (Brice, 2026-10-14; not the nuke, a product). Owned: the pedestal's prompt is hidden (Enabled false),
-  PERMANENT hides and the price says OWNED (moved up under the name), for the owner only (Pedestals.local: the
-  prompt's part PromptPoint is tagged ShopPrompt with the Item attribute); a press anyway (ShopUse) only restocks the
-  hotbar. Free held items (MagicCarpetTop, PoorCarpet, the playtime rooms, the daily wheel) still go straight into the
-  hand. Tools live in the Backpack (not StarterGear): gone on death. Tested in Play 2026-10-14: all 5 owned passes in
-  the hotbar on join and after each respawn (Carpet, Grapple, Swatter, Speed, Jump), none in hand, ShopUse on an owned
-  grapple left the hand empty, owned pedestals' prompts off, free ones on. Known: the very first join of a fresh server
-  can stock the carpet after the grapple (its script is still starting).
+  bela075466 (11436451905) the Grapple Hook (Brice, 2026-10-14). Remove a line to take a gift back.
+  Tested in Play 2026-10-14: join -> empty hotbar (his save's wheel-won grapple too); the grapple pedestal's real
+  prompt said Take / OWNED, a press -> Grapple Hook in the hotbar, hand empty; a second press: still one; died ->
+  empty. Not tested: a real purchase (Studio can't buy his passes).
   Workspace.Shop (Brice's layout, 2026-10-13; built in Edit): a row of 4 along the green platform's east side, x -24,
   z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), MagicCarpetPedestal (pass 399),
   FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the reference's Ban

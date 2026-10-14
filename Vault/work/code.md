@@ -26,8 +26,9 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   Trolls count / ADMIN tag follow a swapped head and die with the body, Admin panel = player list left (scrolls) +
   buttons right, analytics (Server/Analytics.luau: Visit journey, onboarding / Tower climb / Shop funnels, custom
   events; Studio only logs to workspace AnalyticsLog), Studio music muted (Workspace DevMusicOff: leave it on).
-- Owned passes' items sit in the hotbar every life (not in the hand; owned pedestals have no prompt); a tried-on
-  outfit stays on through death (RESET puts your own look back). Grapple re-hook: only its 1 s wait (tested 6/6).
+- Owned passes' items: Take at their pedestal puts them in the hotbar (not the hand; nothing on spawn); bought ones go
+  to the hotbar at once. Gifts: GameConfig.Gifts (bela075466 has the grapple). A tried-on outfit stays on through
+  death (RESET puts your own look back). Rusty grapple: 5 s only after a catch. Grapple re-hook: only its 1 s wait.
 
 ## Next
 - NEXT TASK (Brice, 2026-10-14, asked right before a context reset): a SET DOWN button for the carrier: puts the

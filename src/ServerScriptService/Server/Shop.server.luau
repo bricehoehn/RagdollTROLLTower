@@ -5,11 +5,11 @@
 -- (player, key, item) for gameplay code to hook into (products too). This script owns MarketplaceService.ProcessReceipt.
 -- Other server code buys / takes an item the same way by firing ServerStorage.ShopUse (player, key).
 -- Equip items (held items: ShopItems Equip): ServerStorage.ItemTake fires (player, key, free, stow) and the item's own
--- script makes the Tool (into the hand; stow = true: only into the hotbar). An owned pass's item is in its owner's
--- hotbar every life, not in their hand (Brice, 2026-10-14: "when owned rather than equip can it just go to hotbar?
--- not equipped in hand"): stocked on every spawn and the moment they own it (join check, purchase, Starter Pack).
--- Each client hides the pedestal's prompt from its owner and shows OWNED (StarterPlayerScripts/Pedestals.local.luau:
--- the prompt's part is tagged ShopPrompt with the Item attribute).
+-- script makes the Tool (into the hand; stow = true: only into the hotbar). An owned pass's item: its owner takes it
+-- from its pedestal (Take) into the hotbar, never into the hand (Brice, 2026-10-14: "walk up to it and put it in ur
+-- inventory rather than immediately equipping"); one bought during the visit goes into the hotbar at once. Each
+-- client relabels the prompt Take and the price OWNED for its owner (StarterPlayerScripts/Pedestals.local.luau: the
+-- prompt's part is tagged ShopPrompt with the Item attribute).
 -- Playtime items (ShopItems Kind "Playtime"): Take works once that room's wall is open for you (Shared/Playtime.luau,
 -- checked here), then it's like an owned held item for Gives (ItemTake fires with free = true).
 -- The HUD's Shop and Starter Pack windows (Shared/StoreUI.luau) buy through remote ShopBuy(key): any item in
@@ -72,6 +72,15 @@ local function grant(player: Player, key: string)
 		bundle(player, key)
 	end
 	granted:Fire(player, key, item)
+	if item.Kind == "Pass" then
+		-- bought now: its held item (the Starter Pack's coils too) into the hotbar, not the hand; owned from before:
+		-- taken from its pedestal (Brice, 2026-10-14: "walk up to it and put it in ur inventory")
+		for _, held in { key, table.unpack(item.Includes or {}) } do
+			if ShopItems[held] and ShopItems[held].Kind == "Pass" and ShopItems[held].Equip then
+				take:Fire(player, held, false, true) -- (the item's script skips it if it's already there)
+			end
+		end
+	end
 	if item.Kind == "Pass" or item.Kind == "Product" then
 		Remotes.event("Fx"):FireClient(player, "Bought") -- (a ka-ching for the buyer: Sfx.local)
 	end
@@ -95,32 +104,6 @@ local function equip(player: Player, key: string, free: boolean?, stow: boolean?
 		end
 	else
 		take:Fire(player, key, free == true, stow == true)
-	end
-end
-
--- every owned pass's held item into the hotbar (the Shop window's order), none in the hand
-local STOCK: { string } = {}
-for _, key in Store.Order do
-	if ShopItems[key] and ShopItems[key].Kind == "Pass" and ShopItems[key].Equip then
-		table.insert(STOCK, key)
-	end
-end
-for _, key in ShopItems.StarterPack.Includes or {} do
-	if not table.find(STOCK, key) and ShopItems[key] and ShopItems[key].Kind == "Pass" and ShopItems[key].Equip then
-		table.insert(STOCK, key)
-	end
-end
-local function stock(player: Player)
-	for _, key in STOCK do
-		if player:GetAttribute("Owns" .. key) then
-			equip(player, key, false, true)
-			-- (one at a time: an item's script may take a moment to make its Tool, and the hotbar keeps arrival order)
-			local backpack = player:FindFirstChildOfClass("Backpack")
-			local waited = 0
-			while backpack and not backpack:FindFirstChild(ShopItems[key].Name) and waited < 1 do
-				waited += task.wait()
-			end
-		end
 	end
 end
 
@@ -158,7 +141,7 @@ local function use(player: Player, key: string)
 	elseif item.Kind == "Free" and item.Gives then
 		equip(player, item.Gives, true) -- (a free copy of a held item: in your hand until you die, never owned)
 	elseif item.Equip and player:GetAttribute("Owns" .. key) then
-		equip(player, key, false, item.Kind == "Pass") -- (a pass's item: back into the hotbar if it isn't there)
+		equip(player, key, false, item.Kind == "Pass") -- (a pass's item: into the hotbar, not the hand)
 	elseif item.Kind ~= "Product" and player:GetAttribute("Owns" .. key) then
 		tell(player, "You already have " .. item.Name)
 	elseif item.Kind == "Free" then
@@ -395,40 +378,8 @@ local function checkPasses(player: Player)
 	end
 	player:SetAttribute("PassesChecked", true) -- (the HUD shows its buttons from now: no Starter Pack flash for owners)
 end
--- owned passes' items: into the hotbar on every spawn and as soon as they're owned
-local function stockOnSpawn(player: Player)
-	local function spawned(character: Model)
-		while not character:IsDescendantOf(workspace) or not character:FindFirstChildOfClass("Humanoid") do
-			if player.Character ~= character then
-				return
-			end
-			task.wait()
-		end
-		task.wait(0.2) -- (the new Backpack and the body's own setup first)
-		if player.Character == character and player:GetAttribute("PassesChecked") then
-			stock(player)
-		end
-	end
-	player.CharacterAdded:Connect(spawned)
-	if player.Character then
-		task.spawn(spawned, player.Character)
-	end
-	-- (the join check owns them one by one: all at once when it's done, so the hotbar is always in STOCK's order)
-	player.AttributeChanged:Connect(function(name)
-		local key = string.match(name, "^Owns(.+)$")
-		if name == "PassesChecked" then
-			stock(player)
-		elseif key and table.find(STOCK, key) and player:GetAttribute(name) and player:GetAttribute("PassesChecked") then
-			equip(player, key, false, true)
-		end
-	end)
-end
-Players.PlayerAdded:Connect(function(player)
-	stockOnSpawn(player)
-	checkPasses(player)
-end)
+Players.PlayerAdded:Connect(checkPasses)
 for _, player in Players:GetPlayers() do
-	task.spawn(stockOnSpawn, player)
 	task.spawn(checkPasses, player)
 end
 Players.PlayerRemoving:Connect(function(player)
