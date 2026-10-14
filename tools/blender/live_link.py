@@ -28,7 +28,7 @@ from mathutils import Vector
 
 _here = globals().get("__file__", "")
 ROOT = os.path.dirname(os.path.abspath(_here)) if _here and os.path.isfile(_here) else \
-    os.environ.get("TRT_BLENDER_ROOT", r"C:\Users\Brice\Documents\TROLLRagdollTower\tools\blender")
+    os.environ.get("TRT_BLENDER_ROOT", r"C:\Users\Brice\Documents\RagdollTROLLTower\tools\blender")
 MODELS, OUT, CMD = (os.path.join(ROOT, d) for d in ("models", "out", "cmd"))
 for d in (OUT, CMD):
     os.makedirs(d, exist_ok=True)
