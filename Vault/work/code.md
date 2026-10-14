@@ -15,7 +15,7 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   Grapple Hook (100 studs: a wall pulls you to it, a player gets yanked to you limp). Held items: bought, the pedestal
   says Equip for you and puts it in your hand; kept until you die (Brice: grab them from the pedestal). No grabbing on
   the carpet (someone already held comes along, and can be thrown); the grapple grabs with a click next to someone; a slap that lands: no more slaps ~4.7 s; the
-  grapple in hand = no fall ragdolls. Carpet: fly where the camera looks at 80 studs/s, tips with it, jump rises,
+  grapple in hand = no fall ragdolls. Carpet: fly where the camera looks at 80 studs/s, tips with it, jump rises, bobs at rest,
   smoke trail. Coils (Roblox's classic, 8 R$ each) on two pedestals against the lobby's east wall by the group room's
   doorway: red Speed (run 32), blue Jump (jump 18). Group room: balloons (members only,
   the glass and sign vanish for members). Pass / product Ids are 0 (free in Studio, "coming soon" live).

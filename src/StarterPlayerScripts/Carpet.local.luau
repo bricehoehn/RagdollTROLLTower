@@ -1,7 +1,8 @@
 -- Flying the magic carpet (Server/Carpet.server.luau sets the character attribute Flying while you're on it): your
 -- own game flies your body (it simulates your character), so the controls answer at once. Move (WASD, thumbstick,
 -- touch stick) to fly toward where the camera looks: look up to climb, down to dive, sideways to slide; hold jump to
--- rise straight up; let go of everything to hover. A LinearVelocity carries you (GameConfig.Carpet), an
+-- rise straight up; let go of everything to hover: the carpet slowly lifts and settles back (Carpet.Bob, only above
+-- where you stopped, so never into the floor). A LinearVelocity carries you (GameConfig.Carpet), an
 -- AlignOrientation turns you and the carpet the way the camera looks, tipped up or down with it (at most
 -- Carpet.Pitch), PlatformStand stops the humanoid
 -- walking and balancing while you sit. Diving stops just above the floor (the carpet went into it). Getting off puts
@@ -24,6 +25,8 @@ type Flight = {
 	attachment: Attachment,
 	velocity: LinearVelocity,
 	turn: AlignOrientation,
+	restY: number?, -- hovering: the height you stopped at, and when
+	restAt: number,
 }
 local flight: Flight? = nil
 local ground = RaycastParams.new()
@@ -79,6 +82,7 @@ local function start(character: Model): Flight?
 		attachment = attachment,
 		velocity = velocity,
 		turn = turn,
+		restAt = 0,
 	}
 end
 
@@ -103,6 +107,20 @@ RunService.PreSimulation:Connect(function()
 	local velocity = (look * move:Dot(flat) + right * move:Dot(right)) * C.Speed
 	if f.humanoid.Jump then
 		velocity += Vector3.yAxis * C.Rise
+	end
+	if move.Magnitude > 0.05 or f.humanoid.Jump then
+		f.restY = nil
+	else
+		-- at rest: lift Bob over BobTime and settle back to where you stopped, again and again
+		local clock = os.clock()
+		if not f.restY then
+			f.restY = f.root.Position.Y
+			f.restAt = clock
+		end
+		local phase = (clock - f.restAt) / C.BobTime * 2 * math.pi
+		local height = (f.restY :: number) + C.Bob * (1 - math.cos(phase)) / 2
+		local bob = C.Bob * math.pi / C.BobTime * math.sin(phase) -- (its own up / down speed right now)
+		velocity = Vector3.yAxis * (bob + (height - f.root.Position.Y) * 8)
 	end
 	-- no diving through the floor: going down slows to a stop a little above whatever is under the carpet (looking
 	-- further ahead the faster you dive: at 120 studs/s a frame is 2 studs)

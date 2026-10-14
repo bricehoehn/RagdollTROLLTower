@@ -185,7 +185,10 @@
   Brice's 2026-10-12 reference; the old bent-knee carpet pose replaced). Unequip / carried / carrying / limp: off.
   `StarterPlayerScripts/Carpet.local.luau` flies your own body (your game simulates it): PlatformStand, a local
   LinearVelocity = (camera look x forward + right x sideways) x Speed 80 (Brice: x3 to 120, then a third slower; + Rise 44 while jump is held;
-  MoveDirection from Roblox's controls, so keys, thumbstick and touch stick all work), a dive slowing to a stop ~0.4
+  MoveDirection from Roblox's controls, so keys, thumbstick and touch stick all work); at rest (no move, no jump) it
+  bobs: the height follows restY + Bob x (1 - cos) / 2 over BobTime (0.8 studs, 2.5 s; Brice: "slowly lifts and
+  lowers like its hovering"), only above where you stopped so never into the floor (tested: on the ground 3.32-4.12,
+  in the air 26.88-27.73, at most ~0.01 studs a frame, smooth from a stop); a dive slowing to a stop ~0.4
   above the floor under the carpet (the ray looks |down speed| / 12 further ahead; down speed capped at room x 12;
   tested: a 45-degree dive at 120 bottomed out at root y 1.88), and an AlignOrientation turning you (and the welded carpet) the way the camera looks, tipped up
   / down with it (Brice: "if u look up u and the carpet looks up"; at most Carpet.Pitch 50), Responsiveness
