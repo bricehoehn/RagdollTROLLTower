@@ -444,12 +444,13 @@ red arrow with a black outline from the lower left pointing at him, and a rounde
 center with a thick rainbow border, black inside, "HUG" in chunky white letters.
 ```
 
-### 4. TROLL! (bat) - attach 4_troll_bat.jpg
+### 4. TROLL! (swatter) - attach 4_troll_swatter.jpg
 ```
 SCENE: foreground left, big and close to the camera: the redhead running toward the camera in a panic, arms flung
 out and up, one knee kicked up, crying hard (eyes squeezed shut, tears streaming, teeth gritted), two white motion
-swooshes behind her. Behind her on the right, smaller: the bacon on a blue studded platform, grinning, holding a
-wooden baseball bat up over his shoulder, ready to swing. Blue platforms over the lava, the sunset sky.
+swooshes behind her. Behind her on the right, smaller: the bacon on a blue studded platform, grinning, holding the
+game's black fly swatter (a long thin black handle, a wide flat black mesh paddle with a raised rim and rows of
+narrow slots) raised up by his shoulder, ready to swat. Blue platforms over the lava, the sunset sky.
 TEXT AND UI (the only text): "YOU" in chunky red letters with a black outline above the bacon; bottom right a dark
 rounded banner with a rainbow border: a round trollface icon on the left and "TROLL!" in chunky rainbow-gradient
 letters.
