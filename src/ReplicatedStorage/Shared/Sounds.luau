@@ -31,6 +31,7 @@ Sounds.List = {
 	Spin = { id = 9125419776, volume = 1.2, from = 0.42, to = 0.8 }, -- Cable Swish, Thick Spinning (SFX): one swish, looped
 } :: { [string]: Def }
 
+local LOUDNESS = 0.75 -- every effect at 3/4 of its volume below (Brice, 2026-10-14: "make all sounds 25 percent quieter")
 local REACH = 140 -- studs: a 3D sound fades out to nothing this far away
 
 local function make(def: Def, scale: number): Sound
@@ -104,7 +105,7 @@ function Sounds.play(name: string, at: (Instance | Vector3)?, scale: number?, lo
 	end
 	local template = templates[name]
 	local sound = if template then template:Clone() else make(def, 1)
-	sound.Volume = def.volume * (scale or 1)
+	sound.Volume = def.volume * LOUDNESS * (scale or 1)
 	sound.Name = "Sfx_" .. name
 	local holder: Instance? = nil
 	if typeof(at) == "Vector3" then

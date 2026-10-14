@@ -36,10 +36,11 @@ StudUI.Icons = {
 
 -- Roblox's own UI sounds (the ones Brice's RBLX_UI kit uses): a soft tick on hover, a bright click on press
 StudUI.Sounds = {
-	hover = { id = 15675032796, volume = 0.18, speed = 1.25 }, -- Roblox_UI_Small_Click
-	click = { id = 15675059323, volume = 0.55, speed = 1 }, -- Roblox_UI_Bright_Click
-	open = { id = 15675055424, volume = 0.3, speed = 1.08 }, -- Roblox_UI_Cute_Pop
-	close = { id = 15675037413, volume = 0.25, speed = 1.2 }, -- Roblox_UI_Paper_Swipe
+	-- (25% quieter: Brice, 2026-10-14, "make all sounds 25 percent quieter"; were 0.18 / 0.55 / 0.3 / 0.25)
+	hover = { id = 15675032796, volume = 0.135, speed = 1.25 }, -- Roblox_UI_Small_Click
+	click = { id = 15675059323, volume = 0.41, speed = 1 }, -- Roblox_UI_Bright_Click
+	open = { id = 15675055424, volume = 0.225, speed = 1.08 }, -- Roblox_UI_Cute_Pop
+	close = { id = 15675037413, volume = 0.19, speed = 1.2 }, -- Roblox_UI_Paper_Swipe
 }
 
 local HOVER_SCALE = 1.07

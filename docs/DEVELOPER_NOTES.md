@@ -71,7 +71,8 @@
 - `src/StarterPlayerScripts/Swings.local.luau`: the troll course's swings (see Workspace.TrollCourse below).
 - `src/StarterPlayerScripts/TrollButtons.local.luau`: the coil course's sweeper bar and conveyor belt (see Workspace.CoilCourse).
 - Sounds (Brice's picks, 2026-10-14; options and ids: docs/SOUNDS.md): `Shared/Sounds.luau` holds the effects and
-  play(name, at?, scale?) (client only: a 3D Sound on a part / attachment / spot, or everywhere when `at` is nil;
+  play(name, at?, scale?) (client only; every effect at LOUDNESS 0.75 of its listed volume: Brice, "all sounds 25
+  percent quieter", the UI clicks in StudUI / RBLX_UI AudioConfig too; a 3D Sound on a part / attachment / spot, or everywhere when `at` is nil;
   Boom gets an EQ bass boost and a reverb tail and plays at 0.7 speed, ~5.8 s). Each game plays its own copy from what
   it already sees, nothing extra on the network: `StarterPlayerScripts/Sfx.local.luau`: Fx "Boom" (the nuke) ->
   Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit; any limp body (TrollCharacter + Ragdolled) whose torso was
