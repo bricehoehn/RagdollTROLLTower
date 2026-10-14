@@ -180,6 +180,9 @@
 - Throwing: hold the click (screen, R2) to charge, let go to throw (a touch that moves > 24 px is a camera drag and
   cancels). Remote Throw(power 0..1) -> `Carry.throw`: ThrowAt on the carrier, C0 jumps to the swing's end
   (Throw.SwingMove), `letGo("Throw")` after Throw.Swing -> `Throw.launch(target, thrower, power)`:
+  The x2 Throw pass (ShopItems.StrongThrow, 2037842320, R$ 49, sold in the HUD Shop): ThrowPath.strength(player) =
+  Throw.PassBoost (sqrt 2: twice as far) for an OwnsStrongThrow player, used by Throw.launch and Troll.local's aim
+  line. Tested: owning it took the full throw from 24.0 to 48.0 studs; its Shop card shows (no picture yet: "x2").
   `Shared/ThrowPath.velocity` toward the thrower's HumanoidRootPart facing (not the camera), distance from MinPower
   (a tap) to the full throw over ChargeTime. Half the thrower's own motion carries over, but only along their facing
   (and up / down): strafing with shift lock + A / D slid the throw and its aim line sideways (Brice, 2026-10-13: "it

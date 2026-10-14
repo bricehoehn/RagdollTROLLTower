@@ -128,6 +128,7 @@ GameConfig.Throw = {
 	Spin = 9, -- rad/s tumble
 	SuperChance = 0.12, -- sometimes it's a SUPER THROW...
 	SuperScale = 1.65, -- ...this much harder
+	PassBoost = math.sqrt(2), -- the x2 Throw pass (ShopItems.StrongThrow): twice as far (distance ~ speed squared)
 	Bounce = 0.8, -- thrown bodies are bouncy (elasticity) until they get up
 	KnockRadius = 4.5, -- a flying body knocks over players this close...
 	KnockSpeed = 30, -- ...while it moves faster than this

@@ -17,8 +17,10 @@ purchase; products are granted through ProcessReceipt.
 | Escape (Escape) | Developer product | 3718508664 | R$ 8 | ESCAPE button while held, Shop |
 | Unlock Now (PlaytimeSkip) | Developer product | 3718508721 | R$ 16 | playtime wall's R$ button + WATCH AD reward |
 | Admin (Admin) | Game pass | 2037182315 | R$ 799 | HUD ADMIN button |
+| x2 Throw (StrongThrow) | Game pass | 2037842320 | R$ 49 | HUD Shop window |
 
-All ids in since 2026-10-14 (checked with Roblox: names and prices match).
+All ids in since 2026-10-14 (checked with Roblox: names and prices match), x2 Throw added the same day ("x2 Throw Strength" on Roblox:
+not for sale yet when its id went in: Brice sets it for sale at R$ 49).
 
 - The price shown in the game comes from `Price` in ShopItems: keep it the same as the Creator Hub price. Check prices
   logged out (passes: apis.roblox.com/game-passes/v1/universes/10770502464/game-passes?passView=Full; products:
@@ -40,6 +42,7 @@ All ids in since 2026-10-14 (checked with Roblox: names and prices match).
 - **Unlock Now**: "Open the next playtime reward room right now, no waiting."
 - **Admin**: "Rocket, jail, spin, blow up, shrink or grow anyone in the server, change day and night, and get a rainbow
   ADMIN tag. Yours forever."
+- **x2 Throw**: "Throw players TWICE as far! Launch them off the tower with every throw. Yours forever."
 - **Starter Pack**: "Start strong! The Speed Coil, the Jump Coil and 3 Escapes in one cheap pack. The coils are yours
   forever."
 
@@ -133,6 +136,16 @@ OBJECT: a big golden padlock popping open (shackle up and open), with a small wh
 right, its hand at the top.
 BACKGROUND: bright purple center to deep purple edge.
 RING: gold.
+```
+
+### x2 Throw
+```
+OBJECT: a big cartoon flexing Roblox arm (blocky, yellow skin, a blue rolled-up sleeve) bent at the elbow with a huge
+bulging bicep, and a small blocky Roblox character (yellow skin, blue shirt, green pants) flying away up-right from
+the fist, tumbling, with three short white swoosh lines behind it (behind it only).
+BACKGROUND: bright orange-yellow center to deep orange edge, soft light rays.
+RING: red.
+DO ALSO NOT DRAW: the text "x2" or any number (the name says it), blood, weapons.
 ```
 
 ### Starter Pack

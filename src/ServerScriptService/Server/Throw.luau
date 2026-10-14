@@ -169,13 +169,13 @@ function Throw.launch(target: Model, thrower: Model?, power: number?)
 	local throwerRoot = thrower and thrower:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local facing = if throwerRoot then throwerRoot.CFrame.LookVector else Vector3.zAxis
 	local super = rng:NextNumber() < T.SuperChance
+	local player = thrower and Players:GetPlayerFromCharacter(thrower)
 	local velocity = ThrowPath.velocity(
 		facing,
 		power or 1,
 		throwerRoot and throwerRoot.AssemblyLinearVelocity,
-		if super then T.SuperScale else 1
+		(if super then T.SuperScale else 1) * ThrowPath.strength(player) -- (the x2 Throw pass)
 	)
-	local player = thrower and Players:GetPlayerFromCharacter(thrower)
 	if player then
 		Throw.counted(player)
 	end

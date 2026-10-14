@@ -16,6 +16,12 @@ function ThrowPath.reach(power: number): number
 	return T.MinPower + (1 - T.MinPower) * math.clamp(power, 0, 1)
 end
 
+-- how much harder `player` throws: GameConfig.Throw.PassBoost with the x2 Throw pass (player attribute
+-- OwnsStrongThrow, set by Shop's pass check), else 1
+function ThrowPath.strength(player: Player?): number
+	return if player and player:GetAttribute("OwnsStrongThrow") == true then T.PassBoost else 1
+end
+
 -- launch velocity for a throw toward `facing` (the thrower's HumanoidRootPart look vector) at `power` 0..1. The
 -- distance grows evenly with the power (distance ~ speed squared). `boost` scales it (SUPER throws); the thrower's
 -- own motion carries over by half, but only along the way they face (and up / down): strafing sideways (shift lock

@@ -1116,7 +1116,7 @@ RunService.RenderStepped:Connect(function()
 	if weld and weld.Part0 and typeof(hold) == "CFrame" then
 		start = (weld.Part0.CFrame * CFrame.new(T.SwingMove) * hold).Position
 	end
-	local velocity = ThrowPath.velocity(root.CFrame.LookVector, chargeAmount(), root.AssemblyLinearVelocity)
+	local velocity = ThrowPath.velocity(root.CFrame.LookVector, chargeAmount(), root.AssemblyLinearVelocity, ThrowPath.strength(player))
 	local gravity = Vector3.new(0, -workspace.Gravity, 0)
 	local ignore: { Instance } = { me }
 	for _, other in CollectionService:GetTagged("TrollCharacter") do
