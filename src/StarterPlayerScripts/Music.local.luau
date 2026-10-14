@@ -47,10 +47,14 @@ local function inLobby(): boolean
 	local lo, hi = M.LobbyMin, M.LobbyMax
 	return p.X >= lo.X and p.X <= hi.X and p.Y >= lo.Y and p.Y <= hi.Y and p.Z >= lo.Z and p.Z <= hi.Z
 end
+local isStudio = RunService:IsStudio()
 RunService.Heartbeat:Connect(function(dt)
 	local level = player:GetAttribute("SettingMusicVolume")
 	local share = if typeof(level) == "number" then math.clamp(level, 0, 1) * 2 else 1
-	local target = if inLobby() then M.Volume * share else 0
+	-- Studio only: Workspace attribute DevMusicOff = true keeps the music silent in Play tests (Brice, 2026-10-14: "keep
+	-- it muted so i dont hear the music in testing"); live games never read it
+	local studioMute = if isStudio then workspace:GetAttribute("DevMusicOff") else nil
+	local target = if inLobby() and studioMute ~= true then M.Volume * share else 0
 	local step = M.Volume * 2 / M.Fade * dt -- (the slider's whole range in Fade seconds)
 	music.Volume = if music.Volume < target then math.min(target, music.Volume + step) else math.max(target, music.Volume - step)
 end)
