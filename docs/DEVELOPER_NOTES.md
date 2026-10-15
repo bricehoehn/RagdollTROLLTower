@@ -763,7 +763,7 @@
   Ads need (Roblox, read 2026-10-13): Brice 13+, ID-verified, 2-step on; the game public, ~2,000+ unique visitors a
   month, questionnaire done; Creator Hub > Monetization > Ads > Settings: Rewarded Video "Serving enabled" with this
   product as the reward. Rooms (Brice, 2026-10-14): 1 the fly swatter, 2 the jump coil, 3 the speed coil, 4 the Rusty
-  Grapple (ShopItems RustyGrapple; Items ITEMS.RustyGrapple: Range 50, Cooldown 5 as Tool attributes that both
+  Grapple (ShopItems RustyGrapple; Items ITEMS.RustyGrapple: Range 70 (50 at first), Cooldown 5 as Tool attributes that both
   Items.local and Items.server read before GameConfig.Grapple's; the 5 s only after a catch (a wall or a player), a miss
   waits GameConfig.Grapple.Cooldown (Brice, 2026-10-14: "if it misses u can click it as many times as you regularly
   would"; both sides keep lastWait from the last shot's kind; tested: catch, refused at 1.7 / 3.4 s, fired at 5.1 s,
