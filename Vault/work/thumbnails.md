@@ -14,6 +14,11 @@ tools/studio/thumb_kit.luau.
 - Closest framing (1d_yeet_drop_close.jpg, 16:9): camera (-25, 301, -5) looking at (-29.45, 294, -5.55), FOV 80:
   the nearest spot (6.5 studs) that still fits both whole characters and the lobby's spawn symbol (searched by
   projecting every body-part corner); the troll's head tilted up to the camera (Neck 45 / 20).
+- First person (6b_first_person_staged.jpg; his reference: the noob held out over the drop by your own hands): set
+  Workspace.FirstPerson, the troll's head + hair removed (torso and arms kept: Brice), toes at the peg's end
+  (root -28.6, 295, -4), the noob 2.45 studs out at full reach, tipped back to face up at the camera, both hands under
+  his shoulders. Camera (-27.5, 297.6, -4) looking at (-25.4, 289.5, -4), FOV 80 (just in front of where the eyes
+  were: further back, the troll's neck fills the bottom of the frame).
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
