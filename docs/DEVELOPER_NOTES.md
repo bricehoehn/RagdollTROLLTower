@@ -638,7 +638,7 @@
   the HitBox where the swing puts it (PostSimulation, after Troll.local's PreSimulation pose) with
   GetPartBoundsInBox and reports the first catchable player: UseItem(name, at, "Hit", nil, victim). The server
   (swatHit) takes it only for that player's last swing, unhit, within HitWindow + 0.4 s + their lag (lagOf: ping +
-  0.1, at most 0.5), the victim hittable, within Range 9 (root to root, the closest point along the victim's last
+  0.1, at most MAX_LAG 0.25: Brice, "laggy players shouldnt be rewarded"; 0.5 at first), the victim hittable, within Range 9 (root to root, the closest point along the victim's last
   `lag` seconds of movement: someone running or flying is further on by the time the report arrives; measured with
   0.2 s of Studio lag: a noob running at 32 studs/s was 4 studs in front on screen, 7.9 on the server) and not behind
   (facing >= -0.3). Swings are spaced by the clicks' own `at` (Cooldown x 0.85), not by when requests arrive (a lag

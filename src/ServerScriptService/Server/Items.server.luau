@@ -375,10 +375,12 @@ local swings: { [Player]: { at: number, tool: Tool, hit: boolean } } = {}
 local LAG = 0.4 -- seconds a hit report may arrive after the sweep ends (+ the swinger's ping)
 
 -- how far back the swinger's screen showed the world when they saw the hit: their ping plus Roblox's smoothing of
--- other players' movement (~0.1 s), at most half a second
+-- other players' movement (~0.1 s, on any connection), at most 0.25 s (Brice, 2026-10-15: "laggy players shouldnt be
+-- rewarded": normal internet is covered, a worse one gets nothing extra; 0.5 at first)
+local MAX_LAG = 0.25
 local function lagOf(player: Player): number
 	local ok, ping = pcall(player.GetNetworkPing, player)
-	return math.clamp((if ok and typeof(ping) == "number" then ping else 0.1) + 0.1, 0.1, 0.5)
+	return math.clamp((if ok and typeof(ping) == "number" then ping else 0.1) + 0.1, 0.1, MAX_LAG)
 end
 
 local function swat(player: Player, tool: Tool, character: Model, at: number)
