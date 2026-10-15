@@ -17,7 +17,8 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   slams down overhead, "BONK!", 5 damage only on a real hit, clank 1 / 2 at random (docs/DEVELOPER_NOTES.md "Frying
   Pan"; his rules: docs/GAME_DESIGN.md). Tested on the noob; not with 2 players. Fifth pass on his notes: the pan
   resting on the shoulder out of the head (handle tipped in the fist, wrist 45), the slam on to the torso, a swing
-  whoosh (swatter too): Brice tested it ("it tests well lets ship it").
+  whoosh (swatter too): Brice tested it ("it tests well lets ship it"). Fly swatter then reworked the same way: held
+  low at the side, raise-slap-lower, half a stud lower, hits only mid-slap; forearm nudge 0.01 on both.
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 

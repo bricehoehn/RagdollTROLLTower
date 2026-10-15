@@ -74,8 +74,8 @@ fxRemote.OnClientEvent:Connect(function(kind: string, thing: Instance?, extra: a
 end)
 
 -- a swing's whoosh (Brice, 2026-10-15), timed so it's loudest on the fast part of the swing: the swatter's sweep
--- across (Troll.local: 0.135-0.27 s), the pan's slam down (0.30-0.40 s, before the clank)
-local SWING_PEAK = { Swat = 0.2, Slam = 0.35 }
+-- across (Troll.local SWAT_KEYS: 0.15-0.30 s), the pan's slam down (0.30-0.40 s, before the clank)
+local SWING_PEAK = { Swat = 0.23, Slam = 0.35 }
 local swingHeard: { [Model]: number } = {}
 local function onSwing(character: Model)
 	local at = character:GetAttribute("SwingAt")

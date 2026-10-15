@@ -69,6 +69,10 @@ local ITEMS = {
 		-- to 3; Brice: "make the entire thing slap"), thick along the sweep so a fast swing can't pass someone between two
 		-- frames (was the net only: At 0, 2.3, 0, Size 1.3, 1.5, 1.2)
 		HitBox = { At = Vector3.new(0, 1.55, 0), Size = Vector3.new(1.3, 3.1, 1.2) },
+		-- held low at the side now (Troll.local SWAT_HOLD), pointing forward: someone close is already inside the box,
+		-- so it counts only once the arm is up and swinging (it hit at 0.005 s, before any slap), until the sweep ends
+		HitFrom = 0.1,
+		HitUntil = 0.34,
 	},
 	-- the playtime hall's room 3 (Brice, 2026-10-15): "work just like the fly swatter", plus damage, swung overhead and
 	-- slammed down (Troll.local's "Slam"); carried on the shoulder (Troll.local PAN_HOLD), the pan 10 degrees below

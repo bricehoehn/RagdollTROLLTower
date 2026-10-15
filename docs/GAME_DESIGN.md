@@ -81,6 +81,9 @@ re-check each with him as its part comes back.
 - Fly Swatter (Brice, same day): hold it; a slap from right to left (click / tap / R2) with a bit more reach, whoever
   it hits goes limp and is pushed a few studs; smooth back into the hold. Agent's picks: held out at 45 degrees, 9
   studs reach in front and to the sides, ~6 studs push away and to your left, 0.8 s between swings, "SWAT!".
+  2026-10-15: held low at the side, pointing forward ("arm bent down, with the swatter facing forward ... when we
+  click to slap itll raise the arm slap and lower the arm again", "hold it lower down at my side"); the slap half a
+  stud lower ("seems to aim like half a stud too high"); it only hits during the slap, not just by touching.
 - Grabbing with items (Brice, same day): no grabbing on the magic carpet, but someone you already hold comes along
   and you can throw them from it; holding the grapple hook, a click next to someone grabs them (otherwise it fires); the fly swatter always slaps.
 - No stun-locking (Brice, same day): after a slap lands, the swatter can't hit anyone again until the one hit could

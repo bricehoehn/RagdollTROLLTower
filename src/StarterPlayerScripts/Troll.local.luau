@@ -451,13 +451,12 @@ local function holdBody(character: Model, m: Moves, clock: number)
 	end
 end
 
--- short code animations on top of everything: the fly swatter's swat, sitting on a flying carpet, pointing the grapple
+-- short code animations on top of everything: the frying pan and fly swatter held and swung, sitting on a flying carpet, pointing the grapple
 -- hook at what it hooked (Server/Items.server.luau: GrappleAt / GrappleTo / GrappleFor), hanging from balloons
 -- (Server/Group.server.luau holds the Tool upside down in the hand: this arm points straight up; the body hangs
 -- straight under it instead of the falling animation's lean). Also returns blend weights (joint -> 0..1, nil = 1;
 -- moveArms' come in as fade): a joint is mixed from Roblox's animation (its pose this frame) toward the overlay's, so a
 -- swing eases in and out. A joint posed outright here drops its weight.
-local SWING_TIME = 0.45
 -- the frying pan (Brice, 2026-10-15). Held: resting on the right shoulder, the handle over it and the pan behind it,
 -- beside the head (PAN_HOLD; held straight out in front "doesnt look natural" walking around; the first shoulder pose
 -- put the pan "inside your head" with the wrist bent "almost 90 degrees"). While it rests, the handle also tips back
@@ -481,8 +480,9 @@ local SWING_TIME = 0.45
 local PAN_HOLD = { RightShoulder = { 25, 20, 15 }, RightElbow = { 120, 0, 0 }, RightWrist = { 45, 0, 0 } }
 local PAN_GRIP_TILT = 85 -- degrees the handle tips back in the fist while the pan rests on the shoulder
 -- studs the forearm sits toward the body from the upper arm: bent, their side faces lay on one plane and flickered
--- between the shirt and the skin (Brice, 2026-10-15: "theyre on the same plane"); now the sleeve always draws on top
-local ELBOW_NUDGE = -0.04
+-- between the shirt and the skin (Brice, 2026-10-15: "theyre on the same plane"); now the sleeve always draws on top.
+-- 0.04 left a step he could see ("make this .1 stud not .4"): 0.01
+local ELBOW_NUDGE = -0.01
 local SLAM_JOINTS = { "RightShoulder", "RightElbow", "RightWrist", "Waist" }
 local SLAM_KEYS = {
 	{ at = 0, RightShoulder = PAN_HOLD.RightShoulder, RightElbow = PAN_HOLD.RightElbow, RightWrist = PAN_HOLD.RightWrist, Waist = { 0, 0, 0 } },
@@ -503,7 +503,30 @@ local SLAM_KEYS = {
 		ease = "both" },
 }
 local SLAM_TIME = 0.66
-local heldSince: { [Model]: { tool: Tool, at: number } } = {} -- (when each body took the pan out: it eases onto the shoulder)
+-- the fly swatter (Brice, 2026-10-15: "rather than rest on the shoulder we can just have the arm bent down, with the
+-- swatter facing forward like it is, and when we click to slap itll raise the arm slap and lower the arm again"; then
+-- "hold it lower down at my side"): held low at the side, the hand by the hip, the swatter pointing forward (SWAT_HOLD,
+-- instead of Roblox's arm-out tool hold); the slap raises the arm out to the right, sweeps it across to the left (the
+-- slap it always had, -70 to 65 with the body twisting, now at shoulder 85) and lowers it again (SWAT_KEYS)
+local SWAT_HOLD = { RightShoulder = { -5, 0, 8 }, RightElbow = { 45, 0, 0 }, RightWrist = { 25, 0, 0 } }
+local SWAT_KEYS = {
+	{ at = 0, RightShoulder = SWAT_HOLD.RightShoulder, RightElbow = SWAT_HOLD.RightElbow, RightWrist = SWAT_HOLD.RightWrist, Waist = { 0, 0, 0 } },
+	-- raised, out to the right (shoulder 85: at 92 it aimed "like half a stud too high", the net ~4.4 studs out)
+	{ at = 0.15, RightShoulder = { 85, -70, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { 0, -14, 0 },
+		ease = { RightShoulder = { "both", 0, 1 }, RightElbow = { "both", 0.1, 1 }, RightWrist = { "both", 0, 1 }, Waist = { "both", 0, 1 } } },
+	-- the slap across to the left (fastest in the middle: Items.server HitUntil)
+	{ at = 0.3, RightShoulder = { 85, 65, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { 0, 13, 0 }, ease = "both" },
+	-- lowered to the side again
+	{ at = 0.55, RightShoulder = SWAT_HOLD.RightShoulder, RightElbow = SWAT_HOLD.RightElbow, RightWrist = SWAT_HOLD.RightWrist, Waist = { 0, 0, 0 },
+		ease = "both" },
+}
+local SWAT_TIME = 0.55
+-- each held item's pose set, by its swing (the Tool's Swing attribute; the swatter has none: "Swat")
+local HELD = {
+	Slam = { hold = PAN_HOLD, keys = SLAM_KEYS, time = SLAM_TIME, gripTilt = PAN_GRIP_TILT },
+	Swat = { hold = SWAT_HOLD, keys = SWAT_KEYS, time = SWAT_TIME },
+}
+local heldSince: { [Model]: { tool: Tool, at: number } } = {} -- (when each body took the item out: it eases into the hold)
 
 local function eased(kind: string, x: number): number
 	x = math.clamp(x, 0, 1)
@@ -515,11 +538,11 @@ local function eased(kind: string, x: number): number
 	return smooth(x)
 end
 
-local function slamPose(age: number): { [string]: { number } }
+local function keyPose(keys: { any }, age: number): { [string]: { number } }
 	local out = {}
-	for i = 2, #SLAM_KEYS do
-		local a, b = SLAM_KEYS[i - 1] :: any, SLAM_KEYS[i] :: any
-		if age <= b.at or i == #SLAM_KEYS then
+	for i = 2, #keys do
+		local a, b = keys[i - 1] :: any, keys[i] :: any
+		if age <= b.at or i == #keys then
 			local x = math.clamp((age - a.at) / (b.at - a.at), 0, 1)
 			for _, joint in SLAM_JOINTS do
 				local spec = if typeof(b.ease) == "table" then b.ease[joint] else { b.ease, 0, 1 }
@@ -539,56 +562,42 @@ local function overlay(
 	local weights = fade
 	local swingAt = character:GetAttribute("SwingAt")
 	local tool = character:FindFirstChildOfClass("Tool")
-	if tool and tool:GetAttribute("Swing") == "Slam" then
-		-- the frying pan: on the shoulder (PAN_HOLD, eased in over 0.2 s once it's out), its slam from there and back
-		-- (SLAM_KEYS); the waist only during the slam
+	local kind = if tool and tool:GetAttribute("Use") == "Swat" then tool:GetAttribute("Swing") or "Swat" else nil
+	local set = kind and HELD[kind]
+	if tool and set then
+		-- the frying pan / fly swatter: its hold (eased in over 0.2 s once it's out), its swing from there and back; the
+		-- waist only during the swing
 		local since = heldSince[character]
 		if not since or since.tool ~= tool then
 			since = { tool = tool, at = os.clock() }
 			heldSince[character] = since
 		end
 		local held = smooth((os.clock() - since.at) / 0.2)
-		local age = if typeof(swingAt) == "number" and character:GetAttribute("SwingKind") == "Slam"
+		local age = if typeof(swingAt) == "number" and character:GetAttribute("SwingKind") == kind
 			then serverNow() - swingAt
 			else nil
-		local slamming = age ~= nil and age >= 0 and age < SLAM_TIME
-		-- the handle tipped back in the fist while it rests (PAN_GRIP_TILT): straight by the top of the lift, tipping
-		-- back as it goes onto the shoulder
-		local a = age or 0
-		local rest = if not slamming then 1 elseif a < 0.3 then 1 - smooth(a / 0.18) elseif a < 0.46 then 0 else smooth((a - 0.46) / 0.18)
-		local fist = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
-		local weld = fist and fist:FindFirstChild("RightGrip")
-		if weld and weld:IsA("Weld") then
-			weld.C1 = tool.Grip * CFrame.Angles(math.rad(-PAN_GRIP_TILT * rest * held), 0, 0)
+		local swinging = age ~= nil and age >= 0 and age < set.time
+		if set.gripTilt then
+			-- the pan's handle tipped back in the fist while it rests (PAN_GRIP_TILT): straight by the top of the
+			-- lift, tipping back as it goes onto the shoulder
+			local a = age or 0
+			local rest = if not swinging then 1 elseif a < 0.3 then 1 - smooth(a / 0.18) elseif a < 0.46 then 0 else smooth((a - 0.46) / 0.18)
+			local fist = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+			local weld = fist and fist:FindFirstChild("RightGrip")
+			if weld and weld:IsA("Weld") then
+				weld.C1 = tool.Grip * CFrame.Angles(math.rad(-set.gripTilt * rest * held), 0, 0)
+			end
 		end
 		out = out or {}
 		weights = weights or {}
-		for joint, turn in if slamming then slamPose(age :: number) else PAN_HOLD do
+		for joint, turn in if swinging then keyPose(set.keys, age :: number) else set.hold do
 			if joint == "RightElbow" then
 				turn = { turn[1], turn[2], turn[3], ELBOW_NUDGE, 0, 0 }
 			end
 			out[joint] = turn
 			weights[joint] = if joint == "Waist"
-				then held * smooth((age :: number) / 0.08) * (1 - smooth(((age :: number) - (SLAM_TIME - 0.1)) / 0.1))
+				then held * smooth((age :: number) / 0.08) * (1 - smooth(((age :: number) - (set.time - 0.1)) / 0.1))
 				else held
-		end
-	elseif typeof(swingAt) == "number" then
-		local age = serverNow() - swingAt
-		if age >= -0.05 and age < SWING_TIME then
-			out = out or {}
-			local p = math.clamp(age / SWING_TIME, 0, 1)
-			-- the fly swatter's slap, right to left (Brice: "more of a slap, from right to left"): the arm swings
-			-- out to the right, sweeps fast across the front to the left (the body twisting with it), then eases
-			-- back into the hold (the hold animation's pose blended back in: it snapped back before)
-			local yaw = if p < 0.3 then -70 * smooth(p / 0.3) elseif p < 0.6 then -70 + 135 * smooth((p - 0.3) / 0.3) else 65
-			out.RightShoulder = { 92, yaw, 0 }
-			out.RightElbow = { 10, 0, 0 }
-			out.Waist = { 0, yaw * 0.2, 0 }
-			local w = smooth(p / 0.12) * (1 - smooth((p - 0.6) / 0.4))
-			weights = weights or {}
-			weights.RightShoulder = w
-			weights.RightElbow = w
-			weights.Waist = w
 		end
 	end
 	if character:GetAttribute("Flying") then

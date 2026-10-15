@@ -542,10 +542,10 @@
   elbow / wrist / grip angles in Play with the arm's own joints (forward kinematics from the rig attachments): the
   handle on the shoulder top, no point of the pan in the head or torso box, the hand below the chin and right of the
   face, the least wrist; then Brice's "rotate clockwise" a few degrees (seen from behind on the right: the shoulder 10
-  back, the grip 10 more; the head clears the pan by 0.2 studs). Every pan pose moves the forearm ELBOW_NUDGE -0.04 studs
-  toward the body: bent, the upper and lower arm's side faces lay on one plane and flickered between the shirt and
-  the skin (z-fighting; Brice: "theyre on the same plane"); now the sleeve always draws on top (screenshots before /
-  after). Swing (SLAM_KEYS / slamPose, from PAN_HOLD and back): key poses
+  back, the grip 10 more; the head clears the pan by 0.2 studs). Every pan and swatter pose moves the forearm
+  ELBOW_NUDGE -0.01 studs toward the body: bent, the upper and lower arm's side faces lay on one plane and flickered
+  between the shirt and the skin (z-fighting; Brice: "theyre on the same plane"); 0.04 left a step he saw ("make this
+  .1 stud not .4": read as 0.01); at 0.01 no flicker close up or from ~12 studs, the step a hairline. Swing (SLAM_KEYS / slamPose, from PAN_HOLD and back): key poses
   for RightShoulder / RightElbow / RightWrist / Waist, each joint eased on its own (the waist leads, the elbow and
   wrist trail): the elbow out widest at 0.15 s (shoulder roll 38), lifted by 0.30 s (shoulder 170 with roll 30, elbow
   50, wrist tipping the pan in toward the head -30; leaning back, turned right), the slam ("in", 0.10 s) bringing the
@@ -585,8 +585,13 @@
   from a character holding a Tool). `StarterPlayerScripts/Items.local.luau` answers Activated and fires UseItem(name,
   at, ...); the server checks the Tool is held and owned, the holder isn't limp / held / holding, and the cooldown.
   Swat (GameConfig.Swatter; Brice: "more of a slap, from right to left so it has a bit more range"): SwingAt /
-  SwingKind "Swat" (Troll.local's overlay: the arm swings out right, sweeps across to the left with the waist
-  twisting, then eases back, blended in and out of the hold animation with weights). The whole swatter hits, handle
+  SwingKind "Swat". Held (2026-10-15, Troll.local SWAT_HOLD, the same held-item code as the pan: HELD by swing kind):
+  low at the right side, the hand by the hip, the swatter pointing forward ("rather than rest on the shoulder ... the
+  arm bent down, with the swatter facing forward", then "hold it lower down at my side"), instead of Roblox's arm-out
+  hold. The slap (SWAT_KEYS): raised out to the right by 0.15 s, swept across to the left by 0.30 s (shoulder 85,
+  yaw -70 to 65, the waist twisting; 92 aimed "like half a stud too high"), lowered to the side again by 0.55 s. Hits
+  count from HitFrom 0.1 to HitUntil 0.34 (held low and forward, someone close was already in the box: it hit at
+  0.005 s, before any slap; now 0.22 s). The whole swatter hits, handle
   and net (Brice, 2026-10-14: first "only the tip part", then "make the entire thing slap"; HitBox along all 3 studs):
   for Swatter.HitWindow 0.3 s after the click, Items.local checks
   the HitBox where the swing puts it (PostSimulation, after Troll.local's PreSimulation pose) with
