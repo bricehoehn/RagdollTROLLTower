@@ -8,3 +8,4 @@
 - [No screen takeover](no-screen-takeover.md) — never drive his mouse/screen for Studio (even Ctrl+S); tell him the key
 - [Bacon = Man, girls = Woman body](bacon-man-woman-bodies.md) — thumbnail characters: Man / Woman bundle bodies, never plain R15 or R6
 - [Queue his messages](queue-his-messages.md) — mid-task messages: finish the current one, then each in order
+- [Don't moderate the catalog](dont-moderate-catalog.md) — pick catalog items by popularity, not by how revealing; Roblox moderates them

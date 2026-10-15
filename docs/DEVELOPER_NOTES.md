@@ -425,7 +425,14 @@
   Workspace.Base.OutfitRoom.Podiums (built in Edit): 26 Podium01-26 Models, each a 4 x 1 x 4 studded brown Base
   (two shades on the tile grid) with a green "BUY 🛍️" SurfaceGui on its front face, tag OutfitPodium, attribute
   Slot (1-10 west wall from the entrance, 11-16 back wall, 17-26 east wall from the back; the entrance row is free).
-  `Shared/Outfits.luau`: List[slot] = { Name, Skin?, Bundle?, Price?, Items = { { catalog asset id, kind } } }: 26 whole
+  2026-10-14 (Brice sent photos of the ones he likes; "the women bodies type is a hit"; "make all characters white
+  skin"): the 3 women he didn't show (Cutecore, Y2K Baddie, Witchy) and 5 weak others (Silly Duck, Anime Hero, Cozy,
+  Preppy, Pumpkin) became 8 new women on doll bodies (Pink Princess, Y2K Hot Pink, Lavender Doll, Red Bow, Choco Doll,
+  Leopard Baddie, Pink Sporty, Strawberry), each with a different top-selling cute face (Face = { Bundle, Head }: the
+  face bundle's dynamic head on the look; Buy adds the face bundle); 14 women, each her own shade of white (Skin), and
+  Outfits.Skins (the rest) all light. Analytics logs "Outfit tried on" / "Outfit buy prompt" with the name, to replace
+  the least used later.
+  `Shared/Outfits.luau`: List[slot] = { Name, Skin?, Bundle?, Price?, Face?, Items = { { catalog asset id, kind } } }: 26 whole
   looks built from that week's Marketplace bestsellers (Brice, 2026-10-14: "the most popular presets", "entire kits",
   girls on girl body styles; emo / vkei / goth / Y2K / cutecore, streetwear, maid, igari, cozy, preppy, troll,
   Halloween; 14 on a body bundle: girl dolls, blocky, R6, Headless, Korblox; no knock-offs; all 116 items for sale).

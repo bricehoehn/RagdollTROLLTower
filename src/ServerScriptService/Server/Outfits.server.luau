@@ -87,6 +87,9 @@ local function describe(outfit: Outfits.Outfit, base: HumanoidDescription?, skin
 		-- (the outfit's clothes and accessories on the bundle's body: each kind the outfit has replaces the bundle's;
 		-- body bundles come plain gray: the player's own skin colors when tried on, else the mannequin's skin)
 		local d = look:Clone()
+		if outfit.Face then
+			d.Head = outfit.Face.Head -- (its own cute face: a face bundle's dynamic head)
+		end
 		if base then
 			d.HeadColor, d.TorsoColor = base.HeadColor, base.TorsoColor
 			d.LeftArmColor, d.RightArmColor = base.LeftArmColor, base.RightArmColor
@@ -152,6 +155,9 @@ local function buy(player: Player, podium: Instance)
 	local items = {}
 	if outfit.Bundle then
 		table.insert(items, { Type = Enum.MarketplaceProductType.AvatarBundle, Id = tostring(outfit.Bundle) })
+	end
+	if outfit.Face then
+		table.insert(items, { Type = Enum.MarketplaceProductType.AvatarBundle, Id = tostring(outfit.Face.Bundle) })
 	end
 	for _, item in outfit.Items or {} do
 		if #items < MAX_ITEMS then
