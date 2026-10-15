@@ -30,6 +30,11 @@ tools/studio/thumb_kit.luau.
 - Swat (4b_swat_staged.jpg): set Workspace.Swat on the top peg: the troll (x -35) swinging the fly swatter
   (ServerStorage.Art.FlySwatter, flat side to the camera) at the noob, who's knocked leaning back off the peg's end
   (one foot on the edge, arms flung up); camera (-31, 298.5, 4) looking at (-31.5, 292.5, -4), FOV 70.
+- Trolled at the Top (9b_trolled_at_top_staged.jpg): set Workspace.TrolledAtTop at the top room's open west side:
+  the noob (joy face, arms up) on the last spiral step (-18, 344, -10) stepping in, the troll inside by the north
+  wall (-13.4, 346, -11.9) reaching for him; camera (-3, 349.5, -5) looking at (-15, 347.5, -11). The thumbnail
+  copy's Lighting.ClockTime is 9 for this shot (was 15: the sunset sun behind the noob left his face black); put
+  it back to 15 when the set is done (attribute ClockTimeWas on the set).
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
