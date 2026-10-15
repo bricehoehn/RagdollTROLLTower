@@ -8,7 +8,8 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 - ESCAPE and SET DOWN are StudUI.bar buttons (studded, red / green). StudUI.text lines letter holes (8 / o / e) with
   dark copies behind each label (Brice: the 8's holes showed the button colour).
 - Hud.local + Shared/StudUI: Starter Pack (27% OFF tag; hidden for good once owned), Shop (cart), Daily, Settings
-  left; Admin, Animations right. Pictures only, 3D emoji with a thin dark outline. Studs: whole ones only. Buttons
+  left; Admin, Animations right. Pictures only: the classic noob doing each button's thing (AI, his pick of four
+  styles 2026-10-15; marketing/ui-icons/concepts/) with a thin dark outline. Studs: whole ones only. Buttons
   appear once Shop's pass check is in (PassesChecked). Every studded button, bar, title bar and toast is two-tone
   with a soft dome of light on top (his pick of four gloss redos, a little less white than shown); the shine sweep is
   HUD-only (sweeps everywhere would be busy); a red dot
@@ -26,10 +27,6 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).
 
 ## Waiting on Brice
-- New HUD pictures (2026-10-15; Admin and the noob stay): Fluent emoji swaps "all look the same", so four styles
-  made with Figma AI (his OK, his credits; gpt-image), sheets in marketing/ui-icons/concepts/: A brick-built, B bold
-  cartoon (chest, money sack, wheel, wrench), C glossy candy, D noob scenes. Shown on his buttons; waiting on a
-  style. Then: final icons one by one at 1024, cut out, outline_emoji.py, upload (his OK).
 - Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
 
 ## Watch out

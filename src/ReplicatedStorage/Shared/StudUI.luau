@@ -26,15 +26,17 @@ StudUI.DARK = Color3.fromRGB(25, 25, 25)
 StudUI.WHITE = Color3.new(1, 1, 1)
 StudUI.RED = Color3.fromRGB(255, 75, 75)
 
--- pictures drawn in the Figma file (marketing/ui-icons/*.png), uploaded by Brice's account
--- Microsoft's Fluent 3D emoji (MIT license) with a thin dark outline and a soft shadow (Brice, 2026-10-14: "the
--- emojis need to be nice"; flat drawn ones were "ass"): PNGs, license and the outline script in marketing/ui-icons/
+-- pictures (marketing/ui-icons/*.png), uploaded by Brice's account; Lock is Microsoft's Fluent 3D emoji (MIT license)
+-- The classic noob doing each button's thing (Brice, 2026-10-15, picked "the noob ones" of four styles: Fluent emoji
+-- swaps "all look the same"): made with Figma AI (marketing/ui-icons/concepts/D_noob.png), cut out and given the thin
+-- dark outline and soft shadow every picture has (marketing/ui-icons/source/outline_emoji.py): marketing/ui-icons/*.png
 StudUI.Icons = {
-	StarterPack = "rbxassetid://74919618576438", -- (wrapped gift)
-	Shop = "rbxassetid://116070489244729", -- (shopping cart: Brice picked it over the bags)
-	Daily = "rbxassetid://98162182560737", -- (spiral calendar)
-	Settings = "rbxassetid://140027986202534", -- (gear)
-	Animations = "rbxassetid://76549084801859", -- (a dancing classic noob, rendered in the same style: source/noob_icon.py)
+	StarterPack = "rbxassetid://132279094966532", -- (the noob popping out of a gift box)
+	Shop = "rbxassetid://136108798631688", -- (the noob hugging a stuffed shopping bag)
+	Daily = "rbxassetid://125353936391198", -- (the noob pointing at a prize wheel)
+	Settings = "rbxassetid://122999958082282", -- (the noob with a big wrench and a gear)
+	Animations = "rbxassetid://130897722062177", -- (the noob dancing: concepts/D_noob_dance.png; Brice: the Blender one's
+	-- colors were off next to the others)
 	Lock = "rbxassetid://134420485660399", -- (locked: pops around you after an Escape, Troll.local)
 }
 

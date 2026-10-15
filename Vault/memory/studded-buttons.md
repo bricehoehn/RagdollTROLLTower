@@ -41,9 +41,15 @@ the studded button shows around it.
   looks: he spotted inset highlights whose corners didn't follow the outline ("only soft dome actually aligns with
   the lining of the top"): highlights must run parallel to the button's edge. Picked "soft dome but a little less
   strong whiteness" (StudUI Dome).
+- 2026-10-15, pictures: Fluent emoji swaps (bags, coin, ferris wheel, wrench...) "all kinda look the same ... there
+  isnt variety on the creativity of the icons". Shown four AI styles (brick-built, bold cartoon, glossy candy, noob
+  scenes), he picked "the noob ones": the classic noob doing each button's thing; then the Blender dancing noob
+  "color is off", so it was remade in the same AI style.
 
 **Why:** it matches the game's studded-parts look everywhere else.
 
 **How to apply:** every new button (HUD, shop, prompts, windows) uses `ReplicatedStorage/Shared/StudUI` (square studs,
-picture 0.8 of the tile; wide buttons: `StudUI.bar`, as on the playtime walls). New pictures: a Fluent 3D emoji run
-through marketing/ui-icons/source/outline_emoji.py, never hand-drawn flat art. Related: [[study-his-reference-photos]].
+picture 0.8 of the tile; wide buttons: `StudUI.bar`, as on the playtime walls). New HUD pictures: the classic noob
+doing the button's thing, same AI style as marketing/ui-icons/concepts/D_noob.png, cut out and run through
+marketing/ui-icons/source/outline_emoji.py; never hand-drawn flat art. When showing options, show different styles,
+not one family. Related: [[study-his-reference-photos]].
