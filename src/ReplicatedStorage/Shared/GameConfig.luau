@@ -218,6 +218,8 @@ GameConfig.FryingPan = { -- the Frying Pan (the playtime hall's room 3; Brice, 2
 	-- swatter ("work just like the fly swatter": GameConfig.Swatter's reach, push, cooldown and safe time), plus damage
 	Damage = 5, -- health a hit takes, only from a swing that lands and knocks them limp ("just touching someone does no
 	-- dmg. only when you click and it comes in contact w someone"; 9, then "lets make it do 5dmg")
+	Force = 2, -- times the swatter's knock (Swatter.Push / Up) a hit sends them flying (Brice, 2026-10-15: "x2 the
+	-- strength of ragdolling like the force of the swatter")
 }
 
 GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) fires the hook where you aim

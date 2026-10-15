@@ -170,7 +170,8 @@ re-check each with him as its part comes back.
   and saved until used. Worth R$ 40 one by one (Escape R$ 8: on purpose, Brice 2026-10-14) for R$ 29: the HUD tag
   says "27% OFF" (Brice: "x1 VALUE ... fix").
 - Prices (Brice, set in Creator Hub 2026-10-14; what players pay, read logged out from Roblox): Starter Pack 29,
-  Magic Carpet 399, Grapple Hook 399, Fly Swatter 89, coils 8 / 8, KILL EVERYONE 89, Escape 8, Unlock Now 16. The
+  Magic Carpet 399, Grapple Hook 399, Fly Swatter 89 (49 since 2026-10-15), Painful Pan 89 (2026-10-15), coils 8 / 8,
+  KILL EVERYONE 89, Escape 8, Unlock Now 16. The
   game shows the same (Shared/ShopItems Price). Creator Hub and Studio show Brice ~20% less: his Premium discount.
 
 ## Admin pass (Brice, 2026-10-14)

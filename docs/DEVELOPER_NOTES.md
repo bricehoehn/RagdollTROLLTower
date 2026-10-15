@@ -419,10 +419,11 @@
   Tested in Play 2026-10-14: join -> empty hotbar (his save's wheel-won grapple too); the grapple pedestal's real
   prompt said Take / OWNED, a press -> Grapple Hook in the hotbar, hand empty; a second press: still one; died ->
   empty. Not tested: a real purchase (Studio can't buy his passes).
-  Workspace.Shop (Brice's layout, 2026-10-13; built in Edit): a row of 4 along the green platform's east side, x -24,
-  z -16 / -23 / -30 / -37 (7 apart): Nuke "KILL EVERYONE" (product 99), MagicCarpetPedestal (pass 399),
-  FlySwatterPedestal (pass 199) and GrappleHookPedestal (pass 199; both prices placeholders = the reference's Ban
-  Hammer); MagicCarpetTopPedestal (ShopItems MagicCarpetTop, Kind Free: one press grants it and puts the same carpet
+  Workspace.Shop (Brice's layout, 2026-10-13, rearranged 2026-10-15; built in Edit): a row along the platforms' east
+  side, x -24: in front of Platform3 (z -36..-16) MagicCarpetPedestal z -37, GrappleHookPedestal -30,
+  FryingPanPedestal -23 (Painful Pan pass, a clone of the swatter's pedestal), FlySwatterPedestal -16 (7 apart); in
+  front of Platform2 (z -12..0) NukePedestal "KILL EVERYONE" centered at z -6 (Brice: "center kill everyone with
+  this"). Prices: ShopItems; MagicCarpetTopPedestal (ShopItems MagicCarpetTop, Kind Free: one press grants it and puts the same carpet
   in your hand) centered in the top room, pivot (0, 346, 0) (Brice: buy it in the lobby for good, or "claim it for
   free but u have to get to the top"); SpeedCoilPedestal (36, 0, 12) and JumpCoilPedestal (36, 0, 19) (passes 8)
   against the lobby's east wall, just south of the group room's doorway (Brice drew the spot, 2026-10-13); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 in the hall's
@@ -527,8 +528,10 @@
   Tested in Play: the noob grabbed and threw me holding it: back in hand 0.15 s after the throw; limp, a click on
   the lobby wall 8 studs away caught it, got me up and pulled me 5.6 studs toward it.
 - Frying Pan (2026-10-15; Brice: "work just like the fly swatter", the playtime hall's room 3): ShopItems FryingPan
-  (Kind Free, only from the hall) / PlaytimeFryingPan (Step 3, Gives FryingPan; PlaytimePedestal3's Item attribute, set
-  in the place). Items ITEMS.FryingPan: Handle FryingPan_Body (Art.FryingPan: docs/BLENDER.md), Use "Swat" (the
+  ("Painful Pan", pass 2037032574, R$ 89, Equip: sold on FryingPanPedestal beside the swatter's and in the HUD Shop
+  after it) / PlaytimeFryingPan (Step 3, Gives FryingPan, free until you die; PlaytimePedestal3's Item attribute, set
+  in the place). A hit knocks twice the swatter's Push / Up (GameConfig.FryingPan.Force 2: "x2 the strength of
+  ragdolling like the force of the swatter"; tested: the noob flew 12.8 studs, the swatter's 4-7). Items ITEMS.FryingPan: Handle FryingPan_Body (Art.FryingPan: docs/BLENDER.md), Use "Swat" (the
   swatter's whole path below and GameConfig.Swatter's numbers: Range, Push, Cooldown 0.8, safe time), plus Tool
   attributes Swing "Slam", HitFrom 0.28 and HitUntil 0.5 (the hit window: Items.local and swatHit read it before
   Swatter.HitWindow) and HitText "BONK!". The pan sits 10 degrees below the hand's line (Hold: -100 about X; its

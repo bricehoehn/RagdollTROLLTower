@@ -4,7 +4,7 @@
 -- prices and ids come from Shared/ShopItems.
 local Store = {}
 
-Store.Order = { "Nuke", "MagicCarpet", "GrappleHook", "StrongThrow", "FlySwatter", "SpeedCoil", "JumpCoil", "Escape" }
+Store.Order = { "Nuke", "MagicCarpet", "GrappleHook", "StrongThrow", "FlySwatter", "FryingPan", "SpeedCoil", "JumpCoil", "Escape" }
 
 Store.Blurb = {
 	Nuke = "Blast everyone off the tower!",
@@ -12,6 +12,7 @@ Store.Blurb = {
 	GrappleHook = "Zip to walls, yank players.",
 	StrongThrow = "Throw players twice as far.",
 	FlySwatter = "SWAT players off the tower.",
+	FryingPan = "BONK! Slam players on the head.",
 	SpeedCoil = "Run twice as fast.",
 	JumpCoil = "Jump way higher.",
 	Escape = "Break free when grabbed.",

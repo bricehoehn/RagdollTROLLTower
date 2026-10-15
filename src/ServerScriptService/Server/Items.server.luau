@@ -1,4 +1,4 @@
--- The held items sold on pedestals (Shared/ShopItems FlySwatter, GrappleHook, SpeedCoil, JumpCoil: passes, Equip): an
+-- The held items sold on pedestals (Shared/ShopItems FlySwatter, FryingPan, GrappleHook, SpeedCoil, JumpCoil: passes, Equip): an
 -- owner has each in their hotbar every life (the shop fires ServerStorage.ItemTake with stow on each spawn:
 -- Server/Shop), a Tool kept until they die; a free one (playtime room, daily wheel) goes straight into the hand. The
 -- Tools are made from their models (ServerStorage.Art: origin = where the hand holds it) and only activate from the game's own click / tap / R2 (ManualActivationOnly: Troll.local calls Activate instead of grabbing).
@@ -14,7 +14,8 @@
 --     respond"; it was every slap locked out). Not the grapple's yank (Brice took that back).
 --     The Frying Pan hits the same way ("BONK!"), but slams down from overhead (Tool attribute Swing = "Slam": the arm
 --     lifts it up, then brings it down on their head; Brice, 2026-10-15: "swinging it up and down rather than a slap
---     like the fly swatter"), knocks them straight away, and also takes GameConfig.FryingPan.Damage health: only from a
+--     like the fly swatter"), knocks them straight away twice as hard (GameConfig.FryingPan.Force), and also takes
+--     GameConfig.FryingPan.Damage health: only from a
 --     swing that lands ("just touching someone does no dmg"). It counts hits only on the way down (HitFrom).
 --   Grapple (GameConfig.Grapple; UseItem(name, at, kind, point, victim)): kind "Wall" (the hook caught something
 --     solid: your own game pulls you there; the server only marks you Grappling so falls don't count, and shows it to
@@ -91,6 +92,7 @@ local ITEMS = {
 		HitBox = { At = Vector3.new(0, 1.25, -0.1), Size = Vector3.new(2.1, 3.4, 1.2) },
 		Text = "BONK!", -- (Sfx.local plays a pan clank for it)
 		Damage = GameConfig.FryingPan.Damage,
+		Force = GameConfig.FryingPan.Force,
 	},
 	-- the playtime hall's room 4 (Brice, 2026-10-14): "a rusty grapple hook that only goes 50 studs and has a 5 second
 	-- cooldown"; the 5 s only after it caught something (Brice, 2026-10-14: "only have the delay when it successfully
@@ -402,7 +404,8 @@ local function swatHit(player: Player, tool: Tool, character: Model, victim: any
 	local push = if def.Swing == "Slam" then away else away - root.CFrame.RightVector -- (away, and with a slap: to your left)
 	push = if push.Magnitude > 0.1 then push.Unit else root.CFrame.LookVector
 	hitLanded(tool, victim)
-	Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = def.Text or "SWAT!", Spin = 8, SpareBy = true })
+	local force = def.Force or 1 -- (the pan knocks twice as hard)
+	Throw.fly(victim, (push * S.Push + Vector3.new(0, S.Up, 0)) * force, character, { Fx = "Hit", Text = def.Text or "SWAT!", Spin = 8, SpareBy = true })
 	local humanoid = victim:FindFirstChildOfClass("Humanoid")
 	if def.Damage and humanoid then
 		humanoid:TakeDamage(def.Damage) -- (after the knock: Throw.fly blamed you, so a knock-out is your Troll)

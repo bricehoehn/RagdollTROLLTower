@@ -18,7 +18,9 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   Pan"; his rules: docs/GAME_DESIGN.md). Tested on the noob; not with 2 players. Fifth pass on his notes: the pan
   resting on the shoulder out of the head (handle tipped in the fist, wrist 45), the slam on to the torso, a swing
   whoosh (swatter too): Brice tested it ("it tests well lets ship it"). Fly swatter then reworked the same way: held
-  low at the side, raise-slap-lower, half a stud lower, hits only mid-slap; forearm nudge 0.01 on both.
+  low at the side, raise-slap-lower, half a stud lower, hits only mid-slap; forearm nudge 0.01 on both. The pan is
+  also sold for good: "Painful Pan" pass 2037032574 R$ 89 (pedestal beside the swatter's, HUD Shop), knocks 2x the
+  swatter; swatter R$ 49. Lobby row: Carpet, Grapple, Pan, Swatter, then KILL EVERYONE centered on the short platform.
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 
