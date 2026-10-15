@@ -19,7 +19,8 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 ## Next
 - Frying Pan (Brice picked it, 2026-10-15): the Blender chat makes the model from his reference photos first
   (Vault/work/blender.md has the handoff); then its code (a swatter-like swing with a big BONK, squashed head, dizzy,
-  ragdoll): plan to Brice first; price / how it's sold is his.
+  ragdoll): plan to Brice first; price / how it's sold is his. His rules so far (9 damage, only a real swing that
+  connects, sounds 1 / 2 at random): docs/GAME_DESIGN.md "Frying Pan".
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
   StudsOffset).
 - His list: controls hints for new players, lobby leaderboards, badges, arena reward; sounds still open
@@ -27,7 +28,6 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 
 ## Waiting on Brice
 - Publish confirmation for everything after d295385 (he said "ok im publishing" at 74bcfc6, not confirmed); Ctrl+S.
-- Frying pan hit sound: 10 options in docs/SOUNDS.md "Frying pan hit" (he picks by number).
 - A 2-player test; rewarded ads (turn on Rewarded Video in Creator Hub once eligible).
 
 ## Watch out

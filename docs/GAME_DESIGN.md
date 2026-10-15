@@ -85,6 +85,11 @@ re-check each with him as its part comes back.
   and you can throw them from it; holding the grapple hook, a click next to someone grabs them (otherwise it fires); the fly swatter always slaps.
 - No stun-locking (Brice, same day): after a slap lands, the swatter can't hit anyone again until the one hit could
   get up, plus 1 second (~4.7 s). Not the grapple (Brice took that back): it yanks every 1 s.
+- Frying Pan (Brice, 2026-10-15; model: Vault/work/blender.md): swung like the fly swatter. A hit takes 9 health
+  and ragdolls the one hit. Damage only from a real swing (click / tap / R2) that makes contact and ragdolls them:
+  "just touching someone does no dmg. only when you click and it comes in contact w someone". Hit sound: pan clank
+  1 or 2 (docs/SOUNDS.md "Frying pan hit") picked at random each hit ("randomly, not back and forth"). Still his:
+  how it's sold and its price.
 - Falling limp (Brice, same day): arms and legs flail like someone scared while flying through the air (arms flung
   up and windmilling, legs kicking), still a ragdoll; limp again once landed.
 - Grapple Hook (Brice, same day: "both"): fire where you aim; a player gets yanked to you limp; a wall pulls you up
