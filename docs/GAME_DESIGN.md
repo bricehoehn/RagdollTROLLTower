@@ -53,7 +53,7 @@ re-check each with him as its part comes back.
   bumping the wall opens Roblox's join prompt; the balloons lift you at 3 studs/s (~2 minutes) to the top room's
   floor level and hold you there to drift in; they pop when you land up there, after 30 s up there, or when you jump
   (let go), get grabbed, grab someone or go limp; you hold them overhead in your right hand.
-- Grab cooldown (Brice): 1 second between grab swings, no spamming.
+- Grab cooldown (Brice): half a second between grab swings, no spamming (1 second until 2026-10-14: "do .5").
 - Balloons, second pass (Brice, same day): a hotbar item ("press 1 to use the balloons and press 1 again to fall");
   lost when you die (take them again in the group room); rise a little slower (2.5 studs/s); hang straight under
   them; never get stuck under something (you slide out to open sky, then keep rising). Agent: no auto-pop any more

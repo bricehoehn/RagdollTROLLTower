@@ -96,7 +96,8 @@ GameConfig.Grab = {
 	ServerRange = 14, -- the server allows a little more (lag)
 	MaxSeconds = 120, -- Brice: held two minutes at most; the only other way out is the Escape product (no reset)
 	Cooldown = 1, -- after a throw or a let-go before you can grab again
-	SwingCooldown = 1, -- between grab swings (Brice: a 1 second cooldown, no spamming)
+	SwingCooldown = 0.5, -- between grab swings (Brice: a 1 second cooldown, no spamming; 2026-10-14: "do .5"; the server
+	-- takes 0.8 of it for lag; the Lunge, 0.4, still fits)
 	PairCooldown = 3, -- Brice: after a hold, those two can't grab each other for this long (others can); 5 until
 	-- 2026-10-13, then 3: "2 seconds they have time to stand, then 1 second left" (from the throw, not the stand-up)
 	SpawnProtection = 5, -- seconds of the spawn bubble (Brice: 5 s bubble, 5 s safe). Nobody can grab or knock you
