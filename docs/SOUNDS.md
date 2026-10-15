@@ -84,6 +84,24 @@ Tip: pick 2-3 and the game rotates them, so no single track gets old.
 Skipped: the well-known PUBG / TF2 pan sounds on the store are player uploads ripped from those games (can be
 taken down, and copy other games).
 
+## Swing whoosh (2026-10-15: a quiet bit of wind as the frying pan / fly swatter swings; Brice picks by number)
+Played quietly on the fast part of the swing (the pan's slam down, the swatter's sweep), on every swing, hit or miss.
+### Light and airy
+| # | Sound | Link |
+|---|---|---|
+| 1 | Badminton racquet swish (0.5 s) | https://create.roblox.com/store/asset/9118006568 |
+| 2 | Badminton racquet swish, another take | https://create.roblox.com/store/asset/9118007920 |
+| 3 | Paddle swish, short (0.5 s) | https://create.roblox.com/store/asset/9119705546 |
+| 4 | Paddle swish, another take | https://create.roblox.com/store/asset/9119705410 |
+| 5 | Ruler / stick whooshing through the air (0.6 s) | https://create.roblox.com/store/asset/9126283595 |
+
+### Softer and deeper (more wind, suits a heavy pan)
+| # | Sound | Link |
+|---|---|---|
+| 6 | Dull short whoosh (0.7 s) | https://create.roblox.com/store/asset/9120708588 |
+| 7 | Dull short whoosh, another take (0.8 s) | https://create.roblox.com/store/asset/9120708843 |
+| 8 | Dull short whoosh, a third take (0.8 s) | https://create.roblox.com/store/asset/9120709480 |
+
 ## Grapple hook (a shot sound + a catch / reel sound)
 | # | Sound | Use | Link |
 |---|---|---|---|

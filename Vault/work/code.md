@@ -30,6 +30,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 ## Waiting on Brice
 - Publish confirmation for everything after d295385 (he said "ok im publishing" at 74bcfc6, not confirmed); Ctrl+S
   (also holds Art.FryingPan and PlaytimePedestal3's Item = PlaytimeFryingPan: both only in the open place).
+- Swing whoosh for the pan + swatter: 8 options in docs/SOUNDS.md "Swing whoosh" (he picks by number).
 - A 2-player test; rewarded ads (turn on Rewarded Video in Creator Hub once eligible).
 
 ## Watch out
