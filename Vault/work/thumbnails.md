@@ -23,6 +23,10 @@ tools/studio/thumb_kit.luau.
   on the lobby floor just behind the spawn symbol (head at 0, 3.9, 4.3), facing -Z; camera (0.3, 2.6, 0.6) looking up
   at (0, 16, 12), FOV 75: his face big at the bottom, the whole shaft rising behind him to the top. No troll: nothing
   above ~120 studs is visible from the lobby (pieces block every line of sight), so a waving troll up top isn't real.
+- Falling Down (3e_falling_down_staged.jpg; Brice's pick over the sitting one: "falling ragdolled with this cry face
+  ... close to the ground and it's this pov"): set Workspace.FallingDown, the noob (crying) in the air 6-9 studs over
+  the lobby, front toward a camera on the floor, head up in the picture, arms flung up past his head, legs splayed;
+  camera (1.5, 0.8, -3) looking up at (-0.5, 12, 8), FOV 70.
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
