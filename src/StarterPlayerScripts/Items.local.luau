@@ -5,7 +5,7 @@
 -- they could get up, plus a second). The whole swatter hits,
 -- handle and net (Brice, 2026-10-14): during the sweep (Swatter.HitWindow) your game checks the Tool's HitBox (along all of it) where your
 -- swinging arm really has it, after each physics step, and reports the first player inside it; the server checks it.
--- The frying pan the same, slammed down from overhead (Tool attribute Swing "Slam"), from its HitFrom on.
+-- The frying pan the same, slammed down from overhead (Tool attribute Swing "Slam"), from its HitFrom to HitUntil.
 -- Grapple: aims where you click / tap (gamepad: the screen's middle), GameConfig.Grapple.Range from you. A player on
 -- that line: the server yanks them to you, limp. Else the first solid thing on the way: the hook catches it and your
 -- own game pulls you there (it simulates your body, like the carpet), stopping just off it (standing on top of a floor
@@ -326,7 +326,8 @@ RunService.PostSimulation:Connect(function()
 	end
 	local me = player.Character
 	local box = current.tool:FindFirstChild("HitBox")
-	if not me or current.tool.Parent ~= me or not box or not box:IsA("BasePart") or serverNow() > current.at + S.HitWindow then
+	local untilAt = current.at + (current.tool:GetAttribute("HitUntil") or S.HitWindow) -- (the frying pan's own)
+	if not me or current.tool.Parent ~= me or not box or not box:IsA("BasePart") or serverNow() > untilAt then
 		swing = nil
 		return
 	end

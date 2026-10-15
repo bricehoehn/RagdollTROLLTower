@@ -77,7 +77,8 @@ local ITEMS = {
 		Handle = "FryingPan_Body",
 		Use = "Swat",
 		Swing = "Slam",
-		HitFrom = 0.13, -- seconds into the swing before it can hit: not on the way up (Troll.local: the slam 0.15-0.23 s)
+		HitFrom = 0.22, -- seconds into the swing it can hit from (not on the way up) and until (Troll.local SLAM_KEYS:
+		HitUntil = 0.42, -- the slam 0.24-0.32 s, the bounce and settle to 0.46)
 		Tip = "Bonk players on the head",
 		Hold = CFrame.Angles(math.rad(-70), 0, 0),
 		-- the whole pan, handle and pan (model space: the grip at 0, the pan's middle 1.94 up and 2 across, the top at
@@ -218,6 +219,7 @@ local function makeTool(key: string): Tool?
 	tool:SetAttribute("Cooldown", def.Cooldown)
 	tool:SetAttribute("Swing", def.Swing) -- (the frying pan's overhead slam; else the swatter's slap)
 	tool:SetAttribute("HitFrom", def.HitFrom)
+	tool:SetAttribute("HitUntil", def.HitUntil) -- (else Swatter.HitWindow)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
@@ -373,7 +375,7 @@ end
 -- the swinging player's game saw the swatter (or pan) touch `victim`: check it could have, then knock them away
 local function swatHit(player: Player, tool: Tool, character: Model, victim: any, def: { [string]: any })
 	local swing = swings[player]
-	if not swing or swing.hit or swing.tool ~= tool or now() > swing.at + S.HitWindow + LAG then
+	if not swing or swing.hit or swing.tool ~= tool or now() > swing.at + (tool:GetAttribute("HitUntil") or S.HitWindow) + LAG then
 		return
 	end
 	if typeof(victim) ~= "Instance" or not victim:IsA("Model") or not CollectionService:HasTag(victim, "TrollCharacter") then

@@ -87,7 +87,8 @@ re-check each with him as its part comes back.
   get up, plus 1 second (~4.7 s). Not the grapple (Brice took that back): it yanks every 1 s.
 - Frying Pan (Brice, 2026-10-15; model: docs/BLENDER.md): "work just like the fly swatter" (knocked limp a few
   studs, the same cooldown and safe time), but swung overhead and slammed down on the head ("the arm should pull it
-  up then push it down and let it go bong on contact w person ... rather than a slap like the fly swatter"). A hit
+  up then push it down and let it go bong on contact w person ... rather than a slap like the fly swatter"; then
+  "too linear going up then back down ... more natural, a tad bit slower": a whip-like swing with a bounce). A hit
   takes 5 health (9 at first, then "lets make it do 5dmg"), only from a real swing (click / tap / R2) that makes
   contact and ragdolls them: "just touching someone does no dmg". Hit sound: pan clank 1 or 2 (docs/SOUNDS.md "Frying
   pan hit") at random each hit ("randomly, not back and forth"). Free in the playtime hall's room 3, 2nd to last

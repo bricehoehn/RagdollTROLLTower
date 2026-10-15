@@ -458,7 +458,56 @@ end
 -- moveArms' come in as fade): a joint is mixed from Roblox's animation (its pose this frame) toward the overlay's, so a
 -- swing eases in and out. A joint posed outright here drops its weight.
 local SWING_TIME = 0.45
-local SLAM_DROP = 85 -- degrees the frying pan's arm comes down from overhead (195: up and a little back)
+-- the frying pan's slam (Brice, 2026-10-15: "pull it up then push it down and let it go bong on contact", then "a bit
+-- too linear going up then back down ... more natural, a tad bit slower"): key poses (seconds after the click), each
+-- joint eased on its own between them: the body leads, the elbow and the wrist trail (a whip, not one stiff lever);
+-- going up the arm arcs a little out to the right and bends at the elbow so the pan tips back behind the head; the slam
+-- speeds up into the head and stops dead there (the bong), bounces back up a little and settles. ease = { kind,
+-- from, to }: that joint moves over that part of the step only ("in": speeding up; "out": slowing down; else both).
+-- Items.server's HitFrom / HitUntil frame the slam.
+local SLAM_JOINTS = { "RightShoulder", "RightElbow", "RightWrist", "Waist" }
+local SLAM_KEYS = {
+	{ at = 0, RightShoulder = { 92, 0, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { 0, 0, 0 } },
+	-- lifted: over the shoulder and a little back, the pan up behind the head (elbow 58 dropped it down the back),
+	-- leaning back, turned to the right
+	{ at = 0.24, RightShoulder = { 186, -10, 0 }, RightElbow = { 30, 0, 0 }, RightWrist = { 12, 0, 0 }, Waist = { 10, -10, 0 },
+		ease = { RightShoulder = { "both", 0, 1 }, RightElbow = { "both", 0.15, 1 }, RightWrist = { "both", 0.3, 1 }, Waist = { "both", 0, 0.8 } } },
+	-- the slam: the pan on the head of someone in front (down to 65 it went through the noob's chest)
+	{ at = 0.32, RightShoulder = { 110, 4, 0 }, RightElbow = { 6, 0, 0 }, RightWrist = { -8, 0, 0 }, Waist = { -10, 6, 0 },
+		ease = { RightShoulder = { "in", 0, 1 }, RightElbow = { "in", 0.1, 1 }, RightWrist = { "in", 0.25, 1 }, Waist = { "both", 0, 0.9 } } },
+	-- the bounce off the head...
+	{ at = 0.38, RightShoulder = { 118, 3, 0 }, RightElbow = { 12, 0, 0 }, RightWrist = { 4, 0, 0 }, Waist = { -6, 4, 0 }, ease = "out" },
+	-- ...and settling, then back into the hold until SLAM_TIME
+	{ at = 0.46, RightShoulder = { 108, 2, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { -5, 2, 0 }, ease = "both" },
+}
+local SLAM_SETTLED = 0.46
+local SLAM_TIME = 0.7
+
+local function eased(kind: string, x: number): number
+	x = math.clamp(x, 0, 1)
+	if kind == "in" then
+		return x * x * x
+	elseif kind == "out" then
+		return 1 - (1 - x) * (1 - x)
+	end
+	return smooth(x)
+end
+
+local function slamPose(age: number): { [string]: { number } }
+	local out = {}
+	for i = 2, #SLAM_KEYS do
+		local a, b = SLAM_KEYS[i - 1] :: any, SLAM_KEYS[i] :: any
+		if age <= b.at or i == #SLAM_KEYS then
+			local x = math.clamp((age - a.at) / (b.at - a.at), 0, 1)
+			for _, joint in SLAM_JOINTS do
+				local spec = if typeof(b.ease) == "table" then b.ease[joint] else { b.ease, 0, 1 }
+				out[joint] = mix(a[joint], b[joint], eased(spec[1], (x - spec[2]) / (spec[3] - spec[2])))
+			end
+			break
+		end
+	end
+	return out
+end
 local function overlay(
 	character: Model,
 	angles: { [string]: { number } }?,
@@ -469,21 +518,17 @@ local function overlay(
 	local swingAt = character:GetAttribute("SwingAt")
 	if typeof(swingAt) == "number" then
 		local age = serverNow() - swingAt
-		if age >= -0.05 and age < SWING_TIME then
+		local slam = character:GetAttribute("SwingKind") == "Slam"
+		if age >= -0.05 and age < (if slam then SLAM_TIME else SWING_TIME) then
 			out = out or {}
 			local p = math.clamp(age / SWING_TIME, 0, 1)
-			if character:GetAttribute("SwingKind") == "Slam" then
-				-- the frying pan (Brice, 2026-10-15: "the arm should pull it up then push it down and let it go bong on
-				-- contact"): the arm lifts it overhead, a little back (the body leaning back), slams it down in front
-				-- (leaning in; 0.15-0.23 s: Items.server HitFrom), holds a moment, then eases back into the hold
-				-- (it stops on top of the head of someone in front, not down through their chest)
-				local pitch = if p < 0.33 then 92 + 103 * smooth(p / 0.33)
-					elseif p < 0.5 then 195 - SLAM_DROP * smooth((p - 0.33) / 0.17)
-					else 195 - SLAM_DROP
-				local lean = if p < 0.33 then 8 * smooth(p / 0.33) elseif p < 0.5 then 8 - 16 * smooth((p - 0.33) / 0.17) else -8
-				out.RightShoulder = { pitch, 0, 0 }
-				out.RightElbow = { 10, 0, 0 }
-				out.Waist = { lean, 0, 0 }
+			local w
+			if slam then
+				-- the frying pan (SLAM_KEYS)
+				for joint, turn in slamPose(age) do
+					out[joint] = turn
+				end
+				w = smooth(age / 0.05) * (1 - smooth((age - SLAM_SETTLED) / (SLAM_TIME - SLAM_SETTLED)))
 			else
 				-- the fly swatter's slap, right to left (Brice: "more of a slap, from right to left"): the arm swings
 				-- out to the right, sweeps fast across the front to the left (the body twisting with it), then eases
@@ -492,11 +537,12 @@ local function overlay(
 				out.RightShoulder = { 92, yaw, 0 }
 				out.RightElbow = { 10, 0, 0 }
 				out.Waist = { 0, yaw * 0.2, 0 }
+				w = smooth(p / 0.12) * (1 - smooth((p - 0.6) / 0.4))
 			end
-			local w = smooth(p / 0.12) * (1 - smooth((p - 0.6) / 0.4))
 			weights = weights or {}
 			weights.RightShoulder = w
 			weights.RightElbow = w
+			weights.RightWrist = w
 			weights.Waist = w
 		end
 	end

@@ -525,17 +525,23 @@
   (Kind Free, only from the hall) / PlaytimeFryingPan (Step 3, Gives FryingPan; PlaytimePedestal3's Item attribute, set
   in the place). Items ITEMS.FryingPan: Handle FryingPan_Body (Art.FryingPan: docs/BLENDER.md), Use "Swat" (the
   swatter's whole path below and GameConfig.Swatter's numbers: Range, Push, Cooldown 0.8, safe time), plus Tool
-  attributes Swing "Slam" and HitFrom 0.13. Held flat like over a stove (Hold: -70 about X, no turn: the pan's bottom
-  faces down; measured: bottom up -0.93, top forward 0.93). Swing "Slam" (Troll.local overlay, SwingKind from the
-  Tool; Brice: "pull it up then push it down and let it go bong on contact"): the shoulder goes 92 -> 195 (overhead, a
-  little back, waist leaning back 8) by 0.15 s, slams down SLAM_DROP 85 to 110 by 0.225 s (leaning in), holds, eases
-  back by 0.45 s; it stops on the head of someone in front (down to 65 it went through the noob's chest). Items.local
-  counts hits only from HitFrom (not on the way up). A hit: Throw.fly straight away (no push to the left), Fx "Hit"
+  attributes Swing "Slam", HitFrom 0.22 and HitUntil 0.42 (the hit window: Items.local and swatHit read it before
+  Swatter.HitWindow). Held flat like over a stove (Hold: -70 about X, no turn: the pan's bottom faces down; measured:
+  bottom up -0.93, top forward 0.93). Swing "Slam" (Troll.local SLAM_KEYS / slamPose, SwingKind from the Tool; Brice:
+  "pull it up then push it down and let it go bong on contact", then "too linear ... more natural, a tad bit
+  slower"): key poses for RightShoulder / RightElbow / RightWrist / Waist, each joint eased on its own (the waist
+  leads, the elbow and wrist trail): lifted by 0.24 s (shoulder 186, out to the right 10, elbow 30, wrist 12, leaning
+  back and turned right; elbow 58 dropped the pan down the back), the slam speeding up ("in") onto the head by 0.32 s
+  (shoulder 110: down to 65 it went through the noob's chest), a bounce up to 0.38 s, settled at 0.46 s, back into the
+  hold by SLAM_TIME 0.7 (was one stiff lever: 0.15 s up, 0.225 s down). Items.local counts hits only from HitFrom
+  (not on the way up). A hit: Throw.fly straight away (no push to the left), Fx "Hit"
   "BONK!", then TakeDamage(GameConfig.FryingPan.Damage 5) after the knock (Throw.fly blamed you: a knock-out is your
   Troll). Tested in Play on the noob 3.6 in front: 5 hits, each 5 damage, each knocked limp 4.4-8 studs; clanks
   heard 4 times (Pan1 once, Pan2 three times); the pan held into the noob for 3 s without a click: no damage; a swing
   at the noob 7 away: nothing; the HitBox went up over the head to 2.1 behind by 0.15 s, down through head height at
-  0.19-0.20 s; room 3 with DevPlaytime 1300: Take put it in hand (Free). Not tested: a real 2-player hit.
+  0.19-0.20 s (the first, stiffer swing); room 3 with DevPlaytime 1300: Take put it in hand (Free). The keyed swing:
+  screenshots at 0.12 / 0.24 / 0.32 s (straight up, cocked behind the head, down on the noob's head), a hit: 5 damage,
+  4.7 studs, Pan1. Not tested: a real 2-player hit.
 - Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
   Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
   Grip = the model's origin in the hand, front -Z where the arm points, turned by ITEMS Hold: the swatter points along
