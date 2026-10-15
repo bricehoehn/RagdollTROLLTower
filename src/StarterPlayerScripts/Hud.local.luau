@@ -17,6 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local StudUI = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StudUI"))
+local GameConfig = require(ReplicatedStorage.Shared:WaitForChild("GameConfig"))
 local StoreUI = require(ReplicatedStorage.Shared:WaitForChild("StoreUI"))
 local AdminUI = require(ReplicatedStorage.Shared:WaitForChild("AdminUI"))
 local SettingsUI = require(ReplicatedStorage.Shared:WaitForChild("SettingsUI"))
@@ -38,7 +39,9 @@ type Spec = {
 	key: string,
 	title: string,
 	center: string?,
-	color: Color3,
+	color: Color3, -- (its window's title bar)
+	top: Color3, -- the button: two-tone, top to bottom (Brice, 2026-10-15: "the shine and two tone really nice adds depth")
+	bottom: Color3,
 	tag: string?,
 	size: number, -- (the tile's width in the 1920 x 1080 column)
 	fill: ((content: Frame, color: Color3) -> ())?, -- (what goes in its window; else "coming soon")
@@ -47,15 +50,20 @@ type Spec = {
 type Item = { spec: Spec, props: StudUI.ButtonProps, button: StudUI.Button, window: StudUI.Window? }
 
 local LEFT: { Spec } = {
-	{ key = "StarterPack", title = "Starter Pack", color = Color3.fromRGB(255, 197, 49), tag = StoreUI.packTag(),
-		size = 116, fill = StoreUI.starterPack },
-	{ key = "Shop", title = "Shop", color = Color3.fromRGB(53, 199, 89), size = 80, fill = StoreUI.shop },
-	{ key = "Daily", title = "Daily Rewards", color = Color3.fromRGB(58, 160, 255), size = 80, fill = DailyUI.fill, width = 960 },
-	{ key = "Settings", title = "Settings", color = Color3.fromRGB(140, 150, 168), size = 80, fill = SettingsUI.fill },
+	{ key = "StarterPack", title = "Starter Pack", color = Color3.fromRGB(255, 197, 49), top = Color3.fromRGB(255, 226, 92),
+		bottom = Color3.fromRGB(255, 146, 28), tag = StoreUI.packTag(), size = 116, fill = StoreUI.starterPack },
+	{ key = "Shop", title = "Shop", color = Color3.fromRGB(53, 199, 89), top = Color3.fromRGB(132, 232, 84),
+		bottom = Color3.fromRGB(22, 164, 84), size = 80, fill = StoreUI.shop },
+	{ key = "Daily", title = "Daily Rewards", color = Color3.fromRGB(58, 160, 255), top = Color3.fromRGB(96, 206, 255),
+		bottom = Color3.fromRGB(38, 104, 238), size = 80, fill = DailyUI.fill, width = 960 },
+	{ key = "Settings", title = "Settings", color = Color3.fromRGB(140, 150, 168), top = Color3.fromRGB(186, 196, 212),
+		bottom = Color3.fromRGB(100, 110, 132), size = 80, fill = SettingsUI.fill },
 }
 local RIGHT: { Spec } = {
-	{ key = "Admin", title = "Admin", center = "ADMIN", color = Color3.fromRGB(38, 38, 44), size = 104, fill = AdminUI.fill },
-	{ key = "Animations", title = "Animations", color = Color3.fromRGB(166, 107, 255), size = 104 },
+	{ key = "Admin", title = "Admin", center = "ADMIN", color = Color3.fromRGB(38, 38, 44), top = Color3.fromRGB(78, 78, 92),
+		bottom = Color3.fromRGB(18, 18, 24), size = 104, fill = AdminUI.fill },
+	{ key = "Animations", title = "Animations", color = Color3.fromRGB(166, 107, 255), top = Color3.fromRGB(222, 136, 255),
+		bottom = Color3.fromRGB(124, 66, 240), size = 104 },
 }
 
 local CHAT_BOTTOM = 436 -- (Roblox's chat box ends at y 424 on PC, + 12)
@@ -113,12 +121,14 @@ end
 
 local ALL: { Spec } = table.clone(LEFT)
 table.move(RIGHT, 1, #RIGHT, #ALL + 1, ALL)
-for _, spec in ALL do
+for i, spec in ALL do
 	local item = {} :: Item
 	item.spec = spec
 	item.props = {
 		Name = spec.key,
-		Color = spec.color,
+		Color = spec.top,
+		Bottom = spec.bottom,
+		Shine = 1 + (i - 1) * 0.37, -- (each a little after the one before)
 		Icon = StudUI.Icons[spec.key],
 		Center = spec.center,
 		Tag = spec.tag,
@@ -141,6 +151,25 @@ do
 		TweenService:Create(pulse, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, 1.6),
 			{ Scale = 1.12 }):Play()
 	end
+end
+
+-- a red dot on Daily while a reward waits there: the free claim is ready, or spins are left (Brice, 2026-10-15)
+do
+	local setDot = StudUI.dot(items.Daily.button)
+	local function refresh()
+		local at = player:GetAttribute("DailyAt") or 0
+		local claim = at <= 0 or Workspace:GetServerTimeNow() >= at + GameConfig.Daily.Every
+		setDot((player:GetAttribute("Spins") or 0) + (if claim then 1 else 0))
+	end
+	for _, name in { "Spins", "DailyAt" } do
+		player:GetAttributeChangedSignal(name):Connect(refresh)
+	end
+	task.spawn(function()
+		while true do -- (the claim comes ready by the clock)
+			refresh()
+			task.wait(1)
+		end
+	end)
 end
 
 -- layout -------------------------------------------------------------------------------------------------------------

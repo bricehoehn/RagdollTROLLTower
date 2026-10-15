@@ -35,6 +35,9 @@ the studded button shows around it.
 - 2026-10-14: the ESCAPE button was the old kit's flat red: "make this button have studs like all other ui" (now
   StudUI.bar). Then: "the inside of the 2 circles on the 8 doesnt have the black lining around it": letter holes get
   the dark outline too (StudUI.text's Lining copies), never the button's color showing through.
+- 2026-10-15, HUD looks page (gloss, shine, pop-out, sticker rim, two-tone, rocking pictures, red dot): "the shine
+  and two tone really nice adds depth"; "the gloss would be nice but its poorly made and looks shitty so unless
+  improved we wont do gloss" (a white half-face blob over the studs); the red dot on Daily "is a W".
 
 **Why:** it matches the game's studded-parts look everywhere else.
 

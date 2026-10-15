@@ -22,6 +22,10 @@
   Starter Pack button hides for good once OwnsStarterPack (0.8 s after buying: its window closes, the rest move up);
   the creator owns every pass, so in Studio set workspace attribute DevShowStarterPack = true to see it. Studs:
   4 x 4 on the big buttons (size >= 100: Starter Pack, Admin, Animations), 3 x 3 on Shop / Daily / Settings.
+  Two-tone and shine (Brice, 2026-10-15, from a looks page: "the shine and two tone really nice adds depth"; gloss was
+  turned down): each spec's top / bottom colors (its `color` stays the window's title bar), and a glint every 4.8 s,
+  each button 0.37 s after the one before. A red dot on Daily (StudUI.dot) counts what waits there: Spins + 1 while the
+  free claim is ready (DailyAt + Daily.Every passed, or never claimed); checked every second and on attribute changes.
   Windows with contents (a spec's `fill`): Starter Pack and Shop (`Shared/StoreUI.luau`); the rest say COMING SOON.
 - Shop window (`StoreUI.shop`): a scrolling 3-wide grid of cards for `Shared/Store.luau` Order (Nuke, MagicCarpet,
   GrappleHook, FlySwatter, SpeedCoil, JumpCoil, Escape; Store.Blurb = each card's line): a 3D preview (a ViewportFrame
@@ -45,6 +49,10 @@
   outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
   `StudUI.STUDS`, props.Studs across a tile (default 3), 3 rows on a bar, 3 on a title bar, 15 down a window body;
   always whole studs: the count across is rounded so none is cut at the right or bottom edge) + picture (0.8 of the tile) / centered text; label under it; tag.
+  props.Bottom: two-tone (the face fades Color -> Bottom; lip and outline take Bottom's shade). props.Shine = delay:
+  `glint` adds a white sheet the face's shape (a child of Studs: over them, under the picture) whose UIGradient
+  band (rotation 20, 0.29-0.71, peak 0.3) slides Offset -1 -> 1 every 4.8 s: no clipping needed, so it never shows
+  outside the rounded corners. `StudUI.dot(button)` -> set(count): a pulsing red dot with a count on the top right.
   `StudUI.text`: Roblox's text UIStroke only draws a hairline inside the holes of 8 / o / e / a (they showed the color
   behind: Brice, 2026-10-14, "the inside of the 2 circles on the 8 doesnt have the black lining"), so each label gets
   a `<Name>Lining` frame beside it (one ZIndex under, following its box, text, size and visibility) holding 8 dark copies

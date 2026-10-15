@@ -268,7 +268,8 @@ end
 -- shows as the lip below the face. One outline goes around the base, the whole button (Brice, 2026-10-14: an outline
 -- on the face and another on the lip left messy notches at the bottom corners). The face shines a little toward its
 -- top; a soft shadow sits under it all. Returns the base, the face and press(down): the face sinks onto the lip.
-local function tile(parent: GuiObject, color: Color3, aspect: number, across: number): (Frame, Frame, (boolean) -> ())
+-- `bottom` (two-tone: Brice, 2026-10-15, "adds depth"): the face fades from `color` at the top to it at the bottom.
+local function tile(parent: GuiObject, color: Color3, aspect: number, across: number, bottom: Color3?): (Frame, Frame, (boolean) -> ())
 	local h = 1 / (1 + LIP)
 	-- (a corner's scale is of the shorter side: on a wide tile the base is taller than the face, so scale it down to
 	-- give both the same corner)
@@ -286,7 +287,8 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 	local base = Instance.new("Frame")
 	base.Name = "Lip"
 	base.Size = UDim2.fromScale(1, 1)
-	base.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.35)
+	local under = bottom or color -- (the lip and the outline take the bottom's shade)
+	base.BackgroundColor3 = under:Lerp(Color3.new(0, 0, 0), 0.35)
 	base.BorderSizePixel = 0
 	base.ZIndex = 1
 	round(base, baseCorner)
@@ -300,14 +302,20 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 	round(face, CORNER)
 	local shine = Instance.new("UIGradient")
 	shine.Rotation = 90
-	shine.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.16)),
-		ColorSequenceKeypoint.new(0.5, color),
-		ColorSequenceKeypoint.new(1, color:Lerp(Color3.new(0, 0, 0), 0.05)),
-	})
+	shine.Color = if bottom
+		then ColorSequence.new({
+			ColorSequenceKeypoint.new(0, color),
+			ColorSequenceKeypoint.new(0.5, color:Lerp(bottom, 0.5)),
+			ColorSequenceKeypoint.new(1, bottom),
+		})
+		else ColorSequence.new({
+			ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.16)),
+			ColorSequenceKeypoint.new(0.5, color),
+			ColorSequenceKeypoint.new(1, color:Lerp(Color3.new(0, 0, 0), 0.05)),
+		})
 	shine.Parent = face
 	face.Parent = parent
-	outline(base, face, EDGE, edgeColor(color))
+	outline(base, face, EDGE, edgeColor(under))
 	studs(face, across, aspect, CORNER)
 	local function press(down: boolean)
 		local y = if down then 1 - h else 0
@@ -320,6 +328,41 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 	return base, face, press
 end
 StudUI.tile = tile
+
+-- A white glint that sweeps across a tile's face every few seconds (Brice, 2026-10-15: "the shine ... really nice adds
+-- depth"): a white sheet the face's shape, see-through but for a slanted band (a UIGradient) that slides across it, so
+-- it never shows outside the rounded corners. Over the studs, under the picture. First sweep after `delay` seconds.
+local GLINT_EVERY = 4.8
+local GLINT_INFO = TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+local function glint(face: Frame, delay: number)
+	local sheet = Instance.new("Frame")
+	sheet.Name = "Glint"
+	sheet.BackgroundColor3 = Color3.new(1, 1, 1)
+	sheet.BorderSizePixel = 0
+	sheet.Size = UDim2.fromScale(1, 1)
+	sheet.ZIndex = face.ZIndex
+	round(sheet, CORNER)
+	local band = Instance.new("UIGradient")
+	band.Rotation = 20
+	band.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.29, 1), -- (a soft band ~0.4 of the face wide, like the look Brice picked)
+		NumberSequenceKeypoint.new(0.5, 0.3),
+		NumberSequenceKeypoint.new(0.71, 1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	band.Offset = Vector2.new(-1, 0)
+	band.Parent = sheet
+	sheet.Parent = face:FindFirstChild("Studs") or face -- (a child of the studs: drawn over them)
+	local sweep = TweenService:Create(band, GLINT_INFO, { Offset = Vector2.new(1, 0) })
+	task.delay(delay, function()
+		while sheet.Parent do
+			band.Offset = Vector2.new(-1, 0)
+			sweep:Play()
+			task.wait(GLINT_EVERY)
+		end
+	end)
+end
 
 -- buttons --------------------------------------------------------------------------------------------------------------
 local noSelectionBox = Instance.new("Frame")
@@ -339,6 +382,8 @@ export type ButtonProps = {
 	LabelHeight: number?, -- (of the tile's width; default 0.27)
 	Tag: string?, -- a small green tag over the top right corner ("x3 VALUE")
 	Studs: number?, -- studs across the tile (default 3; Brice, 2026-10-14: 4 on the big HUD buttons)
+	Bottom: Color3?, -- two-tone: the face fades from Color at the top to this at the bottom (the lip and outline follow it)
+	Shine: number?, -- a white glint crosses the face every few seconds, the first after this many seconds
 	OnClick: () -> (),
 }
 export type Button = { Holder: TextButton, Body: Frame, Face: Frame, Tag: Frame? }
@@ -449,8 +494,11 @@ function StudUI.button(props: ButtonProps): Button
 	body.Parent = holder
 	local scale = Instance.new("UIScale")
 	scale.Parent = body
-	local base, face, press = tile(body, props.Color, 1, props.Studs or 3)
+	local base, face, press = tile(body, props.Color, 1, props.Studs or 3, props.Bottom)
 	local edge = base:FindFirstChildOfClass("UIStroke") :: UIStroke
+	if props.Shine then
+		glint(face, props.Shine)
+	end
 	if props.Icon then
 		local image = Instance.new("ImageLabel")
 		image.Name = "Icon"
@@ -504,6 +552,36 @@ function StudUI.button(props: ButtonProps): Button
 
 	feel(holder, scale, press, edge, props.OnClick)
 	return { Holder = holder, Body = body, Face = face, Tag = tagFrame }
+end
+
+-- A red dot with a count over a button's top right corner (Brice, 2026-10-15: on Daily while a reward waits, "is a W"):
+-- it pulses gently. Returns set(count): shown while count > 0 ("9+" past 9).
+local DOT_COLOR = Color3.fromRGB(236, 56, 56)
+function StudUI.dot(button: Button): (number) -> ()
+	local dot = Instance.new("Frame")
+	dot.Name = "Dot"
+	dot.BackgroundColor3 = DOT_COLOR
+	dot.AnchorPoint = Vector2.new(0.5, 0.5)
+	dot.Position = UDim2.fromScale(0.93, 0.07 / (1 + LIP))
+	dot.Size = UDim2.fromScale(0.34, 0.34 / (1 + LIP))
+	dot.ZIndex = 6
+	dot.Visible = false
+	round(dot, 0.5)
+	outline(dot, dot, 0.09, edgeColor(DOT_COLOR))
+	dot.Parent = button.Body
+	local label = StudUI.text(dot, "", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.52),
+		Size = UDim2.fromScale(0.8, 0.62),
+		ZIndex = 7,
+	}, ON_COLOR)
+	local pulse = Instance.new("UIScale")
+	pulse.Parent = dot
+	TweenService:Create(pulse, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.12 }):Play()
+	return function(count: number)
+		dot.Visible = count > 0
+		label.Text = if count > 9 then "9+" else tostring(count)
+	end
 end
 
 -- A wide button (the playtime walls' R$ and WATCH AD: Brice, 2026-10-14, "the robux buttons to match"): the same tile,
