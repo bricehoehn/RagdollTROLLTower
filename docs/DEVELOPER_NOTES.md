@@ -655,7 +655,7 @@
   rebuilds from scratch): 9 parts LavaSea (2048 x 4 x 2048, the largest allowed; a 3 x 3 grid centred (44, -156),
   ~3000 studs out), top at y = -51: 50 studs under the base, the course starts and the arena (flush under them first,
   then Brice: "drop the lava like 50 studs down"), so a fall into it ragdolls you on the way down before it burns;
-  SmoothPlastic (40, 20, 15) under a Top Texture, image 81966121622783 (70 studs a picture), tag Lava. The picture
+  Fabric (40, 20, 15; rough: SmoothPlastic showed a white sun glare, Brice: "remove the shine off lava") under a Top Texture, image 81966121622783 (70 studs a picture), tag Lava. The picture
   (tools/lava_texture.py): Brice's pick, Creator Store decal 17893658813 (dark rock, glowing cracks), whose edges didn't
   match (straight lines) and looked uniform ("twist and turn them randomly"): 3 x 3 pieces of it turned 0-315 in 45s or
   flipped, blended along wavy edges, wrapping seamlessly; uploaded with his OK. Plain Neon glared the whole screen white

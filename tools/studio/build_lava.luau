@@ -33,7 +33,8 @@ for i = -1, 1 do
 		p.Size = Vector3.new(SIZE, 4, SIZE)
 		p.Position = CENTER + Vector3.new(i * SIZE, 0, j * SIZE)
 		p.Color = Color3.fromRGB(40, 20, 15) -- (under the picture: what shows while it loads)
-		p.Material = Enum.Material.SmoothPlastic
+		p.Material = Enum.Material.Fabric -- (rough: no sun glare; SmoothPlastic showed a white shine, Brice 2026-10-14:
+		-- "remove the shine off lava")
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
 		p.CastShadow = false
