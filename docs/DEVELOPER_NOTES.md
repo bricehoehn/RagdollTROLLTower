@@ -591,7 +591,9 @@
   the rope, grappling onto a floor top.
 - Speed Coil / Jump Coil (ShopItems SpeedCoil / JumpCoil, passes 8 R$, Tilt 90 stands the spring up on the
   pedestal; Brice 2026-10-13: "find a roblox coil ... red one for speed blue one for larger jump both 8 robux"):
-  Items.server ITEMS (Handle Coil_Handle, CanGrab: clicks still grab, Boost, Wear); out, WalkSpeed =
+  Items.server ITEMS (Handle Coil_Handle, CanGrab: clicks still grab, Boost, Wear: stays on while you hold someone,
+  Brice 2026-10-14; tested: grab and throw with the Jump Coil on, grab with the Speed Coil on, both stayed equipped
+  with their boost); out, WalkSpeed =
   GameConfig.SpeedCoil.WalkSpeed 32 / JumpHeight = GameConfig.JumpCoil.JumpHeight 18, put away back to StarterPlayer's
   (16 / 7.2). The Jump Coil also has SafeFall (Brice, 2026-10-14: "when jumpcoil is equipped ragdolling from falling
   shouldn't happen"): out, a big fall doesn't make you limp (throws and hits still do); tested: a 75-stud drop with it

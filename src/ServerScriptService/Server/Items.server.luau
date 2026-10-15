@@ -22,7 +22,9 @@
 --     your right arm (Brice, 2026-10-13: "the coil should cover the entire arm like the arm is wearing it not hold
 --     it"): a Tool with no Handle (so no arm-out hold pose), its coil a sleeve on the upper arm and one on the lower
 --     arm + hand (it bends at the elbow); out, you run faster / jump higher; put away, back to normal. Clicks grab.
--- Grabbed, grabbing or limp: the item goes back to your hotbar, except a grapple while you're limp (Brice,
+-- Grabbed, grabbing or limp: the item goes back to your hotbar, except a worn coil while you hold someone (Brice,
+-- 2026-10-14: "allow grabbing with the speed and jump coil. even when holding someone it stays equipped"), and a
+-- grapple while you're limp (Brice,
 -- 2026-10-14: "you should be able to use grapple hook if ur ragdolled so even if someone throws u u can shoot it to
 -- save urself"): limp, it fires at walls and floors only (no yanking players), and when it catches you get up at once
 -- (Ragdoll.stop: you're yours again) and it pulls you there.
@@ -113,6 +115,13 @@ local function busy(character: Model): boolean
 		or character:GetAttribute("Carrying") ~= nil
 end
 
+-- holding someone, and nothing else (not limp, not held): a worn coil stays on
+local function holdingOnly(character: Model): boolean
+	return character:GetAttribute("Carrying") ~= nil
+		and character:GetAttribute("Carried") == nil
+		and not Ragdoll.isRagdolled(character)
+end
+
 -- limp, but not held or holding: a grapple still works
 local function limpOnly(character: Model): boolean
 	return Ragdoll.isRagdolled(character)
@@ -184,6 +193,7 @@ local function makeTool(key: string): Tool?
 	tool:SetAttribute("Use", def.Use)
 	tool:SetAttribute("CanGrab", def.CanGrab)
 	tool:SetAttribute("SafeFall", def.SafeFall) -- (Falls.local and Server/Ragdolls skip fall ragdolls)
+	tool:SetAttribute("Wear", def.Wear) -- (a worn coil: stays on while you hold someone)
 	tool:SetAttribute("Range", def.Range) -- (a grapple's own reach and wait, else GameConfig.Grapple's)
 	tool:SetAttribute("Cooldown", def.Cooldown)
 	for _, part in model:GetDescendants() do
@@ -545,7 +555,9 @@ RunService.Heartbeat:Connect(function()
 		end
 		local tool = character:FindFirstChildOfClass("Tool")
 		local grapple = tool and tool:GetAttribute("Use") == "Grapple"
-		if tool and tool:GetAttribute("Item") and busy(character) and not (grapple and limpOnly(character)) then
+		local worn = tool and tool:GetAttribute("Wear") == true
+		if tool and tool:GetAttribute("Item") and busy(character) and not (grapple and limpOnly(character))
+			and not (worn and holdingOnly(character)) then
 			if grapple then
 				reEquip[player] = tool :: Tool
 			end
