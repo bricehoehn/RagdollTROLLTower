@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Playtime = require(Shared:WaitForChild("Playtime"))
 local ShopItems = require(Shared:WaitForChild("ShopItems"))
 local StudUI = require(Shared:WaitForChild("StudUI"))
+local Prices = require(Shared:WaitForChild("Prices"))
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -120,7 +121,7 @@ local function signFor(glass: BasePart, blocker: BasePart): Sign
 	local farName = text(gui, "FarItem", 0.03, 0.075, Color3.new(1, 1, 1))
 	local farTime = text(gui, "FarTime", 0.11, 0.11, Color3.new(1, 1, 1))
 	local aspect = (0.36 * blocker.Size.Z) / (0.085 * blocker.Size.Y) -- (the button's shape on the wall's face)
-	local buy = button(gui, "Buy", tostring(SKIP.Price), Color3.fromRGB(255, 140, 20), aspect, skip, "rbxasset://textures/ui/common/robux.png")
+	local buy = button(gui, "Buy", Prices.text("PlaytimeSkip"), Color3.fromRGB(255, 140, 20), aspect, skip, "rbxasset://textures/ui/common/robux.png")
 	local ad = button(gui, "WatchAd", "WATCH AD", Color3.fromRGB(40, 190, 60), aspect, watchAd)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -142,7 +143,20 @@ local function signFor(glass: BasePart, blocker: BasePart): Sign
 		return p
 	end
 	local buyPrompt = prompt("Unlock now", Enum.KeyCode.F, Enum.KeyCode.ButtonY, skip)
-	buyPrompt.ObjectText = "R$ " .. SKIP.Price
+	buyPrompt.ObjectText = "R$ " .. Prices.text("PlaytimeSkip")
+	-- (the price this player pays: Shared/Prices)
+	local buyLabel = (buy :: any).Body and (buy :: any).Body.Face:FindFirstChild("Label") :: TextLabel?
+	local watching: RBXScriptConnection
+	watching = Prices.watch(function()
+		if not gui.Parent then
+			watching:Disconnect()
+			return
+		end
+		buyPrompt.ObjectText = "R$ " .. Prices.text("PlaytimeSkip")
+		if buyLabel then
+			buyLabel.Text = Prices.text("PlaytimeSkip")
+		end
+	end)
 	local adPrompt = prompt("Watch ad to unlock", Enum.KeyCode.E, Enum.KeyCode.ButtonX, watchAd)
 
 	sign = { gui = gui, title = title, name = name, time = time, farName = farName, farTime = farTime, buy = buy, ad = ad,

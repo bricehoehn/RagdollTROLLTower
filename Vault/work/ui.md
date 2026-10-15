@@ -18,6 +18,8 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 - Shop: 8 cards (x2 Throw shows its own round-cropped pass icon). Settings: Music volume slider (no other music
   button: Brice), Sound effects and Throw aim line ON / OFF (saved between visits). Daily: the wheel (exact wedges, store icons
   cropped round inside their slice, lines on top), streak tiles, SPIN, CLAIM / countdown, buy 1 / 5, ODDS.
+- Prices: every price on screen is what that player pays (Shared/Prices: GetProductInfoAsync from their own game;
+  Brice's account has Roblox Plus, 20% off); list prices stay in Shared/ShopItems.
 - StudUI is packaged for other games in Documents/RBLX_Creations/RBLX_UI (+ Hud, Settings and Wheel modules, a demo;
   updated 2026-10-15 to master 4749cb6): a UI fix here may belong there too.
 

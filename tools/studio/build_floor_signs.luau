@@ -39,7 +39,7 @@ local SIGNS = {
 		Items = { "SpeedCoil", "JumpCoil" } },
 	-- (Text instead of an arrow; Toward east so the gui's left-to-right runs west to east for someone south of it;
 	-- Roll / TextTurn turn the picture and the text to read from there)
-	{ Name = "MagicCarpetSign", At = Vector3.new(0, 0, 17), Toward = Vector3.new(10, 0, 17), Length = 14, Width = 9,
+	{ Name = "MagicCarpetSign", At = Vector3.new(0, 0, -14), Toward = Vector3.new(10, 0, -14), Length = 14, Width = 9,
 		Items = { "MagicCarpet" }, Text = "UP", Roll = 0, TextTurn = 0, PX = 20 },
 }
 

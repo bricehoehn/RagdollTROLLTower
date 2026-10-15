@@ -20,6 +20,7 @@ local CarryPoses = require(Shared:WaitForChild("CarryPoses"))
 local ThrowPath = require(Shared:WaitForChild("ThrowPath"))
 local ShopItems = require(Shared:WaitForChild("ShopItems"))
 local StudUI = require(Shared:WaitForChild("StudUI"))
+local Prices = require(Shared:WaitForChild("Prices"))
 local UI = require(ReplicatedStorage:WaitForChild("RBLX_UI"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -1117,21 +1118,21 @@ local function bottomButton(name: string, text: string, color: Color3, onClick: 
 	b.Parent = holder
 	return b
 end
-local escapeButton = bottomButton("Escape", "ESCAPE  R$ " .. ShopItems.Escape.Price, Color3.fromRGB(235, 70, 70), function()
+local escapeButton = bottomButton("Escape", "ESCAPE  R$ " .. Prices.text("Escape"), Color3.fromRGB(235, 70, 70), function()
 	escapeRemote:FireServer()
 end)
 -- escapes you already have: the button says how many, not the price (Brice, 2026-10-15: with the price on it "they
--- wont know they have any"); the server spends one of them first (Server/Carry)
+-- wont know they have any"); the server spends one of them first (Server/Carry). The price is this player's (Shared/Prices).
 do
 	local label = (escapeButton :: any).Body.Face:FindFirstChild("Label") :: TextLabel?
 	local function show()
 		local have = player:GetAttribute("Escapes") or 0
 		if label then
-			label.Text = if have > 0 then "ESCAPE (" .. have .. ")" else "ESCAPE  R$ " .. ShopItems.Escape.Price
+			label.Text = if have > 0 then "ESCAPE (" .. have .. ")" else "ESCAPE  R$ " .. Prices.text("Escape")
 		end
 	end
 	player:GetAttributeChangedSignal("Escapes"):Connect(show)
-	show()
+	Prices.watch(show)
 end
 -- phones: SET DOWN while you hold someone (keyboard E, gamepad G.SetDownPad: no button on screen)
 local setDownButton = bottomButton("SetDown", "SET DOWN", Color3.fromRGB(53, 199, 89), setDown)

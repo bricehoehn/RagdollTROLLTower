@@ -9,6 +9,8 @@ local RunService = game:GetService("RunService")
 
 local ShopItems = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopItems"))
 local StudUI = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StudUI"))
+local Prices = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Prices"))
+local Outfits = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Outfits"))
 local player = Players.LocalPlayer
 
 local SPIN = math.rad(60) -- degrees a second
@@ -58,16 +60,16 @@ local function relabel(point: Instance)
 	local key = point:GetAttribute("Item")
 	local item = ShopItems[key]
 	local prompt = point:FindFirstChildOfClass("ProximityPrompt")
-	if not item or not item.Equip or item.Kind == "Free" or not prompt then
+	if not item or (item.Kind ~= "Pass" and item.Kind ~= "Product") or not prompt then
 		return -- (free items always say Take / FREE)
 	end
-	local owned = player:GetAttribute("Owns" .. key) == true
+	local owned = item.Kind == "Pass" and item.Equip == true and player:GetAttribute("Owns" .. key) == true
 	prompt.ActionText = if owned then "Take" else "Buy"
 	local label = point:FindFirstChild("Label")
 	local price = label and label:FindFirstChild("Price")
 	local permanent = label and label:FindFirstChild("Permanent")
 	if price and price:IsA("TextLabel") then
-		price.Text = if owned then "OWNED" else "R$ " .. item.Price
+		price.Text = if owned then "OWNED" else "R$ " .. Prices.text(key) -- (what this player pays: Shared/Prices)
 		price.TextColor3 = if owned then Color3.fromRGB(110, 255, 120) else Color3.fromRGB(255, 225, 80)
 		if permanent and permanent:IsA("TextLabel") then
 			-- (owned: PERMANENT goes, OWNED moves up under the name)
@@ -91,4 +93,39 @@ for key, item in ShopItems do
 		player:GetAttributeChangedSignal("Owns" .. key):Connect(relabelAll)
 	end
 end
+Prices.Changed:Connect(relabelAll)
 relabelAll()
+
+-- the outfit room: each podium's Try On / Buy prompts show the outfit's bundle at the price this player pays (the
+-- server writes the list price; Shared/Prices asks Roblox)
+local function outfitText(podium: Instance)
+	local outfit = Outfits.List[podium:GetAttribute("Slot") or 0]
+	if not outfit or not outfit.Bundle or not outfit.Price then
+		return
+	end
+	local text = outfit.Name .. "  R$ " .. Prices.ofBundle(outfit.Bundle, outfit.Price)
+	for _, d in podium:GetDescendants() do
+		if d:IsA("ProximityPrompt") and (d.Name == "TryOn" or d.Name == "Buy") then
+			d.ObjectText = text
+		end
+	end
+end
+local function watchPodium(podium: Instance)
+	podium.DescendantAdded:Connect(function(d)
+		if d:IsA("ProximityPrompt") then
+			task.defer(outfitText, podium) -- (after the server sets its text)
+		end
+	end)
+	outfitText(podium)
+end
+CollectionService:GetInstanceAddedSignal("OutfitPodium"):Connect(watchPodium)
+for _, podium in CollectionService:GetTagged("OutfitPodium") do
+	watchPodium(podium)
+end
+Prices.Changed:Connect(function(k: string)
+	if string.sub(k, 1, 7) == "Bundle:" then
+		for _, podium in CollectionService:GetTagged("OutfitPodium") do
+			outfitText(podium)
+		end
+	end
+end)

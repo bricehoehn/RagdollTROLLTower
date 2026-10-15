@@ -14,6 +14,7 @@ local Shared = script.Parent
 local ShopItems = require(Shared:WaitForChild("ShopItems"))
 local Store = require(Shared:WaitForChild("Store"))
 local StudUI = require(Shared:WaitForChild("StudUI"))
+local Prices = require(Shared:WaitForChild("Prices"))
 
 local player = Players.LocalPlayer
 local buyRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ShopBuy") :: RemoteEvent
@@ -114,7 +115,8 @@ local function escapeTile(parent: GuiObject, big: string, small: string)
 	}, 0.1)
 end
 
--- the studded R$ button in `slot` for `key`, kept up to date (OWNED once a pass is yours; SOON live with no id)
+-- the studded R$ button in `slot` for `key`, kept up to date (OWNED once a pass is yours; SOON live with no id; the
+-- price this player pays: Shared/Prices)
 local function buyButton(slot: GuiObject, key: string, aspect: number)
 	local item = ShopItems[key]
 	local current: GuiObject? = nil
@@ -123,21 +125,22 @@ local function buyButton(slot: GuiObject, key: string, aspect: number)
 		local owned = item.Kind == "Pass" and player:GetAttribute("Owns" .. key) == true
 		local soon = item.Id == 0 and not STUDIO
 		local state = if owned then "owned" elseif soon then "soon" else "buy"
-		if state == shown then
+		local price = Prices.text(key)
+		if state .. price == shown then
 			return
 		end
-		shown = state
+		shown = state .. price
 		if current then
 			current:Destroy()
 		end
 		local button = StudUI.bar({
 			Name = "Buy",
 			Color = if state == "buy" then GREEN else GRAY,
-			Text = if state == "owned" then "OWNED" elseif state == "soon" then "SOON" else tostring(item.Price),
+			Text = if state == "owned" then "OWNED" elseif state == "soon" then "SOON" else price,
 			Icon = if state == "buy" then ROBUX else nil,
 			Aspect = aspect,
 			OnClick = function()
-				if shown == "buy" then
+				if state == "buy" then
 					buyRemote:FireServer(key)
 				end
 			end,
@@ -148,6 +151,7 @@ local function buyButton(slot: GuiObject, key: string, aspect: number)
 		current = button
 	end
 	player:GetAttributeChangedSignal("Owns" .. key):Connect(refresh)
+	Prices.Changed:Connect(refresh)
 	refresh()
 end
 

@@ -11,6 +11,7 @@ local Shared = script.Parent
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
 local ShopItems = require(Shared:WaitForChild("ShopItems"))
 local StudUI = require(Shared:WaitForChild("StudUI"))
+local Prices = require(Shared:WaitForChild("Prices"))
 
 local A = GameConfig.Admin
 local player = Players.LocalPlayer
@@ -81,11 +82,22 @@ local function pitch(content: Frame)
 	end
 	local item = ShopItems.Admin
 	local soon = item.Id == 0 and not game:GetService("RunService"):IsStudio()
-	bar(content, "Buy", if soon then "SOON" else tostring(item.Price), if soon then GRAY else GREEN, BOX, 0.3, 0.79, 0.4, 0.16, function()
+	local buy = bar(content, "Buy", if soon then "SOON" else Prices.text("Admin"), if soon then GRAY else GREEN, BOX, 0.3, 0.79, 0.4, 0.16, function()
 		if not soon then
 			buyRemote:FireServer("Admin")
 		end
 	end, if soon then nil else ROBUX)
+	if not soon then -- (the price this player pays: Shared/Prices)
+		local label = (buy :: any).Body.Face:FindFirstChild("Label") :: TextLabel?
+		local watching: RBXScriptConnection
+		watching = Prices.watch(function()
+			if not buy.Parent then
+				watching:Disconnect()
+			elseif label then
+				label.Text = Prices.text("Admin")
+			end
+		end)
+	end
 end
 
 local function panel(content: Frame)

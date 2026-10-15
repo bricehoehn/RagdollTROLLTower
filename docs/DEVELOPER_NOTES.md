@@ -10,6 +10,16 @@
 - `src/ReplicatedStorage/RBLX_UI`: Brice's UI kit (ModuleScripts only); `Troll.local.luau` uses it for the grab / throw HUD
   (timer, hints). ESCAPE and SET DOWN are StudUI.bar buttons (Brice, 2026-10-14: "make this button have studs like all
   other ui"; red 235,70,70 / green 53,199,89, 300 x 104). New UI uses `Shared/StudUI` (below).
+- Prices on screen (Brice, 2026-10-15: "all areas of the game showing a price should reflect the price THEY pay, if
+  they have a discount"): `Shared/Prices.luau` (client) asks MarketplaceService:GetProductInfoAsync from the player's
+  own game for every ShopItems pass / product at the start (one at a time, 3 tries) and for outfit bundles on first
+  ask; PriceInRobux = what they pay (a bundle answers only UserBasePriceInRobux and PriceDiscountDetails: base minus
+  the discounts). Measured on Brice's account in Studio: Roblox Plus 20% (Nuke 89 -> 72, carpet / grapple 399 -> 320,
+  Admin 799 -> 640, spins 25 / 99 -> 20 / 80, unlock 16 -> 13, Escape 8 stays 8, doll bundle 175 -> 140). Until it
+  answers, the list price in ShopItems shows. Used by: the Shop / Starter Pack buttons (StoreUI), the Admin pitch,
+  Daily's buy bars, ESCAPE, the playtime walls' button and prompt, the lobby pedestals' price lines (Pedestals.local,
+  the Nuke's too) and the outfit room's Try On / Buy prompts (Pedestals.local rewrites the server's text). The Starter
+  Pack's "% OFF" tag still compares list prices.
 - HUD (Brice, 2026-10-13; work order docs/archive/HUD_PROMPT.md; design: the Figma file "TROLL Ragdoll Tower UI",
   figma.com/design/xbqEkMpJjO5VVEo3hNGF6m): `StarterPlayerScripts/Hud.local.luau` builds ScreenGui `Hud` (DisplayOrder 8,
   IgnoreGuiInset) with six buttons, each opening its own window (contents below, else "COMING SOON!"): left Starter Pack
@@ -760,7 +770,8 @@
   course (its end has the Poor Man's Carpet), CoilsSign at (28, 0, -31) just in front of the north-east doorway,
   pointing through it onto the coil course (free coils at its end). The picture's camera backs off just far enough that
   every corner of the items' box stays inside its frame (FILL 0.9; a fixed distance cut the coils off at both sides).
-  MagicCarpetSign (14 x 9, (0, 0, 17), south of the spawn; Brice, same day: "make the magic carpet say UP with bold
+  MagicCarpetSign (14 x 9, (0, 0, -14), just north of the spawn: Brice, 2026-10-15, "move this here so more see it";
+  it was at (0, 0, 17), south of it; Brice, 2026-10-14: "make the magic carpet say UP with bold
   lines just as thick as the ones on the arrows"): the Magic Carpet and "UP" (it's free at the top of the tower) in red
   Fredoka One Bold with 8 dark copies as far out as the arrows' outline; reads from the south looking north (Toward
   east, Roll 0). Its SurfaceGui is 20 px a stud (spec.PX): scaled text stops at 100 px, 2.5 studs at 40 (a UIScale

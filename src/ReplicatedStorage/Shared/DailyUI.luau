@@ -20,6 +20,7 @@ local Shared = script.Parent
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
 local ShopItems = require(Shared:WaitForChild("ShopItems"))
 local StudUI = require(Shared:WaitForChild("StudUI"))
+local Prices = require(Shared:WaitForChild("Prices"))
 
 local D = GameConfig.Daily
 local player = Players.LocalPlayer
@@ -398,11 +399,22 @@ function DailyUI.fill(content: Frame, _color: Color3)
 	for i, key in { "Spins1", "Spins5" } do
 		local item = ShopItems[key]
 		local soon = item.Id == 0 and not RunService:IsStudio()
-		local b = bar("Buy_" .. key, (if soon then "SOON" else "+" .. item.Spins .. "  " .. item.Price), if soon then GRAY else GREEN, 0.57 + (i - 1) * 0.21, 0.69, 0.2, 0.12, function()
+		local b = bar("Buy_" .. key, (if soon then "SOON" else "+" .. item.Spins .. "  " .. Prices.text(key)), if soon then GRAY else GREEN, 0.57 + (i - 1) * 0.21, 0.69, 0.2, 0.12, function()
 			if not soon then
 				buyRemote:FireServer(key)
 			end
 		end, if soon then nil else ROBUX)
+		if not soon then -- (the price this player pays: Shared/Prices)
+			local label = (b :: any).Body.Face:FindFirstChild("Label") :: TextLabel?
+			local watching: RBXScriptConnection
+			watching = Prices.watch(function()
+				if not b.Parent then
+					watching:Disconnect()
+				elseif label then
+					label.Text = "+" .. item.Spins .. "  " .. Prices.text(key)
+				end
+			end)
+		end
 		b.Visible = false
 		table.insert(buyRow, b)
 	end
