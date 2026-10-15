@@ -10,3 +10,4 @@
 - [Queue his messages](queue-his-messages.md) — mid-task messages: finish the current one, then each in order
 - [Don't moderate the catalog](dont-moderate-catalog.md) — pick catalog items by popularity, not by how revealing; Roblox moderates them
 - [Outfit room preferences](outfit-room-preferences.md) — doll-body women with cute faces, trendy R15 guys, white skin, alternate, swap the least used
+- [Thumbnail staging split](thumbnail-staging-split.md) — I stage the scene in his thumbnail place; he moves the camera and screenshots
