@@ -45,6 +45,8 @@ the studded button shows around it.
   isnt variety on the creativity of the icons". Shown four AI styles (brick-built, bold cartoon, glossy candy, noob
   scenes), he picked "the noob ones": the classic noob doing each button's thing; then the Blender dancing noob
   "color is off", so it was remade in the same AI style.
+- 2026-10-15, the red dot on Daily: its gentle pulse was "zooming in and out slightly and looks ugly" and "the 1 isnt
+  centered": badges stay still, their number optically centered.
 
 **Why:** it matches the game's studded-parts look everywhere else.
 
