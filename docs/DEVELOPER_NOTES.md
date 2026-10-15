@@ -430,7 +430,10 @@
   Preppy, Pumpkin) became 8 new women on doll bodies (Pink Princess, Y2K Hot Pink, Lavender Doll, Red Bow, Choco Doll,
   Leopard Baddie, Pink Sporty, Strawberry), each with a different top-selling cute face (Face = { Bundle, Head }: the
   face bundle's dynamic head on the look; Buy adds the face bundle); 14 women, each her own shade of white (Skin), and
-  Outfits.Skins (the rest) all light. Analytics logs "Outfit tried on" / "Outfit buy prompt" with the name, to replace
+  Outfits.Skins (the rest) all light. Then the guys (Brice: "masculine, trendy, cool looking fits ... mostly r15"):
+  Blocky Emo, R6 Scene, Troll, Rockstar and Blonde Prince became Flannel Grunge, Blue Y2K, Denim Fit, Varsity and Plaid
+  Emo (items on R15, bestselling boy shirts / jeans / hair / chains / headphones); 14 women and 12 men, alternating
+  woman / man around the room from slot 1 (the last two, by the entrance, both women). Analytics logs "Outfit tried on" / "Outfit buy prompt" with the name, to replace
   the least used later.
   `Shared/Outfits.luau`: List[slot] = { Name, Skin?, Bundle?, Price?, Face?, Items = { { catalog asset id, kind } } }: 26 whole
   looks built from that week's Marketplace bestsellers (Brice, 2026-10-14: "the most popular presets", "entire kits",

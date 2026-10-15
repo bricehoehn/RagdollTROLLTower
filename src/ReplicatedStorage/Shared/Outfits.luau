@@ -7,7 +7,10 @@
 -- buying adds the face bundle. Buying prompts everything at once (at most 20). Skin: the mannequin's skin (default
 -- Skins, by slot).
 -- Brice, 2026-10-14 (photos of the ones he likes; "the women bodies type is a hit"): the ones he didn't show were
--- replaced by 8 new women on doll bodies, each with a different popular cute face; every skin a shade of white.
+-- replaced by 8 new women on doll bodies, each with a different popular cute face; every skin a shade of white. Then
+-- the guys (Brice: "masculine, trendy, cool looking fits ... mostly r15 bodies ... same style as the women"): 5 new
+-- (Flannel Grunge, Blue Y2K, Denim Fit, Varsity, Plaid Emo) for the weak ones; 14 women and 12 men, and they alternate
+-- around the room ("have them oriented where they kind of alternate"; the last two by the entrance are women).
 -- Brice, 2026-10-14: "use the most popular presets ... that all the kids like", then "sell entire kits like sometimes
 -- they come with diff body parts too": every outfit is a whole look (clothes, hair, accessories), some on a body style
 -- (a bundle: blocky, doll, R6, Headless, Korblox); the girls' looks on the trending girl bodies (Brice: "make the
@@ -30,12 +33,25 @@ Outfits.Skins = { -- (light skin only: Brice, 2026-10-14: "make all characters w
 }
 
 Outfits.List = {
+	{ Name = "Blocky Doll", Skin = Color3.fromRGB(255, 228, 208), Bundle = 157779557703157, Price = 175, Items = {
+		{ 18835449648, "Shirt" }, -- Y2k R$5
+		{ 131112026644105, "Pants" }, -- blush R$5
+		{ 112582167400793, "HairAccessory" }, -- Cute Space Buns Updo Hair (Blonde) R$52
+		{ 118871368952031, "Hat" }, -- baby pastel pink heart tiara R$76
+	} },
 	{ Name = "Emo Boy", Items = {
 		{ 71846498926163, "Shirt" }, -- Black emo shirt with chains and tattoos R$5
 		{ 7581780596, "Pants" }, -- vamp emo cyber y2k streetwear grim rock evade vkei R$5
 		{ 14892162637, "HairAccessory" }, -- Fluffy Messy Hair(Black) R$52
 		{ 129055253489985, "NeckAccessory" }, -- cross chain R$44
 		{ 94153674189964, "FaceAccessory" }, -- vkei goth black face piercings R$76
+	} },
+	{ Name = "Pink Princess", Bundle = 157779557703157, Price = 175, Skin = Color3.fromRGB(255, 226, 204),
+		Face = { Bundle = 239205906921941, Head = 114182611404993 }, Items = { -- body: Woman Blocky Doll; face: kawaii doll puppy eyes
+		{ 12531188286, "Shirt" }, -- Pink & white off shoulder kawaii shirt
+		{ 15476545612, "Pants" }, -- Pink Soft Preppy Skirt
+		{ 98757749181872, "HairAccessory" }, -- blonde wavy hair with a pink bow
+		{ 108254553300342, "Hat" }, -- cute tiara with bows in pink
 	} },
 	{ Name = "Vkei", Items = {
 		{ 123193711263166, "Shirt" }, -- vkei R$5
@@ -51,12 +67,12 @@ Outfits.List = {
 		{ 73456731323836, "Hat" }, -- Polka Dot Headband - Black/White R$76
 		{ 13935777037, "BackAccessory" }, -- huge white angel wings R$112
 	} },
-	{ Name = "Pink Princess", Bundle = 157779557703157, Price = 175, Skin = Color3.fromRGB(255, 226, 204),
-		Face = { Bundle = 239205906921941, Head = 114182611404993 }, Items = { -- body: Woman Blocky Doll; face: kawaii doll puppy eyes
-		{ 12531188286, "Shirt" }, -- Pink & white off shoulder kawaii shirt
-		{ 15476545612, "Pants" }, -- Pink Soft Preppy Skirt
-		{ 98757749181872, "HairAccessory" }, -- blonde wavy hair with a pink bow
-		{ 108254553300342, "Hat" }, -- cute tiara with bows in pink
+	{ Name = "Streetwear", Items = {
+		{ 13707005008, "Shirt" }, -- tech fleece R$5
+		{ 13063157758, "Pants" }, -- Jogging Pants R$5
+		{ 111963259797542, "HairAccessory" }, -- Black Extreme Spiky Emo Messy Boy Hair 60. R$52
+		{ 125892049886895, "Hat" }, -- Backwards Black Cap R$76
+		{ 113936189730604, "NeckAccessory" }, -- Black Tactical Neck Gaiter Face Mask R$44
 	} },
 	{ Name = "Y2K Hot Pink", Bundle = 238208798580824, Price = 175, Skin = Color3.fromRGB(246, 212, 182),
 		Face = { Bundle = 214149416758720, Head = 113212944427848 }, Items = { -- body: Woman Doll; face: Freckled Mean Girl Makeup Light
@@ -64,13 +80,6 @@ Outfits.List = {
 		{ 11887325491, "Pants" }, -- cute preppy jeans y2k
 		{ 11886328486, "HairAccessory" }, -- long blonde hair
 		{ 83899074355328, "FaceAccessory" }, -- Cute Hot Pink Nerdy Glasses
-	} },
-	{ Name = "Streetwear", Items = {
-		{ 13707005008, "Shirt" }, -- tech fleece R$5
-		{ 13063157758, "Pants" }, -- Jogging Pants R$5
-		{ 111963259797542, "HairAccessory" }, -- Black Extreme Spiky Emo Messy Boy Hair 60. R$52
-		{ 125892049886895, "Hat" }, -- Backwards Black Cap R$76
-		{ 113936189730604, "NeckAccessory" }, -- Black Tactical Neck Gaiter Face Mask R$44
 	} },
 	{ Name = "Puffer Drip", Items = {
 		{ 13307753670, "Shirt" }, -- black version realistic puffer R$5
@@ -85,60 +94,12 @@ Outfits.List = {
 		{ 105513355809711, "HairAccessory" }, -- Black Y2K Buns Swept & Newside Bangs Hair R$52
 		{ 85925973351261, "Hat" }, -- cute black kitty ears filter R$76
 	} },
-	{ Name = "Igari Girl", Skin = Color3.fromRGB(245, 210, 180), Bundle = 128273029481897, Price = 175, Items = { -- body: Luna Cutie Doll 2d
-		{ 75616138850894, "Shirt" }, -- Igari R$5
-		{ 136837175916492, "Pants" }, -- igari R$5
-		{ 116805164568378, "HairAccessory" }, -- Wispy Straight Long Hair (Brown) R$52
-		{ 109543446057602, "Hat" }, -- Brown Leather Beret Hat (Gold) R$76
-		{ 86580378204047, "FaceAccessory" }, -- ۶ৎ kawaii doll 3d eyes with lashes R$72
-	} },
-	{ Name = "Moe Girl", Skin = Color3.fromRGB(252, 224, 200), Bundle = 71662481333347, Price = 175, Items = { -- body: Woman Doll v2
-		{ 84122492000878, "Shirt" }, -- moe vkei girl R$5
-		{ 110992506541382, "Pants" }, -- moe R$5
-		{ 113164572673413, "HairAccessory" }, -- ♡ long straight y2k goth emo hair black R$52
-		{ 105268898990071, "Hat" }, -- grunge distressed cat cap R$76
-	} },
-	{ Name = "Blocky Emo", Bundle = 39259882311944, Price = 175, Items = {
-		{ 76997048714989, "Shirt" }, -- Shirt R$5
-		{ 100035890346155, "Pants" }, -- vkei R$5
-		{ 119633773761227, "HairAccessory" }, -- Gothic Black Messy Hair w/ Cross R$52
-		{ 115050287111871, "NeckAccessory" }, -- Black Emo Ring Cross Grunge Gothic Neck Scarf R$44
-	} },
-	{ Name = "Blocky Doll", Skin = Color3.fromRGB(255, 228, 208), Bundle = 157779557703157, Price = 175, Items = {
-		{ 18835449648, "Shirt" }, -- Y2k R$5
-		{ 131112026644105, "Pants" }, -- blush R$5
-		{ 112582167400793, "HairAccessory" }, -- Cute Space Buns Updo Hair (Blonde) R$52
-		{ 118871368952031, "Hat" }, -- baby pastel pink heart tiara R$76
-	} },
-	{ Name = "Rich Headless", Bundle = 201, Price = 31000, Items = {
-		{ 12142438478, "Shirt" }, -- suit R$5
-		{ 91321960147976, "Pants" }, -- black pant R$5
-		{ 96943282159690, "NeckAccessory" }, -- gold 67 chain necklace R$44
-	} },
-	{ Name = "Korblox King", Bundle = 192, Price = 17000, Items = {
-		{ 125157548394108, "Shirt" }, -- ROCKSTAR Hoodie (Black) R$5
-		{ 91151766440767, "Pants" }, -- Black R$5
-		{ 134980470062677, "Hat" }, -- Black and White Crown R$76
-		{ 84181171518044, "BackAccessory" }, -- Red and Black Angel Wings R$112
-	} },
-	{ Name = "Doll Baddie", Skin = Color3.fromRGB(232, 192, 158), Bundle = 238208798580824, Price = 175, Items = {
-		{ 10632503818, "Shirt" }, -- Red Fang vampire lips haloween dracula diamond R$5
-		{ 14876830197, "Pants" }, -- Mandraka baddie moe emo y2k R$7
-		{ 97764448372214, "HairAccessory" }, -- Heavenly Swirly Wavy Curly Hair Black R$52
-		{ 18925315079, "NeckAccessory" }, -- Gold Clover Pendant Necklace R$44
-	} },
-	{ Name = "R6 Scene", Bundle = 112514935746365, Price = 175, Items = {
-		{ 114341248, "Shirt" }, -- black R$5
-		{ 91321960147976, "Pants" }, -- black pant R$5
-		{ 122044137491283, "HairAccessory" }, -- 🤍 long protagonist swept scene hair black R$52
-		{ 93761718193971, "Hat" }, -- Studded Black Plaid Scene Snapback R$76
-	} },
-	{ Name = "Troll", Items = {
-		{ 17044638424, "Shirt" }, -- dab-on-them-haters R$5
-		{ 5706164157, "Pants" }, -- Black Shorts R$5
-		{ 112805977332241, "Hat" }, -- clown party hat R$76
-		{ 70671047184136, "FaceAccessory" }, -- Deal With It Meme Pixel Sunglasses R$76
-		{ 96943282159690, "NeckAccessory" }, -- gold 67 chain necklace R$44
+	{ Name = "Flannel Grunge", Items = { -- (Brice, 2026-10-14: trendy guys on R15, the women's vibe for boys)
+		{ 12499718918, "Shirt" }, -- red and black flannel jacket
+		{ 10011797171, "Pants" }, -- ripped jeans
+		{ 16199722680, "HairAccessory" }, -- black messy wolf cut
+		{ 6441016373, "Hat" }, -- black beanie
+		{ 5355321395, "NeckAccessory" }, -- silver chain
 	} },
 	{ Name = "Lavender Doll", Bundle = 48321281378187, Price = 175, Skin = Color3.fromRGB(252, 220, 196),
 		Face = { Bundle = 204196407768330, Head = 114942542260945 }, Items = { -- body: Woman Doll Thin; face: Cute Pouting Shy Girl
@@ -147,18 +108,23 @@ Outfits.List = {
 		{ 6849134538, "HairAccessory" }, -- blonde pigtails
 		{ 71129384972010, "Hat" }, -- Cute Light Pink Coquette Bow
 	} },
-	{ Name = "Rockstar", Items = {
-		{ 78689422308727, "Shirt" }, -- Zompe ☠️ R$5
-		{ 88270342307378, "Pants" }, -- vkei R$5
-		{ 87719366970131, "HairAccessory" }, -- Black Messy Punk Scene Hair R$52
-		{ 128430656691718, "BackAccessory" }, -- Y2K Guitar w/ Chain R$112
-		{ 75517793065233, "FaceAccessory" }, -- Rockstar Punk Silver Extreme Piercing Set R$76
+	{ Name = "Blue Y2K", Items = {
+		{ 14362760972, "Shirt" }, -- light blue y2k graphic zip hoodie
+		{ 5197702014, "Pants" }, -- light ripped jeans
+		{ 6823411442, "HairAccessory" }, -- blonde fluffy boy hair
+		{ 10943571579, "NeckAccessory" }, -- white headphones
 	} },
-	{ Name = "Blonde Prince", Items = {
-		{ 15630817253, "Shirt" }, -- white baggy long sleeve tee matching set (m) R$5
-		{ 15464582959, "Pants" }, -- white jeans 🕷 R$5
-		{ 129445296727654, "HairAccessory" }, -- Celestial Prince Blonde & Gold Hair R$52
-		{ 192557913, "BackAccessory" }, -- Sparkling Angel Wings R$800
+	{ Name = "Igari Girl", Skin = Color3.fromRGB(245, 210, 180), Bundle = 128273029481897, Price = 175, Items = { -- body: Luna Cutie Doll 2d
+		{ 75616138850894, "Shirt" }, -- Igari R$5
+		{ 136837175916492, "Pants" }, -- igari R$5
+		{ 116805164568378, "HairAccessory" }, -- Wispy Straight Long Hair (Brown) R$52
+		{ 109543446057602, "Hat" }, -- Brown Leather Beret Hat (Gold) R$76
+		{ 86580378204047, "FaceAccessory" }, -- ۶ৎ kawaii doll 3d eyes with lashes R$72
+	} },
+	{ Name = "Rich Headless", Bundle = 201, Price = 31000, Items = {
+		{ 12142438478, "Shirt" }, -- suit R$5
+		{ 91321960147976, "Pants" }, -- black pant R$5
+		{ 96943282159690, "NeckAccessory" }, -- gold 67 chain necklace R$44
 	} },
 	{ Name = "Red Bow", Bundle = 225300687639576, Price = 175, Skin = Color3.fromRGB(240, 204, 172),
 		Face = { Bundle = 240891176506857, Head = 77792514809793 }, Items = { -- body: Woman Icon Doll; face: Velvet Doll Makeup Cheeks
@@ -167,6 +133,25 @@ Outfits.List = {
 		{ 18346562972, "HairAccessory" }, -- long black hair
 		{ 70967577255235, "Hat" }, -- Igari Red Plaid Headband Bow
 	} },
+	{ Name = "Denim Fit", Items = {
+		{ 7673505279, "Shirt" }, -- denim jacket
+		{ 12380638156, "Pants" }, -- dark grey jeans
+		{ 12887272870, "HairAccessory" }, -- Super Messy Fluffy Boy Hair Brown
+		{ 5315266872, "NeckAccessory" }, -- silver chain
+		{ 8207724090, "FaceAccessory" }, -- black sunglasses
+	} },
+	{ Name = "Moe Girl", Skin = Color3.fromRGB(252, 224, 200), Bundle = 71662481333347, Price = 175, Items = { -- body: Woman Doll v2
+		{ 84122492000878, "Shirt" }, -- moe vkei girl R$5
+		{ 110992506541382, "Pants" }, -- moe R$5
+		{ 113164572673413, "HairAccessory" }, -- ♡ long straight y2k goth emo hair black R$52
+		{ 105268898990071, "Hat" }, -- grunge distressed cat cap R$76
+	} },
+	{ Name = "Korblox King", Bundle = 192, Price = 17000, Items = {
+		{ 125157548394108, "Shirt" }, -- ROCKSTAR Hoodie (Black) R$5
+		{ 91151766440767, "Pants" }, -- Black R$5
+		{ 134980470062677, "Hat" }, -- Black and White Crown R$76
+		{ 84181171518044, "BackAccessory" }, -- Red and Black Angel Wings R$112
+	} },
 	{ Name = "Choco Doll", Bundle = 157779557703157, Price = 175, Skin = Color3.fromRGB(236, 196, 162),
 		Face = { Bundle = 248730735947902, Head = 82678537255908 }, Items = { -- body: Woman Blocky Doll; face: Whimsy Mochi doll
 		{ 79856508945814, "Shirt" }, -- brown lace babydoll ribbon coquette top
@@ -174,12 +159,37 @@ Outfits.List = {
 		{ 76022636058247, "HairAccessory" }, -- brown pigtails with bows
 		{ 74582153158320, "Hat" }, -- Brown Beret w Lace and Bows
 	} },
+	{ Name = "Varsity", Items = {
+		{ 6768438209, "Shirt" }, -- white and black varsity
+		{ 7189083561, "Pants" }, -- black pants
+		{ 12593547548, "HairAccessory" }, -- Black to White Fluffy Messy Cool Boy Hair
+		{ 16266640100, "NeckAccessory" }, -- black headphones
+	} },
+	{ Name = "Doll Baddie", Skin = Color3.fromRGB(232, 192, 158), Bundle = 238208798580824, Price = 175, Items = {
+		{ 10632503818, "Shirt" }, -- Red Fang vampire lips haloween dracula diamond R$5
+		{ 14876830197, "Pants" }, -- Mandraka baddie moe emo y2k R$7
+		{ 97764448372214, "HairAccessory" }, -- Heavenly Swirly Wavy Curly Hair Black R$52
+		{ 18925315079, "NeckAccessory" }, -- Gold Clover Pendant Necklace R$44
+	} },
+	{ Name = "Plaid Emo", Items = {
+		{ 6672917832, "Shirt" }, -- blue plaid flannel
+		{ 7191535915, "Pants" }, -- black jeans
+		{ 10781702956, "HairAccessory" }, -- Black to White Fluffy Middle Swept Hair
+		{ 5700137935, "FaceAccessory" }, -- black face mask
+		{ 5164293213, "NeckAccessory" }, -- spiked chain
+	} },
 	{ Name = "Leopard Baddie", Bundle = 238208798580824, Price = 175, Skin = Color3.fromRGB(248, 216, 188),
 		Face = { Bundle = 30621448371984, Head = 89240294630952 }, Items = { -- body: Woman Doll; face: Senzies cute ombre makeup
 		{ 78686093721077, "Shirt" }, -- y2k leopard print gyaru
 		{ 133014506442896, "Pants" }, -- hot pink gia leopard print tube set
 		{ 5918940548, "HairAccessory" }, -- blonde half-up curls
 		{ 137653755430123, "FaceAccessory" }, -- Raised Cute Heart Glasses (Beige)
+	} },
+	{ Name = "Fighter", Items = {
+		{ 129483850477831, "Shirt" }, -- Boxing R$5
+		{ 14285822913, "Pants" }, -- Kit bermuda black d'cria mandrake R$5
+		{ 116773763268018, "HairAccessory" }, -- Black Messy Dragon Hunter Hair R$52
+		{ 88233216369931, "NeckAccessory" }, -- Black Imperial Neck Fur 3.0 R$44
 	} },
 	{ Name = "Pink Sporty", Bundle = 48321281378187, Price = 175, Skin = Color3.fromRGB(243, 208, 178),
 		Face = { Bundle = 13401868181425, Head = 86095318493446 }, Items = { -- body: Woman Doll Thin; face: Side Eye Woman Face v2
@@ -194,12 +204,6 @@ Outfits.List = {
 		{ 15918427408, "Pants" }, -- Kawaii Pink Strawberry Overall Dress
 		{ 10482969832, "HairAccessory" }, -- brown wavy hair
 		{ 73573376093486, "Hat" }, -- Big Hair Bow Pastel Pink
-	} },
-	{ Name = "Fighter", Items = {
-		{ 129483850477831, "Shirt" }, -- Boxing R$5
-		{ 14285822913, "Pants" }, -- Kit bermuda black d'cria mandrake R$5
-		{ 116773763268018, "HairAccessory" }, -- Black Messy Dragon Hunter Hair R$52
-		{ 88233216369931, "NeckAccessory" }, -- Black Imperial Neck Fur 3.0 R$44
 	} },
 }
 

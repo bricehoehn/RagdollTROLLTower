@@ -18,7 +18,8 @@ picks marked), CLAUDE.md building rules, archive/game-v1/README.md (v1's parts t
   size) / time of day; blocked while the admin is held; rainbow ADMIN tag.
 - Daily wheel (Server/Daily, Shared/DailyUI, Saves Spins / DailyAt / Streak / Won): 13 slices, streak day N = N spins,
   buy 1 / 5 spins (ids in), duplicate forever = 3 spins. Settings: music volume slider, sound effects, aim line.
-- Outfit room: 26 looks, 14 women on doll bodies (8 new with cute faces), every skin a white shade; Try On / Buy;
+- Outfit room: 26 looks alternating woman / man: 14 women on doll bodies (8 with cute faces), 12 men on R15 (5 new),
+  every skin a white shade; Try On / Buy;
   Analytics names the outfit on each try-on / buy prompt (Creator Hub > Custom events) to swap the least used.
 - Sounds (docs/SOUNDS.md): Funky Disco Beats everywhere, nuke siren / fall / boom, swatter, grapple, landing, throw,
   grab, buy ding, TROLL pad press, escape, admin rocket / spin / jail; all 25% quieter (Sounds LOUDNESS).
