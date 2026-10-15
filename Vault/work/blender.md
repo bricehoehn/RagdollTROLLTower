@@ -1,4 +1,4 @@
-# Blender: next model the Frying Pan (needs Brice's reference photos); six models done in Studio (2026-10-15)
+# Blender: frying pan built from Brice's photo and exported, waiting for his import (2026-10-15)
 How-to, style, model list, import state: docs/BLENDER.md.
 
 ## Now
@@ -6,23 +6,16 @@ How-to, style, model list, import state: docs/BLENDER.md.
   PoorCarpet, RustyGrapple); all in the game and sold / given (item code: docs/DEVELOPER_NOTES.md "Items").
 - Blender 5.1 with the live link shows every model side by side, each with a stand-in character.
 
-## Next: the Frying Pan (Brice, 2026-10-15: "a frying pan sounds funny", picked over a bat, golf club, fishing rod...)
-- A new handheld troll item. Wait for his reference photos before building ([[blender-from-his-references]]):
-  ask for them first.
-- Model (tools/blender/models/fryingpan.py): a cartoon frying pan held in one hand like the fly swatter; size
-  against `kit.robloxian` (the swatter is 3.5 long: about that, the pan clearly readable in a hand); origin = the
-  grip, the pan pointing +Y like flyswatter.py; ~3-6k tris, smooth and rounded (Brice's style).
-- Moderation: the handle must not be a stand-alone long round mesh with a bulbous end: make it flat / angular or one
-  mesh with the pan (FryingPan_Body; a second colour only as its own flat piece, e.g. FryingPan_Grip).
-- Then: export.py, Brice imports (File > Import 3D, Studs), studio_setup.py parks it as ServerStorage.Art.FryingPan;
-  add its row to docs/BLENDER.md.
-- After the model (the code chat's part, plan to Brice first): a swing like the fly swatter (Items.server ITEMS entry
-  with Handle + HitBox) with a big BONK: the BONK pop-up + stars (Troll.local Fx "Bonk" exists), the head squashed
-  flat for a moment, a dizzy stumble, then a ragdoll; how it's sold (pass / pedestal / playtime room) and its price
-  are Brice's call.
+## Next: the Frying Pan (Brice, 2026-10-15: "a frying pan sounds funny")
+- Model done from his photo: tools/blender/models/fryingpan.py (3.5 long like the swatter, origin = grip, row in
+  docs/BLENDER.md); exported to tools/blender/export/fryingpan.fbx; studio_setup.py knows it (-> Art.FryingPan).
+- After his import: run studio_setup's luau (parks ServerStorage.Art.FryingPan), then the code chat's part (plan to
+  Brice first): a swing like the fly swatter (Items.server ITEMS entry with Handle + HitBox) with a big BONK (the
+  BONK pop-up + stars exist in Troll.local Fx "Bonk"), head squashed flat a moment, dizzy stumble, ragdoll; how it's
+  sold and its price are Brice's call.
 
 ## Waiting on Brice
-- Reference photos for the frying pan.
+- Import tools/blender/export/fryingpan.fbx (File > Import 3D, Studs, Merge Meshes off, Anchored on).
 - Boulder trap idea from 2026-10-13 is superseded: the troll course has its boulder ramp (built in Studio).
 
 ## Watch out
