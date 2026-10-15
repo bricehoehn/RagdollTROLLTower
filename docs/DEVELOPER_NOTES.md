@@ -288,9 +288,14 @@
   someone rather than throw by pressing E"): E / gamepad X (Grab.SetDownPad; ButtonB is Roblox's own) / a green SET
   DOWN button on touch screens (ESCAPE's size, under the timer) -> remote SetDown -> `Carry.setDown`: SetDownAt on
   both bodies, CarryWeld attribute Down = the C0 of `standSpot` (Grab.SetDownAhead 3.5 x the carrier's scale in front,
-  facing them, feet on the carrier's floor); every client glides the body Hold -> Down over Grab.SetDown (0.3 s, a
-  0.4-stud lift), the held pose eases to standing and the carrier's arms back to the animation; the server sets C0 =
-  Down and `letGo("SetDown")` 0.1 s after (on their feet, not limp; the other let-gos use standSpot too). While you
+  facing them, feet on the carrier's floor); every client glides the body Hold -> Down over Grab.SetDown (0.2 s, a
+  0.4-stud lift; 0.3 until 2026-10-15), the held pose eases to standing and the carrier's arms back to the animation;
+  the server sets C0 = Down and `letGo("SetDown")` 0.03 s after (was 0.1; on their feet, not limp; the other let-gos
+  use standSpot too). The carrier's own screen starts it on the key press (Troll.local predictSetDown: the same
+  standSpot math, the carry pose's CarrierHip taken off; m.downPredicted / m.predictDown; the server's SetDownAt doesn't
+  restart it and its Down takes over mid-glide; measured: within 0.13 studs and 2 degrees of the server's) (Brice,
+  2026-10-15: "it doesnt feel very responsive": it waited a round trip, then 0.3 s, then 0.1 s; now the body moves on
+  the first frame after E and is let go at 0.26 s in Studio). While you
   hold someone the client turns ProximityPromptService off (E is the prompts' key too) and binds E / X at High
   priority; no throw or charge while setting down (both sides). Analytics action "Set down". Tested in Play: E ->
   0.3 s glide, at most 0.08 studs a frame, a 0.09-stud settle at the let-go, the noob standing (Running), facing me,
@@ -632,8 +637,13 @@
   for Swatter.HitWindow 0.3 s after the click, Items.local checks
   the HitBox where the swing puts it (PostSimulation, after Troll.local's PreSimulation pose) with
   GetPartBoundsInBox and reports the first catchable player: UseItem(name, at, "Hit", nil, victim). The server
-  (swatHit) takes it only for that player's last swing, unhit, within HitWindow + 0.4 s, the victim hittable, within
-  Range 9 (root to root) and not behind (facing >= -0.3); then Throw.fly((away - your right) x Push + up x Up, Fx "Hit"
+  (swatHit) takes it only for that player's last swing, unhit, within HitWindow + 0.4 s + their lag (lagOf: ping +
+  0.1, at most 0.5), the victim hittable, within Range 9 (root to root, the closest point along the victim's last
+  `lag` seconds of movement: someone running or flying is further on by the time the report arrives; measured with
+  0.2 s of Studio lag: a noob running at 32 studs/s was 4 studs in front on screen, 7.9 on the server) and not behind
+  (facing >= -0.3). Swings are spaced by the clicks' own `at` (Cooldown x 0.85), not by when requests arrive (a lag
+  spike made the server drop a normal second swing that the swinger's screen still played and clanked: suspected
+  cause of Brice's "it will make the sound but they wont knock out", 2026-10-15); then Throw.fly((away - your right) x Push + up x Up, Fx "Hit"
   "SWAT!"): knocked away and to your left. Measured: idle, the net sits 4.4 in front, 1.2 right, 0.3 up; the swing
   takes it out to 5.3 right by 0.13 s, across to 3.0 left by 0.27 s, back by 0.45 s. Tested on the noob: in front
   at 4 and front-left at 4.1: hit (0.24 s); 1.6 in front (only the handle passes): two swings, no hit. A Tool given

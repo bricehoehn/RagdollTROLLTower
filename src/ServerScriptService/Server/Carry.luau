@@ -432,7 +432,7 @@ function Carry.setDown(carrier: Model)
 	entry.weld:SetAttribute("Down", down)
 	carrier:SetAttribute("SetDownAt", at)
 	target:SetAttribute("SetDownAt", at)
-	task.delay(G.SetDown + 0.1, function() -- (+ a moment: every client's glide ends before the body lets go)
+	task.delay(G.SetDown + 0.03, function() -- (+ a moment: every client's glide ends before the body lets go; was + 0.1)
 		if saved[target] == entry then
 			entry.weld.C0 = down
 			Carry.letGo(carrier, "SetDown")

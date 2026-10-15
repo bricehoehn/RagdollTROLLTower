@@ -199,6 +199,8 @@ type Moves = {
 	throwStart: number,
 	setDown: any, -- SetDownAt last seen: the body glides from the arms to standing (downStart: when it began here)
 	downStart: number,
+	downPredicted: number, -- your own SET DOWN: started here on the key press, before the server's SetDownAt
+	predictDown: CFrame?, -- ...and where the body is going until the server's Down arrives
 	predicted: number,
 	lastAngles: { [string]: { number } }?, -- the arms just before a swing starts from them
 	from: { [string]: { number } }?,
@@ -233,6 +235,7 @@ local function movesOf(character: Model): Moves
 			pullStart = -math.huge,
 			throwStart = -math.huge,
 			downStart = -math.huge,
+			downPredicted = -math.huge,
 			predicted = -math.huge,
 			carriedStart = -math.huge,
 			standStart = -math.huge,
@@ -250,8 +253,8 @@ local function movesOf(character: Model): Moves
 	local downAt = character:GetAttribute("SetDownAt")
 	if downAt ~= m.setDown then
 		m.setDown = downAt
-		if typeof(downAt) == "number" and serverNow() - downAt < 1 then
-			m.downStart = os.clock()
+		if typeof(downAt) == "number" and serverNow() - downAt < 1 and os.clock() - m.downPredicted > 0.6 then
+			m.downStart = os.clock() -- (your own set down began on the key press: it carries on)
 		end
 	end
 	local throwAt = character:GetAttribute("ThrowAt")
@@ -275,9 +278,16 @@ local function predictThrow(character: Model)
 	m.fromC0 = m.lastC0
 end
 
+-- a set down predicted on this screen (still within the time the server's answer takes): poses ease to standing
+local function settingDown(character: Model, m: Moves): boolean
+	return character:GetAttribute("SetDownAt") ~= nil or os.clock() - m.downPredicted < 1
+end
+
 -- your grab: the arms swing out on your screen right away
 local function predictGrab(character: Model)
 	local m = movesOf(character)
+	m.downPredicted = -math.huge -- (a new hold: no set down from the last one)
+	m.predictDown = nil
 	m.grabStart = os.clock()
 	m.grabPredicted = m.grabStart
 	m.grabMoving = walking(character)
@@ -417,11 +427,13 @@ local function holdBody(character: Model, m: Moves, clock: number)
 	if weld ~= m.pullWeld then
 		-- a new hold: glide the body in if the grab just happened
 		m.pullWeld = weld
+		m.downPredicted = -math.huge
+		m.predictDown = nil
 		local grabAt = character:GetAttribute("GrabAt")
 		m.pullStart = if typeof(grabAt) == "number" and serverNow() - grabAt < 1 then clock else -math.huge
 	end
 	local from = weld:GetAttribute("From")
-	local down = weld:GetAttribute("Down")
+	local down = weld:GetAttribute("Down") or (if os.clock() - m.downPredicted < 1 then m.predictDown else nil)
 	local c0: CFrame? = nil
 	local swing = clock - m.throwStart
 	local pull = clock - m.pullStart
@@ -730,12 +742,15 @@ RunService.PreSimulation:Connect(function()
 			m.carried = carriedPose
 			m.carriedStart = clock
 			m.carriedFrom = if carriedPose then {} else nil
+			if carriedPose then
+				m.downPredicted = -math.huge -- (held again: no set down from the last hold)
+			end
 		end
 		-- just grabbed: the held pose blends in from the pose the body was in, with the glide into the arms (Brice: it
 		-- changed to the held pose before the grab began; measured: the arms jumped 138 degrees in one frame)
 		local intro = if m.carriedFrom then smooth((clock - m.carriedStart) / G.PullIn) else 1
 		-- SET DOWN: the held pose eases to standing, the holder's arms back to their animation, over G.SetDown
-		local outro = if (carryPose or carriedPose) and character:GetAttribute("SetDownAt")
+		local outro = if (carryPose or carriedPose) and settingDown(character, m)
 			then smooth((clock - m.downStart) / G.SetDown)
 			else 0
 		if Ragdoll.isRagdolled(character) then
@@ -952,7 +967,7 @@ local function press()
 		return
 	end
 	local me = myCharacter()
-	if me and me:GetAttribute("SetDownAt") then
+	if me and settingDown(me, movesOf(me)) then
 		return -- (setting them down)
 	end
 	if carryingNow() then
@@ -979,14 +994,45 @@ local function release()
 	end
 end
 
--- SET DOWN (E / ButtonX / the phone button): the server stands them in front of you, not limp (Server/Carry.setDown)
+-- SET DOWN (E / ButtonX / the phone button): the server stands them in front of you, not limp (Server/Carry.setDown).
+-- The glide starts on your screen on the key press (Brice, 2026-10-15: it "doesnt feel very responsive": it waited a
+-- whole round trip for the server's SetDownAt): toward where the server will stand them (Server/Carry standSpot:
+-- SetDownAhead in front of you, facing you, feet on your ground; the carry pose's hip raise taken back off), until
+-- the server's Down arrives and the glide carries on to it
+local function predictSetDown(me: Model)
+	local weld = carryWeld(me)
+	local part0 = weld and weld.Part0
+	local targetRoot = weld and weld.Part1
+	local target = targetRoot and targetRoot.Parent
+	local myRoot = me:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not weld or not part0 or not targetRoot or not target or not target:IsA("Model") or not myRoot then
+		return
+	end
+	local myHumanoid = me:FindFirstChildOfClass("Humanoid")
+	local targetHumanoid = target:FindFirstChildOfClass("Humanoid")
+	local raise = (CarryPoses.get(me:GetAttribute("CarryPose")).CarrierHip or 0) * me:GetScale()
+	local hip = (if myHumanoid then myHumanoid.HipHeight else 2) - raise
+	local ground = myRoot.Position.Y - (hip + myRoot.Size.Y / 2)
+	local y = ground + (if targetHumanoid then targetHumanoid.HipHeight else 2) + targetRoot.Size.Y / 2
+	local spot = myRoot.CFrame * CFrame.new(0, 0, -G.SetDownAhead * me:GetScale())
+	local at = Vector3.new(spot.Position.X, y, spot.Position.Z)
+	local stand = CFrame.lookAt(at, Vector3.new(myRoot.Position.X, y, myRoot.Position.Z))
+	local clock = os.clock()
+	local m = movesOf(me)
+	m.predictDown = part0.CFrame:ToObjectSpace(stand)
+	m.downStart, m.downPredicted = clock, clock
+	local tm = movesOf(target)
+	tm.downStart, tm.downPredicted = clock, clock
+end
+
 local function setDown()
 	local me = myCharacter()
-	if not me or not carryingNow() or me:GetAttribute("SetDownAt") then
+	if not me or not carryingNow() or settingDown(me, movesOf(me)) then
 		return
 	end
 	chargeStart = nil -- (no throw after it)
 	setDownRemote:FireServer()
+	predictSetDown(me)
 end
 
 -- a click / tap on something clickable (an outfit podium's BUY: a ClickDetector in reach) isn't a grab swing

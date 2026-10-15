@@ -25,8 +25,10 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   prompt, Action, Window opened, Admin power, Bought.
 
 ## Next
-- Brice is bringing these here next (2026-10-15): the frying pan sometimes doesn't knock someone out; SET DOWN with E
-  has a slight delay before they're let go.
+- Done 2026-10-15: SET DOWN starts on the key press and lets go at 0.26 s; pan / swatter hits allowed for the
+  swinger's lag (range rewound along the victim's movement, swings spaced by click time).
+- Now: Brice's glitch: after a swatter hit a player can stay looking limp / falling while walking, and the swatter
+  then does nothing to them (others see it too).
 - Done 2026-10-15 (UI chat, live): escape leaves the carrier standing + no pair wait (payback), set down pair wait 1 s
   (Grab.SetDownPairCooldown), ESCAPE (n) when you own escapes, every price = what that player pays (Shared/Prices).
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:

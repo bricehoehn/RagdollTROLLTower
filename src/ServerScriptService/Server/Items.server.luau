@@ -372,7 +372,14 @@ end
 
 -- each player's last swing (the one a "Hit" report belongs to)
 local swings: { [Player]: { at: number, tool: Tool, hit: boolean } } = {}
-local LAG = 0.4 -- seconds a hit report may arrive after the sweep ends
+local LAG = 0.4 -- seconds a hit report may arrive after the sweep ends (+ the swinger's ping)
+
+-- how far back the swinger's screen showed the world when they saw the hit: their ping plus Roblox's smoothing of
+-- other players' movement (~0.1 s), at most half a second
+local function lagOf(player: Player): number
+	local ok, ping = pcall(player.GetNetworkPing, player)
+	return math.clamp((if ok and typeof(ping) == "number" then ping else 0.1) + 0.1, 0.1, 0.5)
+end
 
 local function swat(player: Player, tool: Tool, character: Model, at: number)
 	character:SetAttribute("SwingAt", at)
@@ -383,7 +390,8 @@ end
 -- the swinging player's game saw the swatter (or pan) touch `victim`: check it could have, then knock them away
 local function swatHit(player: Player, tool: Tool, character: Model, victim: any, def: { [string]: any })
 	local swing = swings[player]
-	if not swing or swing.hit or swing.tool ~= tool or now() > swing.at + (tool:GetAttribute("HitUntil") or S.HitWindow) + LAG then
+	local lag = lagOf(player)
+	if not swing or swing.hit or swing.tool ~= tool or now() > swing.at + (tool:GetAttribute("HitUntil") or S.HitWindow) + LAG + lag then
 		return
 	end
 	if typeof(victim) ~= "Instance" or not victim:IsA("Model") or not CollectionService:HasTag(victim, "TrollCharacter") then
@@ -393,12 +401,25 @@ local function swatHit(player: Player, tool: Tool, character: Model, victim: any
 	if not root or not hittable(victim, character) or safeFrom(tool, victim) then
 		return
 	end
-	local offset = (rootOf(victim) :: BasePart).Position - root.Position
+	-- where they were on the swinger's screen: someone running or flying (thrown) is already further on by the time the
+	-- report arrives (Brice, 2026-10-15: the clank played "but they wont knock out even tho it appeared i hit them";
+	-- measured with 0.2 s of lag: a noob running at 32 studs/s was 4 studs in front on the swinger's screen and 7.9 on
+	-- the server's, against the 9 allowed). So the closest point along their last `lag` seconds counts
+	local victimRoot = rootOf(victim) :: BasePart
+	local offset = victimRoot.Position - root.Position
+	local back = victimRoot.AssemblyLinearVelocity * lag
+	for i = 1, 4 do
+		local earlier = victimRoot.Position - back * (i / 4) - root.Position
+		if earlier.Magnitude < offset.Magnitude then
+			offset = earlier
+		end
+	end
 	local flat = Vector3.new(offset.X, 0, offset.Z)
 	local facing = if flat.Magnitude > 0.1 then root.CFrame.LookVector:Dot(flat.Unit) else 1
 	if offset.Magnitude > S.Range or facing < -0.3 then
 		return -- (too far, or behind you)
 	end
+	flat = Vector3.new(victimRoot.Position.X - root.Position.X, 0, victimRoot.Position.Z - root.Position.Z) -- (pushed away from where they are now)
 	swing.hit = true
 	local away = if flat.Magnitude > 0.1 then flat.Unit else root.CFrame.LookVector
 	local push = if def.Swing == "Slam" then away else away - root.CFrame.RightVector -- (away, and with a slap: to your left)
@@ -553,7 +574,17 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 		swatHit(player, tool :: Tool, character, victim, def)
 		return
 	end
-	if os.clock() - (lastUse[player] or 0) < (lastWait[player] or 0) * 0.8 then -- (a little slack for lag)
+	if def.Use == "Swat" then
+		-- swings are spaced by when the player clicked (their `at`, at most half a second old), not by when the requests
+		-- arrived: a lag spike bunched two normal swings together, the server dropped the second one, and the swinger's
+		-- screen still swung (and clanked on a hit) with nothing happening (suspected cause of "it will make the sound but
+		-- they wont knock out"). Their own game holds them Swatter.Cooldown apart.
+		local stamp = math.clamp(at, now() - 0.5, now())
+		local last = swings[player]
+		if last and stamp - last.at < S.Cooldown * 0.85 then
+			return
+		end
+	elseif os.clock() - (lastUse[player] or 0) < (lastWait[player] or 0) * 0.8 then -- (a little slack for lag)
 		return
 	end
 	lastUse[player] = os.clock()

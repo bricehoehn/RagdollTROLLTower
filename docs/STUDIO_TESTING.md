@@ -87,4 +87,7 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 - Thumbnail photo sets: tools/studio/thumb_kit.luau (posed, anchored rigs; Brice's own avatar as the troll) in a
   ServerStorage.ThumbnailSets folder, Kit.show puts one set in Workspace only for the shot; Edit quality Level21 and
   FOV 50 while shooting; delete the folder and restore both after. Shots and prompts: marketing/thumbnail-prompts.md.
+- Network lag (what live players see): `settings().Network.IncomingReplicationLag = 0.2` in Edit before Play (the
+  client sees the world 0.2 s late); set it back to 0 after. Used for the pan / swatter hit checks against a noob
+  running (Humanoid.WalkSpeed 32, MoveTo back and forth) in front of you.
 - (add each reusable test recipe here; scripts in tools/studio/)
