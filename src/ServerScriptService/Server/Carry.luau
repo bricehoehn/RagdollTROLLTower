@@ -4,7 +4,7 @@
 -- for up to GameConfig.Grab.MaxSeconds, then let go; the only other way out is the Escape product (19 R$; Studio: a
 -- free test) and they can't reset meanwhile (the client turns the reset button off). The carrier throws (Carry.throw:
 -- a short swing, then Throw.launch) or sets them down on their feet (Carry.setDown: the body glides from the arms to
--- standing in front, not limp). After a hold those two can't grab each other for PairCooldown.
+-- standing in front, not limp). After a hold those two can't grab each other for PairCooldown (not after an Escape).
 -- Remotes: Grab(target Model?), Throw(power 0..1: how long the click was held), SetDown(), Escape(). Attributes:
 -- carrier character Carrying = target name, CarryPose, GrabAt / ThrowAt / SetDownAt (server time: every client draws
 -- the grab swing / throw swing / set-down glide; SetDownAt on the carried body too: its pose eases to standing);
@@ -322,7 +322,11 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	carriedBy[target] = nil
 	saved[target] = nil
 	lastLetGo[carrier] = os.clock()
-	keepApart(carrier, target)
+	if how ~= "Escape" then
+		-- (not after an Escape: you can grab them back at once for payback, Brice 2026-10-15; they can't grab you
+		-- anyway while you're protected)
+		keepApart(carrier, target)
+	end
 	if entry then
 		entry.weld:Destroy()
 		for part, old in entry.parts do
@@ -386,12 +390,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 		local safeUntil = now() + G.EscapeProtection
 		target:SetAttribute("ProtectedUntil", math.max(target:GetAttribute("ProtectedUntil") or 0, safeUntil))
 		fx:FireAllClients("Escape", target)
-		if alive(carrier) then
-			-- the escape knocks the carrier over
-			local carrierRoot = rootOf(carrier)
-			Ragdoll.start(carrier, { Settle = true, MinTime = GameConfig.Falls.MinTime }) -- (down until they jump, like every knock)
-			launch(carrier, -carrierRoot.CFrame.LookVector * 30 + Vector3.new(0, 25, 0))
-		end
+		-- (the carrier stays on their feet, so you can get payback on them: Brice, 2026-10-15; it knocked them over before)
 	end
 end
 

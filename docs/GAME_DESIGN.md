@@ -162,8 +162,7 @@ re-check each with him as its part comes back.
   of 15 and 19 don't ragdoll, 23 and 40 do (limp after 20.8); a jump off an 8-high block falls ~15.5.
   Then (2026-10-14) "double the studs it takes to begin ragdolling": 40 studs.
 - Own falls on your own client (Brice OK'd, same day: "do 1 fix"; done): no mid-air pause when your own fall makes
-  you go limp (your own game keeps simulating your body; throws, knocks, drops and the escape knock-over stay
-  server-owned). Re-centering the two spawn pedestals: later ("we still got more to add").
+  you go limp (your own game keeps simulating your body; throws, knocks and drops stay server-owned). Re-centering the two spawn pedestals: later ("we still got more to add").
 
 ## Starter Pack (Brice, 2026-10-14)
 - Both coils + 3 Escapes, R$ 29: a pass; the coils are owned like bought ones, the escapes are handed out once ever
@@ -251,8 +250,10 @@ re-check each with him as its part comes back.
   each player who dies because of you, thrown / slapped / yanked to their death or dying while you hold them; nothing
   at 0; back to 0 when you die), colored by tier (10 / 50 / 100 / 500). At 5 Trolls a red line around your body
   (Brice, same day) until you die; hidden behind walls (agent's pick: not through walls).
-- Escape (v2: the R$ 8 ESCAPE button above, gamepad X): it knocks the carrier over, then 10 s nobody can grab or
-  knock you, little locks popping out around you (Brice, 2026-10-14). No free struggle: the
+- Escape (v2: the R$ 8 ESCAPE button above, gamepad X; it shows ESCAPE (n) when you have n already): you land on
+  your feet in front of the carrier, who stays on their feet so you can grab them back at once for payback (Brice,
+  2026-10-15; it knocked them over before), then 10 s nobody can grab or knock you, little locks popping out around
+  you (Brice, 2026-10-14). No free struggle: the
   2-minute cap is the free way out. (v1 also had escapes from a Starter Pack: not decided for v2.)
 - Falls faster than ~23 studs ragdoll you mid-air; lava throws you up limp and on fire, then you die
   (v2: no checkpoints; back in the lobby).

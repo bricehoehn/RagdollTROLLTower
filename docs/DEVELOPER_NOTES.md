@@ -60,7 +60,8 @@
   band (rotation 20, 0.29-0.71, peak 0.3) slides Offset -1 -> 1 every 4.8 s: no clipping needed, so it never shows
   outside the rounded corners. `dome` (every tile and plate) adds a white sheet the face's shape (also a child of Studs) whose
   vertical UIGradient fades transparency 0.74 at the top -> 0.93 at 0.3 -> 1 by 0.55: a soft light that follows the
-  outline (the mock had 0.62; Brice wanted it a little less white). `StudUI.dot(button)` -> set(count): a pulsing red dot with a count on the top right.
+  outline (the mock had 0.62; Brice wanted it a little less white). `StudUI.dot(button)` -> set(count): a red dot with a count on the top right, still (Brice: its pulse "looks ugly"),
+  a 1 nudged left (Fredoka's 1 draws right of middle).
   `StudUI.text`: Roblox's text UIStroke only draws a hairline inside the holes of 8 / o / e / a (they showed the color
   behind: Brice, 2026-10-14, "the inside of the 2 circles on the 8 doesnt have the black lining"), so each label gets
   a `<Name>Lining` frame beside it (one ZIndex under, following its box, text, size and visibility) holding 8 dark copies
@@ -284,10 +285,13 @@
   3.5 in front, prompts back on; gamepad X the same; phone (iphone_17_pro simulated) tap on SET DOWN the same (a
   missed tap throws, like any tap on the screen while holding).
 - Being held: the client turns Roblox's reset button off (SetCore ResetButtonCallback false, retried until it works)
-  and shows ESCAPE R$ <ShopItems.Escape.Price> (gamepad X). Escape remote: a bought escape left over (player
+  and shows ESCAPE R$ <ShopItems.Escape.Price>, or ESCAPE (n) while the player attribute Escapes = n > 0 (Brice,
+  2026-10-15: with the price on it "they wont know they have any") (gamepad X). Escape remote: a bought escape left over (player
   attribute Escapes) is used, else ServerStorage.ShopUse buys one (Shop.server.luau: Id 0 = free in Studio, "coming
   soon" live; else the product prompt). ItemGranted "Escape" adds one and uses it at once if still held (letGo
-  "Escape": back on their feet, the carrier knocked over, ProtectedUntil = now + Grab.EscapeProtection 10 s: like the
+  "Escape": back on their feet, the carrier stays on their feet and no PairCooldown between the two (Brice, 2026-10-15:
+  "the other person doesnt ragdoll, that way u can get payback on them"; it knocked them over before),
+  ProtectedUntil = now + Grab.EscapeProtection 10 s: like the
   spawn bubble, nobody can grab or knock them; Fx "Escape": "ESCAPED!" and Troll.local's addLocks pops StudUI.Icons.Lock
   pictures around them every 0.22 s for those 10 s, each grows, drifts out and fades in ~1 s).
 - Throwing: hold the click (screen, R2) to charge, let go to throw (a touch that moves > 24 px is a camera drag and
@@ -316,7 +320,7 @@
   themselves Settings.AutoGetUp 10 s after going limp (Brice, 2026-10-14: "auto stand up from ragdoll after 10
   seconds"; counted from the latest knock; carried bodies aren't Settle ragdolls, so holds are untouched; tested: a
   fall, no jump: CanGetUp at 2.1 s, up by itself after 10.04 s limp, Running) (Ragdoll.startClient sends UserInputService.JumpRequest to the folder's GetUp RemoteEvent; the server checks
-  CanGetUp). The escape knock-over is a Settle ragdoll too. Troll.local shows "Press Space / Tap jump / Press A to get
+  CanGetUp). Troll.local shows "Press Space / Tap jump / Press A to get
   up". Ragdolled bodies also carry the tag Ragdolled: when it goes, every client nudges the body's joints for one frame
   (a client doesn't re-pose a body it doesn't simulate: the noob kept its limp arms ~0.5 s after getting up).
   The settle loop stops as soon as the body is up or limp again (it used to finish its 0.1 s wait and set CanGetUp

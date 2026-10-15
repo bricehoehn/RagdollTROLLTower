@@ -593,7 +593,8 @@ function StudUI.button(props: ButtonProps): Button
 end
 
 -- A red dot with a count over a button's top right corner (Brice, 2026-10-15: on Daily while a reward waits, "is a W"):
--- it pulses gently. Returns set(count): shown while count > 0 ("9+" past 9).
+-- it stays still (Brice, 2026-10-15: its pulse "zooming in and out slightly ... looks ugly"). Returns set(count): shown
+-- while count > 0 ("9+" past 9).
 local DOT_COLOR = Color3.fromRGB(236, 56, 56)
 function StudUI.dot(button: Button): (number) -> ()
 	local dot = Instance.new("Frame")
@@ -609,16 +610,16 @@ function StudUI.dot(button: Button): (number) -> ()
 	dot.Parent = button.Body
 	local label = StudUI.text(dot, "", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.52),
+		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.8, 0.62),
 		ZIndex = 7,
 	}, ON_COLOR)
-	local pulse = Instance.new("UIScale")
-	pulse.Parent = dot
-	TweenService:Create(pulse, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.12 }):Play()
 	return function(count: number)
 		dot.Visible = count > 0
-		label.Text = if count > 9 then "9+" else tostring(count)
+		local text = if count > 9 then "9+" else tostring(count)
+		label.Text = text
+		-- (Fredoka One's 1 draws right of its box's middle: Brice, 2026-10-15, "the 1 isnt centered")
+		label.Position = UDim2.fromScale(if text == "1" then 0.44 else 0.5, 0.5)
 	end
 end
 
