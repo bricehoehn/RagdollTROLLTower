@@ -949,8 +949,8 @@
   doorways) is solid (Brice, 2026-10-15: "make the first level wall not see thru", with the Trolls board; it was
   see-through, T 0.5 with no collide / query / touch, since 2026-10-13; the levels' north walls above still are). The
   WallNorthBlockers from then (invisible, colliding, in the same spots) are still there, harmless. WallSouth is solid.
-  Base.TrollsBoard: the Trolls leaderboard's part (invisible, 26 x 16, flat on the north wall's inner face at x 0,
-  y 34.5..50.5, on Level02's see-through wall: halfway between the level 1 obby pieces under it and the level 2 ones
+  Base.TrollsBoard: the Trolls leaderboard's part (invisible, 26 x 16, its face half a stud off the north wall's
+  inner face (0.2 z-fought the see-through wall) at x 0, y 34.5..50.5, on Level02's see-through wall: halfway between the level 1 obby pieces under it and the level 2 ones
   over it; tools/studio/build_trolls_board.luau, which also made the wall solid). Base.SpawnLocation: 16 x 16 at the center, Roblox's default
   spawn star decal (rbxasset://textures/SpawnLocation.png) on top; the part is invisible and non-colliding with its
   top 0.01 above the tiles, so players stand on the checker tiles under it (no lip). Neutral, default 10 s
