@@ -10,6 +10,8 @@ libraries (APMOfficial music, ProSoundEffects), so none of them can be taken dow
 - Fly swatter hit: Whip Cracks 2 (9120660382).
 - Frying pan hit (2026-10-15): pot clank 1 (9125782351) and 2 (9125781459), picked at random each hit, "randomly,
   not back and forth".
+- Swing whoosh, fly swatter and frying pan (2026-10-15): racquet swish 1 (9118006568) and 2 (9118007920), "both
+  completely random", every swing, hit or miss, quiet (a tenth of the clank).
 - Grapple: shot = Web Whoosh (9120629528); catch / pull = Rising Whoosh fast zip (9125807267).
 - Ragdoll landing: Body Fall Heavy 3 (9113470178), "a lil louder", always full volume, only its first slam.
 - Round 2: thrown = whoosh 1 (9126229255); grab = 3 (9116258509); buying = 5, the sparkly ding (9126073001); TROLL

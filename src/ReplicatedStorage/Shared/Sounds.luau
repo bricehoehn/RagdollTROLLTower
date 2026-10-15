@@ -4,7 +4,10 @@
 -- landing), so nothing extra goes over the network. Roblox-licensed libraries only (ProSoundEffects).
 --   Boom: the nuke landing, everywhere at once (deeper and longer: played slower, the bass pushed up, a reverb tail).
 --   Swat: the fly swatter hitting someone. Pan1 / Pan2: the frying pan hitting someone, either one at random (Brice,
---   2026-10-15); both clank from the first 0.02 s, peak RMS 0.25 (the swatter's 0.31 at 0.9: so 1.1). GrappleShot / GrappleZip: the hook flying out / catching and pulling.
+--   2026-10-15); both clank from the first 0.02 s, peak RMS 0.25 (the swatter's 0.31 at 0.9: so 1.1). Whoosh1 /
+--   Whoosh2: a quiet bit of air on every swing of the swatter and the pan, either one at random (Brice, 2026-10-15: "1
+--   and 2 both completely random"); measured: silent for 0.13 s, loudest at 0.21 (RMS 0.022 / 0.032, a tenth of the
+--   clank: "very subtle"), gone by 0.30; played from 0.10, so loudest WHOOSH_PEAK after it starts. GrappleShot / GrappleZip: the hook flying out / catching and pulling.
 --   Land: a limp body slamming into something (Sfx.local), "a lil louder". Only its first slam: the clip is a body
 --   falling down stairs, silent for 0.09 s (measured: AudioAnalyzer RMS 0.003 until 0.09, the hit 0.11-0.26) with two
 --   more thumps at 0.83 and 1.45 s; Brice heard it "a bit late" (2026-10-14).
@@ -26,6 +29,8 @@ Sounds.List = {
 	Swat = { id = 9120660382, volume = 0.9 }, -- Whip Cracks 2 (SFX)
 	Pan1 = { id = 9125782351, volume = 1.1 }, -- Pot Clank Hit Metal Pan Some Ring Handle Stove 8 (SFX): bang + ring, 1.7 s
 	Pan2 = { id = 9125781459, volume = 1.1 }, -- Pot Clank Hit Metal Pan Some Ring Handle Stove 6 (SFX): short, 0.7 s
+	Whoosh1 = { id = 9118006568, volume = 1.4, from = 0.1, to = 0.45 }, -- Racquet Swish Badminton Racquet 17 (SFX)
+	Whoosh2 = { id = 9118007920, volume = 1, from = 0.1, to = 0.42 }, -- Racquet Swish Badminton Racquet 33 (SFX)
 	GrappleShot = { id = 9120629528, volume = 0.8 }, -- Web Whoosh Fast Heavy Swooshes 3 (SFX)
 	GrappleZip = { id = 9125807267, volume = 0.8 }, -- Rising Whoosh, Fast Zip (SFX)
 	Land = { id = 9113470178, volume = 1.6, from = 0.09, to = 0.6 }, -- Body Fall Heavy 3 (SFX)
@@ -119,6 +124,12 @@ function Sounds.hit(text: any, at: Instance?): boolean
 	end
 	Sounds.play(names[math.random(#names)], at)
 	return true
+end
+
+-- a swing's whoosh (Whoosh1 or Whoosh2 at random); it is loudest WHOOSH_PEAK seconds after it starts
+Sounds.WHOOSH_PEAK = 0.11
+function Sounds.whoosh(at: Instance?)
+	Sounds.play(if math.random(2) == 1 then "Whoosh1" else "Whoosh2", at)
 end
 
 -- play `name` at `at` (a part or attachment it follows, or a spot in the world), or everywhere when `at` is nil;

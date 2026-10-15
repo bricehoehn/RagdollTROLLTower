@@ -16,8 +16,8 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Frying Pan (2026-10-15): the playtime hall's room 3 (in place of the speed coil), works like the fly swatter but
   slams down overhead, "BONK!", 5 damage only on a real hit, clank 1 / 2 at random (docs/DEVELOPER_NOTES.md "Frying
   Pan"; his rules: docs/GAME_DESIGN.md). Tested on the noob; not with 2 players. Fifth pass on his notes: the pan
-  resting on the shoulder out of the head (handle tipped in the fist, wrist 45), the slam on to the torso: Brice to
-  judge by eye.
+  resting on the shoulder out of the head (handle tipped in the fist, wrist 45), the slam on to the torso, a swing
+  whoosh (swatter too): Brice tested it ("it tests well lets ship it").
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 
@@ -30,7 +30,6 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 ## Waiting on Brice
 - Publish confirmation for everything after d295385 (he said "ok im publishing" at 74bcfc6, not confirmed); Ctrl+S
   (also holds Art.FryingPan and PlaytimePedestal3's Item = PlaytimeFryingPan: both only in the open place).
-- Swing whoosh for the pan + swatter: 8 options in docs/SOUNDS.md "Swing whoosh" (he picks by number).
 - A 2-player test; rewarded ads (turn on Rewarded Video in Creator Hub once eligible).
 
 ## Watch out

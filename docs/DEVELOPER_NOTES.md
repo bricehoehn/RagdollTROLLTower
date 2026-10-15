@@ -122,7 +122,11 @@
   Boom gets an EQ bass boost and a reverb tail and plays at 0.7 speed, ~5.8 s). Each game plays its own copy from what
   it already sees, nothing extra on the network: `StarterPlayerScripts/Sfx.local.luau`: Fx "Boom" (the nuke) ->
   Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit, "BONK!" (the frying pan) -> Pan1 or Pan2 at random (Sounds.hit;
-  the swinger's own game plays its hit at once and skips the server's: Items.local, HitHeardAt); any limp body (TrollCharacter + Ragdolled) whose torso was
+  the swinger's own game plays its hit at once and skips the server's: Items.local, HitHeardAt); a swatter or pan
+  swing (any character's SwingAt change; your own set locally first, the server's echo skipped within 0.25 s):
+  Whoosh1 or Whoosh2 at random, started so it's loudest (WHOOSH_PEAK 0.11 s in, played from 0.10) at SWING_PEAK
+  (swatter 0.2 s: the sweep; pan 0.35 s: the slam, before the clank at ~0.39); tested: 9 swings, 9 whooshes on the
+  hand, each started 0.24 s after the pan's SwingAt; any limp body (TrollCharacter + Ragdolled) whose torso was
   falling faster than 28 studs/s and stopped 24 of it in one frame (or faster than 28 overall and lost over half and
   24 of it: a wall) -> Land, always full volume (Brice), 0.35 s between two; only the clip's first slam (from 0.09 s:
   its silent start measured with AudioAnalyzer; to 0.6 s: its later stair thumps cut). Clip parts: Sound

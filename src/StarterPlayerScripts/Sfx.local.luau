@@ -10,7 +10,8 @@
 -- Round 2 (Brice's picks): Fx "Throw" / "SuperThrow" -> Throw on the one thrown; "Grab" -> Grab on the one grabbed;
 -- "Escape" -> Escape; "Hit" with "ROCKET!" (admin) -> Rocket; "AdminSpin" (character, seconds) -> Spin, looped that
 -- long; "AdminJail" -> Jail; "TrollPress" (the pad's cap) -> TrollPress; "Bought" (only the buyer gets it: Shop) -> Bought, everywhere.
--- The grapple's sounds play with its hook (Items.local).
+-- The grapple's sounds play with its hook (Items.local). A swing of the fly swatter or the frying pan (character
+-- attributes SwingAt / SwingKind, everyone's): a quiet whoosh, hit or miss, loudest on the fast part (SWING_PEAK).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -72,6 +73,40 @@ fxRemote.OnClientEvent:Connect(function(kind: string, thing: Instance?, extra: a
 	end
 end)
 
+-- a swing's whoosh (Brice, 2026-10-15), timed so it's loudest on the fast part of the swing: the swatter's sweep
+-- across (Troll.local: 0.135-0.27 s), the pan's slam down (0.30-0.40 s, before the clank)
+local SWING_PEAK = { Swat = 0.2, Slam = 0.35 }
+local swingHeard: { [Model]: number } = {}
+local function onSwing(character: Model)
+	local at = character:GetAttribute("SwingAt")
+	local peak = SWING_PEAK[character:GetAttribute("SwingKind") :: any]
+	if typeof(at) ~= "number" or not peak or math.abs(at - (swingHeard[character] or -1)) < 0.25 then
+		return -- (your own swing: your game set SwingAt, then the server's copy of it arrives)
+	end
+	swingHeard[character] = at
+	local wait = at + peak - Sounds.WHOOSH_PEAK - workspace:GetServerTimeNow()
+	if wait < -0.15 then
+		return -- (heard about it too late)
+	end
+	task.delay(math.max(0, wait), function()
+		local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+		if character.Parent and hand then
+			Sounds.whoosh(hand)
+		end
+	end)
+end
+local function watchSwings(character: Instance)
+	if character:IsA("Model") then
+		character:GetAttributeChangedSignal("SwingAt"):Connect(function()
+			onSwing(character)
+		end)
+	end
+end
+for _, character in CollectionService:GetTagged("TrollCharacter") do
+	watchSwings(character)
+end
+CollectionService:GetInstanceAddedSignal("TrollCharacter"):Connect(watchSwings)
+
 -- limp bodies landing
 local last: { [Model]: { speed: Vector3, at: number } } = {}
 RunService.Heartbeat:Connect(function()
@@ -104,4 +139,5 @@ RunService.Heartbeat:Connect(function()
 end)
 CollectionService:GetInstanceRemovedSignal("TrollCharacter"):Connect(function(character)
 	last[character :: Model] = nil
+	swingHeard[character :: Model] = nil
 end)
