@@ -1,6 +1,6 @@
 -- Studio-only test tools (harmless if published: nothing runs outside Studio).
 -- A test noob stands by the spawn whenever you Play in Studio: click it to grab it, hold and let go to throw it. It
--- gets back up after a throw and comes back by the spawn if it dies or falls out of the map.
+-- gets back up 3.5 s after a throw or hit (StayLimp) and comes back by the spawn if it dies or falls out of the map.
 -- Switches: set an attribute on Workspace during Play (Server); each one clears itself:
 --   DevDummies = n          spawn n more R15 dummies around the spawn
 --   DevDummyGrab = "Noob"   that dummy grabs you (test being carried, the escape button, the timer)
@@ -54,6 +54,7 @@ local function dummy(name: string, head: Color3, arms: Color3, torso: Color3, le
 	desc.RightLegColor = legs
 	local model = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
 	model.Name = name
+	model:SetAttribute("StayLimp", 3.5) -- (knocked over, it lies there a moment before getting up: Brice, 2026-10-15)
 	model:PivotTo(at)
 	model.Parent = folder()
 	Carry.addDummy(model)

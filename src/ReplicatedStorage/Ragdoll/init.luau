@@ -410,7 +410,8 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 				local ready = still >= Ragdoll.Settings.SettleHold + Ragdoll.Settings.GetUpDelay
 					or os.clock() - started >= maxTime
 				if not byJump then
-					if ready then
+					-- (an NPC with the attribute StayLimp stays limp at least that many seconds: the Studio test dummies)
+					if ready and os.clock() - started >= (character:GetAttribute("StayLimp") or 0) then
 						Ragdoll.stop(character)
 						break
 					end

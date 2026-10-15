@@ -14,7 +14,7 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 - Validate: no validator; Play-test changes.
 
 ## Dev switches (Studio-gated, cleared after every test)
-- `Server/DevTools.luau` (Studio only): a test noob (classic noob colours, Workspace.DevDummies.Noob) stands south of
+- `Server/DevTools.luau` (Studio only): a test noob (classic noob colours, Workspace.DevDummies.Noob; knocked over it lies limp 3.5 s before getting up: attribute StayLimp, read by the Ragdoll module for NPCs; Brice, 2026-10-15) stands south of
   the spawn at (0, 3, 10) whenever you Play; click it to grab, hold the click and let go to throw; it comes back if
   it dies or falls below y -60 and gets up by itself; you stay limp until you press Space. ESCAPE while held: set `DevEscapes` = 1
   first (the Escape product has a real Id, so with none left it opens the purchase prompt); from execute_luau
