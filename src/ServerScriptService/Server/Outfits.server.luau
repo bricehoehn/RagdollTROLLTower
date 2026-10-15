@@ -159,6 +159,7 @@ local function buy(player: Player, podium: Instance)
 		end
 	end
 	Analytics.action(player, "Outfit buy prompt")
+	Analytics.outfit(player, "Outfit buy prompt", outfit.Name)
 	local ok, err = pcall(MarketplaceService.PromptBulkPurchase, MarketplaceService, player, items, {})
 	if not ok then
 		warn("[Outfits] bulk purchase prompt failed: " .. tostring(err))
@@ -207,6 +208,9 @@ local function tryOn(player: Player, podium: Instance)
 	local ok, err = applyLook(character, humanoid, description)
 	if ok then
 		player:SetAttribute("TryingOn", if wearing then nil else slot)
+		if not wearing then
+			Analytics.outfit(player, "Outfit tried on", outfit.Name)
+		end
 	else
 		warn("[Outfits] try on failed: " .. tostring(err))
 	end
