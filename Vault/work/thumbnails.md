@@ -19,6 +19,10 @@ tools/studio/thumb_kit.luau.
   (root -28.6, 295, -4), the noob 2.45 studs out at full reach, tipped back to face up at the camera, both hands under
   his shoulders. Camera (-27.5, 297.6, -4) looking at (-25.4, 289.5, -4), FOV 80 (just in front of where the eyes
   were: further back, the troll's neck fills the bottom of the frame).
+- Back to Start (3d_back_to_start_staged.jpg): set Workspace.BackToStart, the noob (crying decal) sitting flopped
+  on the lobby floor just behind the spawn symbol (head at 0, 3.9, 4.3), facing -Z; camera (0.3, 2.6, 0.6) looking up
+  at (0, 16, 12), FOV 75: his face big at the bottom, the whole shaft rising behind him to the top. No troll: nothing
+  above ~120 studs is visible from the lobby (pieces block every line of sight), so a waving troll up top isn't real.
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
