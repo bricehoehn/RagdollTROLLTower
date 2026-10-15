@@ -100,6 +100,8 @@ GameConfig.Grab = {
 	-- takes 0.8 of it for lag; the Lunge, 0.4, still fits)
 	PairCooldown = 3, -- Brice: after a hold, those two can't grab each other for this long (others can); 5 until
 	-- 2026-10-13, then 3: "2 seconds they have time to stand, then 1 second left" (from the throw, not the stand-up)
+	ReleaseApart = 0.35, -- seconds a thrown / dropped body can't touch whoever let it go (Brice, 2026-10-15: throwing,
+	-- "sometimes their own body will grab me and pull me with them slightly", mostly mid-air)
 	SetDownPairCooldown = 1, -- the same after a SET DOWN (Brice, 2026-10-15: "when u sit them down its a 1 second delay
 	-- rather than 3, only when setting them down"); none after an Escape
 	SpawnProtection = 5, -- seconds of the spawn bubble (Brice: 5 s bubble, 5 s safe). Nobody can grab or knock you

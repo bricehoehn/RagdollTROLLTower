@@ -95,6 +95,30 @@ local function giveBody(character: Model)
 end
 
 -- fling a body that was just ragdolled right after the carry weld went away (see Ragdoll.fling)
+-- a body just let go can't touch whoever let it go for a moment (G.ReleaseApart): it leaves the arms (or the shoulder,
+-- in the poses that hold it against you) overlapping you, and the push between the two moved the thrower along with
+-- it, most in the air where nothing holds you (Brice, 2026-10-15)
+local function keepBodiesApart(a: Model, b: Model)
+	local folder = Instance.new("Folder")
+	folder.Name = "ReleaseApart"
+	for _, pa in a:GetChildren() do
+		if pa:IsA("BasePart") and pa.Name ~= "HumanoidRootPart" then
+			for _, pb in b:GetChildren() do
+				if pb:IsA("BasePart") and pb.Name ~= "HumanoidRootPart" then
+					local constraint = Instance.new("NoCollisionConstraint")
+					constraint.Part0 = pa
+					constraint.Part1 = pb
+					constraint.Parent = folder
+				end
+			end
+		end
+	end
+	folder.Parent = b
+	task.delay(G.ReleaseApart, function()
+		folder:Destroy()
+	end)
+end
+
 local function launch(character: Model, velocity: Vector3)
 	Ragdoll.fling(character, velocity)
 	task.spawn(function()
@@ -360,13 +384,22 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 
 	-- a throw or a drop goes limp from the pose the body was carried in: the joints let go before the pose is cleared
 	if how == "Throw" and alive(carrier) then
-		Throw.launch(target, carrier, power)
-		if entry then
-			unpose(entry)
-		end
+		keepBodiesApart(carrier, target)
+		-- the weld goes now, the flight starts on the next frame: every screen has the body loose before it moves off
+		-- (flung in the same frame, the thrower's own game could still have it welded on while it flew away)
+		task.spawn(function()
+			RunService.Heartbeat:Wait()
+			if target.Parent and not carriedBy[target] then
+				Throw.launch(target, carrier, power)
+			end
+			if entry then
+				unpose(entry)
+			end
+		end)
 		return
 	end
 	if how == "Drop" then
+		keepBodiesApart(carrier, target)
 		Ragdoll.start(target, { Settle = true, MinTime = GameConfig.Falls.MinTime, MaxTime = 6 })
 		launch(target, Vector3.new(0, 20, 0))
 		if entry then
