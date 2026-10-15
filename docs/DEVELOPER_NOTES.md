@@ -637,6 +637,18 @@
   disc 64 across (the walkway's darker green; sand first, Brice: "kinda ugly"), studded on top by a Texture (round parts
   show no stud surfaces: image 7447638591 from Creator Store decal 7447638611, 1 stud a tile, tinted the part's color) and a red center Mark sitting in its top (none shares the ring's bottom face: it flickered); no rail; a stone arch with ARENA where the walkway meets it (the walkway's last row 0.01 lower, under the
   ring). Fighting = the normal grab / throw. Not tested with players.
+- Workspace.Base.FloorSigns (Brice, 2026-10-14, circled on a screenshot: "a gui/ui thingy that shows the poor mans
+  magic carpet on the ground with a red arrow pointing outside to the left. same with the coils to the right";
+  tools/studio/build_floor_signs.luau, rebuilds from scratch): two see-through parts lying on the floor, each with a
+  top SurfaceGui: the free item's own 3D model (ServerStorage.Art copy in a ViewportFrame, rolled 90 so it stands upright
+  for someone looking the arrow's way) and a red arrow with a dark outline (Creator Store decal 16704091830, image
+  16704091749, see-through; 8 dark copies make the outline) pointing at the way there. CarpetSign (9 x 11) on the west
+  steps' top landing (-34, 8, -24) toward the wall opening onto the troll course (its end has the Poor Man's Carpet);
+  CoilsSign (9 x 14) on the lobby floor (14, 0, -18) toward the north-east doorway onto the coil course (free coils at
+  its end). A ViewportFrame draws nothing in a SurfaceGui left on its part (measured: the arrow showed, the item didn't)
+  and cameras don't replicate: `StarterPlayerScripts/FloorSigns.local.luau` copies each sign's SurfaceGui into your
+  PlayerGui adorned to the part (the item draws there), turns the part's own off, and makes each picture's camera from
+  its attributes CameraCFrame / CameraFOV. Built in the place: lives in Studio until Brice saves.
 - Workspace.Lava (Brice, 2026-10-14: "do lava", over toxic slime / clouds / soft ground; tools/studio/build_lava.luau,
   rebuilds from scratch): 9 parts LavaSea (2048 x 4 x 2048, the largest allowed; a 3 x 3 grid centred (44, -156),
   ~3000 studs out), top at y = -51: 50 studs under the base, the course starts and the arena (flush under them first,
