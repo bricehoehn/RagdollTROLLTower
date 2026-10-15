@@ -1,4 +1,4 @@
-# Code: v2 live; frying pan built (playtime room 3, overhead slam, 5 dmg); lava, signs, outfits done (2026-10-15)
+# Code: v2 live to 1972d41; frying pan built (playtime room 3, overhead slam, 5 dmg); lava, signs, outfits done (2026-10-15)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -7,7 +7,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   Shop, Starter Pack, Admin, Daily wheel, Settings (saved), saves (Trolls column saved), analytics.
 - Lava sea 50 studs under the map (tools/studio/build_lava.luau, Fabric: no glare), warm sunset sky (Lighting, in the
   place). Floor signs (tools/studio/build_floor_signs.luau + FloorSigns.local): Poor Man's Carpet arrow on the west
-  steps, coils arrow at the coil door, Magic Carpet "UP" south of the spawn.
+  steps, coils arrow at the coil door, Magic Carpet "UP" just north of the spawn (moved 2026-10-15: "so more see it").
 - Recent tuning (2026-10-14/15): get up 1 s after going limp (auto at 10 s), grab swings 0.5 s apart, Grapple 125
   studs, Rusty grapple 70, Jump Coil out = no fall ragdoll, coils stay on while you hold someone, no walking sound on a
   carpet, studded ESCAPE / SET DOWN, letter holes lined (StudUI.text), Jonchu (indeednt) gifted Admin (GameConfig.Gifts).
@@ -25,14 +25,16 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   prompt, Action, Window opened, Admin power, Bought.
 
 ## Next
+- Brice is bringing these here next (2026-10-15): the frying pan sometimes doesn't knock someone out; SET DOWN with E
+  has a slight delay before they're let go.
+- Done 2026-10-15 (UI chat, live): escape leaves the carrier standing + no pair wait (payback), set down pair wait 1 s
+  (Grab.SetDownPairCooldown), ESCAPE (n) when you own escapes, every price = what that player pays (Shared/Prices).
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
   StudsOffset).
 - His list: controls hints for new players, lobby leaderboards, badges, arena reward; sounds still open
   (docs/SOUNDS.md).
 
 ## Waiting on Brice
-- Publish confirmation for everything after d295385 (he said "ok im publishing" at 74bcfc6, not confirmed); Ctrl+S
-  (also holds Art.FryingPan and PlaytimePedestal3's Item = PlaytimeFryingPan: both only in the open place).
 - A 2-player test; rewarded ads (turn on Rewarded Video in Creator Hub once eligible).
 
 ## Watch out

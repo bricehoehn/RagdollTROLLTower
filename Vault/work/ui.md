@@ -26,7 +26,8 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 ## Next
 - The Animations window still says COMING SOON: needs Brice's design. Hotbar icons (a Fluent emoji +
   outline_emoji.py).
-- A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).
+- A real test buy on the live game (published 2026-10-15; Studio: he owns every pass, so cards say OWNED;
+  DevShowStarterPack shows the pack). Check a non-Plus account sees list prices (only his Plus account was tested).
 
 ## Waiting on Brice
 - Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
