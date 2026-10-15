@@ -7,10 +7,10 @@
 -- right (the part faces its arrow's way). A ViewportFrame draws nothing in a SurfaceGui left on its part, and cameras
 -- don't replicate: StarterPlayerScripts/FloorSigns.local.luau shows each sign from your PlayerGui (adorned to the
 -- part) and gives the picture its camera from the ViewportFrame's attributes CameraCFrame / CameraFOV.
---   * Carpet: on the lobby floor left of the spawn, pointing at the west wall's opening onto the troll course (the
---     Poor Man's Carpet waits at its end).
---   * Coils: on the lobby floor right of the spawn, pointing at the north-east doorway (x 21..35) onto the coil course
---     (the free Speed and Jump Coils wait at its end).
+--   * Carpet: on the west steps' top landing, pointing west out the wall's opening onto the troll course (the Poor
+--     Man's Carpet waits at its end).
+--   * Coils: on the lobby floor just in front of the north-east doorway (x 21..35), pointing through it onto the coil
+--     course (the free Speed and Jump Coils wait at its end).
 --   * Magic Carpet: on the lobby floor south of the spawn, the carpet and "UP" (it's free at the top of the tower)
 --     instead of an arrow, in the arrows' look (Brice, same day, a box drawn on a screenshot: "make the magic carpet
 --     say UP with bold lines just as thick as the ones on the arrows"); it reads from the south, looking north.
@@ -31,9 +31,11 @@ local SIGNS = {
 	-- (Brice, 2026-10-14, boxes drawn on a screenshot: "make them smaller and be in this placement": both on the lobby
 	-- floor just north of the spawn, the carpet's left of it, the coils' right of it; first they were 9 x 11 on the west
 	-- steps' landing and 9 x 14 at (14, 0, -18))
-	{ Name = "CarpetSign", At = Vector3.new(-10, 0, -12), Toward = Vector3.new(-46, 8, -26), Length = 10, Width = 7,
+	-- (moved again, Brice same day, circles on a screenshot: the carpet's up on the west steps' top landing by the wall
+	-- opening, the coils' on the floor just in front of the coil course's doorway)
+	{ Name = "CarpetSign", At = Vector3.new(-34, 8, -30), Toward = Vector3.new(-46, 8, -30), Length = 10, Width = 7,
 		Items = { "PoorCarpet" } },
-	{ Name = "CoilsSign", At = Vector3.new(12, 0, -12), Toward = Vector3.new(28, 0, -40), Length = 10, Width = 7,
+	{ Name = "CoilsSign", At = Vector3.new(28, 0, -31), Toward = Vector3.new(28, 0, -40), Length = 10, Width = 7,
 		Items = { "SpeedCoil", "JumpCoil" } },
 	-- (Text instead of an arrow; Toward east so the gui's left-to-right runs west to east for someone south of it;
 	-- Roll / TextTurn turn the picture and the text to read from there)

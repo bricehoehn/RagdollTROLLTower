@@ -652,9 +652,10 @@
   for someone looking the arrow's way) and a red arrow with a dark outline (Creator Store decal 16704091830, image
   16704091749, see-through; 8 dark copies make the outline) pointing at the way there. Both 10 x 7 on the lobby floor
   just north of the spawn (Brice, same day, boxes drawn on a screenshot: "make them smaller and be in this placement";
-  first 9 x 11 on the west steps' landing and 9 x 14 at (14, 0, -18)): CarpetSign at (-10, 0, -12) toward the west
-  wall's opening onto the troll course (its end has the Poor Man's Carpet), CoilsSign at (12, 0, -12) toward the
-  north-east doorway onto the coil course (free coils at its end). The picture's camera backs off just far enough that
+  first 9 x 11 on the west steps' landing and 9 x 14 at (14, 0, -18); then moved again by his circles):
+  CarpetSign at (-34, 8, -30) on the west steps' top landing, pointing west out the wall's opening onto the troll
+  course (its end has the Poor Man's Carpet), CoilsSign at (28, 0, -31) just in front of the north-east doorway,
+  pointing through it onto the coil course (free coils at its end). The picture's camera backs off just far enough that
   every corner of the items' box stays inside its frame (FILL 0.9; a fixed distance cut the coils off at both sides).
   MagicCarpetSign (14 x 9, (0, 0, 17), south of the spawn; Brice, same day: "make the magic carpet say UP with bold
   lines just as thick as the ones on the arrows"): the Magic Carpet and "UP" (it's free at the top of the tower) in red
