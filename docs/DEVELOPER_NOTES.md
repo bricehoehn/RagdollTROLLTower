@@ -483,7 +483,11 @@
   (Brice: "a lil smoke trail"): a ParticleEmitter CarpetSmoke on an attachment under the carpet's back edge (built-in
   smoke texture, pale grey puffs growing 1 -> 2.8 and fading, drifting up), tag RiddenCarpet; Carpet.local sets every
   carpet's Rate on each screen to its speed (Carpet.Smoke 80 a second at full speed, none under 4 studs/s): tested,
-  hovering 0, flying 80, puffs seen behind it. Tested in
+  hovering 0, flying 80, puffs seen behind it. No walking sound on a carpet (Brice, 2026-10-14: "remove walking sound
+  when flying a carpet"): Roblox's RbxCharacterSounds (every screen, every character) doesn't stop its running loop for
+  PlatformStanding and plays it while the body moves (measured: Playing at 77 studs/s), so Carpet.local mutes the
+  root's Running sound of every character with Flying (Volume 0, its own kept in attribute CarpetVolume) and puts it
+  back after; tested: silent while flying, 0.65 again after getting off. Tested in
   Play: W flew 40 studs/s toward the camera, Space rose 22, no input hovered; along the floor the root stayed at 1.9
   (it dove to 0.6 before the floor stop); getting off at y 58 went limp at 36; camera 30 up / 35 down tipped the
   carpet 30 / -35; a sharp 90-degree camera turn: within 10 degrees after 0.17 s.

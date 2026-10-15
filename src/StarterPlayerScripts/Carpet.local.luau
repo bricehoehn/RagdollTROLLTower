@@ -7,7 +7,11 @@
 -- Carpet.Pitch), PlatformStand stops the humanoid
 -- walking and balancing while you sit. Diving stops just above the floor (the carpet went into it). Getting off puts
 -- it all back and you fall. Every carpet's smoke trail (tag RiddenCarpet: Server/Carpet.server.luau) puffs as fast
--- as that carpet flies (Carpet.Smoke at full speed, none while hovering), set on each screen.
+-- as that carpet flies (Carpet.Smoke at full speed, none while hovering), set on each screen. Nobody on a carpet
+-- makes walking sounds (Brice, 2026-10-14: "remove walking sound when flying a carpet"): Roblox's character sounds
+-- (RbxCharacterSounds, on every screen for every character) don't stop the running loop when the humanoid goes
+-- PlatformStanding and keep playing it while the body moves, so each screen mutes the Running sound of every
+-- character with Flying, and puts its volume back after.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -139,6 +143,36 @@ RunService.PreSimulation:Connect(function()
 	local pitch = math.clamp(math.deg(math.asin(math.clamp(look.Y, -1, 1))), -C.Pitch, C.Pitch)
 	f.turn.CFrame = CFrame.lookAt(Vector3.zero, flat) * CFrame.Angles(math.rad(pitch), 0, 0)
 	f.humanoid.PlatformStand = true
+end)
+
+-- no running sound on a carpet: each flying character's Running sound muted (its own volume kept in an attribute)
+local muted: { [Sound]: boolean } = {}
+local function runningSound(character: Model?): Sound?
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local sound = root and root:FindFirstChild("Running")
+	return if sound and sound:IsA("Sound") then sound else nil
+end
+RunService.Heartbeat:Connect(function()
+	for _, other in Players:GetPlayers() do
+		local character = other.Character
+		local sound = runningSound(character)
+		if sound and character and character:GetAttribute("Flying") == true and not muted[sound] then
+			sound:SetAttribute("CarpetVolume", sound.Volume)
+			sound.Volume = 0
+			muted[sound] = true
+		end
+	end
+	for sound in muted do
+		local character = sound.Parent and sound.Parent.Parent
+		local flying = character ~= nil and character:GetAttribute("Flying") == true
+		if not sound.Parent or not flying then
+			if sound.Parent then
+				sound.Volume = sound:GetAttribute("CarpetVolume") or sound.Volume
+				sound:SetAttribute("CarpetVolume", nil)
+			end
+			muted[sound] = nil
+		end
+	end
 end)
 
 -- the smoke trails: puffs with the speed (a hovering carpet doesn't smoke)
