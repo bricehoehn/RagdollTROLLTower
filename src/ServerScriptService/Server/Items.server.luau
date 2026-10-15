@@ -75,7 +75,7 @@ local ITEMS = {
 		Tip = "Hook a wall or a player (rusty: 70 studs, 5 s to reload after a catch)",
 		CanGrab = true,
 		SafeFall = true,
-		Range = 70, -- (50 until Brice, 2026-10-14: "increase rusty grapple to 70 studs"; the real one reaches 100)
+		Range = 70, -- (50 until Brice, 2026-10-14: "increase rusty grapple to 70 studs"; the real one reaches 125)
 		Cooldown = 5,
 	},
 	GrappleHook = {

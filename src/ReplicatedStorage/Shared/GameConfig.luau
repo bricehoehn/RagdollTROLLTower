@@ -215,8 +215,8 @@ GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) sl
 }
 
 GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) fires the hook where you aim
-	Range = 100, -- studs (Brice: "like 100")
-	HookSpeed = 350, -- the hook flies out this fast (100 studs: ~0.3 s)
+	Range = 125, -- studs (Brice: "like 100"; 2026-10-14: "make the regular grapple hook go to 125 studs")
+	HookSpeed = 350, -- the hook flies out this fast (125 studs: ~0.36 s)
 	Pull = 110, -- hooked a wall or floor: it pulls you there this fast...
 	MaxPull = 2, -- ...for at most this long
 	Hop = 30, -- studs/s up when you get there (onto a ledge)

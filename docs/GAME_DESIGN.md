@@ -88,7 +88,8 @@ re-check each with him as its part comes back.
 - Falling limp (Brice, same day): arms and legs flail like someone scared while flying through the air (arms flung
   up and windmilling, legs kicking), still a ragdoll; limp again once landed.
 - Grapple Hook (Brice, same day: "both"): fire where you aim; a player gets yanked to you limp; a wall pulls you up
-  to it; range ~100 ("idk how exactly we should do it"). Agent's picks: the hook flies out on a rope (~0.3 s at 100
+  to it; range ~100 ("idk how exactly we should do it"), 125 since 2026-10-14 ("make the regular grapple hook go to
+  125 studs"). Agent's picks: the hook flies out on a rope (~0.3 s at 100
   studs), the pull is 110 studs/s with a hop at the end (aim at a floor's top to land on it), hooked players land a few
   studs in front of you ("YOINK!"), 1 s between shots; a grapple pull isn't a fall. Works while you're limp (Brice,
   2026-10-14: "so even if someone throws u u can shoot it to save urself"): walls and floors only; when it catches you
