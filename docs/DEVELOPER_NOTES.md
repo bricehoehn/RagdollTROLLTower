@@ -993,7 +993,8 @@
   list on a green plate ("#12", "-" when not on it). Left alone 6 s the list steps down a row every 2.5 s, back to
   the top at the end (gamepads can't point at it). Existing players reach it when they next play. Tested 2026-10-15
   with 28 seeded Studio entries (removed after): 25 rows, his entry hidden, his row "-" / 1 / 3:10:00, auto-scroll.
-  Not tested: a mouse-wheel / touch scroll, a real post (he's the only Studio player and hidden), two players.
+  A real post: Brice un-hidden for one Studio test, he showed as #1 live, leaving posted 1 troll + his playtime
+  (key removed, hidden again). Not tested: a mouse-wheel / touch scroll, two players.
 - Saves (the game's first, 2026-10-14): `Server/Playtime.server.luau`, DataStore PlayerData_v1 (Studio:
   PlayerData_Studio_v1), key u<UserId>, value { Playtime = seconds }. Loaded on join into player attribute
   PlaytimeBefore (3 tries); saves only ADD the visit's unsaved seconds (UpdateAsync on the stored table, one save per

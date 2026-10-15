@@ -28,7 +28,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Trolls leaderboard (2026-10-15): all-time, top 25 scrolling, your row fixed at the bottom, Brice hidden, on the
   north wall halfway between the level 1 and 2 obby pieces; the lobby's north wall solid (docs/DEVELOPER_NOTES.md
   "Trolls leaderboard"). Place changes (wall + Base.TrollsBoard) need his Ctrl+S. New store TrollsBoard_v1 (his ask
-  implied the OK). Not tested: wheel / touch scroll, a real post, two players. Funnels: none apply.
+  implied the OK). A real post tested; not tested: wheel / touch scroll, two players. Funnels: none apply.
 - SET DOWN starts on the key press and lets go at 0.26 s; pan / swatter hits allowed for the swinger's lag (MAX_LAG
   0.25 s, swings spaced by click time); limp humanoids kept in Physics every frame (the "limp but walking" glitch;
   cause suspected, Brice to watch live; the RBLX_Ragdoll kit has the same weakness, offered); thrown bodies bouncy
