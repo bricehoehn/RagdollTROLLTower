@@ -170,7 +170,11 @@
   journey "Visit" (places every 1 s after 2 s there: Lobby, Tower levels 2-4 / 5-7 / 8-10, Top room, the rooms, courses
   and arena by per-piece boxes, Lava, Outside; plus actions, windows, buys, Left game; first 40 steps a visit), onboarding
   funnel for new players (PlaytimeBefore 0: Joined, 1 / 5 / 10 / 15 / 20 / 30 min), funnel "Tower climb" per life
-  (Spawned, Level 2-10, Top room), funnel "Shop" (Looked: a store window or the first buy press; Buy prompt from
+  (Spawned, Level 2-10, Top room), funnels "Troll course" / "Coil course" per life that goes there (Brice, 2026-10-14:
+  the side routes made the climb funnel unfair: Entered, milestones = the builders' section Models grouped (ROUTES in
+  Analytics: troll course 10 steps, coil course 8), End box, Took the prize = an ItemTake while in the end box; boxes
+  are each section's bounds + 3 / 20 / 3, steps only go forward; tested in Play: all steps in order, a death starts a
+  new life's funnel), custom event "Route" (Tower when a life reaches level 2, or the side course entered), funnel "Shop" (Looked: a store window or the first buy press; Buy prompt from
   Shop.use; Bought from ItemGranted for passes / products), custom events Action / Window opened / Admin power /
   Bought / Left game with the detail in CustomField01. Remote UiOpened(key) from Hud.local's toggle (whitelisted, 0.5 s).
   Studio sends nothing: lines go to workspace attribute AnalyticsLog (last 40). Tested in Play: places, Grab, Throw,

@@ -7,6 +7,11 @@
 --   Funnel "Onboarding" (new players only: no saved playtime): Joined, 1 / 5 / 10 / 15 / 20 / 30 minutes played (the
 --     playtime walls open at 5 / 10 / 15 / 20): where first-time players leave.
 --   Funnel "Tower climb" (every life): Spawned, Level 2 ... Level 10, Top room: how high people get.
+--   Funnels "Troll course" and "Coil course" (every life that goes there; Brice, 2026-10-14: "there is also the left and
+--     right side, they can go either way ... not fair to judge my funnels"): Entered, each milestone of the course (its
+--     builder's sections, grouped), End box, Took the prize (an item taken while in the end box). Custom event "Route"
+--     (detail Tower / Troll course / Coil course): every route a life goes on, so the climb funnel's drop-offs can be
+--     read against the side routes.
 --   Funnel "Shop" (each look): Looked (a HUD store window or a pedestal / store button), Buy prompt, Bought.
 --   Custom events (one name each, the detail in Custom Field 1): Action (Grab, Got grabbed, Throw, Set down, Got flung, Troll,
 --     Died, Escape, Tried on outfit, Outfit buy prompt, Took item, Rode carpet, Daily spin / claim), Window opened
@@ -45,6 +50,8 @@ type Visit = {
 	joined: number,
 	life: number,
 	climb: number, -- (the highest Tower climb step logged this life)
+	routes: { [string]: number }, -- (the highest step logged this life on each side course)
+	towerRoute: boolean?, -- (this life's Route "Tower" logged)
 	shopId: string?,
 	shopStep: number,
 	shopAt: number,
@@ -212,9 +219,63 @@ local function placeOf(p: Vector3): (string, number)
 	return "Outside", 0
 end
 
+-- the side courses' milestones: each section Model of the course (named by its builder, tools/studio) -> its funnel
+-- step; the last step (the prize) is an item taken while in the end box
+type Route = { name: string, model: string, steps: { [string]: { number } }, names: { string } }
+local ROUTES: { Route } = {
+	{ name = "Troll course", model = "TrollCourse", names = { "Entered", "Boulder ramp", "Bubbles", "Truss climb", "Swings",
+		"Plank bridge", "Balls", "White stairs", "End box", "Took the carpet" },
+		steps = { HopTiles = { 1 }, Corner = { 1 }, Blocks = { 2 }, BoulderRamp = { 2 }, Pads = { 3 }, Bubbles = { 3 },
+			StripLane = { 4 }, Zigzag = { 4 }, TrussClimb = { 4 }, Swings = { 5 }, PlankBridge = { 6 }, Tiny = { 6 },
+			Balls = { 7 }, BigBlocks = { 7 }, WhiteStairs = { 8 }, EndBox = { 9 } } },
+	{ name = "Coil course", model = "CoilCourse", names = { "Entered", "Treadmill", "Tiny cubes", "Sweep", "Pads",
+		"White stairs", "End box", "Took the coils" },
+		steps = { Start = { 1 }, Treadmill = { 2 }, Tiny = { 3 }, Balls = { 3 }, Corner = { 4 }, Sweep = { 4 }, Pads = { 5 },
+			WhiteStairs = { 6 }, EndBox = { 7 } } },
+}
+type RouteBox = { route: Route, step: number, min: Vector3, max: Vector3 }
+local routeBoxes: { RouteBox } = {}
+local function routeBoxesOf(route: Route)
+	local model = workspace:FindFirstChild(route.model)
+	for _, section in if model then model:GetChildren() else {} do
+		local step = route.steps[section.Name]
+		if step and section:IsA("Model") then
+			local cf, size = section:GetBoundingBox()
+			local grow = Vector3.new(3, 20, 3) -- (a jump or a fall over a section still counts)
+			table.insert(routeBoxes, { route = route, step = step[1], min = cf.Position - size / 2 - grow, max = cf.Position + size / 2 + grow })
+		end
+	end
+end
+local function routeAt(p: Vector3): (Route?, number)
+	local best: Route?, step = nil, 0
+	for _, box in routeBoxes do
+		if p.X >= box.min.X and p.X <= box.max.X and p.Y >= box.min.Y and p.Y <= box.max.Y and p.Z >= box.min.Z and p.Z <= box.max.Z then
+			if box.step > step then
+				best, step = box.route, box.step
+			end
+		end
+	end
+	return best, step
+end
+
+-- a step on a side course this life (only forward; the first one also logs the Route event)
+local function routeStep(player: Player, visit: Visit, route: Route, step: number)
+	local done = visit.routes[route.name] or 0
+	if visit.life == 0 or step <= done then
+		return
+	end
+	if done == 0 then
+		custom(player, "Route", route.name)
+	end
+	visit.routes[route.name] = step
+	funnel(player, route.name, visit.id .. "-life-" .. visit.life .. "-" .. route.model, step, route.names[step])
+end
+
 local function newLife(player: Player, visit: Visit)
 	visit.life += 1
 	visit.climb = 1
+	visit.routes = {}
+	visit.towerRoute = nil
 	funnel(player, "Tower climb", visit.id .. "-life-" .. visit.life, 1, "Spawned")
 end
 
@@ -260,6 +321,7 @@ local function join(player: Player)
 		joined = t,
 		life = 0,
 		climb = 0,
+		routes = {},
 		shopStep = 0,
 		shopAt = 0,
 		uiAt = 0,
@@ -322,6 +384,14 @@ local function tick()
 				visit.place = place
 				journey(player, place)
 			end
+			local route, step = routeAt(root.Position)
+			if route then
+				routeStep(player, visit, route, step)
+			end
+			if level >= 2 and not visit.towerRoute and visit.life > 0 then
+				visit.towerRoute = true
+				custom(player, "Route", "Tower")
+			end
 			if level > visit.climb and visit.life > 0 then
 				visit.climb = level
 				funnel(player, "Tower climb", visit.id .. "-life-" .. visit.life, level, if level == 11 then "Top room" else "Level " .. level)
@@ -349,6 +419,9 @@ function Analytics.Start()
 	piecesOf("Troll course", workspace:FindFirstChild("TrollCourse"), Vector3.new(6, 30, 6))
 	piecesOf("Coil course", workspace:FindFirstChild("CoilCourse"), Vector3.new(6, 30, 6))
 	boxOf("Lobby", base, Vector3.new(4, 10, 4)) -- (the cutout landing and exit path: the lobby's own parts)
+	for _, route in ROUTES do
+		routeBoxesOf(route)
+	end
 
 	for _, player in Players:GetPlayers() do
 		join(player)
@@ -411,6 +484,16 @@ function Analytics.Start()
 		take.Event:Connect(function(player: Player, key: string, _free: boolean?, stow: boolean?)
 			if typeof(key) == "string" and not stow then -- (stow: an owned pass's item stocked on spawn, not a take)
 				Analytics.action(player, "Took " .. key)
+				-- (taken in a side course's end box: that course's last step, its prize)
+				local visit = visits[player]
+				local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local route: Route?, step = nil, 0
+				if root then
+					route, step = routeAt(root.Position)
+				end
+				if visit and route and step == #route.names - 1 then
+					routeStep(player, visit, route, #route.names)
+				end
 			end
 		end)
 	end)
