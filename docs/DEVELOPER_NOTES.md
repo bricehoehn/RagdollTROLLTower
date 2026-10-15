@@ -24,7 +24,7 @@
   4 x 4 on the big buttons (size >= 100: Starter Pack, Admin, Animations), 3 x 3 on Shop / Daily / Settings.
   Two-tone and shine (Brice, 2026-10-15, from a looks page: "the shine and two tone really nice adds depth"; gloss was
   turned down; then "soft dome but a little less strong whiteness" of four redone gloss looks): each spec's top /
-  bottom colors (its `color` stays the window's title bar), Dome on every one, and a glint every 4.8 s,
+  bottom colors (its `color` stays the window's title bar), and a glint every 4.8 s,
   each button 0.37 s after the one before. A red dot on Daily (StudUI.dot) counts what waits there: Spins + 1 while the
   free claim is ready (DailyAt + Daily.Every passed, or never claimed); checked every second and on attribute changes.
   Windows with contents (a spec's `fill`): Starter Pack and Shop (`Shared/StoreUI.luau`); the rest say COMING SOON.
@@ -50,10 +50,13 @@
   outline met the lip's; a UIGradient shines it toward the top) with Roblox's studs (an ImageLabel tiling
   `StudUI.STUDS`, props.Studs across a tile (default 3), 3 rows on a bar, 3 on a title bar, 15 down a window body;
   always whole studs: the count across is rounded so none is cut at the right or bottom edge) + picture (0.8 of the tile) / centered text; label under it; tag.
-  props.Bottom: two-tone (the face fades Color -> Bottom; lip and outline take Bottom's shade). props.Shine = delay:
+  Every tile (buttons, bars, title bars, the X) and plate (toasts) is two-tone with a soft dome (Brice, 2026-10-15:
+  the HUD's look on every button): the face fades top -> bottom, from props.Bottom when given (the HUD's hand-picked
+  pairs), else `StudUI.twoTone(color)` (HSV: top s x0.8, v x1.12 + 0.06, hue 0.03 toward yellow; bottom s x1.15, v x0.84,
+  hue 0.03 away); lip and outline take the bottom's shade. The glint stays HUD-only. props.Shine = delay:
   `glint` adds a white sheet the face's shape (a child of Studs: over them, under the picture) whose UIGradient
   band (rotation 20, 0.29-0.71, peak 0.3) slides Offset -1 -> 1 every 4.8 s: no clipping needed, so it never shows
-  outside the rounded corners. props.Dome: `dome` adds a white sheet the face's shape (also a child of Studs) whose
+  outside the rounded corners. `dome` (every tile and plate) adds a white sheet the face's shape (also a child of Studs) whose
   vertical UIGradient fades transparency 0.74 at the top -> 0.93 at 0.3 -> 1 by 0.55: a soft light that follows the
   outline (the mock had 0.62; Brice wanted it a little less white). `StudUI.dot(button)` -> set(count): a pulsing red dot with a count on the top right.
   `StudUI.text`: Roblox's text UIStroke only draws a hairline inside the holes of 8 / o / e / a (they showed the color

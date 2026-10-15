@@ -264,74 +264,23 @@ local function studs(face: GuiObject, across: number, aspect: number, corner: nu
 	image.Parent = face
 end
 
--- A tile filling `parent`: the face on top (`1 / (1 + LIP)` of the height) and, under it, the base (the lip's color) that
--- shows as the lip below the face. One outline goes around the base, the whole button (Brice, 2026-10-14: an outline
--- on the face and another on the lip left messy notches at the bottom corners). The face shines a little toward its
--- top; a soft shadow sits under it all. Returns the base, the face and press(down): the face sinks onto the lip.
--- `bottom` (two-tone: Brice, 2026-10-15, "adds depth"): the face fades from `color` at the top to it at the bottom.
-local function tile(parent: GuiObject, color: Color3, aspect: number, across: number, bottom: Color3?): (Frame, Frame, (boolean) -> ())
-	local h = 1 / (1 + LIP)
-	-- (a corner's scale is of the shorter side: on a wide tile the base is taller than the face, so scale it down to
-	-- give both the same corner)
-	local baseCorner = if aspect >= 1 + LIP then CORNER * h else CORNER
-	local shadow = Instance.new("Frame")
-	shadow.Name = "Shadow"
-	shadow.Size = UDim2.fromScale(1, 1)
-	shadow.Position = UDim2.fromScale(0, SHADOW_DROP * h)
-	shadow.BackgroundColor3 = Color3.new(0, 0, 0)
-	shadow.BackgroundTransparency = 0.82
-	shadow.BorderSizePixel = 0
-	shadow.ZIndex = 0
-	round(shadow, baseCorner)
-	shadow.Parent = parent
-	local base = Instance.new("Frame")
-	base.Name = "Lip"
-	base.Size = UDim2.fromScale(1, 1)
-	local under = bottom or color -- (the lip and the outline take the bottom's shade)
-	base.BackgroundColor3 = under:Lerp(Color3.new(0, 0, 0), 0.35)
-	base.BorderSizePixel = 0
-	base.ZIndex = 1
-	round(base, baseCorner)
-	base.Parent = parent
-	local face = Instance.new("Frame")
-	face.Name = "Face"
-	face.Size = UDim2.fromScale(1, h)
-	face.BackgroundColor3 = Color3.new(1, 1, 1)
-	face.BorderSizePixel = 0
-	face.ZIndex = 2
-	round(face, CORNER)
-	local shine = Instance.new("UIGradient")
-	shine.Rotation = 90
-	shine.Color = if bottom
-		then ColorSequence.new({
-			ColorSequenceKeypoint.new(0, color),
-			ColorSequenceKeypoint.new(0.5, color:Lerp(bottom, 0.5)),
-			ColorSequenceKeypoint.new(1, bottom),
-		})
-		else ColorSequence.new({
-			ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.16)),
-			ColorSequenceKeypoint.new(0.5, color),
-			ColorSequenceKeypoint.new(1, color:Lerp(Color3.new(0, 0, 0), 0.05)),
-		})
-	shine.Parent = face
-	face.Parent = parent
-	outline(base, face, EDGE, edgeColor(under))
-	studs(face, across, aspect, CORNER)
-	local function press(down: boolean)
-		local y = if down then 1 - h else 0
-		face.Position = UDim2.fromScale(0, y)
-		base.Position = UDim2.fromScale(0, y)
-		base.Size = UDim2.fromScale(1, 1 - y)
-		shadow.Position = UDim2.fromScale(0, y + SHADOW_DROP * h)
-		shadow.Size = UDim2.fromScale(1, 1 - y)
-	end
-	return base, face, press
+-- Two-tone from one color (Brice, 2026-10-15: "the shine and two tone really nice adds depth", then on every button):
+-- the top lighter, a little softer and turned a touch toward yellow; the bottom deeper, richer and turned away from it.
+-- (Close to the HUD's hand-picked pairs; a tile given its own bottom color uses that instead.)
+local WARM = 1 / 6 -- (yellow's hue)
+function StudUI.twoTone(color: Color3): (Color3, Color3)
+	local h, s, v = color:ToHSV()
+	local d = (WARM - h + 0.5) % 1 - 0.5 -- (the shorter way round to yellow)
+	local turn = math.sign(d) * math.min(0.03, math.abs(d))
+	local top = Color3.fromHSV((h + turn) % 1, s * 0.8, math.min(1, v * 1.12 + 0.06))
+	local bottom = Color3.fromHSV((h - turn) % 1, math.min(1, s * 1.15), v * 0.84)
+	return top, bottom
 end
-StudUI.tile = tile
 
 -- A soft light over the top of a tile's face (Brice, 2026-10-15, picked "soft dome" of four gloss looks, "but a little
 -- less strong whiteness"; a hard-edged white gloss was "poorly made"): a white sheet the face's shape, see-through but
 -- for its top, fading out by the middle, so its edge is the face's own outline. Over the studs, under the picture.
+-- Every tile and plate has it (Brice, 2026-10-15: the HUD's look on every button in the UI).
 local function dome(face: Frame)
 	local sheet = Instance.new("Frame")
 	sheet.Name = "Dome"
@@ -351,6 +300,70 @@ local function dome(face: Frame)
 	fade.Parent = sheet
 	sheet.Parent = face:FindFirstChild("Studs") or face -- (a child of the studs: drawn over them)
 end
+
+-- A tile filling `parent`: the face on top (`1 / (1 + LIP)` of the height) and, under it, the base (the lip's color) that
+-- shows as the lip below the face. One outline goes around the base, the whole button (Brice, 2026-10-14: an outline
+-- on the face and another on the lip left messy notches at the bottom corners). The face shines a little toward its
+-- top; a soft shadow sits under it all. Returns the base, the face and press(down): the face sinks onto the lip.
+-- Two-tone: the face fades from `color` at the top to `bottom` (if not given: StudUI.twoTone(color)); the lip and the
+-- outline take the bottom's shade. A soft dome of light over its top (dome).
+local function tile(parent: GuiObject, color: Color3, aspect: number, across: number, bottom: Color3?): (Frame, Frame, (boolean) -> ())
+	local h = 1 / (1 + LIP)
+	-- (a corner's scale is of the shorter side: on a wide tile the base is taller than the face, so scale it down to
+	-- give both the same corner)
+	local baseCorner = if aspect >= 1 + LIP then CORNER * h else CORNER
+	local shadow = Instance.new("Frame")
+	shadow.Name = "Shadow"
+	shadow.Size = UDim2.fromScale(1, 1)
+	shadow.Position = UDim2.fromScale(0, SHADOW_DROP * h)
+	shadow.BackgroundColor3 = Color3.new(0, 0, 0)
+	shadow.BackgroundTransparency = 0.82
+	shadow.BorderSizePixel = 0
+	shadow.ZIndex = 0
+	round(shadow, baseCorner)
+	shadow.Parent = parent
+	local base = Instance.new("Frame")
+	base.Name = "Lip"
+	base.Size = UDim2.fromScale(1, 1)
+	local top, under = color, bottom
+	if not under then
+		top, under = StudUI.twoTone(color)
+	end
+	base.BackgroundColor3 = under:Lerp(Color3.new(0, 0, 0), 0.35)
+	base.BorderSizePixel = 0
+	base.ZIndex = 1
+	round(base, baseCorner)
+	base.Parent = parent
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.Size = UDim2.fromScale(1, h)
+	face.BackgroundColor3 = Color3.new(1, 1, 1)
+	face.BorderSizePixel = 0
+	face.ZIndex = 2
+	round(face, CORNER)
+	local shine = Instance.new("UIGradient")
+	shine.Rotation = 90
+	shine.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, top),
+		ColorSequenceKeypoint.new(0.5, top:Lerp(under, 0.5)),
+		ColorSequenceKeypoint.new(1, under),
+	})
+	shine.Parent = face
+	face.Parent = parent
+	outline(base, face, EDGE, edgeColor(under))
+	studs(face, across, aspect, CORNER)
+	dome(face)
+	local function press(down: boolean)
+		local y = if down then 1 - h else 0
+		face.Position = UDim2.fromScale(0, y)
+		base.Position = UDim2.fromScale(0, y)
+		base.Size = UDim2.fromScale(1, 1 - y)
+		shadow.Position = UDim2.fromScale(0, y + SHADOW_DROP * h)
+		shadow.Size = UDim2.fromScale(1, 1 - y)
+	end
+	return base, face, press
+end
+StudUI.tile = tile
 
 -- A white glint that sweeps across a tile's face every few seconds (Brice, 2026-10-15: "the shine ... really nice adds
 -- depth"): a white sheet the face's shape, see-through but for a slanted band (a UIGradient) that slides across it, so
@@ -405,9 +418,8 @@ export type ButtonProps = {
 	LabelHeight: number?, -- (of the tile's width; default 0.27)
 	Tag: string?, -- a small green tag over the top right corner ("x3 VALUE")
 	Studs: number?, -- studs across the tile (default 3; Brice, 2026-10-14: 4 on the big HUD buttons)
-	Bottom: Color3?, -- two-tone: the face fades from Color at the top to this at the bottom (the lip and outline follow it)
+	Bottom: Color3?, -- two-tone: the face fades from Color at the top to this (else StudUI.twoTone(Color) picks both)
 	Shine: number?, -- a white glint crosses the face every few seconds, the first after this many seconds
-	Dome: boolean?, -- a soft light over the top of the face, fading out by the middle (it looks rounded)
 	OnClick: () -> (),
 }
 export type Button = { Holder: TextButton, Body: Frame, Face: Frame, Tag: Frame? }
@@ -520,9 +532,6 @@ function StudUI.button(props: ButtonProps): Button
 	scale.Parent = body
 	local base, face, press = tile(body, props.Color, 1, props.Studs or 3, props.Bottom)
 	local edge = base:FindFirstChildOfClass("UIStroke") :: UIStroke
-	if props.Dome then
-		dome(face)
-	end
 	if props.Shine then
 		glint(face, props.Shine)
 	end
@@ -705,17 +714,19 @@ function StudUI.plate(parent: GuiObject, color: Color3, aspect: number, rows: nu
 	face.BorderSizePixel = 0
 	face.ZIndex = 2
 	round(face, CORNER)
+	local top, under = StudUI.twoTone(color) -- (two-tone and a dome, like every tile)
 	local shine = Instance.new("UIGradient")
 	shine.Rotation = 90
 	shine.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.16)),
-		ColorSequenceKeypoint.new(0.5, color),
-		ColorSequenceKeypoint.new(1, color:Lerp(Color3.new(0, 0, 0), 0.05)),
+		ColorSequenceKeypoint.new(0, top),
+		ColorSequenceKeypoint.new(0.5, top:Lerp(under, 0.5)),
+		ColorSequenceKeypoint.new(1, under),
 	})
 	shine.Parent = face
 	face.Parent = parent
-	outline(face, face, EDGE, edgeColor(color))
+	outline(face, face, EDGE, edgeColor(under))
 	studs(face, rows, aspect, CORNER, 0.35) -- (softer behind the text, like a bar's)
+	dome(face)
 	return face
 end
 

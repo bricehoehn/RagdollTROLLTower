@@ -9,8 +9,9 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
   dark copies behind each label (Brice: the 8's holes showed the button colour).
 - Hud.local + Shared/StudUI: Starter Pack (27% OFF tag; hidden for good once owned), Shop (cart), Daily, Settings
   left; Admin, Animations right. Pictures only, 3D emoji with a thin dark outline. Studs: whole ones only. Buttons
-  appear once Shop's pass check is in (PassesChecked). Two-tone colors, a soft dome of light on top (his pick of four
-  gloss redos, a little less white than shown) + a shine sweep on the HUD buttons, a red dot
+  appear once Shop's pass check is in (PassesChecked). Every studded button, bar, title bar and toast is two-tone
+  with a soft dome of light on top (his pick of four gloss redos, a little less white than shown); the shine sweep is
+  HUD-only (sweeps everywhere would be busy); a red dot
   with a count on Daily while a reward waits (Brice picked them 2026-10-15 from claude.ai/artifact/HGUvjaMyjoeDQMDJNSNMQL;
   the first gloss turned down). Windows 760 wide; Daily's 960 (spec width).
 - Shop: 8 cards (x2 Throw shows its own round-cropped pass icon). Settings: Music volume slider (no other music
@@ -25,7 +26,6 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).
 
 ## Waiting on Brice
-- Two-tone + shine on the other buttons too (Shop cards, bars, window title bars), or HUD only?
 - Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
 
 ## Watch out
