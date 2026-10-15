@@ -23,7 +23,8 @@
   the creator owns every pass, so in Studio set workspace attribute DevShowStarterPack = true to see it. Studs:
   4 x 4 on the big buttons (size >= 100: Starter Pack, Admin, Animations), 3 x 3 on Shop / Daily / Settings.
   Two-tone and shine (Brice, 2026-10-15, from a looks page: "the shine and two tone really nice adds depth"; gloss was
-  turned down): each spec's top / bottom colors (its `color` stays the window's title bar), and a glint every 4.8 s,
+  turned down; then "soft dome but a little less strong whiteness" of four redone gloss looks): each spec's top /
+  bottom colors (its `color` stays the window's title bar), Dome on every one, and a glint every 4.8 s,
   each button 0.37 s after the one before. A red dot on Daily (StudUI.dot) counts what waits there: Spins + 1 while the
   free claim is ready (DailyAt + Daily.Every passed, or never claimed); checked every second and on attribute changes.
   Windows with contents (a spec's `fill`): Starter Pack and Shop (`Shared/StoreUI.luau`); the rest say COMING SOON.
@@ -52,7 +53,9 @@
   props.Bottom: two-tone (the face fades Color -> Bottom; lip and outline take Bottom's shade). props.Shine = delay:
   `glint` adds a white sheet the face's shape (a child of Studs: over them, under the picture) whose UIGradient
   band (rotation 20, 0.29-0.71, peak 0.3) slides Offset -1 -> 1 every 4.8 s: no clipping needed, so it never shows
-  outside the rounded corners. `StudUI.dot(button)` -> set(count): a pulsing red dot with a count on the top right.
+  outside the rounded corners. props.Dome: `dome` adds a white sheet the face's shape (also a child of Studs) whose
+  vertical UIGradient fades transparency 0.74 at the top -> 0.93 at 0.3 -> 1 by 0.55: a soft light that follows the
+  outline (the mock had 0.62; Brice wanted it a little less white). `StudUI.dot(button)` -> set(count): a pulsing red dot with a count on the top right.
   `StudUI.text`: Roblox's text UIStroke only draws a hairline inside the holes of 8 / o / e / a (they showed the color
   behind: Brice, 2026-10-14, "the inside of the 2 circles on the 8 doesnt have the black lining"), so each label gets
   a `<Name>Lining` frame beside it (one ZIndex under, following its box, text, size and visibility) holding 8 dark copies

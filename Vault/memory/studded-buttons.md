@@ -37,7 +37,10 @@ the studded button shows around it.
   the dark outline too (StudUI.text's Lining copies), never the button's color showing through.
 - 2026-10-15, HUD looks page (gloss, shine, pop-out, sticker rim, two-tone, rocking pictures, red dot): "the shine
   and two tone really nice adds depth"; "the gloss would be nice but its poorly made and looks shitty so unless
-  improved we wont do gloss" (a white half-face blob over the studs); the red dot on Daily "is a W".
+  improved we wont do gloss" (a white half-face blob over the studs); the red dot on Daily "is a W". Redone gloss
+  looks: he spotted inset highlights whose corners didn't follow the outline ("only soft dome actually aligns with
+  the lining of the top"): highlights must run parallel to the button's edge. Picked "soft dome but a little less
+  strong whiteness" (StudUI Dome).
 
 **Why:** it matches the game's studded-parts look everywhere else.
 

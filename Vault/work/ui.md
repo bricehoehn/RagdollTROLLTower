@@ -9,9 +9,10 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
   dark copies behind each label (Brice: the 8's holes showed the button colour).
 - Hud.local + Shared/StudUI: Starter Pack (27% OFF tag; hidden for good once owned), Shop (cart), Daily, Settings
   left; Admin, Animations right. Pictures only, 3D emoji with a thin dark outline. Studs: whole ones only. Buttons
-  appear once Shop's pass check is in (PassesChecked). Two-tone colors + a shine sweep on the HUD buttons, a red dot
+  appear once Shop's pass check is in (PassesChecked). Two-tone colors, a soft dome of light on top (his pick of four
+  gloss redos, a little less white than shown) + a shine sweep on the HUD buttons, a red dot
   with a count on Daily while a reward waits (Brice picked them 2026-10-15 from claude.ai/artifact/HGUvjaMyjoeDQMDJNSNMQL;
-  gloss turned down "unless improved"). Windows 760 wide; Daily's 960 (spec width).
+  the first gloss turned down). Windows 760 wide; Daily's 960 (spec width).
 - Shop: 8 cards (x2 Throw shows its own round-cropped pass icon). Settings: Music volume slider (no other music
   button: Brice), Sound effects and Throw aim line ON / OFF (saved between visits). Daily: the wheel (exact wedges, store icons
   cropped round inside their slice, lines on top), streak tiles, SPIN, CLAIM / countdown, buy 1 / 5, ODDS.
@@ -25,8 +26,6 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 
 ## Waiting on Brice
 - Two-tone + shine on the other buttons too (Shop cards, bars, window title bars), or HUD only?
-- Gloss redo (2026-10-15, shown in chat as images): 1 corner glint (my pick), 2 glint + sparkle dot, 3 soft top
-  edge strip, 4 soft dome (top third lighter). Nothing in the game until he picks.
 - Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
 
 ## Watch out

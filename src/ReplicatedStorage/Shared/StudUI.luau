@@ -329,6 +329,29 @@ local function tile(parent: GuiObject, color: Color3, aspect: number, across: nu
 end
 StudUI.tile = tile
 
+-- A soft light over the top of a tile's face (Brice, 2026-10-15, picked "soft dome" of four gloss looks, "but a little
+-- less strong whiteness"; a hard-edged white gloss was "poorly made"): a white sheet the face's shape, see-through but
+-- for its top, fading out by the middle, so its edge is the face's own outline. Over the studs, under the picture.
+local function dome(face: Frame)
+	local sheet = Instance.new("Frame")
+	sheet.Name = "Dome"
+	sheet.BackgroundColor3 = Color3.new(1, 1, 1)
+	sheet.BorderSizePixel = 0
+	sheet.Size = UDim2.fromScale(1, 1)
+	sheet.ZIndex = face.ZIndex
+	round(sheet, CORNER)
+	local fade = Instance.new("UIGradient")
+	fade.Rotation = 90
+	fade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.74),
+		NumberSequenceKeypoint.new(0.3, 0.93),
+		NumberSequenceKeypoint.new(0.55, 1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	fade.Parent = sheet
+	sheet.Parent = face:FindFirstChild("Studs") or face -- (a child of the studs: drawn over them)
+end
+
 -- A white glint that sweeps across a tile's face every few seconds (Brice, 2026-10-15: "the shine ... really nice adds
 -- depth"): a white sheet the face's shape, see-through but for a slanted band (a UIGradient) that slides across it, so
 -- it never shows outside the rounded corners. Over the studs, under the picture. First sweep after `delay` seconds.
@@ -384,6 +407,7 @@ export type ButtonProps = {
 	Studs: number?, -- studs across the tile (default 3; Brice, 2026-10-14: 4 on the big HUD buttons)
 	Bottom: Color3?, -- two-tone: the face fades from Color at the top to this at the bottom (the lip and outline follow it)
 	Shine: number?, -- a white glint crosses the face every few seconds, the first after this many seconds
+	Dome: boolean?, -- a soft light over the top of the face, fading out by the middle (it looks rounded)
 	OnClick: () -> (),
 }
 export type Button = { Holder: TextButton, Body: Frame, Face: Frame, Tag: Frame? }
@@ -496,6 +520,9 @@ function StudUI.button(props: ButtonProps): Button
 	scale.Parent = body
 	local base, face, press = tile(body, props.Color, 1, props.Studs or 3, props.Bottom)
 	local edge = base:FindFirstChildOfClass("UIStroke") :: UIStroke
+	if props.Dome then
+		dome(face)
+	end
 	if props.Shine then
 		glint(face, props.Shine)
 	end

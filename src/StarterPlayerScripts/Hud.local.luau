@@ -129,6 +129,7 @@ for i, spec in ALL do
 		Color = spec.top,
 		Bottom = spec.bottom,
 		Shine = 1 + (i - 1) * 0.37, -- (each a little after the one before)
+		Dome = true,
 		Icon = StudUI.Icons[spec.key],
 		Center = spec.center,
 		Tag = spec.tag,

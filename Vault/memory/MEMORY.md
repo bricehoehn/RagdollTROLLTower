@@ -4,7 +4,7 @@
 - [Stop his Play to test](stop-his-play-to-test.md) — a Play session left running may be stopped / restarted for your own tests
 - [Blender from his references](blender-from-his-references.md) — new models wait for his reference photos; his Blender chat makes them
 - [Study his reference photos](study-his-reference-photos.md) — list every element a photo shows (ramps, turns, studs, sizes) before building from it
-- [Studded buttons](studded-buttons.md) — UI buttons chunky with square Roblox-style studs, 3D emoji pictures (0.8), no HUD words, two-tone + shine (no gloss); Shared/StudUI
+- [Studded buttons](studded-buttons.md) — UI buttons chunky with square Roblox-style studs, 3D emoji pictures (0.8), no HUD words, two-tone + shine + soft dome; Shared/StudUI
 - [No screen takeover](no-screen-takeover.md) — never drive his mouse/screen for Studio (even Ctrl+S); tell him the key
 - [Bacon = Man, girls = Woman body](bacon-man-woman-bodies.md) — thumbnail characters: Man / Woman bundle bodies, never plain R15 or R6
 - [Queue his messages](queue-his-messages.md) — mid-task messages: finish the current one, then each in order
