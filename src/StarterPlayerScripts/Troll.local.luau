@@ -459,29 +459,31 @@ end
 -- swing eases in and out. A joint posed outright here drops its weight.
 local SWING_TIME = 0.45
 -- the frying pan's slam (Brice, 2026-10-15: "pull it up then push it down and let it go bong on contact", then "a bit
--- too linear going up then back down ... more natural, a tad bit slower"): key poses (seconds after the click), each
--- joint eased on its own between them: the body leads, the elbow and the wrist trail (a whip, not one stiff lever);
--- going up the arm arcs a little out to the right and bends at the elbow so the pan tips back behind the head; the slam
--- speeds up into the head and stops dead there (the bong), bounces back up a little and settles. ease = { kind,
--- from, to }: that joint moves over that part of the step only ("in": speeding up; "out": slowing down; else both).
--- Items.server's HitFrom / HitUntil frame the slam.
+-- too linear going up then back down ... more natural, a tad bit slower"; then "swing up a lil slower than when it
+-- swings down ... swing a little lower", and the slow drift back into the hold "looks odd"): key poses (seconds after
+-- the click), each joint eased on its own between them: the body leads, the elbow and the wrist trail (a whip, not one
+-- stiff lever); going up (0.34 s) the arm arcs a little out to the right and bends at the elbow so the pan tips back
+-- behind the head; the slam (0.09 s) speeds up into the head and on a little lower, stops dead (the bong), bounces
+-- back up a little and goes straight back to the hold. ease = { kind, from, to }: that joint moves over that part of
+-- the step only ("in": speeding up; "out": slowing down; else both). Items.server's HitFrom / HitUntil frame the slam;
+-- the pan is held 10 degrees below the arm (Items.server Hold), so these angles allow for that.
 local SLAM_JOINTS = { "RightShoulder", "RightElbow", "RightWrist", "Waist" }
 local SLAM_KEYS = {
 	{ at = 0, RightShoulder = { 92, 0, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { 0, 0, 0 } },
 	-- lifted: over the shoulder and a little back, the pan up behind the head (elbow 58 dropped it down the back),
 	-- leaning back, turned to the right
-	{ at = 0.24, RightShoulder = { 186, -10, 0 }, RightElbow = { 30, 0, 0 }, RightWrist = { 12, 0, 0 }, Waist = { 10, -10, 0 },
+	{ at = 0.34, RightShoulder = { 186, -10, 0 }, RightElbow = { 45, 0, 0 }, RightWrist = { 25, 0, 0 }, Waist = { 10, -10, 0 },
 		ease = { RightShoulder = { "both", 0, 1 }, RightElbow = { "both", 0.15, 1 }, RightWrist = { "both", 0.3, 1 }, Waist = { "both", 0, 0.8 } } },
-	-- the slam: the pan on the head of someone in front (down to 65 it went through the noob's chest)
-	{ at = 0.32, RightShoulder = { 110, 4, 0 }, RightElbow = { 6, 0, 0 }, RightWrist = { -8, 0, 0 }, Waist = { -10, 6, 0 },
+	-- the slam: down on the head of someone in front and on a little lower
+	{ at = 0.43, RightShoulder = { 124, 4, 0 }, RightElbow = { 4, 0, 0 }, RightWrist = { -10, 0, 0 }, Waist = { -12, 6, 0 },
 		ease = { RightShoulder = { "in", 0, 1 }, RightElbow = { "in", 0.1, 1 }, RightWrist = { "in", 0.25, 1 }, Waist = { "both", 0, 0.9 } } },
 	-- the bounce off the head...
-	{ at = 0.38, RightShoulder = { 118, 3, 0 }, RightElbow = { 12, 0, 0 }, RightWrist = { 4, 0, 0 }, Waist = { -6, 4, 0 }, ease = "out" },
-	-- ...and settling, then back into the hold until SLAM_TIME
-	{ at = 0.46, RightShoulder = { 108, 2, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { -5, 2, 0 }, ease = "both" },
+	{ at = 0.49, RightShoulder = { 132, 3, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { -8, 4, 0 }, ease = "out" },
+	-- ...and straight back to the hold (it drifted back slowly over 0.24 s before)
+	{ at = 0.62, RightShoulder = { 92, 0, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { 0, 0, 0 }, ease = "both" },
 }
-local SLAM_SETTLED = 0.46
-local SLAM_TIME = 0.7
+local SLAM_SETTLED = 0.58 -- (from here the hold animation takes over, by SLAM_TIME)
+local SLAM_TIME = 0.64
 
 local function eased(kind: string, x: number): number
 	x = math.clamp(x, 0, 1)

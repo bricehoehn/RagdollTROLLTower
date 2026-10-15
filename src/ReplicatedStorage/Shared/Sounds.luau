@@ -106,6 +106,21 @@ function Sounds.preload()
 	end
 end
 
+-- a held item's hit, by its Fx "Hit" text: the swatter's whip crack, the frying pan's clank (either one at random each
+-- hit: Brice, "randomly, not back and forth"). The swinger's own game plays it the moment it sees the hit
+-- (Items.local: no wait for the server's answer, a whole round trip on a live server; Brice heard the clank "like half
+-- a second late"), everyone else from the server's Fx (Sfx.local), not twice: the swinger's game marks the one hit
+-- (attribute HitHeardAt, on its own screen only). False: no sound for that text.
+local HIT_SOUNDS = { ["SWAT!"] = { "Swat" }, ["BONK!"] = { "Pan1", "Pan2" } }
+function Sounds.hit(text: any, at: Instance?): boolean
+	local names = HIT_SOUNDS[text]
+	if not names then
+		return false
+	end
+	Sounds.play(names[math.random(#names)], at)
+	return true
+end
+
 -- play `name` at `at` (a part or attachment it follows, or a spot in the world), or everywhere when `at` is nil;
 -- `scale` turns it down or up (1 = as set above); `loopFor`: round and round for that many seconds
 function Sounds.play(name: string, at: (Instance | Vector3)?, scale: number?, loopFor: number?)

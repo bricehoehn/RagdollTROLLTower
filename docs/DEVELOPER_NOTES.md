@@ -121,7 +121,8 @@
   percent quieter", the UI clicks in StudUI / RBLX_UI AudioConfig too; a 3D Sound on a part / attachment / spot, or everywhere when `at` is nil;
   Boom gets an EQ bass boost and a reverb tail and plays at 0.7 speed, ~5.8 s). Each game plays its own copy from what
   it already sees, nothing extra on the network: `StarterPlayerScripts/Sfx.local.luau`: Fx "Boom" (the nuke) ->
-  Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit, "BONK!" (the frying pan) -> Pan1 or Pan2 at random; any limp body (TrollCharacter + Ragdolled) whose torso was
+  Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit, "BONK!" (the frying pan) -> Pan1 or Pan2 at random (Sounds.hit;
+  the swinger's own game plays its hit at once and skips the server's: Items.local, HitHeardAt); any limp body (TrollCharacter + Ragdolled) whose torso was
   falling faster than 28 studs/s and stopped 24 of it in one frame (or faster than 28 overall and lost over half and
   24 of it: a wall) -> Land, always full volume (Brice), 0.35 s between two; only the clip's first slam (from 0.09 s:
   its silent start measured with AudioAnalyzer; to 0.6 s: its later stair thumps cut). Clip parts: Sound
@@ -525,23 +526,29 @@
   (Kind Free, only from the hall) / PlaytimeFryingPan (Step 3, Gives FryingPan; PlaytimePedestal3's Item attribute, set
   in the place). Items ITEMS.FryingPan: Handle FryingPan_Body (Art.FryingPan: docs/BLENDER.md), Use "Swat" (the
   swatter's whole path below and GameConfig.Swatter's numbers: Range, Push, Cooldown 0.8, safe time), plus Tool
-  attributes Swing "Slam", HitFrom 0.22 and HitUntil 0.42 (the hit window: Items.local and swatHit read it before
-  Swatter.HitWindow). Held flat like over a stove (Hold: -70 about X, no turn: the pan's bottom faces down; measured:
-  bottom up -0.93, top forward 0.93). Swing "Slam" (Troll.local SLAM_KEYS / slamPose, SwingKind from the Tool; Brice:
-  "pull it up then push it down and let it go bong on contact", then "too linear ... more natural, a tad bit
-  slower"): key poses for RightShoulder / RightElbow / RightWrist / Waist, each joint eased on its own (the waist
-  leads, the elbow and wrist trail): lifted by 0.24 s (shoulder 186, out to the right 10, elbow 30, wrist 12, leaning
-  back and turned right; elbow 58 dropped the pan down the back), the slam speeding up ("in") onto the head by 0.32 s
-  (shoulder 110: down to 65 it went through the noob's chest), a bounce up to 0.38 s, settled at 0.46 s, back into the
-  hold by SLAM_TIME 0.7 (was one stiff lever: 0.15 s up, 0.225 s down). Items.local counts hits only from HitFrom
-  (not on the way up). A hit: Throw.fly straight away (no push to the left), Fx "Hit"
+  attributes Swing "Slam", HitFrom 0.32 and HitUntil 0.52 (the hit window: Items.local and swatHit read it before
+  Swatter.HitWindow) and HitText "BONK!". Held like over a stove, tipped 10 degrees below the arm (Hold: -100 about X,
+  no turn: the pan's bottom faces down; -70, 20 above, was "damn near pointing in the air"). Swing "Slam" (Troll.local
+  SLAM_KEYS / slamPose, SwingKind from the Tool; Brice: "pull it up then push it down and let it go bong on contact",
+  then "too linear ... more natural, a tad bit slower", then "swing up a lil slower than when it swings down ... a
+  little lower" and the slow drift back "looks odd"): key poses for RightShoulder / RightElbow / RightWrist / Waist,
+  each joint eased on its own (the waist leads, the elbow and wrist trail): lifted by 0.34 s (shoulder 186, out to the
+  right 10, elbow 45, wrist 25, leaning back and turned right; elbow 58 at 20 up dropped the pan down the back), the
+  slam speeding up ("in") onto the head and a little lower by 0.43 s (shoulder 124 with the pan 10 below the arm), a
+  bounce up to 0.49 s, straight back to the hold pose by 0.62 s, the hold animation in by SLAM_TIME 0.64 (the old
+  0.24 s weight fade drifted back slowly). Items.local counts hits only from HitFrom (not on the way up). The clank:
+  your own game plays it the moment it reports the hit (Sounds.hit by the Tool's HitText; marks the victim HitHeardAt
+  on its own screen so Sfx.local skips the server's Fx for it): Brice heard it "like half a second late"; measured in
+  Studio it came 0.02 s after the server got the hit (0.34 s after the click, the pan on the head at ~0.31), so live
+  the delay is the round trip; now it starts at 0.427 s with the pan reaching the head top at 0.434 s. A hit: Throw.fly straight away (no push to the left), Fx "Hit"
   "BONK!", then TakeDamage(GameConfig.FryingPan.Damage 5) after the knock (Throw.fly blamed you: a knock-out is your
   Troll). Tested in Play on the noob 3.6 in front: 5 hits, each 5 damage, each knocked limp 4.4-8 studs; clanks
   heard 4 times (Pan1 once, Pan2 three times); the pan held into the noob for 3 s without a click: no damage; a swing
   at the noob 7 away: nothing; the HitBox went up over the head to 2.1 behind by 0.15 s, down through head height at
   0.19-0.20 s (the first, stiffer swing); room 3 with DevPlaytime 1300: Take put it in hand (Free). The keyed swing:
-  screenshots at 0.12 / 0.24 / 0.32 s (straight up, cocked behind the head, down on the noob's head), a hit: 5 damage,
-  4.7 studs, Pan1. Not tested: a real 2-player hit.
+  screenshots of the hold (10 down) and at 0.34 / 0.43 s (cocked behind the head, flat on the noob's head), a hit:
+  5 damage, 6 studs, one clank (the server's echo skipped); the swatter after the change: one Swat, a knock. Not
+  tested: a real 2-player hit (whether the other player hears it once).
 - Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
   Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
   Grip = the model's origin in the hand, front -Z where the arm points, turned by ITEMS Hold: the swatter points along

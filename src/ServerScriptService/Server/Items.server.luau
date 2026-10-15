@@ -71,16 +71,17 @@ local ITEMS = {
 		HitBox = { At = Vector3.new(0, 1.55, 0), Size = Vector3.new(1.3, 3.1, 1.2) },
 	},
 	-- the playtime hall's room 3 (Brice, 2026-10-15): "work just like the fly swatter", plus damage, swung overhead and
-	-- slammed down (Troll.local's "Slam"); held out flat like over a stove: the pan's bottom (its model's -Z) faces
-	-- down, so it lands flat on their head
+	-- slammed down (Troll.local's "Slam"); held out like over a stove, tipped a little down (Brice, 2026-10-15: at 20
+	-- degrees up "when holding it its damn near pointing in the air"): the pan's bottom (its model's -Z) faces down,
+	-- so it lands flat on their head
 	FryingPan = {
 		Handle = "FryingPan_Body",
 		Use = "Swat",
 		Swing = "Slam",
-		HitFrom = 0.22, -- seconds into the swing it can hit from (not on the way up) and until (Troll.local SLAM_KEYS:
-		HitUntil = 0.42, -- the slam 0.24-0.32 s, the bounce and settle to 0.46)
+		HitFrom = 0.32, -- seconds into the swing it can hit from (not on the way up) and until (Troll.local SLAM_KEYS:
+		HitUntil = 0.52, -- the slam 0.34-0.43 s, the bounce to 0.49)
 		Tip = "Bonk players on the head",
-		Hold = CFrame.Angles(math.rad(-70), 0, 0),
+		Hold = CFrame.Angles(math.rad(-100), 0, 0), -- (10 degrees below the arm; -70 was 20 above)
 		-- the whole pan, handle and pan (model space: the grip at 0, the pan's middle 1.94 up and 2 across, the top at
 		-- 2.94), thick along the sweep like the swatter's
 		HitBox = { At = Vector3.new(0, 1.25, -0.1), Size = Vector3.new(2.1, 3.4, 1.2) },
@@ -220,6 +221,7 @@ local function makeTool(key: string): Tool?
 	tool:SetAttribute("Swing", def.Swing) -- (the frying pan's overhead slam; else the swatter's slap)
 	tool:SetAttribute("HitFrom", def.HitFrom)
 	tool:SetAttribute("HitUntil", def.HitUntil) -- (else Swatter.HitWindow)
+	tool:SetAttribute("HitText", if def.Use == "Swat" then def.Text or "SWAT!" else nil) -- (its sound: Sounds.hit)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false

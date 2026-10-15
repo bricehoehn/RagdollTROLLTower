@@ -349,6 +349,10 @@ RunService.PostSimulation:Connect(function()
 		if victim and not safe and catchable(victim, me) then
 			swing = nil
 			useRemote:FireServer(current.tool.Name, current.at, "Hit", nil, victim)
+			-- its sound now, not after the server's answer (Sounds.hit; Sfx.local then skips the server's)
+			victim:SetAttribute("HitHeardAt", os.clock())
+			Sounds.hit(current.tool:GetAttribute("HitText"),
+				victim:FindFirstChild("UpperTorso") or victim:FindFirstChild("Torso") or victim:FindFirstChild("HumanoidRootPart"))
 			return
 		end
 	end
