@@ -90,13 +90,16 @@ re-check each with him as its part comes back.
   up then push it down and let it go bong on contact w person ... rather than a slap like the fly swatter"; then
   "too linear going up then back down ... more natural, a tad bit slower": a whip-like swing with a bounce; then
   "swing up a lil slower than when it swings down ... swing a little lower", no slow drift back into the hold, and
-  held pointing a little down: "when holding it its damn near pointing in the air thats odd"). A hit
+  held pointing a little down: "when holding it its damn near pointing in the air thats odd"; then "walking around
+  with a pan like this doesnt look natural" and the swing "a little to linear ... elbow kinda swings outwards from ur
+  body in": carried on the shoulder, the elbow swings out going up and back in coming down, the pan tipped in). A hit
   takes 5 health (9 at first, then "lets make it do 5dmg"), only from a real swing (click / tap / R2) that makes
   contact and ragdolls them: "just touching someone does no dmg". Hit sound: pan clank 1 or 2 (docs/SOUNDS.md "Frying
   pan hit") at random each hit ("randomly, not back and forth"). Free in the playtime hall's room 3, 2nd to last
   before the Rusty Grapple, in place of the speed coil ("put this item in the timer box ... replace one of the
   coils"). The clank on time (he heard it "like half a second late"): the swinger hears their own hit at once.
-  Agent's picks: "BONK!" pop-up; knocked straight away, not to your left.
+  Agent's picks: "BONK!" pop-up; knocked straight away, not to your left; the shoulder carry (the other option shown:
+  low by the hip).
 - Falling limp (Brice, same day): arms and legs flail like someone scared while flying through the air (arms flung
   up and windmilling, legs kicking), still a ragdoll; limp again once landed.
 - Grapple Hook (Brice, same day: "both"): fire where you aim; a player gets yanked to you limp; a wall pulls you up

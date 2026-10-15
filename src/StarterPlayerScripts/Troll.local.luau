@@ -458,32 +458,40 @@ end
 -- moveArms' come in as fade): a joint is mixed from Roblox's animation (its pose this frame) toward the overlay's, so a
 -- swing eases in and out. A joint posed outright here drops its weight.
 local SWING_TIME = 0.45
--- the frying pan's slam (Brice, 2026-10-15: "pull it up then push it down and let it go bong on contact", then "a bit
--- too linear going up then back down ... more natural, a tad bit slower"; then "swing up a lil slower than when it
--- swings down ... swing a little lower", and the slow drift back into the hold "looks odd"): key poses (seconds after
--- the click), each joint eased on its own between them: the body leads, the elbow and the wrist trail (a whip, not one
--- stiff lever); going up (0.34 s) the arm arcs a little out to the right and bends at the elbow so the pan tips back
--- behind the head; the slam (0.09 s) speeds up into the head and on a little lower, stops dead (the bong), bounces
--- back up a little and goes straight back to the hold. ease = { kind, from, to }: that joint moves over that part of
--- the step only ("in": speeding up; "out": slowing down; else both). Items.server's HitFrom / HitUntil frame the slam;
--- the pan is held 10 degrees below the arm (Items.server Hold), so these angles allow for that.
+-- the frying pan (Brice, 2026-10-15). Held: resting on the right shoulder, the pan tipped back behind it (PAN_HOLD;
+-- held straight out in front "doesnt look natural" walking around). Its slam, from there and back: "pull it up then
+-- push it down and let it go bong on contact", then "too linear ... the arm goes up and down only, not really a lot of
+-- sway ... ur elbow is slightly bent, the item is facing towards the inside of ur body a little, and when u swing up
+-- ur arm elbow kinda swings outwards from ur body in", "swing up a lil slower than when it swings down", "a little
+-- lower", no slow drift back. Key poses (seconds after the click), each joint eased on its own between them: the body
+-- leads, the elbow and the wrist trail (a whip); going up (0.30 s) the elbow swings out to the side (shoulder roll) and
+-- the pan comes up over the head tipped in toward it (wrist); the slam (0.10 s) brings the elbow back in across the
+-- body, speeds up onto the head of someone in front and stops dead on it (the bong), bounces up a little and lays the
+-- pan back on the shoulder. ease = { kind, from, to }: that joint moves over that part of the step only ("in":
+-- speeding up; "out": slowing down; else both). Items.server's HitFrom / HitUntil frame the slam; the pan sits 10
+-- degrees below the hand's line (Items.server Hold), these angles allow for that. Poses tuned on screenshots.
+local PAN_HOLD = { RightShoulder = { 45, 0, 18 }, RightElbow = { 120, 0, 0 }, RightWrist = { 80, 0, 0 } }
 local SLAM_JOINTS = { "RightShoulder", "RightElbow", "RightWrist", "Waist" }
 local SLAM_KEYS = {
-	{ at = 0, RightShoulder = { 92, 0, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { 0, 0, 0 } },
-	-- lifted: over the shoulder and a little back, the pan up behind the head (elbow 58 dropped it down the back),
-	-- leaning back, turned to the right
-	{ at = 0.34, RightShoulder = { 186, -10, 0 }, RightElbow = { 45, 0, 0 }, RightWrist = { 25, 0, 0 }, Waist = { 10, -10, 0 },
-		ease = { RightShoulder = { "both", 0, 1 }, RightElbow = { "both", 0.15, 1 }, RightWrist = { "both", 0.3, 1 }, Waist = { "both", 0, 0.8 } } },
-	-- the slam: down on the head of someone in front and on a little lower
-	{ at = 0.43, RightShoulder = { 124, 4, 0 }, RightElbow = { 4, 0, 0 }, RightWrist = { -10, 0, 0 }, Waist = { -12, 6, 0 },
+	{ at = 0, RightShoulder = PAN_HOLD.RightShoulder, RightElbow = PAN_HOLD.RightElbow, RightWrist = PAN_HOLD.RightWrist, Waist = { 0, 0, 0 } },
+	-- on the way up the elbow out widest...
+	{ at = 0.15, RightShoulder = { 115, -8, 38 }, RightElbow = { 85, 0, 0 }, RightWrist = { 45, 0, -15 }, Waist = { 5, -7, 0 },
+		ease = { RightShoulder = { "both", 0, 1 }, RightElbow = { "both", 0.1, 1 }, RightWrist = { "both", 0.2, 1 }, Waist = { "both", 0, 0.8 } } },
+	-- ...lifted: the arm up and out, elbow bent, the pan over the head tipped in toward it, leaning back, turned right
+	{ at = 0.3, RightShoulder = { 170, 0, 30 }, RightElbow = { 50, 0, 0 }, RightWrist = { 10, 0, -30 }, Waist = { 10, -12, 0 },
+		ease = "both" },
+	-- the slam: the elbow in across the body, the pan flat on the head of someone in front and a little lower (125:
+	-- just touching)
+	{ at = 0.4, RightShoulder = { 120, 12, -8 }, RightElbow = { 8, 0, 0 }, RightWrist = { -14, 0, -10 }, Waist = { -13, 8, 0 },
 		ease = { RightShoulder = { "in", 0, 1 }, RightElbow = { "in", 0.1, 1 }, RightWrist = { "in", 0.25, 1 }, Waist = { "both", 0, 0.9 } } },
 	-- the bounce off the head...
-	{ at = 0.49, RightShoulder = { 132, 3, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { -8, 4, 0 }, ease = "out" },
-	-- ...and straight back to the hold (it drifted back slowly over 0.24 s before)
-	{ at = 0.62, RightShoulder = { 92, 0, 0 }, RightElbow = { 10, 0, 0 }, RightWrist = { 0, 0, 0 }, Waist = { 0, 0, 0 }, ease = "both" },
+	{ at = 0.46, RightShoulder = { 130, 8, -2 }, RightElbow = { 14, 0, 0 }, RightWrist = { 0, 0, -8 }, Waist = { -8, 5, 0 }, ease = "out" },
+	-- ...and back onto the shoulder
+	{ at = 0.66, RightShoulder = PAN_HOLD.RightShoulder, RightElbow = PAN_HOLD.RightElbow, RightWrist = PAN_HOLD.RightWrist, Waist = { 0, 0, 0 },
+		ease = "both" },
 }
-local SLAM_SETTLED = 0.58 -- (from here the hold animation takes over, by SLAM_TIME)
-local SLAM_TIME = 0.64
+local SLAM_TIME = 0.66
+local heldSince: { [Model]: { tool: Tool, at: number } } = {} -- (when each body took the pan out: it eases onto the shoulder)
 
 local function eased(kind: string, x: number): number
 	x = math.clamp(x, 0, 1)
@@ -518,33 +526,44 @@ local function overlay(
 	local out = angles
 	local weights = fade
 	local swingAt = character:GetAttribute("SwingAt")
-	if typeof(swingAt) == "number" then
+	local tool = character:FindFirstChildOfClass("Tool")
+	if tool and tool:GetAttribute("Swing") == "Slam" then
+		-- the frying pan: on the shoulder (PAN_HOLD, eased in over 0.2 s once it's out), its slam from there and back
+		-- (SLAM_KEYS); the waist only during the slam
+		local since = heldSince[character]
+		if not since or since.tool ~= tool then
+			since = { tool = tool, at = os.clock() }
+			heldSince[character] = since
+		end
+		local held = smooth((os.clock() - since.at) / 0.2)
+		local age = if typeof(swingAt) == "number" and character:GetAttribute("SwingKind") == "Slam"
+			then serverNow() - swingAt
+			else nil
+		local slamming = age ~= nil and age >= 0 and age < SLAM_TIME
+		out = out or {}
+		weights = weights or {}
+		for joint, turn in if slamming then slamPose(age :: number) else PAN_HOLD do
+			out[joint] = turn
+			weights[joint] = if joint == "Waist"
+				then held * smooth((age :: number) / 0.08) * (1 - smooth(((age :: number) - (SLAM_TIME - 0.1)) / 0.1))
+				else held
+		end
+	elseif typeof(swingAt) == "number" then
 		local age = serverNow() - swingAt
-		local slam = character:GetAttribute("SwingKind") == "Slam"
-		if age >= -0.05 and age < (if slam then SLAM_TIME else SWING_TIME) then
+		if age >= -0.05 and age < SWING_TIME then
 			out = out or {}
 			local p = math.clamp(age / SWING_TIME, 0, 1)
-			local w
-			if slam then
-				-- the frying pan (SLAM_KEYS)
-				for joint, turn in slamPose(age) do
-					out[joint] = turn
-				end
-				w = smooth(age / 0.05) * (1 - smooth((age - SLAM_SETTLED) / (SLAM_TIME - SLAM_SETTLED)))
-			else
-				-- the fly swatter's slap, right to left (Brice: "more of a slap, from right to left"): the arm swings
-				-- out to the right, sweeps fast across the front to the left (the body twisting with it), then eases
-				-- back into the hold (the hold animation's pose blended back in: it snapped back before)
-				local yaw = if p < 0.3 then -70 * smooth(p / 0.3) elseif p < 0.6 then -70 + 135 * smooth((p - 0.3) / 0.3) else 65
-				out.RightShoulder = { 92, yaw, 0 }
-				out.RightElbow = { 10, 0, 0 }
-				out.Waist = { 0, yaw * 0.2, 0 }
-				w = smooth(p / 0.12) * (1 - smooth((p - 0.6) / 0.4))
-			end
+			-- the fly swatter's slap, right to left (Brice: "more of a slap, from right to left"): the arm swings
+			-- out to the right, sweeps fast across the front to the left (the body twisting with it), then eases
+			-- back into the hold (the hold animation's pose blended back in: it snapped back before)
+			local yaw = if p < 0.3 then -70 * smooth(p / 0.3) elseif p < 0.6 then -70 + 135 * smooth((p - 0.3) / 0.3) else 65
+			out.RightShoulder = { 92, yaw, 0 }
+			out.RightElbow = { 10, 0, 0 }
+			out.Waist = { 0, yaw * 0.2, 0 }
+			local w = smooth(p / 0.12) * (1 - smooth((p - 0.6) / 0.4))
 			weights = weights or {}
 			weights.RightShoulder = w
 			weights.RightElbow = w
-			weights.RightWrist = w
 			weights.Waist = w
 		end
 	end
@@ -791,6 +810,7 @@ CollectionService:GetInstanceRemovedSignal("TrollCharacter"):Connect(function(ch
 	jointsBuilt[character] = nil
 	posed[character] = nil
 	moves[character] = nil
+	heldSince[character] = nil
 end)
 
 -- grab and throw: click / tap / R2 ----------------------------------------------------------------------------------
