@@ -77,7 +77,7 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 	local spin = rng:NextUnitVector() * (o.Spin or T.Spin)
 	local already = target:GetAttribute("Thrown") == true
 	Trolls.blame(target, by) -- (if this kills them, it's a Troll for `by`)
-	Ragdoll.start(target, { Settle = true, MinTime = T.MinTime, MaxTime = T.MaxTime, Floppiness = 0.85 })
+	Ragdoll.start(target, { Settle = true, MinTime = T.MinTime, MaxTime = T.MaxTime, Floppiness = T.Floppiness })
 	Ragdoll.fling(target, velocity, spin)
 	task.spawn(function()
 		-- a weld may just have gone away: the body is the server's again only from the next frame
@@ -103,12 +103,28 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 	end
 	target:SetAttribute("Thrown", true)
 
-	-- bouncy until they get up
+	-- bouncy while it flies and tumbles, back to normal once it has landed (T.LandSpeed for T.LandHold: a bouncy body
+	-- lying on the ground never quite settles), bouncy again if it's sent flying (T.Rebounce)
 	local physical: { [BasePart]: PhysicalProperties? } = {}
+	local springy: { [BasePart]: PhysicalProperties } = {}
 	for _, part in bodyParts(target) do
 		physical[part] = part.CustomPhysicalProperties
 		local current = part.CurrentPhysicalProperties
-		part.CustomPhysicalProperties = PhysicalProperties.new(current.Density, 0.3, T.Bounce, 1, 60)
+		springy[part] = PhysicalProperties.new(current.Density, 0.3, T.Bounce, 1, 60)
+		part.CustomPhysicalProperties = springy[part]
+	end
+	local bouncy = true
+	local landedFor = 0
+	-- (each part's own properties are in `physical`, nil for Roblox's defaults: a nil value leaves no key, so go over
+	-- `springy`, which has every part; going over `physical` restored nothing, and a thrown body stayed bouncy until it
+	-- respawned)
+	local function setBouncy(on: boolean)
+		bouncy = on
+		for part, props in springy do
+			if part.Parent then
+				part.CustomPhysicalProperties = if on then props else physical[part]
+			end
+		end
 	end
 
 	local started = os.clock()
@@ -124,22 +140,27 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 		if removed then
 			removed:Disconnect()
 		end
-		for part, props in physical do
-			if part.Parent then
-				part.CustomPhysicalProperties = props
-			end
-		end
+		setBouncy(false)
 		if target.Parent then
 			target:SetAttribute("Thrown", nil)
 		end
 	end
-	beat = RunService.Heartbeat:Connect(function()
+	beat = RunService.Heartbeat:Connect(function(dt)
 		if not torso.Parent then
 			finish()
 			return
 		end
 		local v = torso.AssemblyLinearVelocity
 		local speed = v.Magnitude
+		if bouncy then
+			landedFor = if speed < T.LandSpeed then landedFor + dt else 0
+			if landedFor >= T.LandHold then
+				setBouncy(false)
+			end
+		elseif speed > T.Rebounce then
+			landedFor = 0
+			setBouncy(true)
+		end
 		local now = os.clock()
 		if lastSpeed - speed > T.BonkDrop and bonks < 3 and now - lastBonk > 0.6 then
 			bonks += 1

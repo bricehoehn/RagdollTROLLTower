@@ -324,6 +324,15 @@
   the aim line stayed 0.02 degrees off the facing, the throw landed 47 studs ahead, 0.5 to the side. Clients draw the swing (the thrower's own starts at release, predicted)
   and, for you, a wind-up while charging; the aim line is one white Beam (attachments in Terrain, curve sizes = the
   exact parabola) to where the throw lands, from ThrowPath.
+- `Throw.fly` (every throw, slap, pan hit, yank, admin knock): limp with joint friction x (1 - Throw.Floppiness 0.8)
+  (20% of Roblox's: 0.85 until 2026-10-15, Brice "slightly more firm"; the nuke too), bouncy (elasticity Throw.Bounce
+  0.8) only while it flies: slower than LandSpeed 4 for LandHold 0.25 s puts the parts' own properties back, faster
+  than Rebounce 15 (hit again, a floor gone) makes it bouncy again (Brice, 2026-10-15: lying still the body "appears
+  to jitter a little"; measured on its own screen, a bouncy resting body's limbs twitched up to 4.2 degrees a frame,
+  not bouncy 1.0). The restore goes over every part: it went over the saved properties, which hold nothing for
+  Roblox's defaults, so a thrown body stayed bouncy until it respawned (fixed). Tried and dropped: locking a resting
+  body into one piece (welds across its joints): it rocked as a whole 0.4-1.5 degrees a frame, no stiller than
+  floppy; limbs not colliding with each other: worse (they slid through each other).
 - The ragdoll for other games: `Documents/RBLX_Creations/RBLX_Ragdoll` (Brice, 2026-10-14: "extract the code in which
   the physics for ragdolling works so we can implement it in a new game"; reusable scripts live in RBLX_Creations), as
   it went live (d295385): the core module (same code), Config, Flail (no CarryPoses), RagdollServer (falls + flailing
