@@ -480,6 +480,9 @@ local SWING_TIME = 0.45
 -- the handle 10 more in the fist so the pan stays put; the head clears it by 0.2 studs)
 local PAN_HOLD = { RightShoulder = { 25, 20, 15 }, RightElbow = { 120, 0, 0 }, RightWrist = { 45, 0, 0 } }
 local PAN_GRIP_TILT = 85 -- degrees the handle tips back in the fist while the pan rests on the shoulder
+-- studs the forearm sits toward the body from the upper arm: bent, their side faces lay on one plane and flickered
+-- between the shirt and the skin (Brice, 2026-10-15: "theyre on the same plane"); now the sleeve always draws on top
+local ELBOW_NUDGE = -0.04
 local SLAM_JOINTS = { "RightShoulder", "RightElbow", "RightWrist", "Waist" }
 local SLAM_KEYS = {
 	{ at = 0, RightShoulder = PAN_HOLD.RightShoulder, RightElbow = PAN_HOLD.RightElbow, RightWrist = PAN_HOLD.RightWrist, Waist = { 0, 0, 0 } },
@@ -561,6 +564,9 @@ local function overlay(
 		out = out or {}
 		weights = weights or {}
 		for joint, turn in if slamming then slamPose(age :: number) else PAN_HOLD do
+			if joint == "RightElbow" then
+				turn = { turn[1], turn[2], turn[3], ELBOW_NUDGE, 0, 0 }
+			end
 			out[joint] = turn
 			weights[joint] = if joint == "Waist"
 				then held * smooth((age :: number) / 0.08) * (1 - smooth(((age :: number) - (SLAM_TIME - 0.1)) / 0.1))

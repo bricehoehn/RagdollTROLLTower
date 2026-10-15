@@ -538,7 +538,10 @@
   elbow / wrist / grip angles in Play with the arm's own joints (forward kinematics from the rig attachments): the
   handle on the shoulder top, no point of the pan in the head or torso box, the hand below the chin and right of the
   face, the least wrist; then Brice's "rotate clockwise" a few degrees (seen from behind on the right: the shoulder 10
-  back, the grip 10 more; the head clears the pan by 0.2 studs). Swing (SLAM_KEYS / slamPose, from PAN_HOLD and back): key poses
+  back, the grip 10 more; the head clears the pan by 0.2 studs). Every pan pose moves the forearm ELBOW_NUDGE -0.04 studs
+  toward the body: bent, the upper and lower arm's side faces lay on one plane and flickered between the shirt and
+  the skin (z-fighting; Brice: "theyre on the same plane"); now the sleeve always draws on top (screenshots before /
+  after). Swing (SLAM_KEYS / slamPose, from PAN_HOLD and back): key poses
   for RightShoulder / RightElbow / RightWrist / Waist, each joint eased on its own (the waist leads, the elbow and
   wrist trail): the elbow out widest at 0.15 s (shoulder roll 38), lifted by 0.30 s (shoulder 170 with roll 30, elbow
   50, wrist tipping the pan in toward the head -30; leaning back, turned right), the slam ("in", 0.10 s) bringing the
