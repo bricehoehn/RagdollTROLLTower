@@ -11,6 +11,9 @@ tools/studio/thumb_kit.luau.
   the noob upside down by the ankle over the shaft, camera above looking down to the lobby. The bacon is built from
   items, not his avatar (he changed it): Man body bundle 238 parts, Pal Hair 63690008, Blue and Black Motorcycle
   Shirt 144076358, Dark Green Jeans 144076760, skin 232 grey, Man head 86498048 + trollface decal.
+- Closest framing (1d_yeet_drop_close.jpg, 16:9): camera (-25, 301, -5) looking at (-29.45, 294, -5.55), FOV 80:
+  the nearest spot (6.5 studs) that still fits both whole characters and the lobby's spawn symbol (searched by
+  projecting every body-part corner); the troll's head tilted up to the camera (Neck 45 / 20).
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
