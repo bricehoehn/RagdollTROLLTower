@@ -618,8 +618,9 @@ function StudUI.dot(button: Button): (number) -> ()
 		dot.Visible = count > 0
 		local text = if count > 9 then "9+" else tostring(count)
 		label.Text = text
-		-- (Fredoka One's 1 draws right of its box's middle: Brice, 2026-10-15, "the 1 isnt centered")
-		label.Position = UDim2.fromScale(if text == "1" then 0.44 else 0.5, 0.5)
+		-- (Fredoka One's 1 draws a little right of its box's middle: Brice, 2026-10-15, "the 1 isnt centered"; 0.44 put it
+		-- 2 px left; 0.48 measured dead center in the HUD's dot)
+		label.Position = UDim2.fromScale(if text == "1" then 0.48 else 0.5, 0.5)
 	end
 end
 

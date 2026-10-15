@@ -30,7 +30,8 @@ re-check each with him as its part comes back.
 - Being held (Brice, same day): you can't get out for 120 seconds except by paying 19 R$ (an ESCAPE button for the
   held player; free while testing, products added when the game is done); no resetting to get out. Only the holder
   sees the timer. After a hold, those two can't grab each other for 3 seconds from the let-go (Brice: 2 s to stand up,
-  then about 1 s like any grab; was 5 s); everyone else can (this replaced v1's 3 s "nobody can grab you").
+  then about 1 s like any grab; was 5 s), 1 second after a SET DOWN (Brice, 2026-10-15) and not at all after an
+  Escape; everyone else can (this replaced v1's 3 s "nobody can grab you").
 
 - Reach and distance (Brice, same day: "the range is a little too strong", both): grab reach 6 studs (was 9; 2026-10-13 a stud
   past the arms: 7, then "another stud of reach": 8), the

@@ -4,7 +4,8 @@
 -- for up to GameConfig.Grab.MaxSeconds, then let go; the only other way out is the Escape product (19 R$; Studio: a
 -- free test) and they can't reset meanwhile (the client turns the reset button off). The carrier throws (Carry.throw:
 -- a short swing, then Throw.launch) or sets them down on their feet (Carry.setDown: the body glides from the arms to
--- standing in front, not limp). After a hold those two can't grab each other for PairCooldown (not after an Escape).
+-- standing in front, not limp). After a hold those two can't grab each other for PairCooldown (SetDownPairCooldown after
+-- a set down; none after an Escape).
 -- Remotes: Grab(target Model?), Throw(power 0..1: how long the click was held), SetDown(), Escape(). Attributes:
 -- carrier character Carrying = target name, CarryPose, GrabAt / ThrowAt / SetDownAt (server time: every client draws
 -- the grab swing / throw swing / set-down glide; SetDownAt on the carried body too: its pose eases to standing);
@@ -163,8 +164,8 @@ local function holdFrame(carrier: Model, pose: any): (BasePart, CFrame)
 end
 
 -- after a hold, those two can't grab each other for a moment (Brice: "only between those 2")
-local function keepApart(a: Model, b: Model)
-	local untilTime = os.clock() + G.PairCooldown
+local function keepApart(a: Model, b: Model, seconds: number)
+	local untilTime = os.clock() + seconds
 	apart[a] = apart[a] or {}
 	apart[a][b] = untilTime
 	apart[b] = apart[b] or {}
@@ -325,7 +326,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 	if how ~= "Escape" then
 		-- (not after an Escape: you can grab them back at once for payback, Brice 2026-10-15; they can't grab you
 		-- anyway while you're protected)
-		keepApart(carrier, target)
+		keepApart(carrier, target, if how == "SetDown" then G.SetDownPairCooldown else G.PairCooldown)
 	end
 	if entry then
 		entry.weld:Destroy()

@@ -281,7 +281,9 @@
   middle, lifted above Roblox's hotbar: holder at 1, -86 PC / -66 phones). The throw tip ("Hold click, let go to
   throw / Press E to set down"; R2 + X on gamepads; touch: SET DOWN) shows at the top middle for 3.5 s, then fades,
   on your first 3 holds each visit (Brice 2026-10-14: it sat under the hotbar). Any let-go blocks those two from
-  grabbing each other for Grab.PairCooldown (`Carry`'s `apart` table; DevTools clears it with `Carry.forgetApart`).
+  grabbing each other for Grab.PairCooldown 3 s, Grab.SetDownPairCooldown 1 s after a SET DOWN (Brice, 2026-10-15),
+  none after an Escape (`Carry`'s `apart` table; DevTools' DevDummyGrab / DevPlayerGrab clear it with
+  `Carry.forgetApart`: test the wait with the real Grab remote, `Remotes.Grab:FireServer(noob)` from the client).
 - Set down (Brice 2026-10-14: "a set down button where they arent ragdolled ... smooth like when picking up"; "drop
   someone rather than throw by pressing E"): E / gamepad X (Grab.SetDownPad; ButtonB is Roblox's own) / a green SET
   DOWN button on touch screens (ESCAPE's size, under the timer) -> remote SetDown -> `Carry.setDown`: SetDownAt on

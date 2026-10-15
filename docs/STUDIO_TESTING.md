@@ -67,7 +67,8 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   twitch, first start a Client recorder in task.spawn (RenderStepped: the body's position step, a limb's angle to its
   torso, ReceiveAge; keep a short ring buffer until the Ragdolled attribute turns on, then ~0.5 s more, into a
   workspace attribute), then trigger the throw in the next call (tool calls run one after another, ~1 s apart). The
-  pair block (3 s) and the swing cooldown refuse quick re-grabs: DevPlayerGrab clears the pair block. Server physics reaches the client only ~15 times a second in Studio Play solo: judge a flight's
+  pair block (3 s; 1 s after a set down; none after an escape) and the swing cooldown refuse quick re-grabs: DevPlayerGrab
+  and DevDummyGrab clear the pair block, so test it with the real remote: `Remotes.Grab:FireServer(noob)` (Client). Server physics reaches the client only ~15 times a second in Studio Play solo: judge a flight's
   smoothness by eye in a normal Play, not from these numbers.
 - Hotbar keys (1-9) can't be sent (VirtualInput: "bound to a CoreGUI core action"): equip with
   `Humanoid:EquipTool(player.Backpack.<Tool>)` on the Client, unequip with `Humanoid:UnequipTools()`.
