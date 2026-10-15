@@ -458,6 +458,7 @@ end
 -- moveArms' come in as fade): a joint is mixed from Roblox's animation (its pose this frame) toward the overlay's, so a
 -- swing eases in and out. A joint posed outright here drops its weight.
 local SWING_TIME = 0.45
+local SLAM_DROP = 85 -- degrees the frying pan's arm comes down from overhead (195: up and a little back)
 local function overlay(
 	character: Model,
 	angles: { [string]: { number } }?,
@@ -471,13 +472,27 @@ local function overlay(
 		if age >= -0.05 and age < SWING_TIME then
 			out = out or {}
 			local p = math.clamp(age / SWING_TIME, 0, 1)
-			-- the fly swatter's slap, right to left (Brice: "more of a slap, from right to left"): the arm swings out
-			-- to the right, sweeps fast across the front to the left (the body twisting with it), then eases back into
-			-- the hold (the hold animation's pose blended back in: it snapped back before)
-			local yaw = if p < 0.3 then -70 * smooth(p / 0.3) elseif p < 0.6 then -70 + 135 * smooth((p - 0.3) / 0.3) else 65
-			out.RightShoulder = { 92, yaw, 0 }
-			out.RightElbow = { 10, 0, 0 }
-			out.Waist = { 0, yaw * 0.2, 0 }
+			if character:GetAttribute("SwingKind") == "Slam" then
+				-- the frying pan (Brice, 2026-10-15: "the arm should pull it up then push it down and let it go bong on
+				-- contact"): the arm lifts it overhead, a little back (the body leaning back), slams it down in front
+				-- (leaning in; 0.15-0.23 s: Items.server HitFrom), holds a moment, then eases back into the hold
+				-- (it stops on top of the head of someone in front, not down through their chest)
+				local pitch = if p < 0.33 then 92 + 103 * smooth(p / 0.33)
+					elseif p < 0.5 then 195 - SLAM_DROP * smooth((p - 0.33) / 0.17)
+					else 195 - SLAM_DROP
+				local lean = if p < 0.33 then 8 * smooth(p / 0.33) elseif p < 0.5 then 8 - 16 * smooth((p - 0.33) / 0.17) else -8
+				out.RightShoulder = { pitch, 0, 0 }
+				out.RightElbow = { 10, 0, 0 }
+				out.Waist = { lean, 0, 0 }
+			else
+				-- the fly swatter's slap, right to left (Brice: "more of a slap, from right to left"): the arm swings
+				-- out to the right, sweeps fast across the front to the left (the body twisting with it), then eases
+				-- back into the hold (the hold animation's pose blended back in: it snapped back before)
+				local yaw = if p < 0.3 then -70 * smooth(p / 0.3) elseif p < 0.6 then -70 + 135 * smooth((p - 0.3) / 0.3) else 65
+				out.RightShoulder = { 92, yaw, 0 }
+				out.RightElbow = { 10, 0, 0 }
+				out.Waist = { 0, yaw * 0.2, 0 }
+			end
 			local w = smooth(p / 0.12) * (1 - smooth((p - 0.6) / 0.4))
 			weights = weights or {}
 			weights.RightShoulder = w

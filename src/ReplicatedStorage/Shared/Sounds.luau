@@ -3,7 +3,8 @@
 -- plays its own copy where it happens, from the events it already gets (Fx remote, the grapple's shot, a limp body
 -- landing), so nothing extra goes over the network. Roblox-licensed libraries only (ProSoundEffects).
 --   Boom: the nuke landing, everywhere at once (deeper and longer: played slower, the bass pushed up, a reverb tail).
---   Swat: the fly swatter hitting someone. GrappleShot / GrappleZip: the hook flying out / catching and pulling.
+--   Swat: the fly swatter hitting someone. Pan1 / Pan2: the frying pan hitting someone, either one at random (Brice,
+--   2026-10-15); both clank from the first 0.02 s, peak RMS 0.25 (the swatter's 0.31 at 0.9: so 1.1). GrappleShot / GrappleZip: the hook flying out / catching and pulling.
 --   Land: a limp body slamming into something (Sfx.local), "a lil louder". Only its first slam: the clip is a body
 --   falling down stairs, silent for 0.09 s (measured: AudioAnalyzer RMS 0.003 until 0.09, the hit 0.11-0.26) with two
 --   more thumps at 0.83 and 1.45 s; Brice heard it "a bit late" (2026-10-14).
@@ -23,6 +24,8 @@ type Def = { id: number, volume: number, speed: number?, bass: boolean?, reach: 
 Sounds.List = {
 	Boom = { id = 9114554567, volume = 1.4, speed = 0.7, bass = true }, -- Gas Fire Explosion 3 (SFX)
 	Swat = { id = 9120660382, volume = 0.9 }, -- Whip Cracks 2 (SFX)
+	Pan1 = { id = 9125782351, volume = 1.1 }, -- Pot Clank Hit Metal Pan Some Ring Handle Stove 8 (SFX): bang + ring, 1.7 s
+	Pan2 = { id = 9125781459, volume = 1.1 }, -- Pot Clank Hit Metal Pan Some Ring Handle Stove 6 (SFX): short, 0.7 s
 	GrappleShot = { id = 9120629528, volume = 0.8 }, -- Web Whoosh Fast Heavy Swooshes 3 (SFX)
 	GrappleZip = { id = 9125807267, volume = 0.8 }, -- Rising Whoosh, Fast Zip (SFX)
 	Land = { id = 9113470178, volume = 1.6, from = 0.09, to = 0.6 }, -- Body Fall Heavy 3 (SFX)

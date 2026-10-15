@@ -67,7 +67,7 @@ re-check each with him as its part comes back.
   each player's walls open for them only; rejoining starts again. Brice (2026-10-13, his reference's photos): the
   next wall shows its room's item, "Time Left to Unlock" and two buttons, R$ 16 (placeholder: the reference's) and
   WATCH AD, either one opens it now; only rooms with an item sell it. Room 1 = the fly swatter, free until you die
-  (not the lobby's buy-for-good one); room 2 the jump coil, room 3 the speed coil, room 4 a Rusty Grapple (Brice,
+  (not the lobby's buy-for-good one); room 2 the jump coil, room 3 the speed coil (the frying pan since 2026-10-15), room 4 a Rusty Grapple (Brice,
   2026-10-14: "only goes 50 studs and has a 5 second cooldown", then "increase rusty grapple to 70 studs"), each wall with its own timer. Nobody can take a room's item before
   their own wall is open (Brice: "otherwise someone can throw them thru the 1 stud wall").
 - Outfit room (Brice, same day, reference photos): mannequins on brown studded podiums with green BUY signs along
@@ -85,11 +85,14 @@ re-check each with him as its part comes back.
   and you can throw them from it; holding the grapple hook, a click next to someone grabs them (otherwise it fires); the fly swatter always slaps.
 - No stun-locking (Brice, same day): after a slap lands, the swatter can't hit anyone again until the one hit could
   get up, plus 1 second (~4.7 s). Not the grapple (Brice took that back): it yanks every 1 s.
-- Frying Pan (Brice, 2026-10-15; model: Vault/work/blender.md): swung like the fly swatter. A hit takes 9 health
-  and ragdolls the one hit. Damage only from a real swing (click / tap / R2) that makes contact and ragdolls them:
-  "just touching someone does no dmg. only when you click and it comes in contact w someone". Hit sound: pan clank
-  1 or 2 (docs/SOUNDS.md "Frying pan hit") picked at random each hit ("randomly, not back and forth"). Still his:
-  how it's sold and its price.
+- Frying Pan (Brice, 2026-10-15; model: docs/BLENDER.md): "work just like the fly swatter" (knocked limp a few
+  studs, the same cooldown and safe time), but swung overhead and slammed down on the head ("the arm should pull it
+  up then push it down and let it go bong on contact w person ... rather than a slap like the fly swatter"). A hit
+  takes 5 health (9 at first, then "lets make it do 5dmg"), only from a real swing (click / tap / R2) that makes
+  contact and ragdolls them: "just touching someone does no dmg". Hit sound: pan clank 1 or 2 (docs/SOUNDS.md "Frying
+  pan hit") at random each hit ("randomly, not back and forth"). Free in the playtime hall's room 3, 2nd to last
+  before the Rusty Grapple, in place of the speed coil ("put this item in the timer box ... replace one of the
+  coils"). Agent's picks: "BONK!" pop-up; held out flat like over a stove; knocked straight away, not to your left.
 - Falling limp (Brice, same day): arms and legs flail like someone scared while flying through the air (arms flung
   up and windmilling, legs kicking), still a ragdoll; limp again once landed.
 - Grapple Hook (Brice, same day: "both"): fire where you aim; a player gets yanked to you limp; a wall pulls you up

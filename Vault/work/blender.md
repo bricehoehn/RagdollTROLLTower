@@ -1,21 +1,19 @@
-# Blender: frying pan built from Brice's photo and exported, waiting for his import (2026-10-15)
+# Blender: frying pan done (imported, in the game); seven models in Studio (2026-10-15)
 How-to, style, model list, import state: docs/BLENDER.md.
 
 ## Now
 - Masters in ServerStorage.Art (Nuke, MagicCarpet, Balloons, Pedestal, FlySwatter, GrappleHook, SpeedCoil, JumpCoil,
-  PoorCarpet, RustyGrapple); all in the game and sold / given (item code: docs/DEVELOPER_NOTES.md "Items").
+  PoorCarpet, RustyGrapple, FryingPan); all in the game and sold / given (item code: docs/DEVELOPER_NOTES.md "Items").
+- Frying pan COMPLETE (2026-10-15): Brice imported it, studio_setup coloured it (near-black body, grey inside, silver
+  neck; fit error 0.0000) and parked it as Art.FryingPan; the code chat made it the playtime hall's room 3 item (an
+  overhead slam, 5 damage: docs/DEVELOPER_NOTES.md "Frying Pan"). Held in game it reads well: nothing to redo.
 - Blender 5.1 with the live link shows every model side by side, each with a stand-in character.
 
-## Next: the Frying Pan (Brice, 2026-10-15: "a frying pan sounds funny")
-- Model done from his photo: tools/blender/models/fryingpan.py (3.5 long like the swatter, origin = grip, row in
-  docs/BLENDER.md); exported to tools/blender/export/fryingpan.fbx; studio_setup.py knows it (-> Art.FryingPan).
-- After his import: run studio_setup's luau (parks ServerStorage.Art.FryingPan), then the code chat's part (plan to
-  Brice first): a swing like the fly swatter (Items.server ITEMS entry with Handle + HitBox) with a big BONK (the
-  BONK pop-up + stars exist in Troll.local Fx "Bonk"), head squashed flat a moment, dizzy stumble, ragdoll; how it's
-  sold and its price are Brice's call.
+## Next
+- Nothing queued. A new model waits for Brice's reference photos ([[blender-from-his-references]]).
 
 ## Waiting on Brice
-- Import tools/blender/export/fryingpan.fbx (File > Import 3D, Studs, Merge Meshes off, Anchored on).
+- Ctrl+S in Studio (Art.FryingPan and room 3's pedestal live only in the open place until he saves).
 - Boulder trap idea from 2026-10-13 is superseded: the troll course has its boulder ramp (built in Studio).
 
 ## Watch out

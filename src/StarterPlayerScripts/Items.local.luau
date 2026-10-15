@@ -5,6 +5,7 @@
 -- they could get up, plus a second). The whole swatter hits,
 -- handle and net (Brice, 2026-10-14): during the sweep (Swatter.HitWindow) your game checks the Tool's HitBox (along all of it) where your
 -- swinging arm really has it, after each physics step, and reports the first player inside it; the server checks it.
+-- The frying pan the same, slammed down from overhead (Tool attribute Swing "Slam"), from its HitFrom on.
 -- Grapple: aims where you click / tap (gamepad: the screen's middle), GameConfig.Grapple.Range from you. A player on
 -- that line: the server yanks them to you, limp. Else the first solid thing on the way: the hook catches it and your
 -- own game pulls you there (it simulates your body, like the carpet), stopping just off it (standing on top of a floor
@@ -302,7 +303,7 @@ local function swat(tool: Tool, me: Model)
 	lastUse = os.clock()
 	local at = serverNow()
 	me:SetAttribute("SwingAt", at) -- (your arm swings now; the server sets the same time for everyone)
-	me:SetAttribute("SwingKind", "Swat")
+	me:SetAttribute("SwingKind", tool:GetAttribute("Swing") or "Swat") -- (the frying pan: "Slam")
 	useRemote:FireServer(tool.Name, at)
 	swing = { tool = tool, at = at }
 end
@@ -328,6 +329,9 @@ RunService.PostSimulation:Connect(function()
 	if not me or current.tool.Parent ~= me or not box or not box:IsA("BasePart") or serverNow() > current.at + S.HitWindow then
 		swing = nil
 		return
+	end
+	if serverNow() < current.at + (current.tool:GetAttribute("HitFrom") or 0) then
+		return -- (the frying pan going up: it only hits on the way down)
 	end
 	local others = {}
 	for _, character in CollectionService:GetTagged("TrollCharacter") do

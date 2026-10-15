@@ -121,7 +121,7 @@
   percent quieter", the UI clicks in StudUI / RBLX_UI AudioConfig too; a 3D Sound on a part / attachment / spot, or everywhere when `at` is nil;
   Boom gets an EQ bass boost and a reverb tail and plays at 0.7 speed, ~5.8 s). Each game plays its own copy from what
   it already sees, nothing extra on the network: `StarterPlayerScripts/Sfx.local.luau`: Fx "Boom" (the nuke) ->
-  Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit; any limp body (TrollCharacter + Ragdolled) whose torso was
+  Boom; Fx "Hit" with "SWAT!" -> Swat on the one hit, "BONK!" (the frying pan) -> Pan1 or Pan2 at random; any limp body (TrollCharacter + Ragdolled) whose torso was
   falling faster than 28 studs/s and stopped 24 of it in one frame (or faster than 28 overall and lost over half and
   24 of it: a wall) -> Land, always full volume (Brice), 0.35 s between two; only the clip's first slam (from 0.09 s:
   its silent start measured with AudioAnalyzer; to 0.6 s: its later stair thumps cut). Clip parts: Sound
@@ -421,7 +421,7 @@
   in your hand) centered in the top room, pivot (0, 346, 0) (Brice: buy it in the lobby for good, or "claim it for
   free but u have to get to the top"); SpeedCoilPedestal (36, 0, 12) and JumpCoilPedestal (36, 0, 19) (passes 8)
   against the lobby's east wall, just south of the group room's doorway (Brice drew the spot, 2026-10-13); Balloons (Kind Group) in the group room's middle (50, 0, -2); PlaytimePedestal1-4 in the hall's
-  rooms, x 50 / 70 / 90 / 110, z -26 (1: PlaytimeSwatter; 2-4 empty). A pedestal with no Item attribute stays empty (no warning) until it gets one.
+  rooms, x 50 / 70 / 90 / 110, z -26 (Item = PlaytimeSwatter / PlaytimeJumpCoil / PlaytimeFryingPan / PlaytimeRustyGrapple). A pedestal with no Item attribute stays empty (no warning) until it gets one.
   Tested in Play: the items float + turn, E takes the balloons, buys the nuke; E on the grapple's pedestal bought it
   (Studio test) and relabelled it Equip / OWNED, E again put it in the hand; again with it held: no copy; put away,
   E took it from the hotbar; after dying the hotbar was empty and the items still owned.
@@ -521,6 +521,21 @@
   stop. A grapple put away because you were grabbed (reEquip) is equipped again once you're limp and not held.
   Tested in Play: the noob grabbed and threw me holding it: back in hand 0.15 s after the throw; limp, a click on
   the lobby wall 8 studs away caught it, got me up and pulled me 5.6 studs toward it.
+- Frying Pan (2026-10-15; Brice: "work just like the fly swatter", the playtime hall's room 3): ShopItems FryingPan
+  (Kind Free, only from the hall) / PlaytimeFryingPan (Step 3, Gives FryingPan; PlaytimePedestal3's Item attribute, set
+  in the place). Items ITEMS.FryingPan: Handle FryingPan_Body (Art.FryingPan: docs/BLENDER.md), Use "Swat" (the
+  swatter's whole path below and GameConfig.Swatter's numbers: Range, Push, Cooldown 0.8, safe time), plus Tool
+  attributes Swing "Slam" and HitFrom 0.13. Held flat like over a stove (Hold: -70 about X, no turn: the pan's bottom
+  faces down; measured: bottom up -0.93, top forward 0.93). Swing "Slam" (Troll.local overlay, SwingKind from the
+  Tool; Brice: "pull it up then push it down and let it go bong on contact"): the shoulder goes 92 -> 195 (overhead, a
+  little back, waist leaning back 8) by 0.15 s, slams down SLAM_DROP 85 to 110 by 0.225 s (leaning in), holds, eases
+  back by 0.45 s; it stops on the head of someone in front (down to 65 it went through the noob's chest). Items.local
+  counts hits only from HitFrom (not on the way up). A hit: Throw.fly straight away (no push to the left), Fx "Hit"
+  "BONK!", then TakeDamage(GameConfig.FryingPan.Damage 5) after the knock (Throw.fly blamed you: a knock-out is your
+  Troll). Tested in Play on the noob 3.6 in front: 5 hits, each 5 damage, each knocked limp 4.4-8 studs; clanks
+  heard 4 times (Pan1 once, Pan2 three times); the pan held into the noob for 3 s without a click: no damage; a swing
+  at the noob 7 away: nothing; the HitBox went up over the head to 2.1 behind by 0.15 s, down through head height at
+  0.19-0.20 s; room 3 with DevPlaytime 1300: Take put it in hand (Free). Not tested: a real 2-player hit.
 - Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
   Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
   Grip = the model's origin in the hand, front -Z where the arm points, turned by ITEMS Hold: the swatter points along
@@ -788,13 +803,14 @@
   server sells a skip only for the next closed wall whose room has an item; a grant opens the next closed wall.
   Ads need (Roblox, read 2026-10-13): Brice 13+, ID-verified, 2-step on; the game public, ~2,000+ unique visitors a
   month, questionnaire done; Creator Hub > Monetization > Ads > Settings: Rewarded Video "Serving enabled" with this
-  product as the reward. Rooms (Brice, 2026-10-14): 1 the fly swatter, 2 the jump coil, 3 the speed coil, 4 the Rusty
+  product as the reward. Rooms (Brice, 2026-10-14): 1 the fly swatter, 2 the jump coil, 3 the frying pan (the speed
+  coil until 2026-10-15: "this should replace one of the coils"; Frying Pan above), 4 the Rusty
   Grapple (ShopItems RustyGrapple; Items ITEMS.RustyGrapple: Range 70 (50 at first), Cooldown 5 as Tool attributes that both
   Items.local and Items.server read before GameConfig.Grapple's; the 5 s only after a catch (a wall or a player), a miss
   waits GameConfig.Grapple.Cooldown (Brice, 2026-10-14: "if it misses u can click it as many times as you regularly
   would"; both sides keep lastWait from the last shot's kind; tested: catch, refused at 1.7 / 3.4 s, fired at 5.1 s,
   then misses fired every 1.4 s, server accepted each); model ServerStorage.Art.RustyGrapple = the grapple
-  hook recolored rust brown, CorrodedMetal; PlaytimePedestal2-4 Item = PlaytimeJumpCoil / PlaytimeSpeedCoil /
+  hook recolored rust brown, CorrodedMetal; PlaytimePedestal2-4 Item = PlaytimeJumpCoil / PlaytimeFryingPan /
   PlaytimeRustyGrapple). Tested in Play: room 4 refused before it opened; with DevPlaytime 1300 each room gave its
   item; the rusty grapple fired, refused 1.5 s later, fired again 6 s after. Room items: ShopItems Kind Playtime (Step, Gives): Take checks the wall on the server (a
   body carried or thrown past a closed wall can't take it; Brice) and hands the Gives item (ItemTake with free =

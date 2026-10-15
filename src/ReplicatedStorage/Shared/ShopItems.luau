@@ -36,12 +36,14 @@ local ShopItems = {
 	-- the playtime hall (Brice, 2026-10-13): room 1 (5 min) has the fly swatter
 	PlaytimeSwatter = { Name = "Fly Swatter", Kind = "Playtime", Step = 1, Gives = "FlySwatter", Art = "FlySwatter" },
 	-- rooms 2-4 (Brice, 2026-10-14): "second can be a jump coil, third can be speed coil, fourth can be a rusty grapple
-	-- hook that only goes 50 studs and has a 5 second cooldown"
+	-- hook that only goes 50 studs and has a 5 second cooldown"; room 3 the frying pan instead of the speed coil
+	-- (Brice, 2026-10-15: "put this item in the timer box, 2nd to last behind the rusty gun ... replace one of the coils")
 	PlaytimeJumpCoil = { Name = "Jump Coil", Kind = "Playtime", Step = 2, Gives = "JumpCoil", Art = "JumpCoil", Tilt = 90 },
-	PlaytimeSpeedCoil = { Name = "Speed Coil", Kind = "Playtime", Step = 3, Gives = "SpeedCoil", Art = "SpeedCoil", Tilt = 90 },
+	PlaytimeFryingPan = { Name = "Frying Pan", Kind = "Playtime", Step = 3, Gives = "FryingPan", Art = "FryingPan" },
 	PlaytimeRustyGrapple = { Name = "Rusty Grapple", Kind = "Playtime", Step = 4, Gives = "RustyGrapple", Art = "RustyGrapple" },
-	-- the rusty grapple itself (only from the playtime hall: no pedestal sells it)
+	-- the rusty grapple and the frying pan themselves (only from the playtime hall: no pedestal sells them)
 	RustyGrapple = { Name = "Rusty Grapple", Kind = "Free", Art = "RustyGrapple", Equip = true },
+	FryingPan = { Name = "Frying Pan", Kind = "Free", Art = "FryingPan", Equip = true },
 	-- the R$ button (and the rewarded ad: the same product) on the playtime hall's next closed wall: opens it now
 	-- (also the rewarded ad's reward: Creator Hub > Monetization > Ads)
 	PlaytimeSkip = { Name = "Unlock Now", Kind = "Product", Id = 3718508721, Price = 16 },

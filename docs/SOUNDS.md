@@ -8,8 +8,8 @@ libraries (APMOfficial music, ProSoundEffects), so none of them can be taken dow
   volume slider in Settings controls it (the corner mute button is gone).
 - Nuke landing: Gas Fire Explosion 3 (9114554567), made bassier and longer ("make it bassy and last longer").
 - Fly swatter hit: Whip Cracks 2 (9120660382).
-- Frying pan hit (2026-10-15, not built yet): pot clank 1 (9125782351) and 2 (9125781459), picked at random each
-  hit, "randomly, not back and forth".
+- Frying pan hit (2026-10-15): pot clank 1 (9125782351) and 2 (9125781459), picked at random each hit, "randomly,
+  not back and forth".
 - Grapple: shot = Web Whoosh (9120629528); catch / pull = Rising Whoosh fast zip (9125807267).
 - Ragdoll landing: Body Fall Heavy 3 (9113470178), "a lil louder", always full volume, only its first slam.
 - Round 2: thrown = whoosh 1 (9126229255); grab = 3 (9116258509); buying = 5, the sparkly ding (9126073001); TROLL

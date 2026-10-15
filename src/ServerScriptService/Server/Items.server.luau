@@ -12,6 +12,10 @@
 --     Swatter.AfterGetUp (Tool attributes LastHit = their name, LastHitSafeUntil = server time; Brice, 2026-10-14:
 --     "u can still hit, it just doesnt affect the person u last hit ... so they have about a second to get up and
 --     respond"; it was every slap locked out). Not the grapple's yank (Brice took that back).
+--     The Frying Pan hits the same way ("BONK!"), but slams down from overhead (Tool attribute Swing = "Slam": the arm
+--     lifts it up, then brings it down on their head; Brice, 2026-10-15: "swinging it up and down rather than a slap
+--     like the fly swatter"), knocks them straight away, and also takes GameConfig.FryingPan.Damage health: only from a
+--     swing that lands ("just touching someone does no dmg"). It counts hits only on the way down (HitFrom).
 --   Grapple (GameConfig.Grapple; UseItem(name, at, kind, point, victim)): kind "Wall" (the hook caught something
 --     solid: your own game pulls you there; the server only marks you Grappling so falls don't count, and shows it to
 --     everyone), "Miss" (nothing in range: out and back) or "Player" (checked here: in range, in sight, not bubbled or
@@ -65,6 +69,22 @@ local ITEMS = {
 		-- to 3; Brice: "make the entire thing slap"), thick along the sweep so a fast swing can't pass someone between two
 		-- frames (was the net only: At 0, 2.3, 0, Size 1.3, 1.5, 1.2)
 		HitBox = { At = Vector3.new(0, 1.55, 0), Size = Vector3.new(1.3, 3.1, 1.2) },
+	},
+	-- the playtime hall's room 3 (Brice, 2026-10-15): "work just like the fly swatter", plus damage, swung overhead and
+	-- slammed down (Troll.local's "Slam"); held out flat like over a stove: the pan's bottom (its model's -Z) faces
+	-- down, so it lands flat on their head
+	FryingPan = {
+		Handle = "FryingPan_Body",
+		Use = "Swat",
+		Swing = "Slam",
+		HitFrom = 0.13, -- seconds into the swing before it can hit: not on the way up (Troll.local: the slam 0.15-0.23 s)
+		Tip = "Bonk players on the head",
+		Hold = CFrame.Angles(math.rad(-70), 0, 0),
+		-- the whole pan, handle and pan (model space: the grip at 0, the pan's middle 1.94 up and 2 across, the top at
+		-- 2.94), thick along the sweep like the swatter's
+		HitBox = { At = Vector3.new(0, 1.25, -0.1), Size = Vector3.new(2.1, 3.4, 1.2) },
+		Text = "BONK!", -- (Sfx.local plays a pan clank for it)
+		Damage = GameConfig.FryingPan.Damage,
 	},
 	-- the playtime hall's room 4 (Brice, 2026-10-14): "a rusty grapple hook that only goes 50 studs and has a 5 second
 	-- cooldown"; the 5 s only after it caught something (Brice, 2026-10-14: "only have the delay when it successfully
@@ -196,6 +216,8 @@ local function makeTool(key: string): Tool?
 	tool:SetAttribute("Wear", def.Wear) -- (a worn coil: stays on while you hold someone)
 	tool:SetAttribute("Range", def.Range) -- (a grapple's own reach and wait, else GameConfig.Grapple's)
 	tool:SetAttribute("Cooldown", def.Cooldown)
+	tool:SetAttribute("Swing", def.Swing) -- (the frying pan's overhead slam; else the swatter's slap)
+	tool:SetAttribute("HitFrom", def.HitFrom)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
@@ -344,12 +366,12 @@ local LAG = 0.4 -- seconds a hit report may arrive after the sweep ends
 
 local function swat(player: Player, tool: Tool, character: Model, at: number)
 	character:SetAttribute("SwingAt", at)
-	character:SetAttribute("SwingKind", "Swat")
+	character:SetAttribute("SwingKind", tool:GetAttribute("Swing") or "Swat")
 	swings[player] = { at = at, tool = tool, hit = false }
 end
 
--- the swinging player's game saw the swatter's head touch `victim`: check it could have, then knock them away
-local function swatHit(player: Player, tool: Tool, character: Model, victim: any)
+-- the swinging player's game saw the swatter (or pan) touch `victim`: check it could have, then knock them away
+local function swatHit(player: Player, tool: Tool, character: Model, victim: any, def: { [string]: any })
 	local swing = swings[player]
 	if not swing or swing.hit or swing.tool ~= tool or now() > swing.at + S.HitWindow + LAG then
 		return
@@ -369,10 +391,14 @@ local function swatHit(player: Player, tool: Tool, character: Model, victim: any
 	end
 	swing.hit = true
 	local away = if flat.Magnitude > 0.1 then flat.Unit else root.CFrame.LookVector
-	local push = away - root.CFrame.RightVector -- (away, and along with the slap: to your left)
+	local push = if def.Swing == "Slam" then away else away - root.CFrame.RightVector -- (away, and with a slap: to your left)
 	push = if push.Magnitude > 0.1 then push.Unit else root.CFrame.LookVector
 	hitLanded(tool, victim)
-	Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
+	Throw.fly(victim, push * S.Push + Vector3.new(0, S.Up, 0), character, { Fx = "Hit", Text = def.Text or "SWAT!", Spin = 8, SpareBy = true })
+	local humanoid = victim:FindFirstChildOfClass("Humanoid")
+	if def.Damage and humanoid then
+		humanoid:TakeDamage(def.Damage) -- (after the knock: Throw.fly blamed you, so a knock-out is your Troll)
+	end
 end
 
 -- the yank's arc from `from` (their root): its starting velocity and how long it flies; below you also when it tops
@@ -513,7 +539,7 @@ Remotes.event("UseItem").OnServerEvent:Connect(function(player, name, at, kind, 
 		return
 	end
 	if def.Use == "Swat" and kind == "Hit" then
-		swatHit(player, tool :: Tool, character, victim)
+		swatHit(player, tool :: Tool, character, victim, def)
 		return
 	end
 	if os.clock() - (lastUse[player] or 0) < (lastWait[player] or 0) * 0.8 then -- (a little slack for lag)

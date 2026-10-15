@@ -214,6 +214,12 @@ GameConfig.Swatter = { -- the Fly Swatter pass: a held item; click (tap / R2) sl
 	-- look smoother as u hold it and run": the arm held still, but the torso's rock swung the head 1.5 studs up and down)
 }
 
+GameConfig.FryingPan = { -- the Frying Pan (the playtime hall's room 3; Brice, 2026-10-15): swung and hits like the fly
+	-- swatter ("work just like the fly swatter": GameConfig.Swatter's reach, push, cooldown and safe time), plus damage
+	Damage = 5, -- health a hit takes, only from a swing that lands and knocks them limp ("just touching someone does no
+	-- dmg. only when you click and it comes in contact w someone"; 9, then "lets make it do 5dmg")
+}
+
 GameConfig.Grapple = { -- the Grapple Hook pass: a held item; click (tap / R2) fires the hook where you aim
 	Range = 125, -- studs (Brice: "like 100"; 2026-10-14: "make the regular grapple hook go to 125 studs")
 	HookSpeed = 350, -- the hook flies out this fast (125 studs: ~0.36 s)

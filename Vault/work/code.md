@@ -1,4 +1,4 @@
-# Code: v2 live; lava, floor signs, new outfits, route funnels done; frying pan next (model first) (2026-10-15)
+# Code: v2 live; frying pan built (playtime room 3, overhead slam, 5 dmg); lava, signs, outfits done (2026-10-15)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -13,21 +13,21 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   carpet, studded ESCAPE / SET DOWN, letter holes lined (StudUI.text), Jonchu (indeednt) gifted Admin (GameConfig.Gifts).
 - Outfit room: 26 looks alternating woman / man (14 women on doll bodies, 8 with cute faces; 12 men on R15), all white
   skins. Rules: Vault/memory/outfit-room-preferences.md.
+- Frying Pan (2026-10-15): the playtime hall's room 3 (in place of the speed coil), works like the fly swatter but
+  slams down overhead, "BONK!", 5 damage only on a real hit, clank 1 / 2 at random (docs/DEVELOPER_NOTES.md "Frying
+  Pan"; his rules: docs/GAME_DESIGN.md). Tested on the noob; not with 2 players. Brice to judge the slam by eye.
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 
 ## Next
-- Frying Pan (Brice picked it, 2026-10-15): the Blender chat makes the model from his reference photos first
-  (Vault/work/blender.md has the handoff); then its code (a swatter-like swing with a big BONK, squashed head, dizzy,
-  ragdoll): plan to Brice first; price / how it's sold is his. His rules so far (9 damage, only a real swing that
-  connects, sounds 1 / 2 at random): docs/GAME_DESIGN.md "Frying Pan".
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
   StudsOffset).
 - His list: controls hints for new players, lobby leaderboards, badges, arena reward; sounds still open
   (docs/SOUNDS.md).
 
 ## Waiting on Brice
-- Publish confirmation for everything after d295385 (he said "ok im publishing" at 74bcfc6, not confirmed); Ctrl+S.
+- Publish confirmation for everything after d295385 (he said "ok im publishing" at 74bcfc6, not confirmed); Ctrl+S
+  (also holds Art.FryingPan and PlaytimePedestal3's Item = PlaytimeFryingPan: both only in the open place).
 - A 2-player test; rewarded ads (turn on Rewarded Video in Creator Hub once eligible).
 
 ## Watch out
