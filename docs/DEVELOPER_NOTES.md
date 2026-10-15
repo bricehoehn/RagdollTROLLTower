@@ -566,7 +566,9 @@
   pedestal; Brice 2026-10-13: "find a roblox coil ... red one for speed blue one for larger jump both 8 robux"):
   Items.server ITEMS (Handle Coil_Handle, CanGrab: clicks still grab, Boost, Wear); out, WalkSpeed =
   GameConfig.SpeedCoil.WalkSpeed 32 / JumpHeight = GameConfig.JumpCoil.JumpHeight 18, put away back to StarterPlayer's
-  (16 / 7.2). Worn, not held (Brice, 2026-10-13: "cover the entire arm like the arm is wearing it not hold it"): the
+  (16 / 7.2). The Jump Coil also has SafeFall (Brice, 2026-10-14: "when jumpcoil is equipped ragdolling from falling
+  shouldn't happen"): out, a big fall doesn't make you limp (throws and hits still do); tested: a 75-stud drop with it
+  out, no ragdoll; put away, ragdoll. Worn, not held (Brice, 2026-10-13: "cover the entire arm like the arm is wearing it not hold it"): the
   Tool has no Handle (RequiresHandle false, so Animate plays no arm-out hold pose); on the first equip Items.wear clones
   Coil_Handle into two Sleeves welded around the right arm (R15: the upper arm, and the lower arm + hand bending at the
   elbow; R6: the whole arm), 1.55x the arm's width, the mesh scaled to each length; they stay in the Tool. Tested:

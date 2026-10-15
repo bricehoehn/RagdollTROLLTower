@@ -114,7 +114,7 @@ re-check each with him as its part comes back.
   studs/s), then a third slower (80; Brice, same day: "too fast"); a little smoke trail behind it; at rest it
   slowly lifts and settles like it's hovering (Brice, same day).
 - Coils (Brice, same day): Roblox's classic coil, the red Speed Coil (run 2x) and the blue Jump Coil (jump 2.5x: 18
-  studs), 8 R$ each, on their own pair of pedestals on the ground floor, against the lobby's east wall by the group
+  studs; while it's out, falls never ragdoll you: Brice, 2026-10-14), 8 R$ each, on their own pair of pedestals on the ground floor, against the lobby's east wall by the group
   room's doorway (Brice drew the spot). Worn around the whole right arm, not held (Brice, 2026-10-13: "like the arm is
   wearing it"). Free ones at the coil course's end (below).
 - Coil course (Brice, 2026-10-13, drawn): a second outside obby out of the north exit, an L (east, then north), ending

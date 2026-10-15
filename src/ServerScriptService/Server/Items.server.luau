@@ -86,7 +86,9 @@ local ITEMS = {
 		SafeFall = true, -- (holding it, a big fall doesn't make you limp: grapple out of it; Brice, 2026-10-13)
 	},
 	SpeedCoil = { Handle = "Coil_Handle", Tip = "Run faster", CanGrab = true, Boost = "SpeedCoil", Wear = true },
-	JumpCoil = { Handle = "Coil_Handle", Tip = "Jump higher", CanGrab = true, Boost = "JumpCoil", Wear = true },
+	-- (out, a big fall doesn't make you limp: Brice, 2026-10-14, "when jumpcoil is equipped ragdolling from falling
+	-- shouldn't happen"; throws and hits still do)
+	JumpCoil = { Handle = "Coil_Handle", Tip = "Jump higher", CanGrab = true, Boost = "JumpCoil", Wear = true, SafeFall = true },
 }
 
 local fx = Remotes.event("Fx")
