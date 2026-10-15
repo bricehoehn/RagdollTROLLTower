@@ -1,4 +1,4 @@
-# Code: v2 live to 1972d41; frying pan built (playtime room 3, overhead slam, 5 dmg); lava, signs, outfits done (2026-10-15)
+# Code: next the all-time Trolls leaderboard on the lobby's north wall (not started); fixes since live unpublished (2026-10-15)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -24,17 +24,36 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 
-## Next
-- Done 2026-10-15: SET DOWN starts on the key press and lets go at 0.26 s; pan / swatter hits allowed for the
-  swinger's lag (range rewound along the victim's movement, swings spaced by click time).
-- Done 2026-10-15: the "limp but walking" glitch after swatter hits: a limp humanoid is kept in Physics every frame
-  (Ragdoll keepPhysics, server + own client). Cause suspected (state carried across a network hand-over), not seen in
-  Studio; Brice to watch for it live. The RBLX_Ragdoll kit has the same weakness (offered, not changed).
+## Next: the Trolls leaderboard (Brice, 2026-10-15, his screenshot of the lobby looking north; "first we context
+## reset, then begin")
+- "a troll leaderboard ... for all existing games ever, a leaderboard to show everyones trolls": all-time, every
+  server. Rows: the name on the left "with a lil square of their player icon if possible" (avatar headshot), on the
+  right their Trolls and their Playtime. Sorted by Trolls (assumed; ask if unsure). Built on the wall, not the HUD.
+- The wall: the lobby's north wall (Base.WallNorth, 5 parts around the outfit room's opening x -16..16 and the exit
+  x 20..36; see-through T 0.5 + invisible WallNorthBlockers: docs/DEVELOPER_NOTES.md "The north wall"). "i want this
+  wall to not be see thru, only this wall though, everything above, keep see thru": make the lobby-level north wall
+  solid; the tower levels' walls above stay see-through. The board goes on its inner (lobby) face centered above the
+  outfit room's doorway (his scribble: in the wall area between the doorway's top and the next level's platforms).
+  Check the wall's real height and parts in Studio first; screenshot it for him before and after.
+- Data: Trolls is saved (PlayerData_v1 field Trolls; Playtime too: docs/DEVELOPER_NOTES.md "Saves"). An all-time board
+  needs an OrderedDataStore (new store: Brice's OK is implied by the ask, say so; Studio a separate test name like the
+  saves), written when saves write, read every minute or two (top 10-25), plus each listed player's playtime and name
+  (Players:GetNameFromUserIdAsync, thumbnails via rbxthumb://type=AvatarHeadShot). Never touch real saves; existing
+  players' totals reach the board when they next play and save (say so). Look at RBLX_Creations first (nothing there yet).
+- Style: StudUI look (studded, two-tone, Vault/memory/studded-buttons.md), readable from the lobby floor; a SurfaceGui
+  on the wall draws fine (only ViewportFrames need the PlayerGui clone: FloorSigns.local).
+
+## Done since live (1972d41), not published yet
+- SET DOWN starts on the key press and lets go at 0.26 s; pan / swatter hits allowed for the swinger's lag (MAX_LAG
+  0.25 s, swings spaced by click time); limp humanoids kept in Physics every frame (the "limp but walking" glitch;
+  cause suspected, Brice to watch live; the RBLX_Ragdoll kit has the same weakness, offered); thrown bodies bouncy
+  only in the air + the old stays-bouncy-forever bug fixed + joints 20% firm (Throw.Floppiness 0.8); throw release:
+  no touching the thrower for 0.35 s, flight one frame after the let-go; Studio noob limp 3.5 s (StayLimp).
 - Done 2026-10-15 (UI chat, live): escape leaves the carrier standing + no pair wait (payback), set down pair wait 1 s
   (Grab.SetDownPairCooldown), ESCAPE (n) when you own escapes, every price = what that player pays (Shared/Prices).
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
   StudsOffset).
-- His list: controls hints for new players, lobby leaderboards, badges, arena reward; sounds still open
+- His list: controls hints for new players, badges, arena reward; sounds still open
   (docs/SOUNDS.md).
 
 ## Waiting on Brice
