@@ -11,6 +11,9 @@
 --     Poor Man's Carpet waits at its end).
 --   * Coils: on the lobby floor right of the spawn, pointing at the north-east doorway (x 21..35) onto the coil course
 --     (the free Speed and Jump Coils wait at its end).
+--   * Magic Carpet: on the lobby floor south of the spawn, the carpet and "UP" (it's free at the top of the tower)
+--     instead of an arrow, in the arrows' look (Brice, same day, a box drawn on a screenshot: "make the magic carpet
+--     say UP with bold lines just as thick as the ones on the arrows"); it reads from the south, looking north.
 -- Arrow picture: Creator Store decal 16704091830 (image 16704091749, a chunky white arrow pointing up on a see-through
 -- background; decal 101947548550467's rounded one has a solid black background), turned to point right and tinted
 -- red; 8 dark copies nudged around it make the outline.
@@ -32,6 +35,10 @@ local SIGNS = {
 		Items = { "PoorCarpet" } },
 	{ Name = "CoilsSign", At = Vector3.new(12, 0, -12), Toward = Vector3.new(28, 0, -40), Length = 10, Width = 7,
 		Items = { "SpeedCoil", "JumpCoil" } },
+	-- (Text instead of an arrow; Toward east so the gui's left-to-right runs west to east for someone south of it;
+	-- Roll / TextTurn turn the picture and the text to read from there)
+	{ Name = "MagicCarpetSign", At = Vector3.new(0, 0, 17), Toward = Vector3.new(10, 0, 17), Length = 14, Width = 9,
+		Items = { "MagicCarpet" }, Text = "UP", Roll = 0, TextTurn = 0, PX = 20 },
 }
 
 local base = workspace:WaitForChild("Base")
@@ -41,9 +48,12 @@ if old then
 end
 local root = Instance.new("Model")
 root.Name = "FloorSigns"
+-- (sent whole and never streamed out: with streaming, one coil of the picture hadn't arrived yet when your game copied
+-- the sign, and it showed only the other)
+root.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 
 -- the items' 3D models in a ViewportFrame filling `frame`, seen from the front and a little above
-local function picture(frame: Frame, names: { string }, frameW: number, frameH: number)
+local function picture(frame: Frame, names: { string }, frameW: number, frameH: number, roll: number)
 	local view = Instance.new("ViewportFrame")
 	view.Name = "Picture"
 	view.BackgroundTransparency = 1
@@ -92,7 +102,7 @@ local function picture(frame: Frame, names: { string }, frameW: number, frameH: 
 	-- the camera looks down at the items (from the front, a little above), rolled ROLL degrees so they stand upright for
 	-- someone looking the arrow's way; it backs off just far enough that every corner of the items' box stays inside
 	-- the frame, FILL of the way to its edges (Brice, 2026-10-14: the coils were cut off at both sides, then too small)
-	local look = CFrame.lookAt(Vector3.new(0, 0.55, 1).Unit, Vector3.zero) * CFrame.Angles(0, 0, math.rad(ROLL))
+	local look = CFrame.lookAt(Vector3.new(0, 0.55, 1).Unit, Vector3.zero) * CFrame.Angles(0, 0, math.rad(roll))
 	local tanV = math.tan(math.rad(FOV / 2)) * FILL -- (a ViewportFrame's FOV covers its height)
 	local tanH = tanV * frameW / frameH
 	local d = 0
@@ -143,6 +153,40 @@ local function arrow(frame: Frame)
 	image(RED, Vector2.zero, 2).Name = "Red"
 end
 
+-- big red words with the arrows' dark outline (copies as far out in studs as the arrow's 7 px at PX), `turn` degrees.
+-- Scaled text stops at 100 px, 2.5 studs at PX ("UP" came out small; a UIScale doesn't get past it): a sign with words
+-- uses its own lower PX (spec.PX) so the words can be bigger.
+local function words(frame: Frame, text: string, turn: number, px: number)
+	local box = Instance.new("Frame")
+	box.Name = "Words"
+	box.BackgroundTransparency = 1
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.Position = UDim2.fromScale(0.5, 0.5)
+	box.Size = UDim2.fromScale(0.9, 0.9)
+	box.Rotation = turn
+	box.Parent = frame
+	local function label(color: Color3, offset: Vector2, z: number)
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+		t.Text = text
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.AnchorPoint = Vector2.new(0.5, 0.5)
+		t.Position = UDim2.new(0.5, offset.X, 0.5, offset.Y)
+		t.Size = UDim2.fromScale(1, 1)
+		t.ZIndex = z
+		t.Parent = box
+		return t
+	end
+	for i = 0, 7 do
+		local a = i / 8 * 2 * math.pi
+		local out = math.round(7 * px / PX) -- (whole pixels: an offset of 3.5 drew at 3)
+		label(DARK, Vector2.new(math.cos(a), math.sin(a)) * out, 1).Name = "Outline"
+	end
+	label(RED, Vector2.zero, 2).Name = "Red"
+end
+
 for _, spec in SIGNS do
 	local dir = Vector3.new(spec.Toward.X - spec.At.X, 0, spec.Toward.Z - spec.At.Z).Unit
 	local part = Instance.new("Part")
@@ -159,7 +203,7 @@ for _, spec in SIGNS do
 	gui.Name = "Sign"
 	gui.Face = Enum.NormalId.Top
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = PX
+	gui.PixelsPerStud = spec.PX or PX
 	gui.LightInfluence = 0
 	gui.ClipsDescendants = true
 	gui.Parent = part
@@ -170,14 +214,18 @@ for _, spec in SIGNS do
 	tail.Position = UDim2.fromScale(0, 0)
 	tail.Size = UDim2.fromScale(0.5, 1)
 	tail.Parent = gui
-	picture(tail, spec.Items, spec.Length / 2, spec.Width)
+	picture(tail, spec.Items, spec.Length / 2, spec.Width, spec.Roll or ROLL)
 	local head = Instance.new("Frame")
 	head.Name = "Ahead"
 	head.BackgroundTransparency = 1
 	head.Position = UDim2.fromScale(0.5, 0)
 	head.Size = UDim2.fromScale(0.5, 1)
 	head.Parent = gui
-	arrow(head)
+	if spec.Text then
+		words(head, spec.Text, spec.TextTurn or 0, spec.PX or PX)
+	else
+		arrow(head)
+	end
 	part.Parent = root
 end
 root.Parent = base

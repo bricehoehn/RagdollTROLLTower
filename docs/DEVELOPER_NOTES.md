@@ -649,7 +649,13 @@
   first 9 x 11 on the west steps' landing and 9 x 14 at (14, 0, -18)): CarpetSign at (-10, 0, -12) toward the west
   wall's opening onto the troll course (its end has the Poor Man's Carpet), CoilsSign at (12, 0, -12) toward the
   north-east doorway onto the coil course (free coils at its end). The picture's camera backs off just far enough that
-  every corner of the items' box stays inside its frame (FILL 0.9; a fixed distance cut the coils off at both sides). A ViewportFrame draws nothing in a SurfaceGui left on its part (measured: the arrow showed, the item didn't)
+  every corner of the items' box stays inside its frame (FILL 0.9; a fixed distance cut the coils off at both sides).
+  MagicCarpetSign (14 x 9, (0, 0, 17), south of the spawn; Brice, same day: "make the magic carpet say UP with bold
+  lines just as thick as the ones on the arrows"): the Magic Carpet and "UP" (it's free at the top of the tower) in red
+  Fredoka One Bold with 8 dark copies as far out as the arrows' outline; reads from the south looking north (Toward
+  east, Roll 0). Its SurfaceGui is 20 px a stud (spec.PX): scaled text stops at 100 px, 2.5 studs at 40 (a UIScale
+  doesn't get past it). FloorSigns is ModelStreamingMode Persistent: with streaming, one coil hadn't arrived when the
+  client copied the sign and only the other showed. A ViewportFrame draws nothing in a SurfaceGui left on its part (measured: the arrow showed, the item didn't)
   and cameras don't replicate: `StarterPlayerScripts/FloorSigns.local.luau` copies each sign's SurfaceGui into your
   PlayerGui adorned to the part (the item draws there), turns the part's own off, and makes each picture's camera from
   its attributes CameraCFrame / CameraFOV. Built in the place: lives in Studio until Brice saves.
