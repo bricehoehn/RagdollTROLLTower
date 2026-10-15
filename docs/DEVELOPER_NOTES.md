@@ -644,10 +644,12 @@
   tools/studio/build_floor_signs.luau, rebuilds from scratch): two see-through parts lying on the floor, each with a
   top SurfaceGui: the free item's own 3D model (ServerStorage.Art copy in a ViewportFrame, rolled 90 so it stands upright
   for someone looking the arrow's way) and a red arrow with a dark outline (Creator Store decal 16704091830, image
-  16704091749, see-through; 8 dark copies make the outline) pointing at the way there. CarpetSign (9 x 11) on the west
-  steps' top landing (-34, 8, -24) toward the wall opening onto the troll course (its end has the Poor Man's Carpet);
-  CoilsSign (9 x 14) on the lobby floor (14, 0, -18) toward the north-east doorway onto the coil course (free coils at
-  its end). A ViewportFrame draws nothing in a SurfaceGui left on its part (measured: the arrow showed, the item didn't)
+  16704091749, see-through; 8 dark copies make the outline) pointing at the way there. Both 10 x 7 on the lobby floor
+  just north of the spawn (Brice, same day, boxes drawn on a screenshot: "make them smaller and be in this placement";
+  first 9 x 11 on the west steps' landing and 9 x 14 at (14, 0, -18)): CarpetSign at (-10, 0, -12) toward the west
+  wall's opening onto the troll course (its end has the Poor Man's Carpet), CoilsSign at (12, 0, -12) toward the
+  north-east doorway onto the coil course (free coils at its end). The picture's camera backs off just far enough that
+  every corner of the items' box stays inside its frame (FILL 0.9; a fixed distance cut the coils off at both sides). A ViewportFrame draws nothing in a SurfaceGui left on its part (measured: the arrow showed, the item didn't)
   and cameras don't replicate: `StarterPlayerScripts/FloorSigns.local.luau` copies each sign's SurfaceGui into your
   PlayerGui adorned to the part (the item draws there), turns the part's own off, and makes each picture's camera from
   its attributes CameraCFrame / CameraFOV. Built in the place: lives in Studio until Brice saves.

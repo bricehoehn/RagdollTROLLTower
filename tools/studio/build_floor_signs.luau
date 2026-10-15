@@ -7,10 +7,10 @@
 -- right (the part faces its arrow's way). A ViewportFrame draws nothing in a SurfaceGui left on its part, and cameras
 -- don't replicate: StarterPlayerScripts/FloorSigns.local.luau shows each sign from your PlayerGui (adorned to the
 -- part) and gives the picture its camera from the ViewportFrame's attributes CameraCFrame / CameraFOV.
---   * Carpet: on the top landing of the west steps (y 8), pointing west out through the wall's opening onto the troll
---     course (the Poor Man's Carpet waits at its end).
---   * Coils: on the lobby floor, pointing at the north-east doorway (x 21..35) onto the coil course (the free Speed and
---     Jump Coils wait at its end).
+--   * Carpet: on the lobby floor left of the spawn, pointing at the west wall's opening onto the troll course (the
+--     Poor Man's Carpet waits at its end).
+--   * Coils: on the lobby floor right of the spawn, pointing at the north-east doorway (x 21..35) onto the coil course
+--     (the free Speed and Jump Coils wait at its end).
 -- Arrow picture: Creator Store decal 16704091830 (image 16704091749, a chunky white arrow pointing up on a see-through
 -- background; decal 101947548550467's rounded one has a solid black background), turned to point right and tinted
 -- red; 8 dark copies nudged around it make the outline.
@@ -21,12 +21,16 @@ local RED = Color3.fromRGB(235, 60, 60)
 local DARK = Color3.fromRGB(25, 25, 25)
 local PX = 40 -- SurfaceGui pixels per stud
 local ROLL = 90 -- the item picture's turn (degrees)
-local ZOOM = 0.8 -- the item picture's camera distance (1 = the item just fits; less = bigger, edges may crop)
+local FOV = 30 -- the item picture's camera
+local FILL = 0.9 -- how close to the picture's edges the items come (1 = touching)
 
 local SIGNS = {
-	{ Name = "CarpetSign", At = Vector3.new(-34, 8, -24), Toward = Vector3.new(-46, 8, -24), Length = 11, Width = 9,
+	-- (Brice, 2026-10-14, boxes drawn on a screenshot: "make them smaller and be in this placement": both on the lobby
+	-- floor just north of the spawn, the carpet's left of it, the coils' right of it; first they were 9 x 11 on the west
+	-- steps' landing and 9 x 14 at (14, 0, -18))
+	{ Name = "CarpetSign", At = Vector3.new(-10, 0, -12), Toward = Vector3.new(-46, 8, -26), Length = 10, Width = 7,
 		Items = { "PoorCarpet" } },
-	{ Name = "CoilsSign", At = Vector3.new(14, 0, -18), Toward = Vector3.new(28, 0, -40), Length = 14, Width = 9,
+	{ Name = "CoilsSign", At = Vector3.new(12, 0, -12), Toward = Vector3.new(28, 0, -40), Length = 10, Width = 7,
 		Items = { "SpeedCoil", "JumpCoil" } },
 }
 
@@ -39,7 +43,7 @@ local root = Instance.new("Model")
 root.Name = "FloorSigns"
 
 -- the items' 3D models in a ViewportFrame filling `frame`, seen from the front and a little above
-local function picture(frame: Frame, names: { string })
+local function picture(frame: Frame, names: { string }, frameW: number, frameH: number)
 	local view = Instance.new("ViewportFrame")
 	view.Name = "Picture"
 	view.BackgroundTransparency = 1
@@ -85,11 +89,25 @@ local function picture(frame: Frame, names: { string })
 	end
 	world.Parent = view
 	local cf, size = world:GetBoundingBox()
-	local reach = math.max(size.X, size.Y, size.Z) * 0.5 / math.tan(math.rad(15)) * ZOOM
-	-- (rolled ROLL degrees: the item stands upright for someone looking the way the arrow points)
-	view:SetAttribute("CameraCFrame", CFrame.lookAt(cf.Position + Vector3.new(0, 0.55, 1).Unit * (reach + size.Z / 2), cf.Position)
-		* CFrame.Angles(0, 0, math.rad(ROLL)))
-	view:SetAttribute("CameraFOV", 30)
+	-- the camera looks down at the items (from the front, a little above), rolled ROLL degrees so they stand upright for
+	-- someone looking the arrow's way; it backs off just far enough that every corner of the items' box stays inside
+	-- the frame, FILL of the way to its edges (Brice, 2026-10-14: the coils were cut off at both sides, then too small)
+	local look = CFrame.lookAt(Vector3.new(0, 0.55, 1).Unit, Vector3.zero) * CFrame.Angles(0, 0, math.rad(ROLL))
+	local tanV = math.tan(math.rad(FOV / 2)) * FILL -- (a ViewportFrame's FOV covers its height)
+	local tanH = tanV * frameW / frameH
+	local d = 0
+	for _, x in { -1, 1 } do
+		for _, y in { -1, 1 } do
+			for _, z in { -1, 1 } do
+				local corner = Vector3.new(x * size.X, y * size.Y, z * size.Z) / 2
+				local ahead = corner:Dot(look.LookVector) -- (further from the camera than the middle: +)
+				d = math.max(d, math.abs(corner:Dot(look.UpVector)) / tanV - ahead,
+					math.abs(corner:Dot(look.RightVector)) / tanH - ahead)
+			end
+		end
+	end
+	view:SetAttribute("CameraCFrame", CFrame.new(cf.Position - look.LookVector * d) * look.Rotation)
+	view:SetAttribute("CameraFOV", FOV)
 	return #models
 end
 
@@ -152,7 +170,7 @@ for _, spec in SIGNS do
 	tail.Position = UDim2.fromScale(0, 0)
 	tail.Size = UDim2.fromScale(0.5, 1)
 	tail.Parent = gui
-	picture(tail, spec.Items)
+	picture(tail, spec.Items, spec.Length / 2, spec.Width)
 	local head = Instance.new("Frame")
 	head.Name = "Ahead"
 	head.BackgroundTransparency = 1
