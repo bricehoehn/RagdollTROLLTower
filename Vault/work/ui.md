@@ -22,6 +22,9 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).
 
 ## Waiting on Brice
+- HUD buttons "a little bland" (2026-10-15): preview page https://claude.ai/artifact/HGUvjaMyjoeDQMDJNSNMQL with
+  1 gloss + shine (my pick), 2 pop-out picture, 3 white sticker rim, 4 two-tone color, 5 rocking pictures, a red
+  dot on Daily, and a mixer. Build his pick into StudUI.button (all buttons or only the HUD: ask).
 - Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
 
 ## Watch out
