@@ -432,7 +432,8 @@
   face bundle's dynamic head on the look; Buy adds the face bundle); 14 women, each her own shade of white (Skin), and
   Outfits.Skins (the rest) all light. Then the guys (Brice: "masculine, trendy, cool looking fits ... mostly r15"):
   Blocky Emo, R6 Scene, Troll, Rockstar and Blonde Prince became Flannel Grunge, Blue Y2K, Denim Fit, Varsity and Plaid
-  Emo (items on R15, bestselling boy shirts / jeans / hair / chains / headphones); 14 women and 12 men, alternating
+  Emo (items on R15, bestselling boy shirts / jeans / hair / chains / headphones), and Korblox King became Shark Hoodie
+  (the Korblox pack's own armor and wings didn't match: Brice); 14 women and 12 men, alternating
   woman / man around the room from slot 1 (the last two, by the entrance, both women). Analytics logs "Outfit tried on" / "Outfit buy prompt" with the name, to replace
   the least used later.
   `Shared/Outfits.luau`: List[slot] = { Name, Skin?, Bundle?, Price?, Face?, Items = { { catalog asset id, kind } } }: 26 whole

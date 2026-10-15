@@ -146,11 +146,12 @@ Outfits.List = {
 		{ 113164572673413, "HairAccessory" }, -- ♡ long straight y2k goth emo hair black R$52
 		{ 105268898990071, "Hat" }, -- grunge distressed cat cap R$76
 	} },
-	{ Name = "Korblox King", Bundle = 192, Price = 17000, Items = {
-		{ 125157548394108, "Shirt" }, -- ROCKSTAR Hoodie (Black) R$5
-		{ 91151766440767, "Pants" }, -- Black R$5
-		{ 134980470062677, "Hat" }, -- Black and White Crown R$76
-		{ 84181171518044, "BackAccessory" }, -- Red and Black Angel Wings R$112
+	{ Name = "Shark Hoodie", Items = { -- (was Korblox King: its pack's own armor and wings didn't match, Brice 2026-10-14)
+		{ 4928887068, "Shirt" }, -- black and white shark mouth hoodie
+		{ 12598481285, "Pants" }, -- dark star jeans
+		{ 16314636793, "HairAccessory" }, -- black messy hair
+		{ 5270699726, "NeckAccessory" }, -- silver chain
+		{ 12214970207, "FaceAccessory" }, -- face piercings
 	} },
 	{ Name = "Choco Doll", Bundle = 157779557703157, Price = 175, Skin = Color3.fromRGB(236, 196, 162),
 		Face = { Bundle = 248730735947902, Head = 82678537255908 }, Items = { -- body: Woman Blocky Doll; face: Whimsy Mochi doll
