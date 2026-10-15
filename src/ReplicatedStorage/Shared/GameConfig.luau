@@ -6,9 +6,9 @@ GameConfig.Falls = {
 	RagdollHeight = 40, -- dropping this far below your highest point since leaving the ground ragdolls you mid-air
 	-- (20 at first; Brice, 2026-10-14: "double the studs it takes to begin ragdolling")
 	FallingSpeed = 40, -- ...while falling faster than this (a 20-stud drop reaches ~88; climbing down never does)
-	MinTime = 1.5, -- limp at least this long (every ragdoll: falls, knocks, drops; throws use Throw.MinTime), then you
-	-- can get up (jump) once the body has rested Ragdoll SettleHold 0.5 s: 2 s at the earliest (Brice, 2026-10-13: "too
-	-- long, make it like 2 seconds"; was 1.2 + 0.5 + a 1.5 s GetUpDelay)
+	MinTime = 0.5, -- limp at least this long (every ragdoll: falls, knocks, drops, the nuke; throws use Throw.MinTime),
+	-- then you can get up (jump) once the body has rested Ragdoll SettleHold 0.5 s: 1 s at the earliest (Brice,
+	-- 2026-10-14: "make it 1s"; 2 s until then: 1.5 + 0.5, from 2026-10-13's "too long, make it like 2 seconds")
 	MaxTime = 7,
 	StandBlend = 0.5, -- seconds: getting up, every screen blends the body from how it lay to standing (Troll.local)
 }
@@ -143,7 +143,7 @@ GameConfig.Throw = {
 	KnockSpeed = 30, -- ...while it moves faster than this
 	KnockFling = 45,
 	BonkDrop = 40, -- losing this much speed in one step = a BONK (stars around the head)
-	MinTime = 1.5, -- limp at least this long after a throw, then up once rested (2 s at the earliest: Falls.MinTime)
+	MinTime = 0.5, -- limp at least this long after a throw, then up once rested (1 s at the earliest: Falls.MinTime)
 	MaxTime = 9,
 }
 

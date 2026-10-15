@@ -57,7 +57,7 @@ local function blast(buyer: Player?)
 		local velocity = away * N.Out + Vector3.new(0, N.Up, 0)
 		local spin = rng:NextUnitVector() * 8
 		Trolls.blame(character, spared) -- (everyone it kills is a Troll for the buyer)
-		Ragdoll.start(character, { Settle = true, MinTime = 1.5, MaxTime = 7, Floppiness = 0.85 })
+		Ragdoll.start(character, { Settle = true, MinTime = GameConfig.Falls.MinTime, MaxTime = 7, Floppiness = 0.85 })
 		Ragdoll.fling(character, velocity, spin)
 		task.spawn(function()
 			-- (Roblox may hand a player's body back to them for a frame right after the joints change)
