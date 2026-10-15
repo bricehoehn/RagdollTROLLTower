@@ -27,6 +27,9 @@ tools/studio/thumb_kit.luau.
   ... close to the ground and it's this pov"): set Workspace.FallingDown, the noob (crying) in the air 6-9 studs over
   the lobby, front toward a camera on the floor, head up in the picture, arms flung up past his head, legs splayed;
   camera (1.5, 0.8, -3) looking up at (-0.5, 12, 8), FOV 70.
+- Swat (4b_swat_staged.jpg): set Workspace.Swat on the top peg: the troll (x -35) swinging the fly swatter
+  (ServerStorage.Art.FlySwatter, flat side to the camera) at the noob, who's knocked leaning back off the peg's end
+  (one foot on the edge, arms flung up); camera (-31, 298.5, 4) looking at (-31.5, 292.5, -4), FOV 70.
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
