@@ -1,9 +1,16 @@
-# Thumbnails: 9 scenes + 4 Hug-style remakes shot, prompts ready; Studio clean (2026-10-14)
+# Thumbnails: staged-shot method now (one real photo, AI only enhances); yeet drop staged (2026-10-14)
 Prompts: marketing/thumbnail-prompts.md (enhance step, thumbnails 1-9, the 4 Hug-style remakes at the end).
 Photos: marketing/thumbnail-refs/ (hug/ = the remakes). Rules: the thumbnails-ads skill. Re-shoots:
 tools/studio/thumb_kit.luau.
 
 ## Now
+- New way (Brice, 2026-10-14, after ChatGPT kept inventing floating blocks): stage the FINAL shot in Studio as one
+  photo, ChatGPT only enhances it (master thumbnails-ads skill). First one: 1c_yeet_drop_staged.jpg, staged in his
+  copy RagdollTROLLTower_thumbnails.rbxl (set: Workspace.YeetDrop; kit: ServerStorage.ThumbnailSets.ThumbKit):
+  the troll on the top level's real lime peg (a studded CYLINDER out of the west wall, Obby.Level10 at -34, 290, -4),
+  the noob upside down by the ankle over the shaft, camera above looking down to the lobby. The bacon is built from
+  items, not his avatar (he changed it): Man body bundle 238 parts, Pal Hair 63690008, Blue and Black Motorcycle
+  Shirt 144076358, Dark Green Jeans 144076760, skin 232 grey, Man head 86498048 + trollface decal.
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
