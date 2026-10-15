@@ -436,6 +436,12 @@
   (the Korblox pack's own armor and wings didn't match: Brice); 14 women and 12 men, alternating
   woman / man around the room from slot 1 (the last two, by the entrance, both women). Analytics logs "Outfit tried on" / "Outfit buy prompt" with the name, to replace
   the least used later.
+  Changing looks: Brice's rules are in Vault/memory/outfit-room-preferences.md. Method that worked: in Studio,
+  AvatarEditorService:SearchCatalog (CatalogSearchParams: AssetTypes, SearchKeyword, SortType Bestselling, MinPrice 1)
+  returns the right item types (the web catalog search mixes types: "bangs combo" hair items are FaceAccessory / Hat
+  pieces, not hair; full hair is AssetTypeId 41, check with GetProductInfo); picture sheets from thumbnails.roblox.com
+  (one numbered sheet per kind) to pick by eye; render the looks on a temporary platform in Play
+  (CreateHumanoidModelFromDescription, idle pose) to show him; a face bundle's dynamic head is its AssetTypeId 79 item.
   `Shared/Outfits.luau`: List[slot] = { Name, Skin?, Bundle?, Price?, Face?, Items = { { catalog asset id, kind } } }: 26 whole
   looks built from that week's Marketplace bestsellers (Brice, 2026-10-14: "the most popular presets", "entire kits",
   girls on girl body styles; emo / vkei / goth / Y2K / cutecore, streetwear, maid, igari, cozy, preppy, troll,

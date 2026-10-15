@@ -9,3 +9,4 @@
 - [Bacon = Man, girls = Woman body](bacon-man-woman-bodies.md) — thumbnail characters: Man / Woman bundle bodies, never plain R15 or R6
 - [Queue his messages](queue-his-messages.md) — mid-task messages: finish the current one, then each in order
 - [Don't moderate the catalog](dont-moderate-catalog.md) — pick catalog items by popularity, not by how revealing; Roblox moderates them
+- [Outfit room preferences](outfit-room-preferences.md) — doll-body women with cute faces, trendy R15 guys, white skin, alternate, swap the least used
