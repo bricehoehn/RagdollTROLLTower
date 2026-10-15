@@ -122,6 +122,7 @@ local function load(player: Player)
 						end
 					end
 				end
+				player:SetAttribute("TrollsLoaded", true) -- (the column holds the saved count: Server/TrollsBoard may post it)
 				loaded[player] = true
 			end
 			return

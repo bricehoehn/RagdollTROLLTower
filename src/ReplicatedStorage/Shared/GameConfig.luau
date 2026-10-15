@@ -293,6 +293,16 @@ GameConfig.Daily = { -- the Daily Rewards wheel (Server/Daily.server.luau, Share
 	},
 }
 
+GameConfig.Board = { -- the all-time Trolls leaderboard on the lobby's north wall (Server/TrollsBoard.server.luau,
+	-- StarterPlayerScripts/TrollsBoard.local.luau; Brice, 2026-10-15)
+	Hidden = { [24843474] = true }, -- never on the board (Brice: "pelase hide myself from the leaderboard")
+	Shown = 25, -- rows (Brice: "top 25 and scrollable")
+	RankPages = 10, -- pages of 100 read for ranks: a player further down than that is shown "1000+"
+	ReadEvery = 120, -- seconds between reads of the board's store
+	UpdateEvery = 10, -- seconds between merges of this server's players (live) into it
+	WriteEvery = 60, -- seconds between posts of each player's total
+}
+
 -- passes Brice gives away (Roblox can't hand out a game pass itself): UserId -> ShopItems keys the game treats as owned
 -- (Server/Shop's join check), the same as buying them, for as long as they're listed here
 GameConfig.Gifts = {

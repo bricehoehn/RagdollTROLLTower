@@ -1,4 +1,4 @@
-# Code: next the all-time Trolls leaderboard on the lobby's north wall (not started); fixes since live unpublished (2026-10-15)
+# Code: Trolls leaderboard built (unpublished, needs his Ctrl+S); fixes since live unpublished (2026-10-15)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -24,26 +24,11 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 
-## Next: the Trolls leaderboard (Brice, 2026-10-15, his screenshot of the lobby looking north; "first we context
-## reset, then begin")
-- "a troll leaderboard ... for all existing games ever, a leaderboard to show everyones trolls": all-time, every
-  server. Rows: the name on the left "with a lil square of their player icon if possible" (avatar headshot), on the
-  right their Trolls and their Playtime. Sorted by Trolls (assumed; ask if unsure). Built on the wall, not the HUD.
-- The wall: the lobby's north wall (Base.WallNorth, 5 parts around the outfit room's opening x -16..16 and the exit
-  x 20..36; see-through T 0.5 + invisible WallNorthBlockers: docs/DEVELOPER_NOTES.md "The north wall"). "i want this
-  wall to not be see thru, only this wall though, everything above, keep see thru": make the lobby-level north wall
-  solid; the tower levels' walls above stay see-through. The board goes on its inner (lobby) face centered above the
-  outfit room's doorway (his scribble: in the wall area between the doorway's top and the next level's platforms).
-  Check the wall's real height and parts in Studio first; screenshot it for him before and after.
-- Data: Trolls is saved (PlayerData_v1 field Trolls; Playtime too: docs/DEVELOPER_NOTES.md "Saves"). An all-time board
-  needs an OrderedDataStore (new store: Brice's OK is implied by the ask, say so; Studio a separate test name like the
-  saves), written when saves write, read every minute or two (top 10-25), plus each listed player's playtime and name
-  (Players:GetNameFromUserIdAsync, thumbnails via rbxthumb://type=AvatarHeadShot). Never touch real saves; existing
-  players' totals reach the board when they next play and save (say so). Look at RBLX_Creations first (nothing there yet).
-- Style: StudUI look (studded, two-tone, Vault/memory/studded-buttons.md), readable from the lobby floor; a SurfaceGui
-  on the wall draws fine (only ViewportFrames need the PlayerGui clone: FloorSigns.local).
-
 ## Done since live (1972d41), not published yet
+- Trolls leaderboard (2026-10-15): all-time, top 25 scrolling, your row fixed at the bottom, Brice hidden, on the
+  north wall halfway between the level 1 and 2 obby pieces; the lobby's north wall solid (docs/DEVELOPER_NOTES.md
+  "Trolls leaderboard"). Place changes (wall + Base.TrollsBoard) need his Ctrl+S. New store TrollsBoard_v1 (his ask
+  implied the OK). Not tested: wheel / touch scroll, a real post, two players. Funnels: none apply.
 - SET DOWN starts on the key press and lets go at 0.26 s; pan / swatter hits allowed for the swinger's lag (MAX_LAG
   0.25 s, swings spaced by click time); limp humanoids kept in Physics every frame (the "limp but walking" glitch;
   cause suspected, Brice to watch live; the RBLX_Ragdoll kit has the same weakness, offered); thrown bodies bouncy

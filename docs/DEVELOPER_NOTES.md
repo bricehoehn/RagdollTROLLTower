@@ -871,8 +871,8 @@
   tiles (4 x 1 x 4, top y = 0), the two shades = the wall green lerped 8% to white / 7% to black (then every pastel in Base, the Level walls, the
   Obby, the arena walkway and the coil course's green start tiles (not its purple hop tiles) went one pieceColor step darker, Brice 2026-10-13: "darken the
   pastels a little", walls / floors now the pieces' old colors), on the 4-stud grid
-  from x / z = -40 (whole tiles only: CLAUDE.md building rule). The north wall (z -41..-40, the see-through
-  side) has two doorways, 20 high, measured from the inner corners: from the east, 4 studs of wall, the exit (x
+  from x / z = -40 (whole tiles only: CLAUDE.md building rule). The north wall (z -41..-40, solid since 2026-10-15)
+  has two doorways, 20 high, measured from the inner corners: from the east, 4 studs of wall, the exit (x
   20..36, 16 wide), 4 studs of wall, the outfit opening (x -16..16, 32 wide, centered), then 24 studs of wall (5
   parts named WallNorth). Base.OutfitRoom: floor 32 x 44 (x -16..16, z -84..-40, the base grid, so it runs on
   through the doorway), side walls x +-16..17 and a back wall at z -85..-84 alongside it from y = -1, roof 32 x 44
@@ -945,11 +945,13 @@
   front and fade in / out; any part tagged ChevronPath gets them). All three rooms have a "Ceiling": a 0.05-thick plain wall-color sheet just under the roof (non-colliding, non-queryable), so
   inside the ceiling is plain like the reference while the roof's top keeps the checker. Base.ExitPath: 4 x 11 whole tiles out of
   the exit (x 20..36, z -84..-40); a 3-stud gap of open air between it and the room's side wall (filling it needs
-  3-wide tiles). The north wall (-z, its 5 parts around the
-  doorways) is see-through like the reference's (Brice, 2026-10-13: the south one first, then "make this solid, AND
-  THIS SEE THRU", like the levels above): each WallNorth is looks only (Transparency 0.5, CanCollide / CanQuery /
-  CanTouch off, so the camera's zoom-in check ignores it) and a WallNorthBlocker, a fully invisible part in the same
-  spot, keeps players in (the camera never zooms in for fully invisible parts). WallSouth is solid. Base.SpawnLocation: 16 x 16 at the center, Roblox's default
+  3-wide tiles). The north wall (-z, its 5 parts WallNorth around the
+  doorways) is solid (Brice, 2026-10-15: "make the first level wall not see thru", with the Trolls board; it was
+  see-through, T 0.5 with no collide / query / touch, since 2026-10-13; the levels' north walls above still are). The
+  WallNorthBlockers from then (invisible, colliding, in the same spots) are still there, harmless. WallSouth is solid.
+  Base.TrollsBoard: the Trolls leaderboard's part (invisible, 26 x 16, flat on the north wall's inner face at x 0,
+  y 34.5..50.5, on Level02's see-through wall: halfway between the level 1 obby pieces under it and the level 2 ones
+  over it; tools/studio/build_trolls_board.luau, which also made the wall solid). Base.SpawnLocation: 16 x 16 at the center, Roblox's default
   spawn star decal (rbxasset://textures/SpawnLocation.png) on top; the part is invisible and non-colliding with its
   top 0.01 above the tiles, so players stand on the checker tiles under it (no lip). Neutral, default 10 s
   ForceField.
@@ -976,6 +978,22 @@
   Glare 0, Haze 0: the lava fades into the distance; any Haze tinted the sky itself (redder). ColorCorrection
   saturation 0.25 / contrast 0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5. Before the lava: the
   classic sky (rbxasset://textures/sky/sky512_*.tex, blue below the horizon, like the reference), Atmosphere Density 0.
+- Trolls leaderboard (Brice, 2026-10-15: "a leaderboard to show everyones trolls" from every server, top 25,
+  scrollable, your own place / playtime / trolls fixed at its bottom, him hidden): `Server/TrollsBoard.server.luau`,
+  OrderedDataStore TrollsBoard_v1 (Studio TrollsBoard_Studio_v1), key u<UserId>, value Trolls x 1e8 + all-time
+  Playtime seconds (sorted by Trolls, ties by playtime; one read gives both). Posted (UpdateAsync, keeps the higher:
+  both only go up) every Board.WriteEvery 60 s, on leaving and at close, once the save has loaded (player attribute
+  TrollsLoaded, set by Saves) and the player has a troll; GameConfig.Board.Hidden (Brice) never posted or shown.
+  The top 10 pages of 100 are read every 120 s; every 10 s this server's players are merged in live and the top 25
+  published (ReplicatedStorage attribute TrollsBoard, JSON u / n display name / t / p), each player's place in
+  attribute BoardRank ("12", "1000+" below the pages read; nil = none). `StarterPlayerScripts/TrollsBoard.local.luau`
+  draws it from PlayerGui on Base.TrollsBoard (a SurfaceGui takes scroll input only from there): red studded TOP
+  TROLLS, header, 25 rows (rank in gold / silver / bronze for the top 3, headshot rbxthumb AvatarHeadShot, name;
+  Trolls, Playtime H:MM:SS), players in this server live from their player list columns; your row fixed under the
+  list on a green plate ("#12", "-" when not on it). Left alone 6 s the list steps down a row every 2.5 s, back to
+  the top at the end (gamepads can't point at it). Existing players reach it when they next play. Tested 2026-10-15
+  with 28 seeded Studio entries (removed after): 25 rows, his entry hidden, his row "-" / 1 / 3:10:00, auto-scroll.
+  Not tested: a mouse-wheel / touch scroll, a real post (he's the only Studio player and hidden), two players.
 - Saves (the game's first, 2026-10-14): `Server/Playtime.server.luau`, DataStore PlayerData_v1 (Studio:
   PlayerData_Studio_v1), key u<UserId>, value { Playtime = seconds }. Loaded on join into player attribute
   PlaytimeBefore (3 tries); saves only ADD the visit's unsaved seconds (UpdateAsync on the stored table, one save per
