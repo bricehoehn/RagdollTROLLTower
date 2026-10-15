@@ -404,7 +404,9 @@
   top room's carpet, PoorCarpet, the playtime rooms, the daily wheel's "till you die" prizes) still go straight into
   the hand. Tools live in the Backpack (not StarterGear): gone on death. Gifted passes (Roblox can't hand out a pass): GameConfig.Gifts
   (UserId -> keys) are set Owns<Key> in Shop's join check before PassesChecked, same as owning them; first:
-  bela075466 (11436451905) the Grapple Hook (Brice, 2026-10-14). Remove a line to take a gift back.
+  bela075466 (11436451905) the Grapple Hook (Brice, 2026-10-14); indeednt, display name Jonchu (1816205948), Admin
+  (Brice, same day: "give jonchu aka indeednt admin powers"; the panel, powers and rainbow tag all read OwnsAdmin).
+  Remove a line to take a gift back.
   Tested in Play 2026-10-14: join -> empty hotbar (his save's wheel-won grapple too); the grapple pedestal's real
   prompt said Take / OWNED, a press -> Grapple Hook in the hotbar, hand empty; a second press: still one; died ->
   empty. Not tested: a real purchase (Studio can't buy his passes).

@@ -278,6 +278,7 @@ GameConfig.Daily = { -- the Daily Rewards wheel (Server/Daily.server.luau, Share
 -- (Server/Shop's join check), the same as buying them, for as long as they're listed here
 GameConfig.Gifts = {
 	[11436451905] = { "GrappleHook" }, -- bela075466 (Brice, 2026-10-14: "give this person the grapple please")
+	[1816205948] = { "Admin" }, -- indeednt, display name Jonchu (Brice, 2026-10-14: "give jonchu aka indeednt admin powers")
 }
 
 return GameConfig
