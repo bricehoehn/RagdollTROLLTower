@@ -26,10 +26,10 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 - A real test buy once he publishes (Studio: he owns every pass, so cards say OWNED; DevShowStarterPack shows the pack).
 
 ## Waiting on Brice
-- New HUD pictures (2026-10-15, shown in chat; Admin and the noob stay): Starter Pack 1 package / 2 glowing star /
-  3 party popper / 4 backpack / 5 toolbox / 6 gem / 7 money bag; Shop 1 bags ... 10 handbag; Daily 1 ferris wheel /
-  2 slot machine / 3 tickets / 4 alarm clock / 5 tear-off calendar / 6 clover; Settings 1 wrench / 2 hammer + wrench /
-  3 knobs / 4 sliders / 5 nut + bolt / 6 toolbox. Fluent 3D, outlined with outline_emoji.py; picks need an upload (his OK).
+- New HUD pictures (2026-10-15; Admin and the noob stay): Fluent emoji swaps "all look the same", so four styles
+  made with Figma AI (his OK, his credits; gpt-image), sheets in marketing/ui-icons/concepts/: A brick-built, B bold
+  cartoon (chest, money sack, wheel, wrench), C glossy candy, D noob scenes. Shown on his buttons; waiting on a
+  style. Then: final icons one by one at 1024, cut out, outline_emoji.py, upload (his OK).
 - Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
 
 ## Watch out
