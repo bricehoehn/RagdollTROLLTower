@@ -27,6 +27,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 
 ## Waiting on Brice
 - Publish confirmation for everything after d295385 (he said "ok im publishing" at 74bcfc6, not confirmed); Ctrl+S.
+- Frying pan hit sound: 10 options in docs/SOUNDS.md "Frying pan hit" (he picks by number).
 - A 2-player test; rewarded ads (turn on Rewarded Video in Creator Hub once eligible).
 
 ## Watch out

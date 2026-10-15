@@ -56,6 +56,32 @@ Tip: pick 2-3 and the game rotates them, so no single track gets old.
 | 5 | Body Hit Slaps 4: paddle slap, a "face slap" | https://create.roblox.com/store/asset/9113512290 |
 | 6 | Whip Crack 2: swish + crack (for the swing) | https://create.roblox.com/store/asset/9120660382 |
 
+## Frying pan hit (2026-10-15: options for the coming Frying Pan; Brice picks by number)
+### Real pan clang
+| # | Sound | Link |
+|---|---|---|
+| 1 | Pot clank: hit metal pan, bang + ring (2.0 s) | https://create.roblox.com/store/asset/9125782351 |
+| 2 | Pot clank: short and tight (0.9 s) | https://create.roblox.com/store/asset/9125781459 |
+| 3 | Skillet hit: sharp clanking burst | https://create.roblox.com/store/asset/9125595331 |
+| 4 | Big wok + pot: deep resonant BONG, long ring | https://create.roblox.com/store/asset/9117199185 |
+
+### Metal on a head
+| # | Sound | Link |
+|---|---|---|
+| 5 | Pipe on a skull: sharp clank, light ring (1.1 s) | https://create.roblox.com/store/asset/9125740434 |
+| 6 | Pipe on a skull: clank, a bit longer | https://create.roblox.com/store/asset/9125740334 |
+
+### Cartoon
+| # | Sound | Link |
+|---|---|---|
+| 7 | Comic metal clang, short (1.1 s) | https://create.roblox.com/store/asset/9113860173 |
+| 8 | Comic metal clang, other pitch (1.2 s) | https://create.roblox.com/store/asset/9113860068 |
+| 9 | Comic metal clangs, fast to slow (2.1 s) | https://create.roblox.com/store/asset/9113860169 |
+| 10 | Comic tin lid drop: hit + wobble-wobble ring (3.2 s, could also be the dizzy) | https://create.roblox.com/store/asset/9113860365 |
+
+Skipped: the well-known PUBG / TF2 pan sounds on the store are player uploads ripped from those games (can be
+taken down, and copy other games).
+
 ## Grapple hook (a shot sound + a catch / reel sound)
 | # | Sound | Use | Link |
 |---|---|---|---|
