@@ -458,8 +458,13 @@ end
 -- moveArms' come in as fade): a joint is mixed from Roblox's animation (its pose this frame) toward the overlay's, so a
 -- swing eases in and out. A joint posed outright here drops its weight.
 local SWING_TIME = 0.45
--- the frying pan (Brice, 2026-10-15). Held: resting on the right shoulder, the pan tipped back behind it (PAN_HOLD;
--- held straight out in front "doesnt look natural" walking around). Its slam, from there and back: "pull it up then
+-- the frying pan (Brice, 2026-10-15). Held: resting on the right shoulder, the handle over it and the pan behind it,
+-- beside the head (PAN_HOLD; held straight out in front "doesnt look natural" walking around; the first shoulder pose
+-- put the pan "inside your head" with the wrist bent "almost 90 degrees"). While it rests, the handle also tips back
+-- in the fist (PAN_GRIP_TILT, the RightGrip weld turned on every screen), so the wrist bends only 45; it straightens
+-- in the fist as the arm lifts and tips back as the pan goes back on the shoulder. Pose picked by searching shoulder /
+-- elbow / wrist / grip angles for: the handle on the shoulder top, no part of the pan in the head or torso, the hand
+-- below the chin and right of the face, the least wrist. Its slam, from there and back: "pull it up then
 -- push it down and let it go bong on contact", then "too linear ... the arm goes up and down only, not really a lot of
 -- sway ... ur elbow is slightly bent, the item is facing towards the inside of ur body a little, and when u swing up
 -- ur arm elbow kinda swings outwards from ur body in", "swing up a lil slower than when it swings down", "a little
@@ -467,10 +472,14 @@ local SWING_TIME = 0.45
 -- leads, the elbow and the wrist trail (a whip); going up (0.30 s) the elbow swings out to the side (shoulder roll) and
 -- the pan comes up over the head tipped in toward it (wrist); the slam (0.10 s) brings the elbow back in across the
 -- body, speeds up onto the head of someone in front and stops dead on it (the bong), bounces up a little and lays the
--- pan back on the shoulder. ease = { kind, from, to }: that joint moves over that part of the step only ("in":
+-- pan back on the shoulder; it follows through to the top of their torso, the pan flat (Brice: stopping on the head
+-- "looks odd when u arent hitting anything"). ease = { kind, from, to }: that joint moves over that part of the step only ("in":
 -- speeding up; "out": slowing down; else both). Items.server's HitFrom / HitUntil frame the slam; the pan sits 10
 -- degrees below the hand's line (Items.server Hold), these angles allow for that. Poses tuned on screenshots.
-local PAN_HOLD = { RightShoulder = { 45, 0, 18 }, RightElbow = { 120, 0, 0 }, RightWrist = { 80, 0, 0 } }
+-- (Brice then: the whole arm "rotate clockwise" a few degrees, seen from behind on the right: the shoulder 10 back,
+-- the handle 10 more in the fist so the pan stays put; the head clears it by 0.2 studs)
+local PAN_HOLD = { RightShoulder = { 25, 20, 15 }, RightElbow = { 120, 0, 0 }, RightWrist = { 45, 0, 0 } }
+local PAN_GRIP_TILT = 85 -- degrees the handle tips back in the fist while the pan rests on the shoulder
 local SLAM_JOINTS = { "RightShoulder", "RightElbow", "RightWrist", "Waist" }
 local SLAM_KEYS = {
 	{ at = 0, RightShoulder = PAN_HOLD.RightShoulder, RightElbow = PAN_HOLD.RightElbow, RightWrist = PAN_HOLD.RightWrist, Waist = { 0, 0, 0 } },
@@ -480,12 +489,12 @@ local SLAM_KEYS = {
 	-- ...lifted: the arm up and out, elbow bent, the pan over the head tipped in toward it, leaning back, turned right
 	{ at = 0.3, RightShoulder = { 170, 0, 30 }, RightElbow = { 50, 0, 0 }, RightWrist = { 10, 0, -30 }, Waist = { 10, -12, 0 },
 		ease = "both" },
-	-- the slam: the elbow in across the body, the pan flat on the head of someone in front and a little lower (125:
-	-- just touching)
-	{ at = 0.4, RightShoulder = { 120, 12, -8 }, RightElbow = { 8, 0, 0 }, RightWrist = { -14, 0, -10 }, Waist = { -13, 8, 0 },
+	-- the slam: the elbow in across the body, through the head of someone in front (the hit) down to the top of their
+	-- torso, the pan flat (125 just touches the head; 97 stopped at their face)
+	{ at = 0.4, RightShoulder = { 85, 12, -8 }, RightElbow = { 6, 0, 0 }, RightWrist = { 20, 0, -8 }, Waist = { -13, 8, 0 },
 		ease = { RightShoulder = { "in", 0, 1 }, RightElbow = { "in", 0.1, 1 }, RightWrist = { "in", 0.25, 1 }, Waist = { "both", 0, 0.9 } } },
 	-- the bounce off the head...
-	{ at = 0.46, RightShoulder = { 130, 8, -2 }, RightElbow = { 14, 0, 0 }, RightWrist = { 0, 0, -8 }, Waist = { -8, 5, 0 }, ease = "out" },
+	{ at = 0.46, RightShoulder = { 94, 8, -2 }, RightElbow = { 12, 0, 0 }, RightWrist = { 22, 0, -6 }, Waist = { -9, 5, 0 }, ease = "out" },
 	-- ...and back onto the shoulder
 	{ at = 0.66, RightShoulder = PAN_HOLD.RightShoulder, RightElbow = PAN_HOLD.RightElbow, RightWrist = PAN_HOLD.RightWrist, Waist = { 0, 0, 0 },
 		ease = "both" },
@@ -540,6 +549,15 @@ local function overlay(
 			then serverNow() - swingAt
 			else nil
 		local slamming = age ~= nil and age >= 0 and age < SLAM_TIME
+		-- the handle tipped back in the fist while it rests (PAN_GRIP_TILT): straight by the top of the lift, tipping
+		-- back as it goes onto the shoulder
+		local a = age or 0
+		local rest = if not slamming then 1 elseif a < 0.3 then 1 - smooth(a / 0.18) elseif a < 0.46 then 0 else smooth((a - 0.46) / 0.18)
+		local fist = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+		local weld = fist and fist:FindFirstChild("RightGrip")
+		if weld and weld:IsA("Weld") then
+			weld.C1 = tool.Grip * CFrame.Angles(math.rad(-PAN_GRIP_TILT * rest * held), 0, 0)
+		end
 		out = out or {}
 		weights = weights or {}
 		for joint, turn in if slamming then slamPose(age :: number) else PAN_HOLD do

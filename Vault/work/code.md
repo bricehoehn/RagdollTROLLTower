@@ -15,9 +15,9 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   skins. Rules: Vault/memory/outfit-room-preferences.md.
 - Frying Pan (2026-10-15): the playtime hall's room 3 (in place of the speed coil), works like the fly swatter but
   slams down overhead, "BONK!", 5 damage only on a real hit, clank 1 / 2 at random (docs/DEVELOPER_NOTES.md "Frying
-  Pan"; his rules: docs/GAME_DESIGN.md). Tested on the noob; not with 2 players. Fourth pass: carried on the
-  shoulder (my pick; the hip carry was the other option shown), elbow out going up / in coming down, clank on time:
-  Brice to judge by eye and pick the carry.
+  Pan"; his rules: docs/GAME_DESIGN.md). Tested on the noob; not with 2 players. Fifth pass on his notes: the pan
+  resting on the shoulder out of the head (handle tipped in the fist, wrist 45), the slam on to the torso: Brice to
+  judge by eye.
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 

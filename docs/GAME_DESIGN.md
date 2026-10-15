@@ -92,7 +92,9 @@ re-check each with him as its part comes back.
   "swing up a lil slower than when it swings down ... swing a little lower", no slow drift back into the hold, and
   held pointing a little down: "when holding it its damn near pointing in the air thats odd"; then "walking around
   with a pan like this doesnt look natural" and the swing "a little to linear ... elbow kinda swings outwards from ur
-  body in": carried on the shoulder, the elbow swings out going up and back in coming down, the pan tipped in). A hit
+  body in": carried on the shoulder, the elbow swings out going up and back in coming down, the pan tipped in; then
+  the pan on the shoulder, not in the head, a gentler wrist, the arm a few degrees clockwise, and the slam on through
+  to the top of the torso, flat: stopping on the head "looks odd when u arent hitting anything"). A hit
   takes 5 health (9 at first, then "lets make it do 5dmg"), only from a real swing (click / tap / R2) that makes
   contact and ragdolls them: "just touching someone does no dmg". Hit sound: pan clank 1 or 2 (docs/SOUNDS.md "Frying
   pan hit") at random each hit ("randomly, not back and forth"). Free in the playtime hall's room 3, 2nd to last

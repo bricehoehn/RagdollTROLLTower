@@ -529,31 +529,41 @@
   attributes Swing "Slam", HitFrom 0.28 and HitUntil 0.5 (the hit window: Items.local and swatHit read it before
   Swatter.HitWindow) and HitText "BONK!". The pan sits 10 degrees below the hand's line (Hold: -100 about X; its
   bottom faces down when the arm is out). Held: Troll.local's overlay poses the right arm while a Swing "Slam" Tool is
-  out (PAN_HOLD: resting on the shoulder, the pan tipped back behind it, eased in over 0.2 s; heldSince per body),
-  instead of Roblox's arm-out tool hold (Brice, 2026-10-15: walking around like that "doesnt look natural"; the side
-  carry, low by the hip, was the other option shown). Swing (SLAM_KEYS / slamPose, from PAN_HOLD and back): key poses
+  out (PAN_HOLD shoulder 25 / yaw 20 / roll 15, elbow 120, wrist 45: the handle over the right shoulder, the pan
+  behind it beside the head, eased in over 0.2 s; heldSince per body), instead of Roblox's arm-out tool hold (Brice,
+  2026-10-15: walking around like that "doesnt look natural"; the hip carry was the other option shown). While it
+  rests the handle also tips back in the fist (PAN_GRIP_TILT 85: every screen turns the RightGrip weld's C1 from the
+  Tool's Grip), straight again by 0.18 s into the swing and tipping back from 0.46 s, so the wrist bends 45 (the first
+  shoulder pose bent it 80, "almost 90", and put the pan in the back of the head). Picked by searching shoulder /
+  elbow / wrist / grip angles in Play with the arm's own joints (forward kinematics from the rig attachments): the
+  handle on the shoulder top, no point of the pan in the head or torso box, the hand below the chin and right of the
+  face, the least wrist; then Brice's "rotate clockwise" a few degrees (seen from behind on the right: the shoulder 10
+  back, the grip 10 more; the head clears the pan by 0.2 studs). Swing (SLAM_KEYS / slamPose, from PAN_HOLD and back): key poses
   for RightShoulder / RightElbow / RightWrist / Waist, each joint eased on its own (the waist leads, the elbow and
   wrist trail): the elbow out widest at 0.15 s (shoulder roll 38), lifted by 0.30 s (shoulder 170 with roll 30, elbow
   50, wrist tipping the pan in toward the head -30; leaning back, turned right), the slam ("in", 0.10 s) bringing the
-  elbow back in across the body (yaw 12, roll -8) onto the head of someone in front and a little lower by 0.40 s
-  (shoulder 120; 125 just touches), a bounce to 0.46, back on the shoulder by SLAM_TIME 0.66; the waist weighted in
+  elbow back in across the body (yaw 12, roll -8) through the head of someone in front (the hit) down to the top of
+  their torso, the pan flat, by 0.40 s (shoulder 85: "it hitting the top of the head looks odd when u arent hitting
+  anything"; 97 stopped at the face, 125 just touches the head), a bounce to 0.46, back on the shoulder by SLAM_TIME
+  0.66; the waist weighted in
   and out at the ends (the hold leaves it to the walk). Brice's notes it answers: "too linear ... the arm goes up and
   down only ... ur elbow is slightly bent, the item is facing towards the inside of ur body a little, and when u swing
   up ur arm elbow kinda swings outwards from ur body in", "swing up a lil slower than when it swings down", "a little
   lower", the slow drift back "looks odd". Poses tuned on screenshots with a posing probe (a PreSimulation handler
-  writing joint Transforms after Troll.local's; PostSimulation writes get overwritten by the animator). Items.local
+  writing joint Transforms; PostSimulation writes get overwritten by the animator; to win over Troll.local's own pose,
+  clear the Tool's Swing attribute on that screen first). Items.local
   counts hits only from HitFrom (not on the way up). The clank: your own game plays it the moment it reports the hit
   (Sounds.hit by the Tool's HitText; marks the victim HitHeardAt on its own screen so Sfx.local skips the server's Fx
   for it): Brice heard it "like half a second late"; measured in Studio the server's sound came 0.02 s after the
-  server got the hit, so live the delay is the round trip; now it starts at 0.395 s with the pan reaching the head top
-  at 0.401 s. A hit: Throw.fly straight away (no push to the left), Fx "Hit"
+  server got the hit, so live the delay is the round trip; now it starts at 0.388 s with the pan reaching the head top
+  at 0.396 s. A hit: Throw.fly straight away (no push to the left), Fx "Hit"
   "BONK!", then TakeDamage(GameConfig.FryingPan.Damage 5) after the knock (Throw.fly blamed you: a knock-out is your
   Troll). Tested in Play on the noob 3.6 in front: 5 hits, each 5 damage, each knocked limp 4.4-8 studs; clanks
   heard 4 times (Pan1 once, Pan2 three times); the pan held into the noob for 3 s without a click: no damage; a swing
   at the noob 7 away: nothing; the HitBox went up over the head to 2.1 behind by 0.15 s, down through head height at
   0.19-0.20 s (the first, stiffer swing); room 3 with DevPlaytime 1300: Take put it in hand (Free). The keyed swing:
-  screenshots of the shoulder hold standing and walking, and at 0.15 / 0.30 / 0.40 s (elbow out, lifted, on the
-  noob's head); a hit: 5 damage, 4.2 studs, one clank (the server's echo skipped); the swatter after the clank change:
+  screenshots of the shoulder hold (front, behind, his camera's side) and the low finish on the noob; a hit: 5
+  damage, 5 studs, one clank (the server's echo skipped); the swatter after the clank change:
   one Swat, a knock. Not tested: a real 2-player hit (whether the other player hears it once).
 - Fly Swatter + Grapple Hook (ShopItems FlySwatter / GrappleHook, passes 199): `Server/Items.server.luau` makes their
   Tools from Art.FlySwatter / Art.GrappleHook on ItemTake (Handle = Swatter_Body / Grapple_Body, the other parts welded,
