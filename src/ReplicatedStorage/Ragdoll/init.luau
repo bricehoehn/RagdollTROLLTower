@@ -249,6 +249,37 @@ local function watchOwners()
 	end)
 end
 
+-- a limp body's humanoid stays in Physics. In any other state (Running, Freefall, PlatformStanding...) it stands the
+-- body up and walks it with its joints still off: every screen shows the limbs hanging (and Falls.local's flail while
+-- it moves fast) while the player walks, and later hits only fling a body that keeps standing (Brice, 2026-10-15:
+-- after a swatter hit someone was "ragdolled and look like theyre falling, even though theyre walking around", and
+-- the swatter then did nothing to them). Physics was set once, when the body went limp; the body moves between the
+-- server and its player as welds change while it's limp (a tool taken out of the hand, a carpet), and a state from
+-- the other side can come with it (suspected: not seen in Studio, where there's no network delay). So whoever
+-- simulates the body puts Physics back every frame: the server here, the player's own game in Ragdoll.startClient.
+local function keepPhysics(humanoid: Humanoid)
+	local current = humanoid:GetState()
+	if current ~= Enum.HumanoidStateType.Physics and current ~= Enum.HumanoidStateType.Dead and humanoid.Health > 0 then
+		humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+	end
+end
+
+local keeping = false
+local function keepLimp()
+	if keeping then
+		return
+	end
+	keeping = true
+	RunService.Heartbeat:Connect(function()
+		for character, state in active do
+			local humanoid = if state.owner then nil else character:FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				keepPhysics(humanoid)
+			end
+		end
+	end)
+end
+
 -- drop a state's connections (stood up, or the character is gone)
 local function forget(state: State)
 	if state.ancestry then
@@ -319,6 +350,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 		character:SetAttribute("Ragdolled", true)
 		character:AddTag("Ragdolled")
 		watchOwners()
+		keepLimp()
 		own(character, state)
 		changedEvent:Fire(character, true)
 		state.ancestry = character.AncestryChanged:Connect(function(_, parent)
@@ -656,6 +688,14 @@ function Ragdoll.startClient()
 	if player.Character then
 		watch(player.Character)
 	end
+	-- your limp body's humanoid stays in Physics (keepPhysics: the server does the same while it simulates the body)
+	RunService.PreSimulation:Connect(function()
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid and Ragdoll.isRagdolled(character) then
+			keepPhysics(humanoid)
+		end
+	end)
 end
 
 return Ragdoll

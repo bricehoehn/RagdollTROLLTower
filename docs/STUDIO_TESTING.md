@@ -20,7 +20,7 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   first (the Escape product has a real Id, so with none left it opens the purchase prompt); from execute_luau
   (Client) `ReplicatedStorage.Remotes.Escape:FireServer()` presses it. Workspace attributes during Play (Server), each clears itself: `DevDummies` = n (more R15 dummies),
   `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it, wherever
-  it is; both take the target's spawn bubble off first: nobody can be grabbed inside one), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevEscapes` = n,
+  it is; both take the target's spawn bubble off first: nobody can be grabbed inside one), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevSwatMe` = "Noob" (it swats you: the exact knock of a fly swatter hit, Throw.fly "SWAT!"), `DevEscapes` = n,
   `DevPlaytime` = n (seconds: everyone's JoinedAt moves n earlier, so the playtime hall's walls open sooner),
   `DevMusicOff` = true (set in Edit, saved with the place, Brice 2026-10-14: keep it on so his tests are silent; live ignores it), `DevGroup` = "in" / "out" (you as a member of Brice's group or not: the group room's wall and balloons). Roblox's
   group join prompt is CoreGui: screen_capture can't see it; a second PromptJoinAsync says "already in progress".

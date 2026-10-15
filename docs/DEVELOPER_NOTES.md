@@ -358,7 +358,14 @@
   to "server-owned", 2026-10-13): your own game keeps simulating your limp body, so there's no mid-air pause (the
   server taking it over paused it ~0.24 s; measured after: the fall speed carries on frame to frame). The body gets
   RagdollSelf = true; your client puts your humanoid in Physics while you're Ragdolled (`Ragdoll.startClient`;
-  without it the humanoid went Landed / Running mid-air and braked the fall 90 -> 30 studs/s) and flails your limbs
+  without it the humanoid went Landed / Running mid-air and braked the fall 90 -> 30 studs/s). Since 2026-10-15 it
+  stays in Physics every frame while limp (keepPhysics: the server's Heartbeat for bodies it simulates, the player's
+  PreSimulation for their own): in any other state a limp humanoid stands up and walks with its joints off (Brice:
+  after a swatter hit someone looked "ragdolled ... like theyre falling" while walking, every screen saw it, and the
+  swatter then did nothing to them). Physics used to be set once, when the body went limp; the body moves between
+  the server and its player while limp and a state from the other side can come with it (suspected cause: not seen in
+  Studio; tested: a forced Running on the server-simulated body was back to Physics the next frame, on the
+  player-simulated one too; getting up by Space and by AutoGetUp, swatted off a carpet: all normal) and flails your limbs
   (`Shared/Flail` from Falls.local; the server's pull didn't reach a body it doesn't simulate). Anything
   another player causes takes the body back to the server: a knock (`Ragdoll.start` without Owner) or `claim`; a grab
   stands you up first (`Carry.grab` -> `Ragdoll.stop`), so the throw after it is server-owned as before. The server

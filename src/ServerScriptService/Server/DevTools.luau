@@ -9,10 +9,13 @@
 --   DevGroup = "in" / "out" sets your InGroup (test the group room's wall and balloons as a non-member)
 --   DevPlayerGrab = "Noob"  you grab that dummy, wherever it is
 --   DevPlayerLetGo = how    you let go ("Throw", "Drop", "Timeout")
+--   DevSwatMe = "Noob"      that dummy swats you: the same knock a real fly swatter hit gives (Throw.fly, "SWAT!")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local Carry = require(script.Parent.Carry)
+local Throw = require(script.Parent.Throw)
+local GameConfig = require(game:GetService("ReplicatedStorage").Shared.GameConfig)
 
 local DevTools = {}
 
@@ -150,6 +153,22 @@ function DevTools.Start()
 			else
 				Carry.letGo(player.Character, how)
 			end
+		end
+	end)
+	switch("DevSwatMe", "string", function(name)
+		local d = findDummy(name)
+		local player = Players:GetPlayers()[1]
+		local character = player and player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if d and root then
+			-- (Items.server swatHit's knock: away from the swinger and to its left, a few studs, limp)
+			local S = GameConfig.Swatter
+			local from = d:GetPivot()
+			local flat = Vector3.new(root.Position.X - from.Position.X, 0, root.Position.Z - from.Position.Z)
+			local away = if flat.Magnitude > 0.1 then flat.Unit else from.LookVector
+			local push = away - from.RightVector
+			push = if push.Magnitude > 0.1 then push.Unit else away
+			Throw.fly(character, push * S.Push + Vector3.new(0, S.Up, 0), d, { Fx = "Hit", Text = "SWAT!", Spin = 8, SpareBy = true })
 		end
 	end)
 	switch("DevGroup", "string", function(state)

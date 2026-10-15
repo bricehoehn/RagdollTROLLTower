@@ -27,8 +27,9 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 ## Next
 - Done 2026-10-15: SET DOWN starts on the key press and lets go at 0.26 s; pan / swatter hits allowed for the
   swinger's lag (range rewound along the victim's movement, swings spaced by click time).
-- Now: Brice's glitch: after a swatter hit a player can stay looking limp / falling while walking, and the swatter
-  then does nothing to them (others see it too).
+- Done 2026-10-15: the "limp but walking" glitch after swatter hits: a limp humanoid is kept in Physics every frame
+  (Ragdoll keepPhysics, server + own client). Cause suspected (state carried across a network hand-over), not seen in
+  Studio; Brice to watch for it live. The RBLX_Ragdoll kit has the same weakness (offered, not changed).
 - Done 2026-10-15 (UI chat, live): escape leaves the carrier standing + no pair wait (payback), set down pair wait 1 s
   (Grab.SetDownPairCooldown), ESCAPE (n) when you own escapes, every price = what that player pays (Shared/Prices).
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
