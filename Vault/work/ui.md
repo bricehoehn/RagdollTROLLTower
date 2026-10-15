@@ -25,6 +25,8 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 
 ## Waiting on Brice
 - Two-tone + shine on the other buttons too (Shop cards, bars, window title bars), or HUD only?
+- Gloss redo (2026-10-15, shown in chat as images): 1 corner glint (my pick), 2 glint + sparkle dot, 3 soft top
+  edge strip, 4 soft dome (top third lighter). Nothing in the game until he picks.
 - Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
 
 ## Watch out
