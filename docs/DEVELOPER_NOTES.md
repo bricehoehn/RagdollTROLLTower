@@ -39,8 +39,10 @@
   or checked on join) sets Owns for its Includes (SpeedCoil, JumpCoil) and calls Saves.giveStarterEscapes (3, once
   ever). The HUD tag reads StoreUI.packTag(): how much less than one by one, floored: "27% OFF" (29 for 40).
 - The UI for other games: `Documents/RBLX_Creations/RBLX_UI` (Brice, 2026-10-14: "replace the old ui file with this
-  ui that we have made in this game ... easily recyclable"): StudUI as it went live (same code) + StudUI.Hud (Hud.local's
-  columns / phone grid / windows, made generic: specs with fill / visible / onClick, Ready, OnOpen) + StudUI.Settings
+  ui that we have made in this game ... easily recyclable"; updated 2026-10-15 at master 4749cb6: "save this in my UI
+  file all the updates ... including my wheel"): StudUI (same code) + StudUI.Hud (Hud.local's columns / phone grid /
+  windows, made generic: specs with fill / visible / onClick / top / bottom / dot, Ready, OnOpen, Shine) + StudUI.Wheel
+  (DailyUI's wheel, made generic: Wheel.new / spinTo / odds, Wheel.pick for the server) + StudUI.Settings
   (SettingsUI's toggles and slider, made generic: rows on player attributes, OnChange to save) + a demo + the icons and
   outline_emoji.py. The old Midnight kit is kept beside it. A UI fix here may belong there too.
 - `Shared/StudUI.luau`: the studded look and feel. `button(props)`: a holder TextButton (the hit box) > Body (UIScale:

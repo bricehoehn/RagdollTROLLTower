@@ -18,8 +18,8 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 - Shop: 8 cards (x2 Throw shows its own round-cropped pass icon). Settings: Music volume slider (no other music
   button: Brice), Sound effects and Throw aim line ON / OFF (saved between visits). Daily: the wheel (exact wedges, store icons
   cropped round inside their slice, lines on top), streak tiles, SPIN, CLAIM / countdown, buy 1 / 5, ODDS.
-- StudUI is packaged for other games in Documents/RBLX_Creations/RBLX_UI (+ Hud and Settings modules, a demo): a UI
-  fix here may belong there too.
+- StudUI is packaged for other games in Documents/RBLX_Creations/RBLX_UI (+ Hud, Settings and Wheel modules, a demo;
+  updated 2026-10-15 to master 4749cb6): a UI fix here may belong there too.
 
 ## Next
 - The Animations window still says COMING SOON: needs Brice's design. Hotbar icons (a Fluent emoji +
