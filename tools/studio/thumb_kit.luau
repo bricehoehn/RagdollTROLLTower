@@ -36,14 +36,18 @@ local function finish(rig, name, face)
 		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	end
 	if face then
-		local decal = rig.Head:FindFirstChild("face") or rig.Head:FindFirstChildWhichIsA("Decal")
-		if not decal then
-			decal = Instance.new("Decal")
-			decal.Name = "face"
-			decal.Face = Enum.NormalId.Front
-			decal.Parent = rig.Head
+		-- (every face decal off first: a rig from a description can carry Roblox's default smile too, and it showed
+		-- through under the trollface: Brice, 2026-10-14)
+		for _, old in rig.Head:GetChildren() do
+			if old:IsA("Decal") then
+				old:Destroy()
+			end
 		end
+		local decal = Instance.new("Decal")
+		decal.Name = "face"
+		decal.Face = Enum.NormalId.Front
 		decal.Texture = Kit.FACES[face] or face
+		decal.Parent = rig.Head
 	end
 	return rig
 end
