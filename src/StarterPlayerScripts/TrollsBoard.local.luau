@@ -29,7 +29,8 @@ local ROW_H = 80
 local ROW_GAP = 6
 local MINE_H = 110
 local IDLE = 6 -- seconds untouched before the list scrolls itself
-local STEP = 2.5 -- seconds between its steps
+local STEP = 1.25 -- seconds between its steps, plus each step's 0.6 s glide (2.5 until 2026-10-16: Brice "make it
+-- 1.25", "the animtion adding to it is ok"): ~1.9 s a row, ~3 minutes for 100
 local touchedAt = os.clock() -- (the last scroll or click by the player)
 
 local PANEL = Color3.fromRGB(30, 32, 46)

@@ -1037,7 +1037,7 @@
   (orange), the other one dimmed, PLAYTIME first, each player's own pick; header (the sorted column lit), 25 rows
   (rank in gold / silver / bronze for the top 3, headshot rbxthumb AvatarHeadShot, username; Trolls, Playtime
   H:MM:SS; 100 rows, 25 until 2026-10-16: Brice "top 100"), players in this server live from their player list columns; your row fixed under the list on a green
-  plate (your place on the shown list, "-" when not on it). Left alone 6 s the list steps down a row every 2.5 s; at
+  plate (your place on the shown list, "-" when not on it). Left alone 6 s the list steps down a row every 1.25 s + its 0.6 s glide (2.5 until 2026-10-16); at
   the end it goes to the top of the other tab (gamepads can't point at it). Tested in Studio with seeded entries
   (removed after): 25 rows, sorted, his entry hidden, his row "-", auto-scroll, usernames; a real post (Brice
   un-hidden once: #1 live, leaving posted his total); both lists sorted right, a real click on TROLLS switched tabs. Not tested: a mouse-wheel / touch scroll, two players.
