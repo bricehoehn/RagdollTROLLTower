@@ -8,7 +8,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Lava sea 50 studs under the map (tools/studio/build_lava.luau, Fabric: no glare), warm sunset sky (Lighting, in the
   place). Floor signs (tools/studio/build_floor_signs.luau + FloorSigns.local): Poor Man's Carpet arrow on the west
   steps, coils arrow at the coil door, Magic Carpet "UP" just north of the spawn (moved 2026-10-15: "so more see it").
-- Recent tuning (2026-10-14/15): get up 1 s after going limp (auto at 10 s), grab swings 0.5 s apart, Grapple 125
+- Recent tuning (2026-10-14/15): get up 1 s after going limp (auto at 15 s, was 10), grab swings 0.5 s apart, Grapple 125
   studs, Rusty grapple 70, Jump Coil out = no fall ragdoll, coils stay on while you hold someone, no walking sound on a
   carpet, studded ESCAPE / SET DOWN, letter holes lined (StudUI.text), Jonchu (indeednt) gifted Admin (GameConfig.Gifts).
 - Outfit room: 26 looks alternating woman / man (14 women on doll bodies, 8 with cute faces; 12 men on R15), all white
