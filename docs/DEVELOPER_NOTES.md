@@ -357,7 +357,14 @@
   anchored, the body its player's again; the noob froze ~3 s after a throw and got up by itself; the floor moved under
   it: unfrozen in 0.11 s; a ball rolled into it: 0.13 s; a dropped, frozen noob grabbed: carried. Not tested: two
   players (how it looks on another screen live), a real grapple yank (same path as the swat). Off: RestFreeze = false
-  (one line). The RBLX_Ragdoll kit doesn't have it.
+  (one line). The RBLX_Ragdoll kit doesn't have it. Backup rule RestFreezeLoose 2.5 s (2026-10-15, after Brice's live
+  clip: a thrown real player lying on the floor snapped its upper body up and down ~15 times a second on his screen,
+  the same smoothing wobble, stronger over a real network): the torso alone slower than RestFreezeSpeed that long
+  freezes it too, in case live limb speeds read too noisy for the main rule. Tested with Studio's
+  IncomingReplicationLag 0.2: froze 1.86 s after going limp, nothing moved while frozen, a swat moved it after 0.022 s,
+  0.07 studs at the freeze on its own screen; with the main rule forced off, the backup froze it once the torso had
+  been slow 2.51 s. Brice (2026-10-15): the test noob doesn't act like a real player (the server simulates it): test
+  ragdoll behaviour on your own character (DevSwatMe), with lag, and still say what only a live test can show.
 - The ragdoll for other games: `Documents/RBLX_Creations/RBLX_Ragdoll` (Brice, 2026-10-14: "extract the code in which
   the physics for ragdolling works so we can implement it in a new game"; reusable scripts live in RBLX_Creations), as
   it went live (d295385): the core module (same code), Config, Flail (no CarryPoses), RagdollServer (falls + flailing

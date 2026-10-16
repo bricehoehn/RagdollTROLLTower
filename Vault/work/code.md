@@ -36,10 +36,12 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 ## Done since live (14768ea), not published yet
 - Color grading "Crisp" (his pick): ColorCorrection Sat 0.45 / Con 0.25 / tint white, Bloom 0.15 (in the place:
   Lighting; goes live with a publish from Studio). Funnels: none apply.
+- Auto stand up 15 s (was 10).
 - Resting ragdolls frozen (Ragdoll Settings.RestFreeze): they "jitter in place after settling" on other screens
   (Roblox's network smoothing; measured, not this session's changes); a body at rest 1 s is anchored, anything acting on
   it unfreezes it the same frame (docs/DEVELOPER_NOTES.md "RestFreeze"). Brice: "if its good we publish but prep to
-  revert it if its hot ass or gamebreaking": off = RestFreeze = false (one line). Watch live: a grapple on a lying
+  revert it if its hot ass or gamebreaking": off = RestFreeze = false (one line). Backup rule (torso still 2.5 s) added after his
+  live clip (a thrown player lying there shook ~15 times a second on his screen); tested with 0.2 s fake lag. Watch live: a grapple on a lying
   body, walking into one, bodies on moving floors.
 
 ## Later

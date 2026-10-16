@@ -73,6 +73,9 @@ Ragdoll.Settings = {
 	RestFreezeSpin = 4, -- ...and turning slower than this (radians/s)... (a still body seen from the server, simulated
 	-- by its player, still shows up to ~0.9 studs/s and ~1.7 radians/s on its feet)
 	RestFreezeHold = 1, -- ...for this long (seconds), with ground under the torso (HandBackGround)
+	RestFreezeLoose = 2.5, -- or the torso alone slower than RestFreezeSpeed this long: across a real network a limb's
+	-- speed may read too noisy for the rule above (Brice's live clip, 2026-10-15: a thrown player lying on the floor
+	-- snapped its upper body up and down ~15 times a second on his screen)
 }
 
 -- ball socket limits for classic Motor6D rigs (joint upgrade rigs bring their own): cone angle, twist range
@@ -110,7 +113,8 @@ type State = {
 	slow: number, -- HandBack: checks in a row it has been all but still on the ground
 	ancestry: RBXScriptConnection?, -- forgets the state if the character is removed while limp
 	vital: { RBXScriptConnection }, -- kills the body if it loses its head, torso or root while limp
-	rest: number, -- RestFreeze: seconds it has been resting
+	rest: number, -- RestFreeze: seconds every part has been slow
+	still: number, -- RestFreeze: seconds the torso has been slow
 	samples: number, -- RestFreeze: frames averaged into `poses`
 	poses: { [BasePart]: CFrame }?, -- RestFreeze: each body part's average pose while resting (the pose it freezes in)
 	frozen: { BasePart }?, -- RestFreeze: the parts anchored
@@ -258,6 +262,7 @@ end
 -- limp again (at once: whatever unfreezes it acts on it in the same frame)
 local function unfreeze(character: Model, state: State)
 	state.rest = 0
+	state.still = 0
 	state.samples = 0
 	state.poses = nil
 	local frozen = state.frozen
@@ -314,23 +319,28 @@ end
 local function restCheck(character: Model, state: State, dt: number)
 	local S = Ragdoll.Settings
 	local parts = bodyParts(character)
-	local resting = not character:GetAttribute("Carried")
-	if resting then
-		for _, part in parts do
-			if part.Anchored or part.AssemblyLinearVelocity.Magnitude >= S.RestFreezeSpeed
-				or part.AssemblyAngularVelocity.Magnitude >= S.RestFreezeSpin then
-				resting = false
-				break
-			end
+	local torso = torsoOf(character)
+	local slow = torso ~= nil and not character:GetAttribute("Carried")
+		and torso.AssemblyLinearVelocity.Magnitude < S.RestFreezeSpeed
+	local allSlow = slow
+	for _, part in parts do
+		if part.Anchored then
+			slow, allSlow = false, false -- (anchored by something else: leave it)
+			break
+		elseif allSlow and (part.AssemblyLinearVelocity.Magnitude >= S.RestFreezeSpeed
+			or part.AssemblyAngularVelocity.Magnitude >= S.RestFreezeSpin) then
+			allSlow = false
 		end
 	end
-	if not resting then
+	if not slow then
 		state.rest = 0
+		state.still = 0
 		state.samples = 0
 		state.poses = nil
 		return
 	end
-	state.rest += dt
+	state.rest = if allSlow then state.rest + dt else 0
+	state.still += dt
 	state.samples += 1
 	local poses = state.poses or {}
 	state.poses = poses
@@ -338,12 +348,13 @@ local function restCheck(character: Model, state: State, dt: number)
 		local pose = poses[part]
 		poses[part] = if pose then pose:Lerp(part.CFrame, 1 / state.samples) else part.CFrame
 	end
-	if state.rest >= S.RestFreezeHold then
+	if state.rest >= S.RestFreezeHold or state.still >= S.RestFreezeLoose then
 		local ground = groundUnder(character)
 		if ground then
 			freeze(character, state, ground)
 		else
 			state.rest = 0 -- (nothing under it: not resting on anything, keep it physical)
+			state.still = 0
 			state.samples = 0
 			state.poses = nil
 		end
@@ -475,6 +486,7 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			slow = 0,
 			vital = {},
 			rest = 0,
+			still = 0,
 			samples = 0,
 			touches = {},
 		}
