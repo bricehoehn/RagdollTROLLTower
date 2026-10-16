@@ -315,11 +315,15 @@
   cancels). Remote Throw(power 0..1) -> `Carry.throw`: ThrowAt on the carrier, C0 jumps to the swing's end
   (Throw.SwingMove), `letGo("Throw")` after Throw.Swing -> `Throw.launch(target, thrower, power)` one Heartbeat after
   the weld goes (every screen has the body loose before it flies; flung in the same frame, the thrower's own game could
-  still hold it welded while it flew off), and for Grab.ReleaseApart 0.35 s the thrown / dropped body can't touch the
-  one who let it go (`keepBodiesApart`: NoCollisionConstraints across the two bodies' parts, 225 for R15; it left the
-  arms overlapping them and the push moved the thrower, mostly mid-air: Brice, 2026-10-15, "sometimes their own body
-  will grab me and pull me with them slightly"; not reproduced in Studio, both causes suspected; tested: ground and
-  mid-air throws fly as before, the thrower doesn't move):
+  still hold it welded while it flew off), and for Grab.ReleaseApart 0.6 s the thrown / dropped body can't touch the
+  one who let it go (`keepBodiesApart`: NoCollisionConstraints across every part of both bodies, 256 for R15; it left
+  the arms overlapping them and the push moved the thrower, mostly mid-air: Brice, 2026-10-15, "sometimes their own
+  body will grab me and pull me with them slightly"; not reproduced in Studio, both causes suspected; tested: ground and
+  mid-air throws fly as before, the thrower doesn't move). 2026-10-16, Brice's live clip of a throw while walking and
+  jumping ("i get lifted with the character"): the root parts had been left out, and a walking player's
+  HumanoidRootPart is solid; now in, and 0.35 s -> 0.6 s (live the body reaches the thrower's screen a ping late).
+  Still not reproduced in Studio (with 0.2 s fake lag a walk + jump + throw rose 7.53 studs, the same as a plain
+  jump, before and after); cause suspected; tested after: 256 pairs (31 with a root part), gone after 0.60 s:
   The x2 Throw pass (ShopItems.StrongThrow, 2037842320, R$ 49, sold in the HUD Shop): ThrowPath.strength(player) =
   Throw.PassBoost (sqrt 2: twice as far) for an OwnsStrongThrow player, used by Throw.launch and Troll.local's aim
   line. Tested: owning it took the full throw from 24.0 to 48.0 studs; its Shop card shows (no picture yet: "x2").

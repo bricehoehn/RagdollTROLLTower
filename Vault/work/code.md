@@ -33,6 +33,12 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   standing + no pair wait, set down pair wait 1 s, ESCAPE (n), every price = what that player pays (Shared/Prices).
 - Not tested yet: the board's mouse-wheel / touch scroll, two players.
 
+## Done since live (84892d6), not published yet
+- Throw release covers the thrower's root part and lasts 0.6 s (his live clip: throwing while walking + jumping lifted
+  him with the body). Cause suspected, not reproduced in Studio. Funnels: none apply.
+- His live clip after the freeze: the landed body shook ~1 s, then went still (the freeze working; 1 s hold). Offered:
+  hold 0.5 s / backup 1.5 s.
+
 ## Live since 2026-10-16 (84892d6): needs his live check
 - Color grading "Crisp" (his pick): ColorCorrection Sat 0.45 / Con 0.25 / tint white, Bloom 0.15 (in the place:
   Lighting; goes live with a publish from Studio). Funnels: none apply.

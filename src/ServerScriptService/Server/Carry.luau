@@ -97,14 +97,16 @@ end
 -- fling a body that was just ragdolled right after the carry weld went away (see Ragdoll.fling)
 -- a body just let go can't touch whoever let it go for a moment (G.ReleaseApart): it leaves the arms (or the shoulder,
 -- in the poses that hold it against you) overlapping you, and the push between the two moved the thrower along with
--- it, most in the air where nothing holds you (Brice, 2026-10-15)
+-- it, most in the air where nothing holds you (Brice, 2026-10-15). Every part on both sides, the root parts too: a
+-- walking player's HumanoidRootPart is solid (CanCollide), and it was left out until 2026-10-16 (Brice's live clip:
+-- throwing while walking and jumping, "i get lifted with the character")
 local function keepBodiesApart(a: Model, b: Model)
 	local folder = Instance.new("Folder")
 	folder.Name = "ReleaseApart"
 	for _, pa in a:GetChildren() do
-		if pa:IsA("BasePart") and pa.Name ~= "HumanoidRootPart" then
+		if pa:IsA("BasePart") then
 			for _, pb in b:GetChildren() do
-				if pb:IsA("BasePart") and pb.Name ~= "HumanoidRootPart" then
+				if pb:IsA("BasePart") then
 					local constraint = Instance.new("NoCollisionConstraint")
 					constraint.Part0 = pa
 					constraint.Part1 = pb
