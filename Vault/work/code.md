@@ -25,9 +25,13 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   prompt, Action, Window opened, Admin power, Bought.
 
 ## Done since live (aab48fa), not published yet
-- Leaderboard ranked by playtime (Trolls still shown), usernames not display names, a solid dark back (the see-through
-  wall drew over it), new store PlaytimeBoard_v1 filled from all 825 saves (824 posted, he's hidden) (docs/DEVELOPER_NOTES.md "Leaderboard").
-  Place change: Base.TrollsBoard is now a dark slab (needs his Ctrl+S / publish from Studio). Funnels: none apply.
+- Leaderboard: tabs PLAYTIME / TROLLS (each list sorted top down, PLAYTIME first), usernames not display names, a
+  solid dark back (the see-through wall drew over it); both lists filled with every saved player (playtime 824,
+  Trolls 359) (docs/DEVELOPER_NOTES.md "Leaderboard"). Place change: Base.TrollsBoard is a dark slab 26 x 18 (goes
+  live with a publish from Studio). Funnels: none apply.
+- Next (Brice): the sky "not vibrant enough" (he thinks the sky, not the lighting); previews sent: blue sky alone,
+  blue sky + punchier colors (ColorCorrection Sat 0.5 / Con 0.2, Atmosphere 0.08, Ambient 135 / Outdoor 150, Bright
+  2.2, Bloom 0.2). Nothing changed yet.
 
 ## Live since 2026-10-15 (aab48fa)
 - The leaderboard v1 (by Trolls) + the solid north wall; set down, hit lag, ragdoll + throw fixes, test noob.

@@ -1,13 +1,15 @@
 --!strict
--- The all-time leaderboard on the lobby's north wall (Brice, 2026-10-15): a red studded TOP TROLLS title, the
--- top GameConfig.Board.Shown players by playtime in a list that scrolls (rank, avatar headshot and name on the left, Trolls and
+-- The all-time leaderboard on the lobby's north wall (Brice, 2026-10-15): a red studded TOP TROLLS title, two tabs
+-- PLAYTIME / TROLLS (Brice: "be able to lsit it top down by both trolls and time"; each player picks on their own
+-- screen, PLAYTIME first), the top GameConfig.Board.Shown players of that list in a list that scrolls (rank, avatar headshot and name on the left, Trolls and
 -- Playtime on the right), and under it, fixed, your own row: your place, your playtime and your trolls (Brice: "at the
 -- bottom (not bottom of scroll jsut bottom stuck in place) show them, their current time, and their trolls").
--- Server/TrollsBoard.server.luau sends the rows (ReplicatedStorage attribute TrollsBoard) and your place (player
--- attribute BoardRank); anyone in this server shows their live Trolls and Playtime (their player list columns).
+-- Server/TrollsBoard.server.luau sends each list's rows (ReplicatedStorage attributes BoardPlaytime / BoardTrolls) and
+-- your place on each (player attributes BoardRankPlaytime / BoardRankTrolls); anyone in this server shows their live
+-- Trolls and Playtime (their player list columns).
 -- Drawn from PlayerGui on the part Workspace.Base.TrollsBoard (tools/studio/build_trolls_board.luau): a SurfaceGui
--- takes scrolling input only there. Left alone for a few seconds the list scrolls itself a row at a time (gamepads
--- can't point at it), back to the top at the end.
+-- takes scrolling and clicks only there. Left alone for a few seconds the list scrolls itself a row at a time, and at
+-- the end goes back to the top on the other tab (gamepads can't point at it).
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,15 +20,17 @@ local StudUI = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("St
 
 local player = Players.LocalPlayer
 
-local W, H = 1300, 800 -- (the part is 26 x 16 studs at 50 px per stud)
+local W, H = 1300, 900 -- (the part is 26 x 18 studs at 50 px per stud)
 local PAD = 20
 local TITLE_H = 110
+local TABS_H = 70
 local HEADER_H = 44
 local ROW_H = 80
 local ROW_GAP = 6
 local MINE_H = 110
 local IDLE = 6 -- seconds untouched before the list scrolls itself
 local STEP = 2.5 -- seconds between its steps
+local touchedAt = os.clock() -- (the last scroll or click by the player)
 
 local PANEL = Color3.fromRGB(30, 32, 46)
 local DIM = Color3.fromRGB(165, 170, 195)
@@ -159,21 +163,45 @@ StudUI.text(titleHolder, "TOP TROLLS", {
 	ZIndex = 4,
 }, 0.1)
 
+-- the tabs: the shown one bright, the other dimmed
+local VIEWS = { "Playtime", "Trolls" }
+local view = "Playtime"
+local tabs: { [string]: Frame } = {}
+local show: (string) -> () -- (below)
+for i, name in VIEWS do
+	local tab = StudUI.bar({
+		Name = name,
+		Color = if name == "Playtime" then StudUI.TOAST_BLUE else Color3.fromRGB(255, 140, 40),
+		Text = string.upper(name),
+		Aspect = 300 / TABS_H,
+		OnClick = function()
+			touchedAt = os.clock()
+			show(name)
+		end,
+	})
+	tab.AnchorPoint = Vector2.new(if i == 1 then 1 else 0, 0)
+	tab.Position = UDim2.new(0.5, if i == 1 then -10 else 10, 0, PAD + TITLE_H + 12)
+	tab.Size = UDim2.fromOffset(300, TABS_H)
+	tab.ZIndex = 4
+	tab.Parent = panel
+	local cover = StudUI.cover(tab)
+	cover.BackgroundTransparency = 0.45
+	tabs[name] = cover
+end
+
 local header = Instance.new("Frame")
 header.Name = "Header"
 header.BackgroundTransparency = 1
-header.Position = UDim2.fromOffset(PAD, PAD + TITLE_H + 6)
+header.Position = UDim2.fromOffset(PAD, PAD + TITLE_H + 12 + TABS_H + 6)
 header.Size = UDim2.new(1, -2 * PAD - 16, 0, HEADER_H)
 header.Parent = panel
-do
-	local h = columns(header, 30, DIM)
-	h.rank.Text = "#"
-	h.name.Text = "PLAYER"
-	h.trolls.Text = "TROLLS"
-	h.time.Text = "PLAYTIME"
-end
+local headerText = columns(header, 30, DIM)
+headerText.rank.Text = "#"
+headerText.name.Text = "PLAYER"
+headerText.trolls.Text = "TROLLS"
+headerText.time.Text = "PLAYTIME"
 
-local listTop = PAD + TITLE_H + 6 + HEADER_H
+local listTop = PAD + TITLE_H + 12 + TABS_H + 6 + HEADER_H
 local list = Instance.new("ScrollingFrame")
 list.Name = "List"
 list.BackgroundTransparency = 1
@@ -281,7 +309,7 @@ local function refresh()
 	end
 	empty.Visible = #data == 0
 
-	local rank = player:GetAttribute("BoardRank")
+	local rank = player:GetAttribute("BoardRank" .. view)
 	mineText.rank.Text = if typeof(rank) == "string" then "#" .. rank else "-"
 	local trolls, playtime = live(player.UserId)
 	mineText.trolls.Text = commas(trolls or 0)
@@ -289,18 +317,35 @@ local function refresh()
 end
 
 local function received()
-	local json = ReplicatedStorage:GetAttribute("TrollsBoard")
+	local json = ReplicatedStorage:GetAttribute("Board" .. view)
 	local ok, decoded = pcall(HttpService.JSONDecode, HttpService, if typeof(json) == "string" then json else "[]")
 	data = if ok and typeof(decoded) == "table" then decoded else {}
 	refresh()
 end
-ReplicatedStorage:GetAttributeChangedSignal("TrollsBoard"):Connect(received)
-player:GetAttributeChangedSignal("BoardRank"):Connect(refresh)
-received()
+for _, name in VIEWS do
+	ReplicatedStorage:GetAttributeChangedSignal("Board" .. name):Connect(function()
+		if view == name then
+			received()
+		end
+	end)
+	player:GetAttributeChangedSignal("BoardRank" .. name):Connect(refresh)
+end
+
+-- the column the list is sorted by is lit, the other dim; a new tab starts at the top
+show = function(name: string)
+	view = name
+	for other, cover in tabs do
+		cover.Visible = other ~= name
+	end
+	headerText.trolls.TextColor3 = if name == "Trolls" then StudUI.WHITE else DIM
+	headerText.time.TextColor3 = if name == "Playtime" then StudUI.WHITE else DIM
+	list.CanvasPosition = Vector2.zero
+	received()
+end
 
 -- scrolls itself when left alone -------------------------------------------------------------------------------------
-local touchedAt = os.clock()
 local stepping = false
+show(view)
 list.InputBegan:Connect(function()
 	touchedAt = os.clock()
 end)
@@ -331,7 +376,9 @@ task.spawn(function()
 			local y = list.CanvasPosition.Y
 			if y >= room - 1 then
 				task.wait(STEP)
-				scrollTo(0, 1)
+				if os.clock() - touchedAt >= IDLE then
+					show(if view == "Playtime" then "Trolls" else "Playtime")
+				end
 			else
 				scrollTo(math.min(room, (math.floor(y / (ROW_H + ROW_GAP) + 0.5) + 1) * (ROW_H + ROW_GAP)), 0.6)
 			end

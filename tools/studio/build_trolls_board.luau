@@ -1,7 +1,7 @@
 -- Builds the all-time Trolls leaderboard's part into the place and makes the lobby's north wall solid (Edit, via
 -- execute_luau or the command bar; safe to run again). Brice, 2026-10-15: "make the first level wall not see thru"
 -- (the lobby's WallNorth parts; the tower levels above keep their see-through north walls) and "put the board there
--- centeed iun between the levels below and above it and centered to the middle": Workspace.Base.TrollsBoard, 26 x 16
+-- centeed iun between the levels below and above it and centered to the middle": Workspace.Base.TrollsBoard, 26 x 18
 -- studs, on the north wall's inner face at x 0, its middle at y 42.5, halfway between the level 1 obby pieces'
 -- tops (~30.5 under it) and the level 2 pieces' bottoms (~54 over it). The part is invisible: the board is a SurfaceGui
 -- on its front that StarterPlayerScripts/TrollsBoard.local.luau draws from each player's PlayerGui. The part is a
@@ -23,7 +23,7 @@ end
 local board = base:FindFirstChild("TrollsBoard") or Instance.new("Part")
 board.Name = "TrollsBoard"
 board.Anchored = true
-board.Size = Vector3.new(26, 16, 0.4)
+board.Size = Vector3.new(26, 18, 0.4) -- (16 tall until the PLAYTIME / TROLLS tabs, 2026-10-15)
 -- (front face toward the lobby, +z, at z = -39.5; its back 0.1 off the wall's inner face at z = -40)
 board.CFrame = CFrame.new(0, 42.5, -39.7) * CFrame.Angles(0, math.pi, 0)
 board.Transparency = 0

@@ -949,8 +949,8 @@
   doorways) is solid (Brice, 2026-10-15: "make the first level wall not see thru", with the Trolls board; it was
   see-through, T 0.5 with no collide / query / touch, since 2026-10-13; the levels' north walls above still are). The
   WallNorthBlockers from then (invisible, colliding, in the same spots) are still there, harmless. WallSouth is solid.
-  Base.TrollsBoard: the leaderboard's part (a dark slab 26 x 16 x 0.4, its face at z -39.5: invisible, the
-  see-through wall behind drew over the SurfaceGui from some angles) at x 0, y 34.5..50.5, on Level02's see-through wall: halfway between the level 1 obby pieces under it and the level 2 ones
+  Base.TrollsBoard: the leaderboard's part (a dark slab 26 x 18 x 0.4, its face at z -39.5: invisible, the
+  see-through wall behind drew over the SurfaceGui from some angles) at x 0, y 33.5..51.5, on Level02's see-through wall: halfway between the level 1 obby pieces under it and the level 2 ones
   over it; tools/studio/build_trolls_board.luau, which also made the wall solid). Base.SpawnLocation: 16 x 16 at the center, Roblox's default
   spawn star decal (rbxasset://textures/SpawnLocation.png) on top; the part is invisible and non-colliding with its
   top 0.01 above the tiles, so players stand on the checker tiles under it (no lip). Neutral, default 10 s
@@ -979,24 +979,28 @@
   saturation 0.25 / contrast 0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5. Before the lava: the
   classic sky (rbxasset://textures/sky/sky512_*.tex, blue below the horizon, like the reference), Atmosphere Density 0.
 - Leaderboard (Brice, 2026-10-15: "a leaderboard to show everyones trolls" from every server, top 25, scrollable,
-  your own place / playtime / trolls fixed at its bottom, him hidden; then "rank them on playtime not troll count, but
-  still display troll count", usernames "not nickname"): `Server/TrollsBoard.server.luau`, OrderedDataStore
-  PlaytimeBoard_v1 (Studio PlaytimeBoard_Studio_v1), key u<UserId>, value Playtime seconds x 1e7 + Trolls (sorted by
-  playtime, ties by Trolls; one read gives both). (TrollsBoard_v1, Trolls x 1e8 + playtime, was live for an hour on
-  the first version: left unused.) Posted (UpdateAsync, keeps the higher: both only go up) every Board.WriteEvery
-  60 s, on leaving and at close, once both saves have loaded (player attributes TrollsLoaded, set by Saves, and
-  PlaytimeBefore); GameConfig.Board.Hidden (Brice) never posted or shown. Everyone who played before it was posted
-  once from their save (tools/studio/backfill_board.luau, run on the live stores from a Studio Play server 2026-10-15:
-  824 posted; reads the saves only; from Edit, every write hung after ~300). The top 10 pages of 100 are read every 120 s; every 10 s this server's players are merged in live
-  and the top 25 published (ReplicatedStorage attribute TrollsBoard, JSON u / n username / t / p), each player's
-  place in attribute BoardRank ("12", "1000+" below the pages read; nil = none). `StarterPlayerScripts/
-  TrollsBoard.local.luau` draws it from PlayerGui on Base.TrollsBoard (a SurfaceGui takes scroll input only from
-  there): red studded TOP TROLLS, header, 25 rows (rank in gold / silver / bronze for the top 3, headshot rbxthumb
-  AvatarHeadShot, username; Trolls, Playtime H:MM:SS), players in this server live from their player list columns;
-  your row fixed under the list on a green plate ("#12", "-" when not on it). Left alone 6 s the list steps down a
-  row every 2.5 s, back to the top at the end (gamepads can't point at it). Tested in Studio with seeded entries
+  your own place / playtime / trolls fixed at its bottom, him hidden; then ranked "on playtime not troll count, but
+  still display troll count", usernames "not nickname", then "be able to lsit it top down by both trolls and time"):
+  `Server/TrollsBoard.server.luau`, two OrderedDataStores, key u<UserId>, one read gives both columns: PlaytimeBoard_v1
+  (Studio PlaytimeBoard_Studio_v1), Playtime seconds x 1e7 + Trolls, everyone who played; TrollsBoard_v1 (Studio
+  TrollsBoard_Studio_v1), Trolls x 1e8 + Playtime, everyone with a troll (it was the board's only list for its first
+  hour live). Posted to both (UpdateAsync, keeps the higher: both only go up) every Board.WriteEvery 60 s, on leaving
+  and at close, once both saves have loaded (player attributes TrollsLoaded, set by Saves, and PlaytimeBefore);
+  GameConfig.Board.Hidden (Brice) never posted or shown. Everyone who played before it was posted once (2026-10-15,
+  run on the live stores from a Studio Play server; from Edit every write hung after ~300): the playtime list from
+  the saves (tools/studio/backfill_board.luau, which now posts both; it only reads saves), 824; the Trolls list from
+  the playtime list, 359. Each list's top 5 pages of 100 are read every 120 s; every 10 s this server's players are
+  merged in live and each top 25 published (ReplicatedStorage attributes BoardPlaytime / BoardTrolls, JSON u / n
+  username / t / p), each player's places in attributes BoardRankPlaytime / BoardRankTrolls ("12", "500+" below the
+  pages read; nil = none). `StarterPlayerScripts/TrollsBoard.local.luau` draws it from PlayerGui on Base.TrollsBoard
+  (a SurfaceGui takes scrolls and clicks only from there): red studded TOP TROLLS, tabs PLAYTIME (blue) / TROLLS
+  (orange), the other one dimmed, PLAYTIME first, each player's own pick; header (the sorted column lit), 25 rows
+  (rank in gold / silver / bronze for the top 3, headshot rbxthumb AvatarHeadShot, username; Trolls, Playtime
+  H:MM:SS), players in this server live from their player list columns; your row fixed under the list on a green
+  plate (your place on the shown list, "-" when not on it). Left alone 6 s the list steps down a row every 2.5 s; at
+  the end it goes to the top of the other tab (gamepads can't point at it). Tested in Studio with seeded entries
   (removed after): 25 rows, sorted, his entry hidden, his row "-", auto-scroll, usernames; a real post (Brice
-  un-hidden once: #1 live, leaving posted his total). Not tested: a mouse-wheel / touch scroll, two players.
+  un-hidden once: #1 live, leaving posted his total); both lists sorted right, a real click on TROLLS switched tabs. Not tested: a mouse-wheel / touch scroll, two players.
 - Saves (the game's first, 2026-10-14): `Server/Playtime.server.luau`, DataStore PlayerData_v1 (Studio:
   PlayerData_Studio_v1), key u<UserId>, value { Playtime = seconds }. Loaded on join into player attribute
   PlaytimeBefore (3 tries); saves only ADD the visit's unsaved seconds (UpdateAsync on the stored table, one save per

@@ -30,9 +30,11 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   docs/DEVELOPER_NOTES.md "Saves". Studio API access is on (Game Settings > Security; Brice turned it on 2026-10-14).
   Playing in Studio adds to Brice's own test key u24843474; a disposable profile isn't needed for playtime.
 - Backup keys for the skill's save_backup / save_restore scripts: PlayerData_Studio_v1 / u24843474.
-- The leaderboard (Studio OrderedDataStore PlaytimeBoard_Studio_v1) stays empty in Studio: Brice is hidden from it.
-  To see rows, seed keys in Edit before Play (`GetOrderedDataStore("PlaytimeBoard_Studio_v1"):SetAsync("u" .. id,
-  playtime * 1e7 + trolls)` for real user ids like 1, 156, 261) and RemoveAsync them after.
+- The leaderboard (Studio OrderedDataStores PlaytimeBoard_Studio_v1 / TrollsBoard_Studio_v1) stays empty in Studio:
+  Brice is hidden from it. To see rows, seed keys from the Server in Play (`SetAsync("u" .. id, playtime * 1e7 +
+  trolls)` / `trolls * 1e8 + playtime` for real user ids like 1, 156, 261; the board reads every 120 s) and
+  RemoveAsync them after. DataStore writes from Edit hung for good after ~300 in one session (2026-10-15): write from
+  a Play server.
 - Test a save-on-leave with `player:Kick()` (Server), never Studio's Stop: Stop ends the server ~0.1 s into
   BindToClose, so a save started then lands only sometimes (2026-10-14, seen both ways).
 

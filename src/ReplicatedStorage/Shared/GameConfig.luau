@@ -293,11 +293,12 @@ GameConfig.Daily = { -- the Daily Rewards wheel (Server/Daily.server.luau, Share
 	},
 }
 
-GameConfig.Board = { -- the all-time leaderboard on the lobby's north wall, by playtime (Server/TrollsBoard.server.luau,
-	-- StarterPlayerScripts/TrollsBoard.local.luau; Brice, 2026-10-15)
+GameConfig.Board = { -- the all-time leaderboard on the lobby's north wall, by playtime or by Trolls
+	-- (Server/TrollsBoard.server.luau, StarterPlayerScripts/TrollsBoard.local.luau; Brice, 2026-10-15)
 	Hidden = { [24843474] = true }, -- never on the board (Brice: "pelase hide myself from the leaderboard")
 	Shown = 25, -- rows (Brice: "top 25 and scrollable")
-	RankPages = 10, -- pages of 100 read for ranks: a player further down than that is shown "1000+"
+	RankPages = 5, -- pages of 100 read for ranks, per list: a player further down than that is shown "500+" (two lists
+	-- read every ReadEvery: 10 reads per 2 minutes, inside a server's 5 + 2 per player a minute)
 	ReadEvery = 120, -- seconds between reads of the board's store
 	UpdateEvery = 10, -- seconds between merges of this server's players (live) into it
 	WriteEvery = 60, -- seconds between posts of each player's total

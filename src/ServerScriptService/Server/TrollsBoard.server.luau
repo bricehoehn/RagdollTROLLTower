@@ -1,18 +1,20 @@
 -- The all-time leaderboard on the lobby's north wall (Brice, 2026-10-15: "a leaderboard to show everyones trolls" from
--- every server ever; "top 25 and scrollable"; at its bottom, your own place, playtime and trolls). Ranked by playtime,
--- Trolls still shown (Brice, same day: "rank them on playtime not troll count, but still display troll count"; it
--- ranked by Trolls in TrollsBoard_v1 until then, left unused).
--- An OrderedDataStore (PlaytimeBoard_v1, Studio PlaytimeBoard_Studio_v1), key u<UserId>, value Playtime seconds *
--- TROLLS + Trolls: sorted by playtime (ties: more trolls first), and one read gives both columns. Both only ever go up,
--- so a post keeps the higher of old and new (UpdateAsync): a stale or half-loaded total can't push anyone down.
--- Each player's total is posted every Board.WriteEvery seconds and on leaving, once both their saves have loaded
--- (attributes TrollsLoaded, Server/Saves, and PlaytimeBefore, Server/Playtime). Everyone who played before the board
--- was posted once from their save (tools/studio/backfill_board.luau). GameConfig.Board.Hidden players are never
--- posted or shown.
--- Every Board.ReadEvery seconds the top Board.RankPages x 100 are read; every Board.UpdateEvery seconds this server's
--- players are merged in live and the top Board.Shown are published to every client (ReplicatedStorage attribute
--- TrollsBoard: JSON [{ u = UserId, n = username, t = Trolls, p = Playtime }]), and each player gets attribute
--- BoardRank ("12", "1000+"; nil = not on it). StarterPlayerScripts/TrollsBoard.local.luau draws it.
+-- every server ever; "top 25 and scrollable"; at its bottom, your own place, playtime and trolls). Two lists, each
+-- player picks which one the board shows (Brice, same day: "be able to lsit it top down by both trolls and time"):
+--   Playtime: OrderedDataStore PlaytimeBoard_v1 (Studio PlaytimeBoard_Studio_v1), value Playtime seconds * 1e7 +
+--     Trolls (ties: more trolls first); everyone who has played.
+--   Trolls: OrderedDataStore TrollsBoard_v1 (Studio TrollsBoard_Studio_v1), value Trolls * 1e8 + Playtime (ties: more
+--     playtime first); everyone with a troll. (The board's first hour live ranked by this one alone.)
+-- Key u<UserId>; one read gives both columns. Both numbers only ever go up, so a post keeps the higher of old and new
+-- (UpdateAsync): a stale or half-loaded total can't push anyone down. Each player's total is posted to both every
+-- Board.WriteEvery seconds and on leaving, once both their saves have loaded (attributes TrollsLoaded, Server/Saves,
+-- and PlaytimeBefore, Server/Playtime). Everyone who played before the board was posted once from their save
+-- (tools/studio/backfill_board.luau). GameConfig.Board.Hidden players are never posted or shown.
+-- Every Board.ReadEvery seconds the top Board.RankPages x 100 of each are read; every Board.UpdateEvery seconds this
+-- server's players are merged in live and each list's top Board.Shown is published to every client (ReplicatedStorage
+-- attributes BoardPlaytime / BoardTrolls: JSON [{ u = UserId, n = username, t = Trolls, p = Playtime }]), and each
+-- player gets attributes BoardRankPlaytime / BoardRankTrolls ("12", "500+"; nil = not on it).
+-- StarterPlayerScripts/TrollsBoard.local.luau draws it.
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -23,27 +25,59 @@ local UserService = game:GetService("UserService")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 
 local B = GameConfig.Board
-local STORE = if RunService:IsStudio() then "PlaytimeBoard_Studio_v1" else "PlaytimeBoard_v1"
-local TROLLS = 1e7 -- (Trolls are capped just under this; playtime under 9e8 s, so the value stays a whole number)
+local STUDIO = RunService:IsStudio()
 
-local store: OrderedDataStore? = nil
-do
-	local ok, result = pcall(DataStoreService.GetOrderedDataStore, DataStoreService, STORE)
-	if ok then
-		store = result
-	end
+type Board = {
+	name: string, -- (the attributes' suffix)
+	store: OrderedDataStore?,
+	encode: (trolls: number, playtime: number) -> number?, -- nil: not on this list
+	decode: (value: number) -> (number, number), -- trolls, playtime
+	stored: { { id: number, value: number } }, -- the store's top, best first
+	more: boolean, -- (the store holds more than was read)
+	published: string,
+}
+
+local function board(name: string, store: string, encode: (number, number) -> number?, decode: (number) -> (number, number)): Board
+	local ok, result = pcall(DataStoreService.GetOrderedDataStore, DataStoreService, store .. (if STUDIO then "_Studio_v1" else "_v1"))
+	return {
+		name = name,
+		store = if ok then result else nil,
+		encode = encode,
+		decode = decode,
+		stored = {},
+		more = false,
+		published = "",
+	}
 end
 
-local function offline(err: any): boolean
+local BOARDS: { Board } = {
+	board("Playtime", "PlaytimeBoard", function(trolls, playtime)
+		-- (Trolls capped under 1e7, playtime under 9e8 s: the value stays a whole number)
+		return if playtime > 0 then math.clamp(playtime, 0, 9e8 - 1) * 1e7 + math.clamp(trolls, 0, 1e7 - 1) else nil
+	end, function(value)
+		return value % 1e7, value // 1e7
+	end),
+	board("Trolls", "TrollsBoard", function(trolls, playtime)
+		return if trolls > 0 then trolls * 1e8 + math.clamp(playtime, 0, 1e8 - 1) else nil
+	end, function(value)
+		return value // 1e8, value % 1e8
+	end),
+}
+
+local function offline(b: Board, err: any): boolean
 	if string.find(tostring(err), "Studio access to APIs is not allowed", 1, true) then
-		store = nil -- (Server/Playtime says so once)
+		b.store = nil -- (Server/Playtime says so once)
 		return true
 	end
 	return false
 end
 
--- a player's total now: Trolls (the player list's column) and all-time playtime (saved + this visit, like the list's)
-local function total(player: Player): (number, number)
+-- a player's total now: Trolls (the player list's column) and all-time playtime (saved + this visit, like the list's);
+-- nil until both saves have loaded
+local function total(player: Player): (number?, number?)
+	if B.Hidden[player.UserId] or not player:GetAttribute("TrollsLoaded") or player:GetAttribute("PlaytimeBefore") == nil then
+		return nil, nil
+	end
 	local stats = player:FindFirstChild("leaderstats")
 	local column = stats and stats:FindFirstChild("Trolls")
 	local trolls = if column and column:IsA("IntValue") then column.Value else 0
@@ -54,42 +88,34 @@ local function total(player: Player): (number, number)
 	return trolls, math.floor((player:GetAttribute("PlaytimeBefore") or 0) + math.max(0, visit))
 end
 
-local function encode(trolls: number, playtime: number): number
-	return math.clamp(playtime, 0, 9e8 - 1) * TROLLS + math.clamp(trolls, 0, TROLLS - 1)
-end
-
-local function postable(player: Player): number?
-	if B.Hidden[player.UserId] or not player:GetAttribute("TrollsLoaded") or player:GetAttribute("PlaytimeBefore") == nil then
-		return nil
-	end
+local function value(b: Board, player: Player): number?
 	local trolls, playtime = total(player)
-	return if playtime > 0 then encode(trolls, playtime) else nil
+	return if trolls and playtime then b.encode(trolls, playtime) else nil
 end
 
 local function post(player: Player)
-	local value = postable(player)
-	if not store or not value then
-		return
-	end
-	local ok, err = pcall((store :: OrderedDataStore).UpdateAsync, store, "u" .. player.UserId, function(old)
-		return if typeof(old) == "number" and old >= value then nil else value
-	end)
-	if not ok and not offline(err) then
-		warn("[TrollsBoard] post failed for " .. player.Name .. ": " .. tostring(err))
+	for _, b in BOARDS do
+		local v = value(b, player)
+		local store = b.store
+		if store and v then
+			local ok, err = pcall(store.UpdateAsync, store, "u" .. player.UserId, function(old)
+				return if typeof(old) == "number" and old >= v then nil else v
+			end)
+			if not ok and not offline(b, err) then
+				warn("[TrollsBoard] " .. b.name .. " post failed for " .. player.Name .. ": " .. tostring(err))
+			end
+		end
 	end
 end
 
--- the store's top (Board.RankPages x 100), best first
-local stored: { { id: number, value: number } } = {}
-local more = false -- (the store holds more than was read)
-
-local function read()
+local function read(b: Board)
+	local store = b.store
 	if not store then
 		return
 	end
 	local ok, err = pcall(function()
 		local list = {}
-		local pages = (store :: OrderedDataStore):GetSortedAsync(false, 100)
+		local pages = store:GetSortedAsync(false, 100)
 		for page = 1, B.RankPages do
 			for _, entry in pages:GetCurrentPage() do
 				local id = tonumber(string.match(entry.key, "^u(%d+)$"))
@@ -102,11 +128,11 @@ local function read()
 			end
 			pages:AdvanceToNextPageAsync()
 		end
-		stored = list
-		more = not pages.IsFinished
+		b.stored = list
+		b.more = not pages.IsFinished
 	end)
-	if not ok and not offline(err) then
-		warn("[TrollsBoard] read failed: " .. tostring(err))
+	if not ok and not offline(b, err) then
+		warn("[TrollsBoard] " .. b.name .. " read failed: " .. tostring(err))
 	end
 end
 
@@ -140,26 +166,25 @@ local function nameAll(ids: { number })
 	end
 end
 
-local published = ""
-local function update()
+local function update(b: Board)
 	-- the store's top, with this server's players as they are right now
 	local best: { [number]: number } = {}
-	for _, entry in stored do
+	for _, entry in b.stored do
 		best[entry.id] = entry.value
 	end
-	local lowest = if #stored > 0 then stored[#stored].value else 0
+	local lowest = if #b.stored > 0 then b.stored[#b.stored].value else 0
 	for _, player in Players:GetPlayers() do
-		local value = postable(player)
-		if value and value > (best[player.UserId] or 0) then
-			best[player.UserId] = value
+		local v = value(b, player)
+		if v and v > (best[player.UserId] or 0) then
+			best[player.UserId] = v
 		end
 	end
 	local order = {}
-	for id, value in best do
-		table.insert(order, { id = id, value = value })
+	for id, v in best do
+		table.insert(order, { id = id, value = v })
 	end
-	table.sort(order, function(a, b)
-		return if a.value == b.value then a.id < b.id else a.value > b.value
+	table.sort(order, function(x, y)
+		return if x.value == y.value then x.id < y.id else x.value > y.value
 	end)
 
 	local top = {}
@@ -169,28 +194,29 @@ local function update()
 	nameAll(top)
 	local rows = {}
 	for i, id in top do
-		local value = order[i].value
-		rows[i] = { u = id, n = names[id] or "Player", t = value % TROLLS, p = value // TROLLS }
+		local trolls, playtime = b.decode(order[i].value)
+		rows[i] = { u = id, n = names[id] or "Player", t = trolls, p = playtime }
 	end
 	local json = HttpService:JSONEncode(rows)
-	if json ~= published then
-		published = json
-		ReplicatedStorage:SetAttribute("TrollsBoard", json)
+	if json ~= b.published then
+		b.published = json
+		ReplicatedStorage:SetAttribute("Board" .. b.name, json)
 	end
 
+	local attribute = "BoardRank" .. b.name
 	for i, entry in order do
 		local player = Players:GetPlayerByUserId(entry.id)
 		if player then
 			-- (below everyone read, with more in the store: somewhere past them)
-			local rank = if more and entry.value < lowest then #stored .. "+" else tostring(i)
-			if player:GetAttribute("BoardRank") ~= rank then
-				player:SetAttribute("BoardRank", rank)
+			local rank = if b.more and entry.value < lowest then #b.stored .. "+" else tostring(i)
+			if player:GetAttribute(attribute) ~= rank then
+				player:SetAttribute(attribute, rank)
 			end
 		end
 	end
 	for _, player in Players:GetPlayers() do
-		if not best[player.UserId] and player:GetAttribute("BoardRank") ~= nil then
-			player:SetAttribute("BoardRank", nil)
+		if not best[player.UserId] and player:GetAttribute(attribute) ~= nil then
+			player:SetAttribute(attribute, nil)
 		end
 	end
 end
@@ -198,11 +224,16 @@ end
 task.spawn(function()
 	local readAt = -math.huge
 	while true do
-		if os.clock() - readAt >= B.ReadEvery then
+		local reading = os.clock() - readAt >= B.ReadEvery
+		if reading then
 			readAt = os.clock()
-			read()
 		end
-		update()
+		for _, b in BOARDS do
+			if reading then
+				read(b)
+			end
+			update(b)
+		end
 		task.wait(B.UpdateEvery)
 	end
 end)
