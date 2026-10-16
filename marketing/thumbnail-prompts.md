@@ -1,5 +1,79 @@
 # Thumbnail prompts (ChatGPT): Ragdoll Troll Tower (2026-10-14)
 
+## The staged shots (the method we use now; master thumbnails-ads skill)
+Each scene is staged for real in the thumbnail copy, Brice frames the camera and screenshots, and the prompt only
+enhances that one screenshot. Make 4 versions; fix a single spot with select / edit; text goes on afterwards in
+Canva / Photopea. Sets and cameras: Vault/work/thumbnails.md.
+
+### Yeet drop (1d_yeet_drop_close.jpg, set YeetDrop)
+```
+Image 1 is the exact picture: a Roblox Studio screenshot. Keep it exactly: the camera, the framing, both
+characters' poses (the bacon-hair troll on the lime-green studded peg with one arm out holding the noob by the
+ankle and his other arm swung open toward the left; the noob hanging upside down by one ankle, arms dangling,
+head craned back looking up), and every block, peg, ball, slab, wall, color and count, all the way down the tower
+to the green lobby floor.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, the same small
+square Roblox studs in an even grid, slight depth of field on the far bottom of the drop only.
+
+Faces: the troll keeps the black-and-white trollface grin exactly, with NO other face under it. The noob's face
+becomes TERRIFIED: eyes wide with tiny pupils looking up at the troll, eyebrows raised, mouth open screaming, one
+tear. Printed crisp like a Roblox face decal, upside down on his upside-down head.
+
+Do not change anything else. No text, no watermarks, no extra characters.
+```
+
+### First person (6b_first_person_staged.jpg, set FirstPerson)
+```
+Image 1 is the exact picture: a first-person Roblox Studio screenshot. Keep it exactly: the camera, the framing, the
+two white Roblox hands gripping the noob under his shoulders, every pose, and every object's shape, place, color
+and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer colors, the same square Roblox studs,
+slight depth of field on the far bottom of the shaft only.
+
+One face change: the noob looks straight up into the camera, TERRIFIED: eyes wide with tiny pupils, eyebrows raised,
+mouth open screaming, one tear rolling down.
+
+Do not change anything else. No text, no watermarks, no extra characters.
+```
+
+### Falling down (3e_falling_down_staged.jpg, set FallingDown)
+```
+Image 1 is the exact picture: a Roblox Studio screenshot looking up a tall tower from its bottom floor, a noob
+falling ragdolled toward the camera. Keep it exactly: the camera, the framing, the noob's pose (arms flung up, legs
+splayed), and every block, ball, slab, wall, color and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+crisp edges, smooth plastic surfaces, richer colors, the same square Roblox studs, a soft warm glow coming down from
+the top of the tower, slight depth of field on the far top only.
+
+One face change: the noob is SOBBING in panic: eyes squeezed shut, mouth wide open in a wail, big tears flying up off
+his face from the fall.
+
+Do not change anything else. No text, no watermarks, no extra characters, no motion lines.
+```
+
+### Swat (4b_swat_staged.jpg, set Swat)
+```
+Image 1 is the exact picture: a Roblox Studio screenshot. Keep it exactly: the camera, the framing, both
+characters' poses (the bacon-hair troll on the lime-green studded peg swinging a black fly swatter; the noob
+knocked backward off the end of the peg, one foot on the edge, arms flung up), and every block, peg, ball, wall,
+color and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, the same small
+square Roblox studs, slight depth of field on the far background only.
+
+Faces: the troll keeps the black-and-white trollface grin exactly, no other face under it. The noob's face becomes
+SHOCKED and scared: eyes wide, eyebrows up, mouth open in a yell.
+
+Do not change anything else. No text, no watermarks, no extra characters, no motion lines.
+```
+
+## Older two-step prompts (before the staged shots; kept for reference, not the method any more)
 Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own avatar, the bacon man, and the classic
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
 image: fix it with ChatGPT's select / edit, don't re-prompt everything.
