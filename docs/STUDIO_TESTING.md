@@ -38,6 +38,10 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 - Test a save-on-leave with `player:Kick()` (Server), never Studio's Stop: Stop ends the server ~0.1 s into
   BindToClose, so a save started then lands only sometimes (2026-10-14, seen both ways).
 
+- Every part in Workspace is Locked (Brice, 2026-10-16: "make it where my curser cant move anything"; 2987 parts):
+  clicks in the 3D view don't select them, scripts and play are unaffected, the Explorer still selects them. Parts a
+  tools/studio build script adds later aren't locked: lock them after (`part.Locked = true`).
+
 ## Recipes
 - Getting up in a test: press Space (user_keyboard_input) once CanGetUp is true. A `require` of
   ReplicatedStorage.Ragdoll in execute_luau is its own copy: its Ragdoll.stop finds no limp body and does nothing.
