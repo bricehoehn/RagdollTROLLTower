@@ -981,7 +981,9 @@
   "the clouds are straight white"). Atmosphere Density 0.2, Offset 0, Color (195, 215, 240), Decay (110, 145, 200)
   (light blue to match the blue sky, Brice 2026-10-15; with the sunset (255, 185, 140) / (230, 130, 90)), Glare 0,
   Haze 0: the lava fades into the distance; any Haze tinted the sky itself. ColorCorrection
-  saturation 0.25 / contrast 0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5. Before the lava: the
+  "Crisp" (Brice's pick of 3, 2026-10-15, with the blue sky: "crisp is fine do it"): saturation 0.45 / contrast
+  0.25 / brightness -0.02 / tint white, Bloom 0.15 / 24 / 1.6 (were 0.25 / 0.1 / tint (235,243,255), Bloom 0.5: the
+  blue tint balanced the sunset; the strong glow made the floors milky), SunRays 0.06 / 0.5. Before the lava: the
   classic sky (rbxasset://textures/sky/sky512_*.tex, blue below the horizon, like the reference), Atmosphere Density 0.
 - Leaderboard (Brice, 2026-10-15: "a leaderboard to show everyones trolls" from every server, top 25, scrollable,
   your own place / playtime / trolls fixed at its bottom, him hidden; then ranked "on playtime not troll count, but
