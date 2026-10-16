@@ -1,16 +1,16 @@
-# Thumbnails: staged-shot method now (one real photo, AI only enhances); yeet drop staged (2026-10-14)
-Prompts: marketing/thumbnail-prompts.md (enhance step, thumbnails 1-9, the 4 Hug-style remakes at the end).
+# Thumbnails: 4 staged shots done (yeet drop, first person, falling down, swat); 5th pick waiting (2026-10-16)
+Prompts: marketing/thumbnail-prompts.md ("The staged shots" on top = the ones to copy; older two-step prompts below).
 Photos: marketing/thumbnail-refs/ (hug/ = the remakes). Rules: the thumbnails-ads skill. Re-shoots:
 tools/studio/thumb_kit.luau.
 
 ## Now
-- New way (Brice, 2026-10-14, after ChatGPT kept inventing floating blocks): stage the FINAL shot in Studio as one
-  photo, ChatGPT only enhances it (master thumbnails-ads skill). First one: 1c_yeet_drop_staged.jpg, staged in his
-  copy RagdollTROLLTower_thumbnails.rbxl (set: Workspace.YeetDrop; kit: ServerStorage.ThumbnailSets.ThumbKit):
-  the troll on the top level's real lime peg (a studded CYLINDER out of the west wall, Obby.Level10 at -34, 290, -4),
-  the noob upside down by the ankle over the shaft, camera above looking down to the lobby. The bacon is built from
-  items, not his avatar (he changed it): Man body bundle 238 parts, Pal Hair 63690008, Blue and Black Motorcycle
-  Shirt 144076358, Dark Green Jeans 144076760, skin 232 grey, Man head 86498048 + trollface decal.
+- Method (master thumbnails-ads skill, matched to what we did 2026-10-16): I stage the real scene in his copy
+  RagdollTROLLTower_thumbnails.rbxl (kit: ServerStorage.ThumbnailSets.ThumbKit), he frames the camera and screenshots,
+  ChatGPT only enhances (short prompt, 4 versions, text added after in Canva / Photopea).
+- The bacon is built from items, not his avatar (he changed it): Man body bundle 238 parts, Pal Hair 63690008, Blue
+  and Black Motorcycle Shirt 144076358, Dark Green Jeans 144076760, skin 232 grey, Man head 86498048 + trollface decal
+  only. Top lime peg: a studded cylinder out of the west wall, Obby.Level10 at (-34, 290, -4).
+- Yeet drop (1c staged, set YeetDrop): the troll on the peg, the noob upside down by the ankle over the shaft.
 - Closest framing (1d_yeet_drop_close.jpg, 16:9): camera (-25, 301, -5) looking at (-29.45, 294, -5.55), FOV 80:
   the nearest spot (6.5 studs) that still fits both whole characters and the lobby's spawn symbol (searched by
   projecting every body-part corner); the troll's head tilted up to the camera (Neck 45 / 20).
@@ -46,4 +46,5 @@ tools/studio/thumb_kit.luau.
   Level02 (Brice saw the lava seam live), rooms centered on their pedestals, a Play spawned on the floor.
 
 ## Waiting on Brice
-- Ctrl+S then publish: the live game still has the shifted lobby (his screenshot). Then the thumbnails.
+- The 5th thumbnail: Giant Troll (recommended), Lava Close Call or Caught! (he disliked Trolled at the Top).
+- OK to delete the TrolledAtTop set and put the thumbnail copy's ClockTime back to 15.
