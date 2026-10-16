@@ -967,15 +967,20 @@
   (ClockTime 15, latitude 15; nothing changes it, so it never gets dark), Brightness 1.4 (more washes the sunny side
   out), GlobalShadows off (no cast shadows: roofed rooms are as evenly bright inside as the reference's), Ambient
   (170,170,176) (indoor light), OutdoorAmbient (190,190,196) (bright shady side), EnvironmentDiffuse 0.2 / Specular
-  0.6. Sky (Brice, 2026-10-14, with the lava: "put some warmness in the sky", then his pick from a sheet, Creator
-  Store sky 119081206335349: "can we try this sky"): a peach-orange sunset sky with a golden horizon, bright on every
-  side and on top. Faces Bk 458016711, Dn 458016826, Ft 458016532, Lf 458016655, Rt 458016782, Up 458016792 (only the
-  textures copied: that model hid a Script "PoseTexture" + ModuleScript inside, deleted unrun, like sky
+  0.6. Sky (Brice, 2026-10-15: the map "isnt vibrant enough", the sky not the lighting; "realistic and good looking
+  clouds nice and deep blue", picked A of 9 Creator Store skies): deep blue with realistic cumulus, low clouds round
+  the horizon, clear overhead. Faces Bk 591058823, Dn 591059876, Ft 591058104, Lf 591057861, Rt 591057625, Up
+  591059642, set on the place's own Sky (only the textures copied from model 79778158338852: it hid a Script
+  "qPerfectionWeld", never put in the game; Brice: "make sure there is no backdoor scripts"; a scan after found only
+  the game's own scripts). Before it (2026-10-14, with the lava: "put some warmness in the sky", Creator Store sky
+  119081206335349): a peach-orange sunset, faces Bk 458016711, Dn 458016826, Ft 458016532, Lf 458016655, Rt
+  458016782, Up 458016792 (that model hid a Script "PoseTexture" + ModuleScript inside, deleted unrun, like sky
   84935935568052's). Tried first: 253030058 "real sky" (his "wow do this"), but only one side is lit, the rest nearly
   black ("half the sky is way too dark"). Check all six faces of a sky before using it (a sheet of Lf/Ft/Rt/Bk/Up).
   Terrain Clouds off (Enabled false; were cover 0.68 / density 0.45: white 3D clouds drawn over the sky picture, Brice:
-  "the clouds are straight white"). Atmosphere Density 0.2, Offset 0, Color (255, 185, 140), Decay (230, 130, 90),
-  Glare 0, Haze 0: the lava fades into the distance; any Haze tinted the sky itself (redder). ColorCorrection
+  "the clouds are straight white"). Atmosphere Density 0.2, Offset 0, Color (195, 215, 240), Decay (110, 145, 200)
+  (light blue to match the blue sky, Brice 2026-10-15; with the sunset (255, 185, 140) / (230, 130, 90)), Glare 0,
+  Haze 0: the lava fades into the distance; any Haze tinted the sky itself. ColorCorrection
   saturation 0.25 / contrast 0.1 / tint (235,243,255), Bloom 0.5 / 24 / 1.6, SunRays 0.06 / 0.5. Before the lava: the
   classic sky (rbxasset://textures/sky/sky512_*.tex, blue below the horizon, like the reference), Atmosphere Density 0.
 - Leaderboard (Brice, 2026-10-15: "a leaderboard to show everyones trolls" from every server, top 25, scrollable,

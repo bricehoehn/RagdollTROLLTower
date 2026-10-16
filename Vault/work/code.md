@@ -29,11 +29,8 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   solid dark back (the see-through wall drew over it); both lists filled with every saved player (playtime 824,
   Trolls 359) (docs/DEVELOPER_NOTES.md "Leaderboard"). Place change: Base.TrollsBoard is a dark slab 26 x 18 (goes
   live with a publish from Studio). Funnels: none apply.
-- Next (Brice): the sky "not vibrant enough" (his call: the sky, not the lighting; he wants "realistic and good
-  looking clouds nice and deep blue"). Shown 2026-10-15: A (recommended) Bk 591058823 Dn 591059876 Ft 591058104
-  Lf 591057861 Rt 591057625 Up 591059642 (textures from Creator Store model 79778158338852, its script not used),
-  deep blue + realistic cumulus, all sides checked; D warm pastel clouds (653719502..); B cartoon blue (2346323654..);
-  others had no clouds or box seams. With A, the Atmosphere's orange haze should go light blue. Nothing changed yet.
+- Sky (2026-10-15, his pick "a"): deep blue realistic clouds + light blue haze, set in the place (Lighting; textures
+  only, no scripts: scanned). Goes live with a publish from Studio (docs/DEVELOPER_NOTES.md "Lighting + sky").
 
 ## Live since 2026-10-15 (aab48fa)
 - The leaderboard v1 (by Trolls) + the solid north wall; set down, hit lag, ragdoll + throw fixes, test noob.
