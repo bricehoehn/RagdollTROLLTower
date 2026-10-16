@@ -1,4 +1,4 @@
-# Code: rest freeze + 15 s stand-up + Crisp live, waiting on his live check (2026-10-16)
+# Code: all live (290be20); waiting on his live check of the freeze and the throw lift (2026-10-16)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -33,15 +33,15 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   standing + no pair wait, set down pair wait 1 s, ESCAPE (n), every price = what that player pays (Shared/Prices).
 - Not tested yet: the board's mouse-wheel / touch scroll, two players.
 
-## Done since live (84892d6), not published yet
+## Live since 2026-10-16 (290be20): needs his live check
 - Throw release covers the thrower's root part and lasts 0.6 s (his live clip: throwing while walking + jumping lifted
   him with the body). Cause suspected, not reproduced in Studio. Funnels: none apply.
-- Leaderboard shows the top 100 of each tab (was 25). Tested with the live lists read in Studio: 100 rows each, all
+- Leaderboard shows the top 100 of each tab (was 25), scrolls itself a row every 1.25 s + glide. Tested with the live lists read in Studio: 100 rows each, all
   named, the list scrolls.
 - Freeze sooner (his live clip: the landed body shook ~1 s before freezing): hold 0.5 s, backup 1.5 s (his "sure .5").
   Tested with 0.2 s lag on my own character.
 
-## Live since 2026-10-16 (84892d6): needs his live check
+## Live since 2026-10-16 (84892d6)
 - Color grading "Crisp" (his pick): ColorCorrection Sat 0.45 / Con 0.25 / tint white, Bloom 0.15 (in the place:
   Lighting; goes live with a publish from Studio). Funnels: none apply.
 - Auto stand up 15 s (was 10).
