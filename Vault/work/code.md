@@ -1,4 +1,4 @@
-# Code: Crisp color grading unpublished; resting ragdolls wobble on other screens (cause found, fix offered) (2026-10-15)
+# Code: ragdoll RestFreeze + Crisp grading unpublished, both tested in Studio (2026-10-15)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -36,18 +36,11 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 ## Done since live (14768ea), not published yet
 - Color grading "Crisp" (his pick): ColorCorrection Sat 0.45 / Con 0.25 / tint white, Bloom 0.15 (in the place:
   Lighting; goes live with a publish from Studio). Funnels: none apply.
-
-## Next: resting ragdolls wobble on other screens (Brice, 2026-10-15: "they jitter in place after settling")
-- Measured in Studio (a swatted player lying still in the outfit room): on the screen that simulates the body it is
-  still (torso +-0.016 studs); on the screen that receives it (the server, so every other player; or the owner when
-  the server simulates) the torso wanders ~0.5 studs and limbs jump 4-6 degrees a frame: Roblox's network smoothing
-  guesses the body's motion between updates (~14 a second in Studio) and snaps back on each. Not this session's
-  changes: with the old settings (bouncy for good, joints 0.85) the same. Zeroing small speeds each frame on the
-  simulating side: limbs better (1.8 degrees), torso not. The weld rest-lock didn't help either (still replicated).
-- Fix offered, waiting on his go: once a limp body has rested, the server anchors its parts (anchored parts don't go
-  through physics replication: every screen shows the exact pose); anything that acts on it unanchors first (a hit /
-  knock / throw: Ragdoll.start / claim / fling; grab; grapple (his worry); get up: Ragdoll.stop; the floor under it
-  gone: a ground check). Brice's grapple point (2026-10-15) must keep working.
+- Resting ragdolls frozen (Ragdoll Settings.RestFreeze): they "jitter in place after settling" on other screens
+  (Roblox's network smoothing; measured, not this session's changes); a body at rest 1 s is anchored, anything acting on
+  it unfreezes it the same frame (docs/DEVELOPER_NOTES.md "RestFreeze"). Brice: "if its good we publish but prep to
+  revert it if its hot ass or gamebreaking": off = RestFreeze = false (one line). Watch live: a grapple on a lying
+  body, walking into one, bodies on moving floors.
 
 ## Later
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:

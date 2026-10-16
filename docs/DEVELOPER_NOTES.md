@@ -339,6 +339,25 @@
   Roblox's defaults, so a thrown body stayed bouncy until it respawned (fixed). Tried and dropped: locking a resting
   body into one piece (welds across its joints): it rocked as a whole 0.4-1.5 degrees a frame, no stiller than
   floppy; limbs not colliding with each other: worse (they slid through each other).
+- RestFreeze (Ragdoll Settings, 2026-10-15; Brice: resting bodies "jitter in place after settling", then "sure try it
+  ... prep to revert it"): a limp body whose every part has been slower than RestFreezeSpeed 2.5 studs/s and
+  RestFreezeSpin 4 rad/s for RestFreezeHold 1 s, with ground under the torso, gets every body part anchored by the
+  server in its average pose over that second. Why: every screen but the one simulating a resting ragdoll gets it
+  through Roblox's network smoothing, which guesses between updates and snaps back on each (measured in Studio: the
+  receiving side's torso wandered ~0.5 studs, limbs jumped 4-6 degrees a frame, while the simulating side lay still
+  within 0.02; the same with the old bounce / joint settings, and whoever simulated it). Anchored parts aren't sent
+  that way: every screen shows one still pose. Unfrozen at once by Ragdoll.start (on a limp body) / claim / fling /
+  stop, so hits, yanks (the grapple), throws, the nuke, the lava, grabs (Carry.grab stops the ragdoll) and getting up
+  all act on it the same frame; by a moving unanchored thing touching it (faster than 2 x RestFreezeSpeed: a player
+  walking into it, a body landing on it); by the ground under it moving, losing CanCollide or going; or by the body
+  being moved more than 0.5 studs (a teleport, a jail). Anchoring every part, not one per assembly: R15's root joint
+  still moved the lower torso 0.17 studs. Tested in Studio: froze 1.9-5 s after going limp (its flight, then 1 s
+  still), nothing moved while frozen (all 16 parts), on its own screen the freeze is one frame of 0.05 studs / 1.4
+  degrees; a swat while frozen moved it within 1 frame; getting up while frozen stood up normally, nothing left
+  anchored, the body its player's again; the noob froze ~3 s after a throw and got up by itself; the floor moved under
+  it: unfrozen in 0.11 s; a ball rolled into it: 0.13 s; a dropped, frozen noob grabbed: carried. Not tested: two
+  players (how it looks on another screen live), a real grapple yank (same path as the swat). Off: RestFreeze = false
+  (one line). The RBLX_Ragdoll kit doesn't have it.
 - The ragdoll for other games: `Documents/RBLX_Creations/RBLX_Ragdoll` (Brice, 2026-10-14: "extract the code in which
   the physics for ragdolling works so we can implement it in a new game"; reusable scripts live in RBLX_Creations), as
   it went live (d295385): the core module (same code), Config, Flail (no CarryPoses), RagdollServer (falls + flailing

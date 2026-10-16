@@ -61,6 +61,18 @@ Ragdoll.Settings = {
 	HandBack = true,
 	HandBackBelow = 2, -- studs/s
 	HandBackGround = 3.5, -- studs
+	-- a limp body that has come to rest is frozen where it lies (its parts anchored, in the pose it rested in) until
+	-- anything acts on it. Every screen but the one simulating it got a resting ragdoll through Roblox's network
+	-- smoothing, which guesses its motion between updates and snaps back on each: lying still it wobbled there
+	-- (TROLL, Brice 2026-10-15: "they jitter in place after settling"; measured: torso ~0.5 studs, limbs 4-6 degrees a
+	-- frame, while it lay still on the simulating side). Anchored parts aren't sent that way: every screen shows the
+	-- same still pose. A hit, knock, throw, yank (the grapple), grab, getting up (start / claim / fling / stop), a
+	-- moving thing bumping it, the ground under it moving or going, or the body being moved unfreezes it at once.
+	RestFreeze = true,
+	RestFreezeSpeed = 2.5, -- studs/s: every part slower than this...
+	RestFreezeSpin = 4, -- ...and turning slower than this (radians/s)... (a still body seen from the server, simulated
+	-- by its player, still shows up to ~0.9 studs/s and ~1.7 radians/s on its feet)
+	RestFreezeHold = 1, -- ...for this long (seconds), with ground under the torso (HandBackGround)
 }
 
 -- ball socket limits for classic Motor6D rigs (joint upgrade rigs bring their own): cone angle, twist range
@@ -98,6 +110,14 @@ type State = {
 	slow: number, -- HandBack: checks in a row it has been all but still on the ground
 	ancestry: RBXScriptConnection?, -- forgets the state if the character is removed while limp
 	vital: { RBXScriptConnection }, -- kills the body if it loses its head, torso or root while limp
+	rest: number, -- RestFreeze: seconds it has been resting
+	samples: number, -- RestFreeze: frames averaged into `poses`
+	poses: { [BasePart]: CFrame }?, -- RestFreeze: each body part's average pose while resting (the pose it freezes in)
+	frozen: { BasePart }?, -- RestFreeze: the parts anchored
+	ground: BasePart?, -- RestFreeze: what it lies on, and where that was
+	groundAt: CFrame?,
+	frozenAt: Vector3?, -- RestFreeze: where the torso was frozen
+	touches: { RBXScriptConnection }, -- RestFreeze: a moving thing bumping it
 }
 
 local active: { [Model]: State } = {}
@@ -219,6 +239,134 @@ local function own(character: Model, state: State)
 	end)
 end
 
+-- RestFreeze ---------------------------------------------------------------------------------------------------------
+local function torsoOf(character: Model): BasePart?
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	return if torso and torso:IsA("BasePart") then torso else nil
+end
+
+local function groundUnder(character: Model): BasePart?
+	local torso = torsoOf(character)
+	if not torso then
+		return nil
+	end
+	landedParams.FilterDescendantsInstances = { character }
+	local hit = workspace:Raycast(torso.Position, Vector3.new(0, -Ragdoll.Settings.HandBackGround, 0), landedParams)
+	return if hit and hit.Instance:IsA("BasePart") then hit.Instance else nil
+end
+
+-- limp again (at once: whatever unfreezes it acts on it in the same frame)
+local function unfreeze(character: Model, state: State)
+	state.rest = 0
+	state.samples = 0
+	state.poses = nil
+	local frozen = state.frozen
+	if not frozen then
+		return
+	end
+	state.frozen = nil
+	for _, connection in state.touches do
+		connection:Disconnect()
+	end
+	table.clear(state.touches)
+	for _, part in frozen do
+		if part.Parent then
+			part.Anchored = false
+		end
+	end
+	if active[character] == state then
+		own(character, state) -- (anchored parts have no network owner: give it back to whoever simulated it)
+	end
+end
+
+-- anchor every body part in the pose it rested in (the average of the rest: on a screen that only receives the body,
+-- its pose wobbles around the real one). Every part, not one per assembly: the root joint (an AnimationConstraint on
+-- R15 rigs) still moved the lower torso 0.17 studs with only the root part anchored. (Accessories are welded to the
+-- head and stay with it.)
+local function freeze(character: Model, state: State, ground: BasePart)
+	local frozen = {}
+	for part, pose in state.poses or {} do
+		if part.Parent == character then
+			part.AssemblyLinearVelocity = Vector3.zero
+			part.AssemblyAngularVelocity = Vector3.zero
+			part.Anchored = true
+			part.CFrame = pose
+			table.insert(frozen, part)
+		end
+	end
+	state.frozen = frozen
+	state.poses = nil
+	state.ground = ground
+	state.groundAt = ground.CFrame
+	local torso = torsoOf(character)
+	state.frozenAt = if torso then torso.Position else nil
+	for _, part in bodyParts(character) do
+		table.insert(state.touches, part.Touched:Connect(function(other: BasePart)
+			if state.frozen and not other:IsDescendantOf(character) and not other.Anchored
+				and other.AssemblyLinearVelocity.Magnitude > Ragdoll.Settings.RestFreezeSpeed * 2 then
+				unfreeze(character, state) -- (something moving bumped it: a player walking into it, a body landing on it)
+			end
+		end))
+	end
+end
+
+-- every frame while limp: resting long enough on the ground freezes it (a carried body never)
+local function restCheck(character: Model, state: State, dt: number)
+	local S = Ragdoll.Settings
+	local parts = bodyParts(character)
+	local resting = not character:GetAttribute("Carried")
+	if resting then
+		for _, part in parts do
+			if part.Anchored or part.AssemblyLinearVelocity.Magnitude >= S.RestFreezeSpeed
+				or part.AssemblyAngularVelocity.Magnitude >= S.RestFreezeSpin then
+				resting = false
+				break
+			end
+		end
+	end
+	if not resting then
+		state.rest = 0
+		state.samples = 0
+		state.poses = nil
+		return
+	end
+	state.rest += dt
+	state.samples += 1
+	local poses = state.poses or {}
+	state.poses = poses
+	for _, part in parts do
+		local pose = poses[part]
+		poses[part] = if pose then pose:Lerp(part.CFrame, 1 / state.samples) else part.CFrame
+	end
+	if state.rest >= S.RestFreezeHold then
+		local ground = groundUnder(character)
+		if ground then
+			freeze(character, state, ground)
+		else
+			state.rest = 0 -- (nothing under it: not resting on anything, keep it physical)
+			state.samples = 0
+			state.poses = nil
+		end
+	end
+end
+
+-- frozen: let it go when the ground under it moves or goes, or the body itself was moved (a teleport, a jail)
+local function frozenCheck(character: Model, state: State)
+	local ground, at = state.ground, state.groundAt
+	local moved = not ground or not ground.Parent or not ground.CanCollide or not at
+	if not moved and ground and at then
+		local _, turn = ground.CFrame.Rotation:ToObjectSpace(at.Rotation):ToAxisAngle()
+		moved = (ground.Position - at.Position).Magnitude > 0.05 or math.abs(turn) > 0.01
+	end
+	local torso = torsoOf(character)
+	if not moved and torso and state.frozenAt then
+		moved = (torso.Position - state.frozenAt).Magnitude > 0.5
+	end
+	if moved then
+		unfreeze(character, state)
+	end
+end
+
 -- Roblox hands a player's body back to them when its assemblies change (a weld or joint goes away), at the end of
 -- that frame: claim it again on the next frame, and keep checking while it's limp (bodies their player simulates
 -- are left alone)
@@ -232,6 +380,10 @@ local function watchOwners()
 		while true do
 			task.wait(0.2)
 			for character, state in active do
+				if state.frozen then
+					frozenCheck(character, state)
+					continue -- (anchored: no network owner while frozen)
+				end
 				local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if not state.owner and root and root:GetNetworkOwner() ~= nil then
 					setOwner(character, nil)
@@ -270,11 +422,14 @@ local function keepLimp()
 		return
 	end
 	keeping = true
-	RunService.Heartbeat:Connect(function()
+	RunService.Heartbeat:Connect(function(dt)
 		for character, state in active do
 			local humanoid = if state.owner then nil else character:FindFirstChildOfClass("Humanoid")
 			if humanoid then
 				keepPhysics(humanoid)
+			end
+			if Ragdoll.Settings.RestFreeze and not state.frozen then
+				restCheck(character, state, dt)
 			end
 		end
 	end)
@@ -289,6 +444,10 @@ local function forget(state: State)
 		connection:Disconnect()
 	end
 	table.clear(state.vital)
+	for _, connection in state.touches do
+		connection:Disconnect()
+	end
+	table.clear(state.touches)
 end
 
 function Ragdoll.isRagdolled(character: Model?): boolean
@@ -315,6 +474,9 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 			owner = if opts.Owner and Players:GetPlayerFromCharacter(character) == opts.Owner then opts.Owner else nil,
 			slow = 0,
 			vital = {},
+			rest = 0,
+			samples = 0,
+			touches = {},
 		}
 		active[character] = state
 		humanoid.RequiresNeck = false
@@ -374,10 +536,13 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 				end))
 			end
 		end
-	elseif state.owner and not opts.Owner then
-		-- limp from their own fall, now thrown or knocked: the server takes the body over
-		state.owner = nil
-		own(character, state)
+	else
+		unfreeze(character, state) -- (lying frozen: limp again for whatever comes next, this frame)
+		if state.owner and not opts.Owner then
+			-- limp from their own fall, now thrown or knocked: the server takes the body over
+			state.owner = nil
+			own(character, state)
+		end
 	end
 	state.token += 1
 	state.slow = 0
@@ -461,6 +626,7 @@ function Ragdoll.stop(character: Model)
 		return
 	end
 	active[character] = nil
+	unfreeze(character, state)
 	forget(state)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -512,6 +678,7 @@ end
 function Ragdoll.claim(character: Model)
 	local state = active[character]
 	if state then
+		unfreeze(character, state)
 		state.owner = nil
 		own(character, state)
 	else
@@ -520,6 +687,10 @@ function Ragdoll.claim(character: Model)
 end
 
 function Ragdoll.fling(character: Model, velocity: Vector3, spin: Vector3?)
+	local state = active[character]
+	if state then
+		unfreeze(character, state) -- (a frozen body flies at once, floppy)
+	end
 	for _, part in bodyParts(character) do
 		part.AssemblyLinearVelocity = velocity
 		if spin then
