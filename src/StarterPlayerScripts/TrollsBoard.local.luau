@@ -1,8 +1,8 @@
 --!strict
 -- The all-time leaderboard on the lobby's north wall (Brice, 2026-10-15): a red studded TOP TROLLS title, two tabs
 -- PLAYTIME / TROLLS (Brice: "be able to lsit it top down by both trolls and time"; each player picks on their own
--- screen, PLAYTIME first), the top GameConfig.Board.Shown players of that list in a list that scrolls (rank, avatar headshot and name on the left, Trolls and
--- Playtime on the right), and under it, fixed, your own row: your place, your playtime and your trolls (Brice: "at the
+-- screen, PLAYTIME first), the top GameConfig.Board.Shown (100) players of that list in a list that scrolls (rank,
+-- avatar headshot and name on the left, Trolls and Playtime on the right), and under it, fixed, your own row: your place, your playtime and your trolls (Brice: "at the
 -- bottom (not bottom of scroll jsut bottom stuck in place) show them, their current time, and their trolls").
 -- Server/TrollsBoard.server.luau sends each list's rows (ReplicatedStorage attributes BoardPlaytime / BoardTrolls) and
 -- your place on each (player attributes BoardRankPlaytime / BoardRankTrolls); anyone in this server shows their live

@@ -36,6 +36,8 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 ## Done since live (84892d6), not published yet
 - Throw release covers the thrower's root part and lasts 0.6 s (his live clip: throwing while walking + jumping lifted
   him with the body). Cause suspected, not reproduced in Studio. Funnels: none apply.
+- Leaderboard shows the top 100 of each tab (was 25). Tested with the live lists read in Studio: 100 rows each, all
+  named, the list scrolls.
 - Freeze sooner (his live clip: the landed body shook ~1 s before freezing): hold 0.5 s, backup 1.5 s (his "sure .5").
   Tested with 0.2 s lag on my own character.
 

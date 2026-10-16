@@ -1030,13 +1030,13 @@
   run on the live stores from a Studio Play server; from Edit every write hung after ~300): the playtime list from
   the saves (tools/studio/backfill_board.luau, which now posts both; it only reads saves), 824; the Trolls list from
   the playtime list, 359. Each list's top 5 pages of 100 are read every 120 s; every 10 s this server's players are
-  merged in live and each top 25 published (ReplicatedStorage attributes BoardPlaytime / BoardTrolls, JSON u / n
+  merged in live and each top Board.Shown 100 published (ReplicatedStorage attributes BoardPlaytime / BoardTrolls, JSON u / n
   username / t / p), each player's places in attributes BoardRankPlaytime / BoardRankTrolls ("12", "500+" below the
   pages read; nil = none). `StarterPlayerScripts/TrollsBoard.local.luau` draws it from PlayerGui on Base.TrollsBoard
   (a SurfaceGui takes scrolls and clicks only from there): red studded TOP TROLLS, tabs PLAYTIME (blue) / TROLLS
   (orange), the other one dimmed, PLAYTIME first, each player's own pick; header (the sorted column lit), 25 rows
   (rank in gold / silver / bronze for the top 3, headshot rbxthumb AvatarHeadShot, username; Trolls, Playtime
-  H:MM:SS), players in this server live from their player list columns; your row fixed under the list on a green
+  H:MM:SS; 100 rows, 25 until 2026-10-16: Brice "top 100"), players in this server live from their player list columns; your row fixed under the list on a green
   plate (your place on the shown list, "-" when not on it). Left alone 6 s the list steps down a row every 2.5 s; at
   the end it goes to the top of the other tab (gamepads can't point at it). Tested in Studio with seeded entries
   (removed after): 25 rows, sorted, his entry hidden, his row "-", auto-scroll, usernames; a real post (Brice
