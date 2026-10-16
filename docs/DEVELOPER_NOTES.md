@@ -345,7 +345,9 @@
   floppy; limbs not colliding with each other: worse (they slid through each other).
 - RestFreeze (Ragdoll Settings, 2026-10-15; Brice: resting bodies "jitter in place after settling", then "sure try it
   ... prep to revert it"): a limp body whose every part has been slower than RestFreezeSpeed 2.5 studs/s and
-  RestFreezeSpin 4 rad/s for RestFreezeHold 1 s, with ground under the torso, gets every body part anchored by the
+  RestFreezeSpin 4 rad/s for RestFreezeHold 0.5 s (1 s until 2026-10-16, Brice saw that second of wobble live: "sure
+  .5 lets do it"; tested with 0.2 s lag: froze 1.4 s after the torso stopped, 0.13 studs at the freeze on its own
+  screen (1 s: 0.07), still while frozen, a swat moved it after 0.022 s), with ground under the torso, gets every body part anchored by the
   server in its average pose over that second. Why: every screen but the one simulating a resting ragdoll gets it
   through Roblox's network smoothing, which guesses between updates and snaps back on each (measured in Studio: the
   receiving side's torso wandered ~0.5 studs, limbs jumped 4-6 degrees a frame, while the simulating side lay still
@@ -361,7 +363,7 @@
   anchored, the body its player's again; the noob froze ~3 s after a throw and got up by itself; the floor moved under
   it: unfrozen in 0.11 s; a ball rolled into it: 0.13 s; a dropped, frozen noob grabbed: carried. Not tested: two
   players (how it looks on another screen live), a real grapple yank (same path as the swat). Off: RestFreeze = false
-  (one line). The RBLX_Ragdoll kit doesn't have it. Backup rule RestFreezeLoose 2.5 s (2026-10-15, after Brice's live
+  (one line). The RBLX_Ragdoll kit doesn't have it. Backup rule RestFreezeLoose 1.5 s (2.5 until 2026-10-16; 2026-10-15, after Brice's live
   clip: a thrown real player lying on the floor snapped its upper body up and down ~15 times a second on his screen,
   the same smoothing wobble, stronger over a real network): the torso alone slower than RestFreezeSpeed that long
   freezes it too, in case live limb speeds read too noisy for the main rule. Tested with Studio's

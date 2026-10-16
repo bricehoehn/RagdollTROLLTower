@@ -72,10 +72,11 @@ Ragdoll.Settings = {
 	RestFreezeSpeed = 2.5, -- studs/s: every part slower than this...
 	RestFreezeSpin = 4, -- ...and turning slower than this (radians/s)... (a still body seen from the server, simulated
 	-- by its player, still shows up to ~0.9 studs/s and ~1.7 radians/s on its feet)
-	RestFreezeHold = 1, -- ...for this long (seconds), with ground under the torso (HandBackGround)
-	RestFreezeLoose = 2.5, -- or the torso alone slower than RestFreezeSpeed this long: across a real network a limb's
-	-- speed may read too noisy for the rule above (Brice's live clip, 2026-10-15: a thrown player lying on the floor
-	-- snapped its upper body up and down ~15 times a second on his screen)
+	RestFreezeHold = 0.5, -- ...for this long (seconds), with ground under the torso (HandBackGround) (1 until
+	-- 2026-10-16: Brice saw the second of wobble before the freeze in a live clip; "sure .5 lets do it")
+	RestFreezeLoose = 1.5, -- or the torso alone slower than RestFreezeSpeed this long (2.5 until 2026-10-16): across a
+	-- real network a limb's speed may read too noisy for the rule above (Brice's live clip, 2026-10-15: a thrown player
+	-- lying on the floor snapped its upper body up and down ~15 times a second on his screen)
 }
 
 -- ball socket limits for classic Motor6D rigs (joint upgrade rigs bring their own): cone angle, twist range
