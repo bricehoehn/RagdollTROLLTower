@@ -1,8 +1,10 @@
--- Posts every saved player's playtime and Trolls to the leaderboard's store once (Edit, via execute_luau; Brice,
+-- Posts every saved player's playtime and Trolls to the leaderboard's store once (run it in the Server of a Studio
+-- Play test, via execute_luau: from Edit, the store's writes all hung after ~300, 2026-10-15; Brice,
 -- 2026-10-15: the board should show "all existing time", not only players who rejoin after it came out). Reads the
 -- saves (read-only: nothing in them changes) and posts each like Server/TrollsBoard.server.luau does (value Playtime
 -- * 1e7 + Trolls, the higher of old and new kept), skipping GameConfig.Board.Hidden. Runs in the background, within
--- the DataStore budgets (~1 save a second); progress in Workspace attribute ProbeBackfill (clear it when done).
+-- the DataStore budgets (~1 save a second); progress in Workspace attribute ProbeBackfill. Done 2026-10-15 for the
+-- 825 saves then (824 posted: Brice hidden); running it again is harmless (the higher value is kept).
 -- Live: SOURCE PlayerData_v1 -> TARGET PlaytimeBoard_v1 (Studio's own: PlayerData_Studio_v1 -> PlaytimeBoard_Studio_v1).
 local DataStoreService = game:GetService("DataStoreService")
 

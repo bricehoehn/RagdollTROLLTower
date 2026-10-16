@@ -26,7 +26,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 
 ## Done since live (aab48fa), not published yet
 - Leaderboard ranked by playtime (Trolls still shown), usernames not display names, a solid dark back (the see-through
-  wall drew over it), new store PlaytimeBoard_v1 filled from all 821 saves (docs/DEVELOPER_NOTES.md "Leaderboard").
+  wall drew over it), new store PlaytimeBoard_v1 filled from all 825 saves (824 posted, he's hidden) (docs/DEVELOPER_NOTES.md "Leaderboard").
   Place change: Base.TrollsBoard is now a dark slab (needs his Ctrl+S / publish from Studio). Funnels: none apply.
 
 ## Live since 2026-10-15 (aab48fa)

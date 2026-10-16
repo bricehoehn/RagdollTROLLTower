@@ -986,8 +986,8 @@
   the first version: left unused.) Posted (UpdateAsync, keeps the higher: both only go up) every Board.WriteEvery
   60 s, on leaving and at close, once both saves have loaded (player attributes TrollsLoaded, set by Saves, and
   PlaytimeBefore); GameConfig.Board.Hidden (Brice) never posted or shown. Everyone who played before it was posted
-  once from their save (tools/studio/backfill_board.luau, run from Studio Edit on the live stores 2026-10-15: reads
-  the saves only). The top 10 pages of 100 are read every 120 s; every 10 s this server's players are merged in live
+  once from their save (tools/studio/backfill_board.luau, run on the live stores from a Studio Play server 2026-10-15:
+  824 posted; reads the saves only; from Edit, every write hung after ~300). The top 10 pages of 100 are read every 120 s; every 10 s this server's players are merged in live
   and the top 25 published (ReplicatedStorage attribute TrollsBoard, JSON u / n username / t / p), each player's
   place in attribute BoardRank ("12", "1000+" below the pages read; nil = none). `StarterPlayerScripts/
   TrollsBoard.local.luau` draws it from PlayerGui on Base.TrollsBoard (a SurfaceGui takes scroll input only from
