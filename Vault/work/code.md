@@ -1,4 +1,4 @@
-# Code: leaderboard live; by playtime + usernames + solid back unpublished (2026-10-15)
+# Code: leaderboard (playtime / trolls tabs) + blue sky live; nothing unpublished (2026-10-15)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -24,18 +24,14 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 
-## Done since live (aab48fa), not published yet
-- Leaderboard: tabs PLAYTIME / TROLLS (each list sorted top down, PLAYTIME first), usernames not display names, a
-  solid dark back (the see-through wall drew over it); both lists filled with every saved player (playtime 824,
-  Trolls 359) (docs/DEVELOPER_NOTES.md "Leaderboard"). Place change: Base.TrollsBoard is a dark slab 26 x 18 (goes
-  live with a publish from Studio). Funnels: none apply.
-- Sky (2026-10-15, his pick "a"): deep blue realistic clouds + light blue haze, set in the place (Lighting; textures
-  only, no scripts: scanned). Goes live with a publish from Studio (docs/DEVELOPER_NOTES.md "Lighting + sky").
-
-## Live since 2026-10-15 (aab48fa)
-- The leaderboard v1 (by Trolls) + the solid north wall; set down, hit lag, ragdoll + throw fixes, test noob.
-- Done 2026-10-15 (UI chat, live): escape leaves the carrier standing + no pair wait (payback), set down pair wait 1 s
-  (Grab.SetDownPairCooldown), ESCAPE (n) when you own escapes, every price = what that player pays (Shared/Prices).
+## Live since 2026-10-15 (14768ea)
+- Leaderboard on the lobby's north wall: tabs PLAYTIME / TROLLS (each list sorted top down, PLAYTIME first),
+  usernames, your row fixed at the bottom, Brice hidden, a solid dark back; both lists filled with every saved player
+  (playtime 824, Trolls 359) (docs/DEVELOPER_NOTES.md "Leaderboard"). Lobby north wall solid.
+- Sky: deep blue realistic clouds + light blue haze (his pick "a"; textures only, game scanned clean).
+- Before (aab48fa / 1972d41): set down, hit lag, ragdoll + throw fixes, test noob; UI chat: escape leaves the carrier
+  standing + no pair wait, set down pair wait 1 s, ESCAPE (n), every price = what that player pays (Shared/Prices).
+- Not tested yet: the board's mouse-wheel / touch scroll, two players.
 
 ## Later
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
