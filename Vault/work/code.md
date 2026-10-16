@@ -1,4 +1,4 @@
-# Code: ragdoll RestFreeze + Crisp grading unpublished, both tested in Studio (2026-10-15)
+# Code: rest freeze + 15 s stand-up + Crisp live, waiting on his live check (2026-10-16)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -24,7 +24,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 
-## Live since 2026-10-15 (14768ea)
+## Live since 2026-10-15 (14768ea), before
 - Leaderboard on the lobby's north wall: tabs PLAYTIME / TROLLS (each list sorted top down, PLAYTIME first),
   usernames, your row fixed at the bottom, Brice hidden, a solid dark back; both lists filled with every saved player
   (playtime 824, Trolls 359) (docs/DEVELOPER_NOTES.md "Leaderboard"). Lobby north wall solid.
@@ -33,7 +33,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   standing + no pair wait, set down pair wait 1 s, ESCAPE (n), every price = what that player pays (Shared/Prices).
 - Not tested yet: the board's mouse-wheel / touch scroll, two players.
 
-## Done since live (14768ea), not published yet
+## Live since 2026-10-16 (84892d6): needs his live check
 - Color grading "Crisp" (his pick): ColorCorrection Sat 0.45 / Con 0.25 / tint white, Bloom 0.15 (in the place:
   Lighting; goes live with a publish from Studio). Funnels: none apply.
 - Auto stand up 15 s (was 10).
