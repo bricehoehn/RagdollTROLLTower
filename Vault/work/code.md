@@ -1,4 +1,4 @@
-# Code: Trolls leaderboard built (unpublished, needs his Ctrl+S); fixes since live unpublished (2026-10-15)
+# Code: leaderboard live; by playtime + usernames + solid back unpublished (2026-10-15)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -24,18 +24,17 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Analytics: funnels Onboarding, Tower climb, Troll course, Coil course, Shop; events Route, Outfit tried on / buy
   prompt, Action, Window opened, Admin power, Bought.
 
-## Done since live (1972d41), not published yet
-- Trolls leaderboard (2026-10-15): all-time, top 25 scrolling, your row fixed at the bottom, Brice hidden, on the
-  north wall halfway between the level 1 and 2 obby pieces; the lobby's north wall solid (docs/DEVELOPER_NOTES.md
-  "Trolls leaderboard"). Place changes (wall + Base.TrollsBoard) need his Ctrl+S. New store TrollsBoard_v1 (his ask
-  implied the OK). A real post tested; not tested: wheel / touch scroll, two players. Funnels: none apply.
-- SET DOWN starts on the key press and lets go at 0.26 s; pan / swatter hits allowed for the swinger's lag (MAX_LAG
-  0.25 s, swings spaced by click time); limp humanoids kept in Physics every frame (the "limp but walking" glitch;
-  cause suspected, Brice to watch live; the RBLX_Ragdoll kit has the same weakness, offered); thrown bodies bouncy
-  only in the air + the old stays-bouncy-forever bug fixed + joints 20% firm (Throw.Floppiness 0.8); throw release:
-  no touching the thrower for 0.35 s, flight one frame after the let-go; Studio noob limp 3.5 s (StayLimp).
+## Done since live (aab48fa), not published yet
+- Leaderboard ranked by playtime (Trolls still shown), usernames not display names, a solid dark back (the see-through
+  wall drew over it), new store PlaytimeBoard_v1 filled from all 821 saves (docs/DEVELOPER_NOTES.md "Leaderboard").
+  Place change: Base.TrollsBoard is now a dark slab (needs his Ctrl+S / publish from Studio). Funnels: none apply.
+
+## Live since 2026-10-15 (aab48fa)
+- The leaderboard v1 (by Trolls) + the solid north wall; set down, hit lag, ragdoll + throw fixes, test noob.
 - Done 2026-10-15 (UI chat, live): escape leaves the carrier standing + no pair wait (payback), set down pair wait 1 s
   (Grab.SetDownPairCooldown), ESCAPE (n) when you own escapes, every price = what that player pays (Shared/Prices).
+
+## Later
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
   StudsOffset).
 - His list: controls hints for new players, badges, arena reward; sounds still open

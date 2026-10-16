@@ -1,6 +1,6 @@
 --!strict
--- The all-time Trolls leaderboard on the lobby's north wall (Brice, 2026-10-15): a red studded TOP TROLLS title, the
--- top GameConfig.Board.Shown players in a list that scrolls (rank, avatar headshot and name on the left, Trolls and
+-- The all-time leaderboard on the lobby's north wall (Brice, 2026-10-15): a red studded TOP TROLLS title, the
+-- top GameConfig.Board.Shown players by playtime in a list that scrolls (rank, avatar headshot and name on the left, Trolls and
 -- Playtime on the right), and under it, fixed, your own row: your place, your playtime and your trolls (Brice: "at the
 -- bottom (not bottom of scroll jsut bottom stuck in place) show them, their current time, and their trolls").
 -- Server/TrollsBoard.server.luau sends the rows (ReplicatedStorage attribute TrollsBoard) and your place (player
@@ -194,7 +194,7 @@ layout.Parent = list
 local empty = label(list, {
 	Name = "Empty",
 	Size = UDim2.new(1, 0, 0, ROW_H * 2),
-	Text = "Troll someone to get on the board!",
+	Text = "Play to get on the board!",
 	TextColor3 = DIM,
 	TextSize = 38,
 })
@@ -228,7 +228,7 @@ for key, l in columns(mineRow, 46) do
 	l:Destroy()
 	mineText[key] = StudUI.text(mineRow, "", props, 0.1)
 end
-mineText.name.Text = player.DisplayName
+mineText.name.Text = player.Name -- (usernames on the board, not display names: Brice)
 local minePicture = picture(mineRow, 72)
 minePicture.ZIndex = 5
 minePicture.Image = headshot(player.UserId)

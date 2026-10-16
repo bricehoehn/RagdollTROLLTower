@@ -1,13 +1,17 @@
--- The all-time Trolls leaderboard on the lobby's north wall (Brice, 2026-10-15: "a leaderboard to show everyones
--- trolls" from every server ever; "top 25 and scrollable"; at its bottom, your own place, playtime and trolls).
--- An OrderedDataStore (TrollsBoard_v1, Studio TrollsBoard_Studio_v1), key u<UserId>, value Trolls * PLAY + Playtime
--- seconds: sorted by Trolls (ties: more playtime first), and one read gives both columns. Both only ever go up, so a
--- post keeps the higher of old and new (UpdateAsync): a stale or half-loaded total can't push anyone down.
--- Each player's total is posted every Board.WriteEvery seconds and on leaving, once their save has loaded (attribute
--- TrollsLoaded, Server/Saves) and they have a troll. GameConfig.Board.Hidden players are never posted or shown.
+-- The all-time leaderboard on the lobby's north wall (Brice, 2026-10-15: "a leaderboard to show everyones trolls" from
+-- every server ever; "top 25 and scrollable"; at its bottom, your own place, playtime and trolls). Ranked by playtime,
+-- Trolls still shown (Brice, same day: "rank them on playtime not troll count, but still display troll count"; it
+-- ranked by Trolls in TrollsBoard_v1 until then, left unused).
+-- An OrderedDataStore (PlaytimeBoard_v1, Studio PlaytimeBoard_Studio_v1), key u<UserId>, value Playtime seconds *
+-- TROLLS + Trolls: sorted by playtime (ties: more trolls first), and one read gives both columns. Both only ever go up,
+-- so a post keeps the higher of old and new (UpdateAsync): a stale or half-loaded total can't push anyone down.
+-- Each player's total is posted every Board.WriteEvery seconds and on leaving, once both their saves have loaded
+-- (attributes TrollsLoaded, Server/Saves, and PlaytimeBefore, Server/Playtime). Everyone who played before the board
+-- was posted once from their save (tools/studio/backfill_board.luau). GameConfig.Board.Hidden players are never
+-- posted or shown.
 -- Every Board.ReadEvery seconds the top Board.RankPages x 100 are read; every Board.UpdateEvery seconds this server's
 -- players are merged in live and the top Board.Shown are published to every client (ReplicatedStorage attribute
--- TrollsBoard: JSON [{ u = UserId, n = display name, t = Trolls, p = Playtime }]), and each player gets attribute
+-- TrollsBoard: JSON [{ u = UserId, n = username, t = Trolls, p = Playtime }]), and each player gets attribute
 -- BoardRank ("12", "1000+"; nil = not on it). StarterPlayerScripts/TrollsBoard.local.luau draws it.
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
@@ -19,8 +23,8 @@ local UserService = game:GetService("UserService")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 
 local B = GameConfig.Board
-local STORE = if RunService:IsStudio() then "TrollsBoard_Studio_v1" else "TrollsBoard_v1"
-local PLAY = 1e8 -- (playtime is capped just under this many seconds, ~3 years)
+local STORE = if RunService:IsStudio() then "PlaytimeBoard_Studio_v1" else "PlaytimeBoard_v1"
+local TROLLS = 1e7 -- (Trolls are capped just under this; playtime under 9e8 s, so the value stays a whole number)
 
 local store: OrderedDataStore? = nil
 do
@@ -51,15 +55,15 @@ local function total(player: Player): (number, number)
 end
 
 local function encode(trolls: number, playtime: number): number
-	return trolls * PLAY + math.clamp(playtime, 0, PLAY - 1)
+	return math.clamp(playtime, 0, 9e8 - 1) * TROLLS + math.clamp(trolls, 0, TROLLS - 1)
 end
 
 local function postable(player: Player): number?
-	if B.Hidden[player.UserId] or not player:GetAttribute("TrollsLoaded") then
+	if B.Hidden[player.UserId] or not player:GetAttribute("TrollsLoaded") or player:GetAttribute("PlaytimeBefore") == nil then
 		return nil
 	end
 	local trolls, playtime = total(player)
-	return if trolls > 0 then encode(trolls, playtime) else nil
+	return if playtime > 0 then encode(trolls, playtime) else nil
 end
 
 local function post(player: Player)
@@ -106,14 +110,15 @@ local function read()
 	end
 end
 
--- display names: this server's players by their own, everyone else asked once (several at a time)
+-- usernames, not display names (Brice, 2026-10-15: "names should be listed by their actual username on roblox not
+-- nickname"): this server's players by their own, everyone else asked once (several at a time)
 local names: { [number]: string } = {}
 local function nameAll(ids: { number })
 	local missing = {}
 	for _, id in ids do
 		local here = Players:GetPlayerByUserId(id)
 		if here then
-			names[id] = here.DisplayName
+			names[id] = here.Name
 		elseif not names[id] then
 			table.insert(missing, id)
 		end
@@ -124,7 +129,7 @@ local function nameAll(ids: { number })
 	local ok, infos = pcall(UserService.GetUserInfosByUserIdsAsync, UserService, missing)
 	if ok and typeof(infos) == "table" then
 		for _, info in infos do
-			names[info.Id] = info.DisplayName
+			names[info.Id] = info.Username
 		end
 	end
 	for _, id in missing do
@@ -165,7 +170,7 @@ local function update()
 	local rows = {}
 	for i, id in top do
 		local value = order[i].value
-		rows[i] = { u = id, n = names[id] or "Player", t = value // PLAY, p = value % PLAY }
+		rows[i] = { u = id, n = names[id] or "Player", t = value % TROLLS, p = value // TROLLS }
 	end
 	local json = HttpService:JSONEncode(rows)
 	if json ~= published then

@@ -293,7 +293,7 @@ GameConfig.Daily = { -- the Daily Rewards wheel (Server/Daily.server.luau, Share
 	},
 }
 
-GameConfig.Board = { -- the all-time Trolls leaderboard on the lobby's north wall (Server/TrollsBoard.server.luau,
+GameConfig.Board = { -- the all-time leaderboard on the lobby's north wall, by playtime (Server/TrollsBoard.server.luau,
 	-- StarterPlayerScripts/TrollsBoard.local.luau; Brice, 2026-10-15)
 	Hidden = { [24843474] = true }, -- never on the board (Brice: "pelase hide myself from the leaderboard")
 	Shown = 25, -- rows (Brice: "top 25 and scrollable")
