@@ -193,7 +193,10 @@ def build(kit, coll, ghosts):
     _handle(body)
     kit.finish("FryingPan_Body", place(body), coll, black, smooth="auto", angle=35)
 
-    # cooking surface: a thin matte layer on the inside bottom and up the wall to just under the rim
+    # cooking surface: a thin matte layer on the inside bottom and up the wall to just under the rim. Only ~0.01 above
+    # the body's inner floor: in Roblox the two crossed and the body showed through half the grey on the pedestal
+    # (Brice, 2026-10-16). The place's copy (ServerStorage.Art.FryingPan) has FryingPan_Inside moved 0.05 toward the
+    # opening; a re-export needs the same (lift this layer ~0.05) or that move again.
     inside = bmesh.new()
     up = [(WALL + 0.002, 0.0), (WALL + 0.002, 0.68)]
     for z in (0.08, 0.12, 0.2, 0.26, 0.3):

@@ -50,8 +50,9 @@ Ragdoll.Settings = {
 	GetUpDelay = 0, -- then this much longer still before you can get up (TROLL: 0, Brice 2026-10-13: "like 2 seconds"
 	-- in all; the game's MinTime covers it)
 	JumpToGetUp = true, -- players stay limp until they jump (NPCs get up by themselves)...
-	AutoGetUp = 15, -- ...or until this many seconds after going limp, once ready (nil: until they jump; TROLL, Brice
-	-- 2026-10-14: "auto stand up from ragdoll after 10 seconds", then 2026-10-15: "make auto stand 15 seconds")
+	AutoGetUp = 7.5, -- ...or until this many seconds after going limp, once ready (nil: until they jump; TROLL, Brice
+	-- 2026-10-14: "auto stand up from ragdoll after 10 seconds", 2026-10-15: "make auto stand 15 seconds", 2026-10-16:
+	-- "change stand up time to 7.5 seconds")
 	-- a player's limp body the server simulates (a throw, a knock) goes back to its own player once it has landed and
 	-- all but stopped: slower than HandBackBelow with ground within HandBackGround under the torso, two checks in a
 	-- row (0.2 s apart). The flight and the slide stay the server's; on their own screen the body then lies still
