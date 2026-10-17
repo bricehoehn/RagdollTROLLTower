@@ -1,4 +1,4 @@
-# Code: swatter sound fix unpublished; pan model + grab-axis bug next (2026-10-16)
+# Code: pan + swatter sound + 7.5 s stand-up unpublished; grab bug not reproduced (2026-10-16)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -52,18 +52,23 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   live clip (a thrown player lying there shook ~15 times a second on his screen); tested with 0.2 s fake lag. Watch live: a grapple on a lying
   body, walking into one, bodies on moving floors.
 
-## Next (Brice, 2026-10-16: "we will work on this later"; he hasn't Studio open)
-- Swatter hit sound starts at 0.32 s now (a4e1388, unpublished: the clip was silent until the crack at 0.34). Check it
-  in Studio, then he publishes.
-- Painful Pan pedestal: the pan's coloring looks wrong, like it's "coming off" (Brice: not physically apart; his
-  screenshot shows patchy blue / dark on the pan and handle). Check its texture / material / colors on the pedestal's
-  display model (and the held Tool), and the other pedestal models too.
-- Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): sometimes after picking someone up "the axis in which
-  the middle of your body is changes" and his movement feels off. Not looked into yet: watch the clip frame by frame
-  first (suspects: the carry pose's CarrierHip / HipHeight, the held body's mass or collisions, the root part).
-  Brice's hunch: it happens when you grab someone mid-jump. Fits the code: Carry.grab welds the body where it is
-  (the weld starts at their spot, then C0 snaps to the hold), and their humanoid's jump / freefall state and upward
-  velocity come with them into your assembly. Test that first: grab a jumping target.
+## Unpublished (2026-10-16): Brice publishes; the pan fix is in the place (Ctrl+S / publish)
+- Swatter hit sound from 0.32 s (a4e1388). Auto stand up 7.5 s (e20d76c, tested 7.59 s).
+- Painful Pan: the grey inside sat ~0.01 over the body's inner floor; they crossed in Roblox and the body covered half
+  the grey on the pedestal (his photos). ServerStorage.Art.FryingPan.FryingPan_Inside moved 0.05 toward the opening
+  (in the place only; tools/blender/models/fryingpan.py notes it). Checked from 3 angles on the pedestal.
+- His real save reset at his ask: Playtime 48707 -> 0, Trolls 121 -> 0 (backup in this chat's scratchpad JSON).
+  Saves add deltas, so his live server can't put it back; his list shows the old value until he rejoins.
+
+## Next
+- Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): after picking someone up the carrier turns oddly, as if
+  pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump
+  (no weight, balance point on the carrier, no tilt), and the noob grabbed me mid-jump (my game went PlatformStanding
+  at once). Needs a 2-player test; suspect the held player's own game (network) until then.
+- Player list order: Roblox sorts by the first stat as a number (CoreScripts PlayerList PlayerKeys: tonumber or the
+  text); "H:MM:SS" text first would sort as text (9 h above 10 h). Waiting on his pick of a format.
+- Throw through walls the thrown player can walk through (group balloon wall, playtime walls): plan given, waiting on
+  his OK (NoCollisionConstraints between the flying body and those walls, Server/Throw.fly, removed when it lands).
 - Nuke rework idea: docs/TODO.md.
 
 ## Later
