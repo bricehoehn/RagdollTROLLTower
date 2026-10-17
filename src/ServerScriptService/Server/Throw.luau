@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local ThrowPath = require(ReplicatedStorage.Shared.ThrowPath)
+local Playtime = require(ReplicatedStorage.Shared.Playtime)
 local Remotes = require(script.Parent.Remotes)
 local Trolls = require(script.Parent.Trolls)
 
@@ -63,6 +64,48 @@ local function knockNear(target: Model, thrower: Model?, velocity: Vector3, sinc
 	end
 end
 
+-- a flying body goes through the walls its player can walk through, and only those (Brice, 2026-10-16: "throw people
+-- thru walls that theyre able to walk thru but not thru ones they cant"): the group room's wall (tag GroupWall) if
+-- they're in the group (player attribute InGroup), each playtime hall wall (tag PlaytimeWall, attribute Step) they've
+-- opened (Shared/Playtime.isOpen). Those walls stay solid on the server (each client opens them for its own
+-- character only: Group.local / Playtime.local), and the server simulates a thrown body. NoCollisionConstraints
+-- between the body and those walls, while it flies (finish takes them away); nil when there's none.
+local function passWalls(target: Model): Folder?
+	local player = Players:GetPlayerFromCharacter(target)
+	if not player then
+		return nil
+	end
+	local walls: { BasePart } = {}
+	if player:GetAttribute("InGroup") == true then
+		for _, wall in CollectionService:GetTagged("GroupWall") do
+			if wall:IsA("BasePart") then
+				table.insert(walls, wall)
+			end
+		end
+	end
+	for _, wall in CollectionService:GetTagged("PlaytimeWall") do
+		local step = wall:GetAttribute("Step")
+		if wall:IsA("BasePart") and typeof(step) == "number" and Playtime.isOpen(player, step) then
+			table.insert(walls, wall)
+		end
+	end
+	if #walls == 0 then
+		return nil
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "PassWalls"
+	for _, part in bodyParts(target) do
+		for _, wall in walls do
+			local constraint = Instance.new("NoCollisionConstraint")
+			constraint.Part0 = part
+			constraint.Part1 = wall
+			constraint.Parent = folder
+		end
+	end
+	folder.Parent = target
+	return folder
+end
+
 -- send `target` flying as a funny ragdoll (throws, slaps, the hammer, products): tumbling, flailing, bouncy, BONK
 -- on hard hits, knocking over whoever it hits. `by` (the thrower / hitter) can't be knocked over
 -- in the first moment. opts: Fx (pop-up kind for the clients, default "Throw"), Text (pop-up text), Fire (burn for a
@@ -102,6 +145,7 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 		return
 	end
 	target:SetAttribute("Thrown", true)
+	local pass = passWalls(target)
 
 	-- bouncy while it flies and tumbles, back to normal once it has landed (T.LandSpeed for T.LandHold: a bouncy body
 	-- lying on the ground never quite settles), bouncy again if it's sent flying (T.Rebounce)
@@ -141,6 +185,9 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 			removed:Disconnect()
 		end
 		setBouncy(false)
+		if pass then
+			pass:Destroy()
+		end
 		if target.Parent then
 			target:SetAttribute("Thrown", nil)
 		end

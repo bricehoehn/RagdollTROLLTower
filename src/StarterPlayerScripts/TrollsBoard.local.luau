@@ -65,7 +65,8 @@ local function live(id: number): (number?, string?)
 	local trolls = stats:FindFirstChild("Trolls")
 	local playtime = stats:FindFirstChild("Playtime")
 	return if trolls and trolls:IsA("IntValue") then trolls.Value else nil,
-		if playtime and playtime:IsA("StringValue") then playtime.Value else nil
+		if playtime and playtime:IsA("StringValue") then (playtime.Value:gsub("^0(%d)", "%1")) else nil -- ("08:58:12" in
+		-- the player list, for its ranking: "8:58:12" here)
 end
 
 local function label(parent: Instance, props: { [string]: any }): TextLabel

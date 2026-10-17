@@ -109,13 +109,16 @@ local function save(player: Player)
 end
 
 -- the player list's Playtime column: all the time ever played (saved + this visit) as H:MM:SS (Brice, 2026-10-13:
--- "X:XX:XX EXAMPLE 8:58:12"; it was whole minutes). A StringValue. Before it, the Trolls column (Brice, 2026-10-14:
--- "ADD A TROLL COUNT(KILLS)", his reference: Kills then Playtime): everyone your trolls ever killed (Trolls.luau adds
--- them; Saves.luau loads and saves the count, Brice: "trolls are remembered between all visits"; dying doesn't reset
--- it, unlike the count over your head). Roblox's list sorts by the first column, so the list ranks by Trolls, a number.
+-- "X:XX:XX EXAMPLE 8:58:12"; it was whole minutes). A StringValue, the FIRST column: Roblox's list ranks players by
+-- its first column (Brice, 2026-10-16: "should list them by playtime not by trolls"). It ranks a number as a number
+-- and anything else as text, letter by letter (CoreScripts PlayerList PlayerKeys: tonumber(value) or the text), where
+-- "9:00:00" beats "10:00:00" ('9' > '1'): so the hours are always two digits ("08:58:12" vs "10:02:33"), right up to
+-- 99:59:59. After it, the Trolls column (Brice, 2026-10-14: "ADD A TROLL COUNT(KILLS)"): everyone your trolls ever
+-- killed (Trolls.luau adds them; Saves.luau loads and saves the count, Brice: "trolls are remembered between all
+-- visits"; dying doesn't reset it, unlike the count over your head).
 local function clock(player: Player): string
 	local t = math.floor((player:GetAttribute("PlaytimeBefore") or 0) + visitSeconds(player))
-	return string.format("%d:%02d:%02d", t // 3600, t // 60 % 60, t % 60)
+	return string.format("%02d:%02d:%02d", t // 3600, t // 60 % 60, t % 60)
 end
 
 local function joined(player: Player)
@@ -125,13 +128,13 @@ local function joined(player: Player)
 	if not player:FindFirstChild("leaderstats") then
 		local stats = Instance.new("Folder")
 		stats.Name = "leaderstats"
-		local trolls = Instance.new("IntValue")
-		trolls.Name = "Trolls"
-		trolls.Parent = stats
-		local playtime = Instance.new("StringValue")
+		local playtime = Instance.new("StringValue") -- (first: the list ranks by it)
 		playtime.Name = "Playtime"
 		playtime.Value = clock(player)
 		playtime.Parent = stats
+		local trolls = Instance.new("IntValue")
+		trolls.Name = "Trolls"
+		trolls.Parent = stats
 		stats.Parent = player
 	end
 	task.spawn(load, player)

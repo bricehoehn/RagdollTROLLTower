@@ -232,6 +232,12 @@
   (click / tap / R2 input, the holder's timer, the ESCAPE button, carry poses, aim line, Trolls over heads, pop-ups).
   Changed from v1: the controls and feel below (Brice, 2026-10-13; numbers in GameConfig Grab + Throw); throws are
   still counted (player attribute Throws) but not shown or saved.
+  A flying body (Throw.fly: throws, swats, pan hits, admin powers) goes through the walls its player can walk through
+  and only those (Brice, 2026-10-16): the group wall (tag GroupWall) when InGroup, each playtime wall (tag
+  PlaytimeWall) Shared/Playtime.isOpen says is open: NoCollisionConstraints (folder PassWalls in the character) until
+  the flight ends. Those walls stay solid on the server (each client opens them for its own character). Tested: swatted
+  at the group wall, not in the group: bounced back (7 studs in front); in it: flew through (1.9 past); constraints
+  picked the group wall + playtime walls 1-2 when those were open, none when not, gone after getting up.
 - Trolls (Brice, 2026-10-13): above every player's head "1 Troll" / "N Trolls" = players who died because of you this
   life; nothing at 0; dying sets yours back to 0 (player attribute Trolls; Troll.local's BillboardGui TrollCount,
   hidden at 0, tier colors 10 / 50 / 100 / 500; it and the AdminTag follow a new Head when an outfit try-on swaps it: pinned to the destroyed head they floated at the map's origin, fixed + tested 2026-10-14; a label is also destroyed when its body leaves Workspace, so none outlives a death). `Server/Trolls.luau`: Trolls.blame(victim, by) from Throw.fly
@@ -921,12 +927,15 @@
   group door), 60, 80, 100; each a Glass (the group door's glass) + a Blocker (invisible, collides, tag PlaytimeWall,
   attribute Step 1-4). They open by playtime this visit (GameConfig.Playtime.Unlocks 300 / 600 / 900 / 1200 s):
   `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join and makes the player list's
-  leaderstats Playtime (a StringValue H:MM:SS of all-time playtime: saved PlaytimeBefore + this visit, updated every
+  leaderstats Playtime (a StringValue HH:MM:SS of all-time playtime: saved PlaytimeBefore + this visit, updated every
   second; Brice, 2026-10-13: "8:58:12"; 2026-10-14: "ALL playtime should count not just session", the walls stay per
-  visit (his pick); tested: DevPlaytime 8h58m -> 8:58:09). Before it, leaderstats Trolls (IntValue; Brice,
-  2026-10-14: "ADD A TROLL COUNT(KILLS)"): every death Trolls.luau has ever credited you with (saved: Saves.luau
-  field Trolls, "trolls are remembered between all visits"; dying doesn't reset it); the first column, so Roblox's
-  list ranks by Trolls. Tested: the column shows first; a real kill adding 1 not tested (execute_luau's require is its
+  visit (his pick); tested: DevPlaytime 8h58m -> 8:58:09). The FIRST column since 2026-10-16 (Brice: "should list
+  them by playtime not by trolls"): Roblox's list ranks by it, a number as a number, text letter by letter
+  (CoreScripts PlayerList PlayerKeys), so the hours are always two digits ("08:58:12" above "10:02:33" would be wrong
+  unpadded: '9' > '1'); good to 99:59:59. The wall leaderboard shows it without the leading 0. Then leaderstats
+  Trolls (IntValue; Brice, 2026-10-14: "ADD A TROLL COUNT(KILLS)"): every death Trolls.luau has ever credited you with
+  (saved: Saves.luau field Trolls, "trolls are remembered between all visits"; dying doesn't reset it). Which way the
+  list sorts text (highest first, like numbers) is read from the code's number sort, not seen with 2 players yet. Tested: the column shows first; a real kill adding 1 not tested (execute_luau's require is its
   own copy of Trolls.luau). `Shared/Playtime.luau` says
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened
   early; both set only by the server, both gone when you leave); `StarterPlayerScripts/Playtime.local.luau` (every

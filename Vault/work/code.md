@@ -57,6 +57,9 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Painful Pan: the grey inside sat ~0.01 over the body's inner floor; they crossed in Roblox and the body covered half
   the grey on the pedestal (his photos). ServerStorage.Art.FryingPan.FryingPan_Inside moved 0.05 toward the opening
   (in the place only; tools/blender/models/fryingpan.py notes it). Checked from 3 angles on the pedestal.
+- Player list: Playtime first column (the list ranks by it), hours two digits "08:58:12" so text ranking is right (his
+  pick: keep the clock look). Thrown / swatted bodies go through walls their player can walk through (group wall,
+  opened playtime walls), not others: tested both ways.
 - His real save reset at his ask: Playtime 48707 -> 0, Trolls 121 -> 0 (backup in this chat's scratchpad JSON).
   Saves add deltas, so his live server can't put it back; his list shows the old value until he rejoins.
 
@@ -65,10 +68,6 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump
   (no weight, balance point on the carrier, no tilt), and the noob grabbed me mid-jump (my game went PlatformStanding
   at once). Needs a 2-player test; suspect the held player's own game (network) until then.
-- Player list order: Roblox sorts by the first stat as a number (CoreScripts PlayerList PlayerKeys: tonumber or the
-  text); "H:MM:SS" text first would sort as text (9 h above 10 h). Waiting on his pick of a format.
-- Throw through walls the thrown player can walk through (group balloon wall, playtime walls): plan given, waiting on
-  his OK (NoCollisionConstraints between the flying body and those walls, Server/Throw.fly, removed when it lands).
 - Nuke rework idea: docs/TODO.md.
 
 ## Later
