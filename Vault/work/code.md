@@ -62,6 +62,9 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   opened playtime walls), not others: tested both ways.
 - Nuke rework (his picks): 3-2-1 warning, cameras watch it fall, kills everyone hit (+1 Troll each for the buyer),
   username banner + chat line, smoke shockwave / pillar / debris, "YOU NUKED n PLAYERS!" for the buyer. Tested solo.
+- Group door sign: the 🔒 emoji ("AI looking") replaced by a drawn lock (Frames: gold body, dark outline like the
+  lettering, silver shackle) left of "GROUP ONLY" (in the place: Base.GroupRoom.Door.GroupSign; the inside copy is
+  cloned from it by Group.local).
 - His real save reset at his ask: Playtime 48707 -> 0, Trolls 121 -> 0 (backup in this chat's scratchpad JSON).
   Saves add deltas, so his live server can't put it back; his list shows the old value until he rejoins.
 
