@@ -1,4 +1,4 @@
-# Thumbnails: new ad batch of 5 started; #1 Lava first person staged (2026-10-17)
+# Thumbnails: ad batch shots taken (lava FP, prone hold, side dangle); today's sets removed (2026-10-17)
 Prompts: marketing/thumbnail-prompts.md ("The staged shots" on top = the ones to copy; older two-step prompts below).
 Photos: marketing/thumbnail-refs/ (hug/ = the remakes). Rules: the thumbnails-ads skill. Re-shoots:
 tools/studio/thumb_kit.luau.
@@ -30,13 +30,13 @@ tools/studio/thumb_kit.luau.
 - Swat (4b_swat_staged.jpg): set Workspace.Swat on the top peg: the troll (x -35) swinging the fly swatter
   (ServerStorage.Art.FlySwatter, flat side to the camera) at the noob, who's knocked leaning back off the peg's end
   (one foot on the edge, arms flung up); camera (-31, 298.5, 4) looking at (-31.5, 292.5, -4), FOV 70.
-- Ad batch (2026-10-17): his ad numbers (judged by cost per play + CTR): First person and Swat best; wide shots and
-  a lone noob worst. #1 Lava first person: set LavaFirstPerson = the FirstPerson set on the tower's NW
-  outer wall-top corner (-41, 320, -41), facing 8 deg left of north-east (dir ~0.79, 0, -0.61), the noob held out
-  over the lava ~370 studs down (Brice: "it needs to show depth and be high in the air"; the lobby-ledge version was
-  too low), turned so he sits between the troll course (blue, left) and coil course (purple, right) far below.
-  Camera (-41.18, 326.3, -40.76) looking at (-34.47, 306, -49.85), FOV 80. TrolledAtTop deleted, the
-  copy's ClockTime back to 15. The copy's LavaSea parts are Fabric (were SmoothPlastic: the sun glare showed on them).
+- Ad batch (2026-10-17), judged by cost per play + CTR: First person and Swat best; wide shots and a lone noob
+  worst. Shots + prompts (marketing/thumbnail-refs 10*, 11*; marketing/thumbnail-prompts.md): lava first person,
+  prone hold looking down the shaft (final 10f_prone_hold_16x9.jpg), side dangle with the trollface. Their sets
+  (LavaFirstPerson, LavaHandHold, LavaProne, LavaProneFP, PegKO) were deleted at Brice's ask ("revert like we never
+  touched anything"); the LavaSea is SmoothPlastic again, ClockTime 15, TrolledAtTop gone. Older sets kept in
+  ServerStorage.ThumbnailSets. Rebuild recipe: the FirstPerson rigs + Kit.pose on Obby.Level10's middle peg
+  (-14, 316.5, -34, tip z -28).
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
@@ -62,5 +62,4 @@ tools/studio/thumb_kit.luau.
   -14, ~319.2, -31.2, head toward the tip), arms flung out, one leg hanging off the side, head lolled (sad decal; the
   prompt makes it knocked out). Camera (-11.5, 325.5, -26.5) looking down at him, FOV 70.
 ## Waiting on Brice
-- His framing + screenshot of Lava first person; the other 4 of the batch to pick (ideas: reverse first person,
-  giant troll, prank in progress, swat close-up, first person + title).
+- Which shots go in the ad batch; the 5th idea.
