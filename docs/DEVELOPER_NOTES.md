@@ -786,8 +786,10 @@
   and a 3-2-1 with the screen edges flashing red each beat; the nuke x5 waits at y 420 through the warning, then falls
   nose first on server time trailing fire + smoke (ParticleEmitters), while every camera watches it (Watch: Roblox's
   camera paused, the camera 14 back from your head away from the blast and 6 up, looking past you at the nuke; walls
-  pull it in; your old view put back 0.25 s before it lands: turning in place under it showed your own character from
-  below, Brice). The blast: Explosion (look only), a light pillar shooting up, fireball 110-130 studs, three shockwave
+  pull it in; turning in place under it showed your own character from below, Brice). It stays on the blast until
+  everyone hit has died (Brice: "keep it on the POV of the bomb until everyone dies"): from the landing it holds still,
+  looks from 15 up the fireball to 100 up the mushroom cloud over 1.6 s, shakes 2.2 studs dying away over 1.4 s, and
+  lets go KillAfter + 0.7 s after the landing, your old view put back (tested: held to +1.90 s, deaths at +1.2). The blast: Explosion (look only), a light pillar shooting up, fireball 110-130 studs, three shockwave
   rings (260 / 200 / 320), a smoke shockwave (2 rings of 36 balls rolling out 170-230 studs, glowing then grey,
   fading), 18 tumbling debris chunks, the mushroom cloud, NukeTint + NukeBlur. The buyer: "💥 YOU NUKED n PLAYERS! 💥"
   + "+n TROLLS" popping in gold / green 0.8 s after the boom, the Bought ding. Sounds (Sfx.local): the siren looped

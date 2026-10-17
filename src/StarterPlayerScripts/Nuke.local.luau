@@ -361,8 +361,9 @@ local function trail(model: Model, size: Vector3, life: number)
 	end)
 end
 
--- your camera turns to watch the nuke fall, and lets go a moment before it lands (the boom's shake then plays on your
--- normal camera). It moves up and back from you, away from the blast, and looks past you at the nuke: turning in place
+-- your camera turns to watch the nuke fall and stays on the blast until everyone it hit has died (KillAfter + a
+-- moment: Brice, 2026-10-16: "keep it on the POV of the bomb until everyone dies"; it let go as it landed). From the
+-- landing it holds still where it was, follows the fireball up into the mushroom cloud and shakes with the blast. It moves up and back from you, away from the blast, and looks past you at the nuke: turning in place
 -- under it showed your own character from below (Brice, 2026-10-16: "the camera is under the character ... stuck
 -- seeing my characters ass"). A wall in the way pulls it in. Eases in. Roblox's camera is paused (Scriptable) while
 -- it watches: running, it took the look up at the nuke as you turning your view up, swung under your character and
@@ -401,13 +402,28 @@ local function watch(model: Model, landAt: number)
 		end
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
+	local held: CFrame? = nil -- the camera's spot from the landing on
+	local SHAKE = 2.2 -- studs at the boom, dying away over SHAKE_TIME
+	local SHAKE_TIME = 1.4
 	RunService:BindToRenderStep(WATCH, Enum.RenderPriority.Last.Value + 200, function()
-		local left = landAt - workspace:GetServerTimeNow()
+		local now = workspace:GetServerTimeNow()
+		local left = landAt - now
+		if left <= 0 or not model.Parent then
+			-- landed: hold still, look at the blast rising, shake
+			held = held or camera.CFrame
+			local since = math.max(0, -left)
+			local rise = math.clamp(since / 1.6, 0, 1)
+			local look = CENTER + Vector3.new(0, 15 + 85 * (1 - (1 - rise) ^ 2), 0)
+			local fade = math.clamp(1 - since / SHAKE_TIME, 0, 1)
+			local shake = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 2 * SHAKE * fade * fade
+			local spot = (held :: CFrame).Position + shake
+			camera.CFrame = CFrame.lookAt(spot, look + shake * 0.5)
+			return
+		end
 		local character = player.Character
 		local head = character and (character:FindFirstChild("Head") or character:FindFirstChild("HumanoidRootPart")) :: BasePart?
-		if left < 0.25 or not model.Parent or not head then
-			stop()
-			return
+		if not head then
+			return -- (respawning: the camera stays where it is)
 		end
 		local target = model:GetPivot().Position
 		local from = first
@@ -430,7 +446,8 @@ local function watch(model: Model, landAt: number)
 		k = k * k * (3 - 2 * k)
 		camera.CFrame = from:Lerp(spot, k)
 	end)
-	task.delay(math.max(0, landAt - workspace:GetServerTimeNow()) + 0.5, stop) -- (always let go)
+	-- let go once everyone it hit has died (the server kills them KillAfter after the landing), a moment after
+	task.delay(math.max(0, landAt - workspace:GetServerTimeNow()) + N.KillAfter + 0.7, stop)
 end
 
 local function drop(landAt: number)
