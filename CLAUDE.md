@@ -1,8 +1,9 @@
 # Ragdoll Troll Tower: project rules
 
 Troll tower obby with ragdoll physics: climb a tower of trap floors while other players grab you and throw you off;
-every hit, throw and fall is a full ragdoll, and you land on whatever floor you fall to. Phone, PC and console. Not live
-yet: the published place is still a blank baseplate.
+every hit, throw and fall is a full ragdoll, and you land on whatever floor you fall to. Phone, PC and console. LIVE
+(what's live: Vault/Handoff.md).
+Core loop: climb the tower -> get grabbed and thrown off (or throw others) -> ragdoll down -> climb again, higher.
 How-to-work rules, memory rules and Roblox know-how come from the master vault (Documents/GameVault/rules). This file is
 Ragdoll Troll Tower only.
 
