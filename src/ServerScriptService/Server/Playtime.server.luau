@@ -131,6 +131,12 @@ local function joined(player: Player)
 		local playtime = Instance.new("StringValue") -- (first: the list ranks by it)
 		playtime.Name = "Playtime"
 		playtime.Value = clock(player)
+		-- IsPrimary makes it the first column, the one the list ranks by: making it first wasn't enough (Brice's live
+		-- screenshot 2026-10-17: Trolls first and ranked by; Roblox's docs: "IsPrimary takes precedence")
+		local primary = Instance.new("BoolValue")
+		primary.Name = "IsPrimary"
+		primary.Value = true
+		primary.Parent = playtime
 		playtime.Parent = stats
 		local trolls = Instance.new("IntValue")
 		trolls.Name = "Trolls"

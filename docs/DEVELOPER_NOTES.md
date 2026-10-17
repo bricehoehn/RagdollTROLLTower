@@ -939,7 +939,8 @@
   `Server/Playtime.server.luau` sets player attribute JoinedAt (server time) on join and makes the player list's
   leaderstats Playtime (a StringValue HH:MM:SS of all-time playtime: saved PlaytimeBefore + this visit, updated every
   second; Brice, 2026-10-13: "8:58:12"; 2026-10-14: "ALL playtime should count not just session", the walls stay per
-  visit (his pick); tested: DevPlaytime 8h58m -> 8:58:09). The FIRST column since 2026-10-16 (Brice: "should list
+  visit (his pick); tested: DevPlaytime 8h58m -> 8:58:09). The FIRST column (a BoolValue IsPrimary inside it since
+  2026-10-17: made first alone, live still showed Trolls first and ranked by it; Roblox docs: IsPrimary wins) since 2026-10-16 (Brice: "should list
   them by playtime not by trolls"): Roblox's list ranks by it, a number as a number, text letter by letter
   (CoreScripts PlayerList PlayerKeys), so the hours are always two digits ("08:58:12" above "10:02:33" would be wrong
   unpadded: '9' > '1'); good to 99:59:59. The wall leaderboard shows it without the leading 0. Then leaderstats
