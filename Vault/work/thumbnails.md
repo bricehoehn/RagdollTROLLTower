@@ -1,4 +1,4 @@
-# Thumbnails: 4 staged shots done (yeet drop, first person, falling down, swat); 5th pick waiting (2026-10-16)
+# Thumbnails: new ad batch of 5 started; #1 Lava first person staged (2026-10-17)
 Prompts: marketing/thumbnail-prompts.md ("The staged shots" on top = the ones to copy; older two-step prompts below).
 Photos: marketing/thumbnail-refs/ (hug/ = the remakes). Rules: the thumbnails-ads skill. Re-shoots:
 tools/studio/thumb_kit.luau.
@@ -30,12 +30,11 @@ tools/studio/thumb_kit.luau.
 - Swat (4b_swat_staged.jpg): set Workspace.Swat on the top peg: the troll (x -35) swinging the fly swatter
   (ServerStorage.Art.FlySwatter, flat side to the camera) at the noob, who's knocked leaning back off the peg's end
   (one foot on the edge, arms flung up); camera (-31, 298.5, 4) looking at (-31.5, 292.5, -4), FOV 70.
-- Trolled at the Top (9b_trolled_at_top_staged.jpg; Brice: the first version didn't read as "the top" and the flat
-  horizon was ugly): set Workspace.TrolledAtTop, seen from outside over the shaft so the top room floats above the
-  whole tower: the noob (joy face) at the room's open edge facing the camera, arms up, unaware; the troll right
-  behind him, crouched, hands over his shoulders, grinning at the camera. Camera (-27, 352, -18) looking at
-  (-12, 341, -8), FOV 70. The thumbnail copy's Lighting.ClockTime is 9 for this set (was 15; set attribute
-  ClockTimeWas): put it back to 15 when done.
+- Ad batch (2026-10-17): his ad numbers (judged by cost per play + CTR): First person and Swat best; wide shots and
+  a lone noob worst. #1 Lava first person: set LavaFirstPerson = the FirstPerson set turned to face west on
+  Base.CutoutLanding's edge (x -52, top y 8, z -26), the noob held out over the lava sea (top y -51), a troll-course
+  hop tile at the side. Camera (-52.5, 13.6, -26) looking at (-54.6, 5.5, -26), FOV 80. TrolledAtTop deleted, the
+  copy's ClockTime back to 15.
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
@@ -46,5 +45,5 @@ tools/studio/thumb_kit.luau.
   Level02 (Brice saw the lava seam live), rooms centered on their pedestals, a Play spawned on the floor.
 
 ## Waiting on Brice
-- The 5th thumbnail: Giant Troll (recommended), Lava Close Call or Caught! (he disliked Trolled at the Top).
-- OK to delete the TrolledAtTop set and put the thumbnail copy's ClockTime back to 15.
+- His framing + screenshot of Lava first person; the other 4 of the batch to pick (ideas: reverse first person,
+  giant troll, prank in progress, swat close-up, first person + title).
