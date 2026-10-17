@@ -13,4 +13,3 @@
 - [Thumbnail staging split](thumbnail-staging-split.md) — I stage the scene in his thumbnail place; he moves the camera and screenshots
 - [Placement: just do it](placement-just-do-it.md) — where-to-put-it asks: place it by his words fast, screenshot, let him adjust
 - [Noob isn't a real player](noob-not-a-real-player.md) — test ragdoll/throw on your own character with 0.2 s lag; say what needs a live test
-- [Ad metrics: CPP + CTR](ad-metrics-cpp-ctr.md) — judge ads by cost per play and CTR together; spend and impressions only follow them
