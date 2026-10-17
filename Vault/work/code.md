@@ -55,8 +55,9 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 ## Next (Brice, 2026-10-16: "we will work on this later"; he hasn't Studio open)
 - Swatter hit sound starts at 0.32 s now (a4e1388, unpublished: the clip was silent until the crack at 0.34). Check it
   in Studio, then he publishes.
-- Painful Pan pedestal: the pan "looks broken" (his screenshot: the pan face and the handle look apart, handle hanging
-  below; check the pedestal's display model, and the other pedestal models too).
+- Painful Pan pedestal: the pan's coloring looks wrong, like it's "coming off" (Brice: not physically apart; his
+  screenshot shows patchy blue / dark on the pan and handle). Check its texture / material / colors on the pedestal's
+  display model (and the held Tool), and the other pedestal models too.
 - Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): sometimes after picking someone up "the axis in which
   the middle of your body is changes" and his movement feels off. Not looked into yet: watch the clip frame by frame
   first (suspects: the carry pose's CarrierHip / HipHeight, the held body's mass or collisions, the root part).
