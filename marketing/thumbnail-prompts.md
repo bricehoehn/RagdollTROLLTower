@@ -111,6 +111,27 @@ mouth open screaming, one tear rolling down.
 Do not change anything else. No text, no watermarks, no extra characters.
 ```
 
+### Peg dangle, side view (11_peg_dangle_side_staged.jpg, set LavaProne, ad batch 2026-10-17)
+```
+Image 1 is the exact picture: a Roblox Studio screenshot, wide-angle, at the very top of a tall obby tower. Keep it
+exactly: the camera, the wide-angle framing, both characters' poses (the bacon-hair Roblox guy in a black jacket
+lying on his stomach on top of the big lime-green studded pole, one arm hugging the pole, the other reaching down
+over its round end holding the yellow noob by one hand; the noob dangling in the air below the end of the pole),
+the colorful tower shaft dropping away below on the right, the tiny blue obby path and the lava far below on the
+left, the orange sunset sky, and every object's shape, place, color and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, the same square
+Roblox studs, a warm sunset glow, slight depth of field on the far bottom of the drop only, so it looks huge and
+deep.
+
+Faces: the bacon keeps the black-and-white trollface grin exactly, looking at the camera, with no other face under
+it. The noob looks at the camera, TERRIFIED: eyes wide with tiny pupils, eyebrows raised, mouth open screaming, one
+tear.
+
+Do not change anything else. No text, no watermarks, no extra characters.
+```
+
 ## Older two-step prompts (before the staged shots; kept for reference, not the method any more)
 Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own avatar, the bacon man, and the classic
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
