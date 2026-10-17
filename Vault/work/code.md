@@ -1,4 +1,4 @@
-# Code: all live (290be20); waiting on his live check of the freeze and the throw lift (2026-10-16)
+# Code: swatter sound fix unpublished; pan model + grab-axis bug next (2026-10-16)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -51,6 +51,16 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   revert it if its hot ass or gamebreaking": off = RestFreeze = false (one line). Backup rule (torso still 2.5 s) added after his
   live clip (a thrown player lying there shook ~15 times a second on his screen); tested with 0.2 s fake lag. Watch live: a grapple on a lying
   body, walking into one, bodies on moving floors.
+
+## Next (Brice, 2026-10-16: "we will work on this later"; he hasn't Studio open)
+- Swatter hit sound starts at 0.32 s now (a4e1388, unpublished: the clip was silent until the crack at 0.34). Check it
+  in Studio, then he publishes.
+- Painful Pan pedestal: the pan "looks broken" (his screenshot: the pan face and the handle look apart, handle hanging
+  below; check the pedestal's display model, and the other pedestal models too).
+- Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): sometimes after picking someone up "the axis in which
+  the middle of your body is changes" and his movement feels off. Not looked into yet: watch the clip frame by frame
+  first (suspects: the carry pose's CarrierHip / HipHeight, the held body's mass or collisions, the root part).
+- Nuke rework idea: docs/TODO.md.
 
 ## Later
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
