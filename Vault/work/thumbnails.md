@@ -46,6 +46,11 @@ tools/studio/thumb_kit.luau.
   ("Put the lobby back at y 0", "Line the lobby up with the tower"); floor now x / z -40..40 at y 0, walls flush with
   Level02 (Brice saw the lava seam live), rooms centered on their pedestals, a Play spawned on the floor.
 
+- #2 Hand hold (2026-10-17): set LavaHandHold (built with Kit.pose from FirstPerson's rigs): the headless bacon on
+  the north wall top near the NW corner (root -39.8, 323, -40.95, facing ~north), leaning out, his LEFT hand holding
+  the noob's raised right hand (Brice: "hanging with the other arm, a clear angle of his face"); the noob dangles
+  outside the wall facing up (Neck 65). Camera (-39.54, 324.34, -42.68) looking at (-40.14, 318.63, -44.42), FOV 80:
+  both courses and the lobby far below.
 ## Waiting on Brice
 - His framing + screenshot of Lava first person; the other 4 of the batch to pick (ideas: reverse first person,
   giant troll, prank in progress, swat close-up, first person + title).
