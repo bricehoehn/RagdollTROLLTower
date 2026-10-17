@@ -18,6 +18,7 @@ local RunService = game:GetService("RunService")
 
 local Ragdoll = require(ReplicatedStorage:WaitForChild("Ragdoll"))
 local Sounds = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sounds"))
+local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 local fxRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Fx") :: RemoteEvent
 
 Sounds.preload() -- (a clip played from partway in must be loaded first, or it starts at its beginning)
@@ -31,13 +32,24 @@ local function bodyOf(character: Model): BasePart?
 		or character:FindFirstChild("HumanoidRootPart")) :: BasePart?
 end
 
-fxRemote.OnClientEvent:Connect(function(kind: string, thing: Instance?, extra: any)
+fxRemote.OnClientEvent:Connect(function(kind: string, thing: Instance?, extra: any, landAt: any)
 	if kind == "Boom" then
 		Sounds.play("Boom")
+		task.delay(0.7, function()
+			Sounds.play("Boom", nil, 0.6) -- (a second, softer rumble rolling after it)
+		end)
 		return
 	elseif kind == "Nuke" then
-		Sounds.play("NukeSiren")
-		Sounds.play("NukeFall")
+		-- the siren through the 3-2-1 warning and the fall, the falling rumble once it drops (GameConfig.Nuke)
+		local N = GameConfig.Nuke
+		local left = if typeof(landAt) == "number" then landAt - workspace:GetServerTimeNow() else N.Warn + N.Fall
+		Sounds.play("NukeSiren", nil, 1, math.max(0.5, left))
+		task.delay(math.max(0, left - N.Fall), function()
+			Sounds.play("NukeFall")
+		end)
+		return
+	elseif kind == "NukeReward" then
+		Sounds.play("Bought") -- (only the buyer gets it)
 		return
 	elseif kind == "Bought" then
 		Sounds.play("Bought")

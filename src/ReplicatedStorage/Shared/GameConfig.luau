@@ -177,6 +177,12 @@ GameConfig.Playtime = { -- the playtime hall's see-through walls open as you pla
 }
 
 GameConfig.Nuke = { -- KILL EVERYONE (ShopItems.Nuke): a giant nuke falls on the tower's middle and blasts everyone else
+	-- (Brice, 2026-10-16: "more rewarding", "<username> has nuked the server", "super cinematic and cool"; his picks:
+	-- it kills everyone it hits, +1 Troll each for the buyer; the username in a banner and in chat; a 3-2-1 "NUKE
+	-- INCOMING"; every camera watching it fall; a huge smoke shockwave)
+	Warn = 3, -- seconds of the 3-2-1 "NUKE INCOMING" warning before it starts falling
+	KillAfter = 1.2, -- seconds after the blast everyone it hit dies (in the air, limp: a Troll each for the buyer)
+	Watch = true, -- every camera turns to watch the nuke fall, then lets go a moment before it lands
 	Fall = 2.6, -- seconds from the sky to the ground
 	From = 420, -- it starts this high (the tower's top is 320)
 	Scale = 5, -- times the pedestal model (~29 studs long)

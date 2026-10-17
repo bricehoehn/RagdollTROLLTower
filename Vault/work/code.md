@@ -60,6 +60,8 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Player list: Playtime first column (the list ranks by it), hours two digits "08:58:12" so text ranking is right (his
   pick: keep the clock look). Thrown / swatted bodies go through walls their player can walk through (group wall,
   opened playtime walls), not others: tested both ways.
+- Nuke rework (his picks): 3-2-1 warning, cameras watch it fall, kills everyone hit (+1 Troll each for the buyer),
+  username banner + chat line, smoke shockwave / pillar / debris, "YOU NUKED n PLAYERS!" for the buyer. Tested solo.
 - His real save reset at his ask: Playtime 48707 -> 0, Trolls 121 -> 0 (backup in this chat's scratchpad JSON).
   Saves add deltas, so his live server can't put it back; his list shows the old value until he rejoins.
 
@@ -68,7 +70,6 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump
   (no weight, balance point on the carrier, no tilt), and the noob grabbed me mid-jump (my game went PlatformStanding
   at once). Needs a 2-player test; suspect the held player's own game (network) until then.
-- Nuke rework idea: docs/TODO.md.
 
 ## Later
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:

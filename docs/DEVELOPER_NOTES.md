@@ -163,7 +163,8 @@
   made a sound; a clone starts in 1-2 frames (measured). Round 2 (Brice's picks): Fx "Throw" / "SuperThrow" -> Throw,
   "Grab" -> Grab, "Escape" -> Escape, "Hit" + "ROCKET!" -> Rocket, "AdminSpin" (Admin.server's spin, with SpinTime)
   -> Spin looped that long, "AdminJail" (Admin.server's jail) -> Jail, "Nuke"
-  (the drop starts) -> NukeSiren (0.45, cut at 2.6 s) + NukeFall, everywhere, "TrollPress" (TrollButtons.server on a press, the cap) -> TrollPress, "Bought" (Shop's
+  -> NukeSiren (0.45, its first 2.6 s looped through the warning + fall) + NukeFall when it drops, everywhere,
+  "NukeReward" -> Bought, "TrollPress" (TrollButtons.server on a press, the cap) -> TrollPress, "Bought" (Shop's
   grant, to the buyer only, passes and products) -> Bought (a ding, everywhere). Tested in Play: every sound starts
   within 2 frames at its trimmed start; a real step on a TROLL pad played TrollPress; Spin looped and was gone after
   its time; the others from fake Fx. Not tested: a real Robux buy's ding (Studio's buy prompt), a real admin spin. Items.local's shoot(): GrappleShot at the muzzle, GrappleZip on the hook when it catches (hold > 0).
@@ -772,22 +773,29 @@
   coil's blue; ids read from two Creator Store coils, whose scripts weren't kept). Limp / held / holding: back to
   the hotbar (every Items tool). Tested: jump coil in hand: JumpHeight 18; speed coil: WalkSpeed 32; put away: 7.2 /
   16; both stand upright on their pedestals (R$ 8).
-- KILL EVERYONE (ShopItems.Nuke, product, 99): `Server/Nuke.server.luau` on ItemGranted "Nuke" sends Fx "Nuke"
-  (buyer, name, landAt = server time + GameConfig.Nuke.Fall) and copies ServerStorage.Art.Nuke to
-  ReplicatedStorage.NukeFx (anchored, no collide) for the clients; at landAt: Fx "Boom" (Troll.local's flash + camera
-  shake) and every TrollCharacter but the buyer, a carried body (it drops with its carrier) or one in a bubble goes
-  limp (Floppiness 0.85) and is flung away from the lobby's middle (Out 45) and up (Up 100), flung again the next
-  frame after a claim, "OOF!". `StarterPlayerScripts/Nuke.local.luau`: banner "💣 NAME NUKED EVERYONE!" (top middle,
-  clear of PC chat / player list), the nuke x5 (29 long) falling nose first from y 420 to the ground on server time
-  (accelerating, turning), then the blast (Brice, 2026-10-14: "more dramatic"): an Explosion (look only), a fireball
-  growing to 110-130 studs and cooling orange -> red, two shockwave rings (260 and 200 studs), a mushroom cloud of
-  plain look-only balls (a stem to ~140 up, a cap at ~150-170, ground dust) that glows, turns to smoke, drifts up and
-  fades by ~6.5 s, and Lighting NukeTint (ColorCorrection, orange wash, 2.5 s) + NukeBlur (20 -> 0 in 1.2 s), all
-  removed after. Troll.local's "Boom": a full white flash (1.2 s) on its own ScreenGui TrollFlash (IgnoreGuiInset:
-  in app.Gui it missed Roblox's top bar) and a 1.8 s shake with a tilt. Tested: no errors, nothing left behind, the
-  flash covers the whole screen (Brice watched it). Tested in
-  Play (free in Studio: Id 0): banner shown, the nuke fell 420 -> 19 smoothly and the shockwave played; the noob was
-  flung 17 up and 28 out (before Up 75 -> 100), the buyer untouched.
+- KILL EVERYONE (ShopItems.Nuke, product, 99): reworked 2026-10-16 (Brice: "more rewarding", "<username> has nuked
+  the server", "super cinematic"; his picks: kill everyone, +1 Troll each; username banner + chat; 3-2-1; cameras
+  watch it; a huge smoke shockwave). `Server/Nuke.server.luau` on ItemGranted "Nuke" sends Fx "Nuke" (buyer, USERNAME,
+  landAt = server time + GameConfig.Nuke.Warn 3 + Fall 2.6) and copies ServerStorage.Art.Nuke to
+  ReplicatedStorage.NukeFx for the clients; at landAt: Fx "Boom" (Troll.local's flash + camera shake) and every
+  TrollCharacter but the buyer and anyone in a bubble (held ones let go first: Carry.free / the buyer's own Carry.letGo)
+  goes limp, flung away from the lobby's middle (Out 45) and up (Up 100), and dies KillAfter 1.2 s later in the air:
+  Trolls.blame makes each one a Troll for the buyer; then Fx "NukeReward" (nil, count) to the buyer.
+  `StarterPlayerScripts/Nuke.local.luau` (every text <= 42% of the screen wide, clear of PC chat / player list):
+  banner "💣 USERNAME NUKED THE SERVER!" + the same line in chat (RBXSystem DisplaySystemMessage), "☢️ NUKE INCOMING ☢️"
+  and a 3-2-1 with the screen edges flashing red each beat; the nuke x5 waits at y 420 through the warning, then falls
+  nose first on server time trailing fire + smoke (ParticleEmitters), while every camera watches it (Watch: Roblox's
+  camera paused, the camera 14 back from your head away from the blast and 6 up, looking past you at the nuke; walls
+  pull it in; your old view put back 0.25 s before it lands: turning in place under it showed your own character from
+  below, Brice). The blast: Explosion (look only), a light pillar shooting up, fireball 110-130 studs, three shockwave
+  rings (260 / 200 / 320), a smoke shockwave (2 rings of 36 balls rolling out 170-230 studs, glowing then grey,
+  fading), 18 tumbling debris chunks, the mushroom cloud, NukeTint + NukeBlur. The buyer: "💥 YOU NUKED n PLAYERS! 💥"
+  + "+n TROLLS" popping in gold / green 0.8 s after the boom, the Bought ding. Sounds (Sfx.local): the siren looped
+  through warning + fall, NukeFall when it drops, Boom + a softer second Boom 0.7 s later. Tested 2026-10-16 in Play:
+  3-2-1 a second apart, the trail at 3.0 s, the camera on the nuke at 3.1 s, the boom at 5.6, the noob dead at 6.81 s
+  (3 + 2.6 + 1.2), Trolls 1 -> 2, the reward "YOU NUKED 1 PLAYER! +1 TROLLS", the buyer untouched; standing under it:
+  the camera 15 from the head, 6 above, the head out of the shot, back to the normal view (12.5 behind, 3 above)
+  after. Not tested: several players.
 - `src/ServerScriptService/Server/Obby.server.luau`: tag Kill (glowing white strips) takes GameConfig.Obby.StripDamage
   (35%) of a player's full health per touch, once per StripEvery (1 s) per body (character attribute StripHitAt;
   TakeDamage, so a spawn bubble blocks it; Brice, 2026-10-13: 33%, not 100; 35 so three quick touches kill: tested

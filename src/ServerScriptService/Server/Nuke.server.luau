@@ -1,8 +1,10 @@
--- KILL EVERYONE (Shared/ShopItems Nuke, a developer product: Shop.server.luau fires ItemGranted "Nuke"): a giant
--- nuke falls from the sky onto the tower's middle (every client draws it: StarterPlayerScripts/Nuke.local.luau, on
--- server time), and when it lands every other character goes limp, flung up and away from the middle
--- (GameConfig.Nuke). The buyer and anyone in a spawn bubble are spared. The clients get a copy of the nuke's art
--- (ReplicatedStorage.NukeFx) to draw the fall.
+-- KILL EVERYONE (Shared/ShopItems Nuke, a developer product: Shop.server.luau fires ItemGranted "Nuke"): a 3-2-1
+-- "NUKE INCOMING" warning (GameConfig.Nuke.Warn), then a giant nuke falls from the sky onto the tower's middle (every
+-- client draws both: StarterPlayerScripts/Nuke.local.luau, on server time), and when it lands every other character
+-- goes limp, flung up and away from the middle, and dies KillAfter later in the air: each one a Troll for the buyer
+-- (Trolls.blame; Brice, 2026-10-16: "kill everyone, +1 Troll each"). Someone held is let go first. The buyer and anyone
+-- in a spawn bubble are spared. Fx to everyone: "Nuke" (buyer's character, USERNAME, landing time), "Boom"; to the
+-- buyer: "NukeReward" (nil, how many it hit). The clients get a copy of the nuke's art (ReplicatedStorage.NukeFx).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -12,6 +14,7 @@ local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(script.Parent.Remotes)
 local Trolls = require(script.Parent.Trolls)
+local Carry = require(script.Parent.Carry)
 
 local N = GameConfig.Nuke
 local fx = Remotes.event("Fx")
@@ -37,12 +40,18 @@ task.spawn(function()
 	end
 end)
 
-local function blast(buyer: Player?)
+-- everyone it hits, flung and then killed; returns how many
+local function blast(buyer: Player?): number
 	local spared = buyer and buyer.Character
+	local hit = 0
+	if spared then
+		Carry.letGo(spared, "Drop") -- (whoever the buyer holds gets it too)
+	end
 	for _, character in CollectionService:GetTagged("TrollCharacter") do
-		if character == spared or not character:IsA("Model") or character:GetAttribute("Carried") then
-			continue -- (someone carried drops limp when their carrier goes limp)
+		if character == spared or not character:IsA("Model") then
+			continue
 		end
+		Carry.free(character, "Drop") -- (held: let go first)
 		if character:FindFirstChildOfClass("ForceField") then
 			continue -- (the spawn bubble)
 		end
@@ -68,15 +77,25 @@ local function blast(buyer: Player?)
 			end
 		end)
 		fx:FireAllClients("Knock", character)
+		hit += 1
+		task.delay(N.KillAfter, function()
+			if humanoid.Parent and humanoid.Health > 0 then
+				humanoid.Health = 0 -- (not TakeDamage: a spawn bubble picked up since doesn't save you)
+			end
+		end)
 	end
+	return hit
 end
 
 local function nuke(buyer: Player)
-	local landAt = workspace:GetServerTimeNow() + N.Fall
-	fx:FireAllClients("Nuke", buyer.Character, buyer.DisplayName, landAt)
-	task.delay(N.Fall, function()
+	local landAt = workspace:GetServerTimeNow() + N.Warn + N.Fall
+	fx:FireAllClients("Nuke", buyer.Character, buyer.Name, landAt) -- (the username: Brice, 2026-10-16)
+	task.delay(N.Warn + N.Fall, function()
 		fx:FireAllClients("Boom")
-		blast(buyer)
+		local hit = blast(buyer)
+		if buyer.Parent then
+			fx:FireClient(buyer, "NukeReward", nil, hit)
+		end
 	end)
 end
 
