@@ -4,9 +4,9 @@
 -- each opens its own window, empty for now ("coming soon"). Pictures only, no words under them (Brice, 2026-10-14:
 -- "remove the words"). Look and feel (hover / press / sounds / pop-up windows): Shared/StudUI.
 -- Layout: PC and console (Roblox-Core rule, measured at 1920 x 1080): the left column starts under Roblox's chat box
--- (y 436), the right one under the player list (y 402), 20 px from the edges, scaled with the screen's height (on a
--- short screen the left four become a 2 x 2 grid). Phones and tablets: the 2 x 2 grid top left under Roblox's top bar
--- and the right pair top right, above the thumbstick and the jump button. Everywhere a quarter smaller than the design
+-- (y 436), the right pair level with its middle (under the player list, y 402), scaled with the screen's height (on a
+-- short screen the left four become a 2 x 2 grid). Phones and tablets: one column down the left side, all one size,
+-- centred a little above the middle between Roblox's top bar and the thumbstick, the right pair level with it. Everywhere a quarter smaller than the design
 -- and close to the screen's sides (Brice, 2026-10-17: "the buttons are huge ... near the edge of left. same w 2 buttons
 -- on the right, moved to the right. and make em a bit smaller"): SIZE, EDGE; on phones the gui ignores the device's
 -- safe area (ScreenInsets None: it kept them ~65 points in from each side) and keeps EDGE_TOUCH from the sides.
@@ -243,52 +243,71 @@ local function layout()
 	for _, spec in RIGHT do
 		items[spec.key].button.Holder.Visible = checked()
 	end
-	local s, grid, leftTop, rightTop, edge
 	gui.ScreenInsets = if touch then Enum.ScreenInsets.None else Enum.ScreenInsets.DeviceSafeInsets
+	-- every phone / PC layout: the left ones in one column down the left side, the right pair level with its middle
+	-- (Brice, 2026-10-17: "centered, maybe slightly upwards but not too high, lined up on the left side of the screen
+	-- and the other 2 admin n stuff on the right")
+	local function column(specs: { Spec }, x0: number, top: number, sc: number, uniform: number?)
+		local y = top + (if specs[1] and specs[1].tag then (uniform or specs[1].size) * TAG_ABOVE * sc else 0)
+		for _, spec in specs do
+			local size = uniform or spec.size
+			put(spec.key, x0, y, size * sc)
+			y += (height(size) + GAP) * sc
+		end
+	end
+	local function columnH(specs: { Spec }, uniform: number?): number -- (design px)
+		local h = if specs[1] and specs[1].tag then (uniform or specs[1].size) * TAG_ABOVE else 0
+		for i, spec in specs do
+			h += height(uniform or spec.size) + (if i < #specs then GAP else 0)
+		end
+		return h
+	end
+	local function placeRight(sc: number, middle: number, lo: number, hi: number)
+		local h = rightHeight() * sc
+		local top = math.clamp(middle - h / 2, lo, math.max(lo, hi - h))
+		for _, spec in RIGHT do
+			local t = spec.size * sc
+			put(spec.key, view.X - (if touch then EDGE_TOUCH else EDGE) - t, top, t)
+			top += (height(spec.size) + GAP) * sc
+		end
+	end
 	if touch then
-		-- (a phone / tablet: no chat box to dodge; keep clear of the thumbstick (lower left) and jump (lower right))
-		edge = EDGE_TOUCH
-		leftTop = GuiService:GetGuiInset().Y + 8
-		rightTop = leftTop
-		grid = true
-		s = math.min(1, (view.Y * 0.66 - leftTop) / gridHeight(left), view.X * 0.4 / (GRID_PITCH + GRID_TILE))
+		-- (a phone / tablet: no chat box to dodge. All one size, between Roblox's top bar and the thumbstick (lower
+		-- left), centred a little above the middle (MIDDLE); the right pair level with it, above the jump button)
+		local top = GuiService:GetGuiInset().Y + 8
+		local bottom = view.Y * 0.72
+		local h = columnH(left, GRID_TILE)
+		local sc = math.max(math.min(SIZE, (bottom - top) / h), 0.3)
+		local middle = view.Y * 0.45
+		local colTop = math.clamp(middle - h * sc / 2, top, math.max(top, bottom - h * sc))
+		column(left, EDGE_TOUCH, colTop, sc, GRID_TILE)
+		placeRight(sc, colTop + h * sc / 2, top, view.Y * 0.62)
 	else
-		edge = EDGE
-		leftTop = CHAT_BOTTOM
-		rightTop = LIST_BOTTOM
+		-- (PC / console: the column starts under Roblox's chat box (it can't go higher), the right pair level with its
+		-- middle but under the player list; a short screen gets the 2 x 2 grid)
 		local room = view.Y - CHAT_BOTTOM - 16
-		s = math.min(view.Y / 1080, room / columnHeight(left), 1.3)
-		grid = s < 0.8
+		local sc = math.min(view.Y / 1080, room / columnHeight(left), 1.3)
+		local grid = sc < 0.8
 		if grid then
-			s = math.min(view.Y / 1080, room / gridHeight(left), 1)
+			sc = math.min(view.Y / 1080, room / gridHeight(left), 1)
 		end
-		s = math.min(s, (view.Y - LIST_BOTTOM - 16) / rightHeight())
-	end
-	s = math.max(s * SIZE, 0.3)
-	local e = edge
-	if grid then
-		local t = GRID_TILE * s
-		local top = leftTop + tagRoom(left, GRID_TILE) * s
-		local rowH = height(GRID_TILE) * s + GAP * s
-		for i, spec in left do
-			local col, row = (i - 1) % 2, (i - 1) // 2
-			put(spec.key, e + col * GRID_PITCH * s, top + row * rowH, t)
+		sc = math.min(sc, (view.Y - LIST_BOTTOM - 16) / rightHeight())
+		sc = math.max(sc * SIZE, 0.3)
+		local leftH
+		if grid then
+			local t = GRID_TILE * sc
+			local top = CHAT_BOTTOM + tagRoom(left, GRID_TILE) * sc
+			local rowH = height(GRID_TILE) * sc + GAP * sc
+			for i, spec in left do
+				local col, row = (i - 1) % 2, (i - 1) // 2
+				put(spec.key, EDGE + col * GRID_PITCH * sc, top + row * rowH, t)
+			end
+			leftH = gridHeight(left) * sc
+		else
+			column(left, EDGE, CHAT_BOTTOM, sc)
+			leftH = columnH(left) * sc
 		end
-	else
-		-- (every one as far in from the edge as the right ones: Brice, 2026-10-14, centered under the Starter Pack they
-		-- sat oddly far in once it's gone)
-		local y = leftTop + tagRoom(left, left[1].size) * s
-		for _, spec in left do
-			local t = spec.size * s
-			put(spec.key, e, y, t)
-			y += height(spec.size) * s + GAP * s
-		end
-	end
-	local y = rightTop
-	for _, spec in RIGHT do
-		local t = spec.size * s
-		put(spec.key, view.X - e - t, y, t)
-		y += height(spec.size) * s + GAP * s
+		placeRight(sc, CHAT_BOTTOM + leftH / 2, LIST_BOTTOM, view.Y - 16)
 	end
 	for _, item in items do
 		if item.window then

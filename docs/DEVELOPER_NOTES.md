@@ -24,12 +24,14 @@
   figma.com/design/xbqEkMpJjO5VVEo3hNGF6m): `StarterPlayerScripts/Hud.local.luau` builds ScreenGui `Hud` (DisplayOrder 8,
   IgnoreGuiInset) with six buttons, each opening its own window (contents below, else "COMING SOON!"): left Starter Pack
   (green value tag from StoreUI.packTag(), pulsing), Shop, Daily, Settings; right Admin (black, "ADMIN" on it), Animations. Layout: PC / console:
-  left column from y 436 (under Roblox's chat box), right from y 402 (under the player list), 12 px in, scale =
-  screen height / 1080 (max 1.3, fitted to the room left; under 0.8 the left four become a 2 x 2 grid); phones (touch,
-  no keyboard): the 2 x 2 grid top left under the top bar, the right pair top right, 10 points from the sides with
-  ScreenInsets None (the device safe area kept them ~65 points in). Every button at SIZE 0.75 of that (Brice,
-  2026-10-17: "the buttons are huge ... near the edge ... make em a bit smaller"; tested: PC 1854 x 951 tiles 53 / 69
-  px at 12 in; phone layout 10 from the sides). Pictures only, no words under
+  left column from y 436 (under Roblox's chat box: it can't go higher), the right pair level with its middle (not
+  above y 402, under the player list), 12 px in, scale = screen height / 1080 (max 1.3, fitted to the room left; under
+  0.8 the left four become a 2 x 2 grid); phones (touch, no keyboard): one column down the left side, all one size,
+  centred at 45% of the height between Roblox's top bar and 72% (the thumbstick), the right pair level with it (above
+  62%: the jump button), 10 points from the sides with ScreenInsets None (the device safe area kept them ~65 points
+  in). Every button at SIZE 0.75 at most (Brice, 2026-10-17: "the buttons are huge", then "centered, maybe slightly
+  upwards but not too high, lined up on the left side ... the other 2 admin n stuff on the right"; a ~390-point-tall
+  phone: ~44-point buttons with all four, more without the Starter Pack). Tested in Studio: PC and phone layouts. Pictures only, no words under
   the buttons (Brice, 2026-10-14: "remove the words"; StudUI.button still takes a Label for other uses). The left
   column sits EDGE in from the left, like the right pair from the right (not centered under the Starter Pack). The
   Starter Pack button hides for good once OwnsStarterPack (0.8 s after buying: its window closes, the rest move up);
