@@ -92,6 +92,25 @@ mouth open screaming, one tear rolling down.
 Do not change anything else. No text, no watermarks, no extra characters, no shine or glare on the lava.
 ```
 
+### Prone hold (10_prone_hold_staged.jpg, set LavaProne, ad batch 2026-10-17)
+```
+Image 1 is the exact picture: a first-person Roblox Studio screenshot of me lying on my stomach on a lime-green
+studded peg at the top of a very tall, colorful tower shaft, looking straight down it. Keep it exactly: the camera,
+the framing, my white Roblox hand and black sleeve at the bottom holding the noob's hand, the noob hanging by that
+one arm right at the round end of the peg, the two lime pegs on the left and right edges, every level of the shaft
+(yellow, orange, pink, purple, blue) down to the small green lobby floor at the very bottom, and every object's
+shape, place, color and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, the same square
+Roblox studs, slight depth of field on the far bottom of the shaft only, so the drop looks huge and deep.
+
+One face change: the noob looks straight up into the camera, TERRIFIED: eyes wide with tiny pupils, eyebrows raised,
+mouth open screaming, one tear rolling down.
+
+Do not change anything else. No text, no watermarks, no extra characters.
+```
+
 ## Older two-step prompts (before the staged shots; kept for reference, not the method any more)
 Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own avatar, the bacon man, and the classic
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
