@@ -817,10 +817,11 @@
   WedgePart body, a 12 x 12 top with the Boulder pad; BoulderDrop = the spot 12 below the top, its up = the ramp's,
   Roll south), Pads (5), Bubbles (4 studded balls, tag TrollPop group Bubbles; a 12 x 12 with the Pop pad), StripLane
   (4 steps, a Kill strip each), Zigzag, TrussClimb (a 4-deep, 12-high truss block), Swings (Brice: "swinging parts ... bars suspending
-  them": a peg, then 3 boards of two 4 x 4 tiles on two 16-stud ropes, 5.25 apart, under a frame of 4 posts on the
+  them": a peg, then 3 boards of six 4 x 4 tiles (8 deep, the path's 12 wide; Brice, 2026-10-17, the funnel lost half here
+  with 4-deep boards) on two 16-stud ropes, 2.25 apart at rest, under a frame of 4 posts on the
   platforms either side, 2 edge beams and a bar over each; each board's Model tagged Swing, attributes Pivot / Axis /
   Phase, StreamingMode Atomic: `StarterPlayerScripts/Swings.local.luau` swings them on each client by server time in
-  PreSimulation, boards level, velocity set so riders are carried; GameConfig.Swings Period 3, Angle 14; the server's
+  PreSimulation, boards level, velocity set so riders are carried; GameConfig.Swings Period 4, Angle 7 (~2 studs each way); the server's
   copy hangs still), PlankBridge (6 white
   planks 4 deep with 3-stud gaps, Brice: "spread these out"; tag TrollPop group Planks; the Pop pad after), Tiny (6), Balls (5 studded), BigBlocks (4, up 2 each),
   WhiteStairs (4, tag Vanish), EndBox (the top room's size, floor top y 71, x 156..184, z -412..-384, walls outside

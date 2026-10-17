@@ -226,7 +226,7 @@ slab("Plank", f + 16, f + 28, 0, 12, y)
 f += 28
 
 -- 9. swings (Brice, 2026-10-13: "swinging parts like this ... make sure bars are suspending them", in place of four of
--- five pegs): a peg across the path, then three 8 x 4 boards hanging on two ropes each, 16 below a frame (four posts
+-- five pegs): a peg across the path, then three 8 x 12 boards hanging on two ropes each, 16 below a frame (four posts
 -- on the truss climb's top plank and the bridge's first platform, a beam along each edge, a bar over each board).
 -- Each board's model is tagged Swing (StarterPlayerScripts/Swings.local.luau swings it on each client; boards a sixth
 -- of a swing apart; GameConfig.Swings).
@@ -244,15 +244,19 @@ do
 	for _, w in { 0, 11 } do
 		cube("Beam", at(f0, w, top - 1), at(f1, w + 1, top), { Color = WALL })
 	end
-	for i, c in { 14.25, 23.5, 32.75 } do -- (boards at f + 12.25..16.25 etc.: 5.25 apart at rest, peg to bridge)
+	-- (boards 8 deep, the path's full 12 wide, 2.25 apart at rest, peg to bridge; Brice, 2026-10-17: half of players
+	-- quit here with 4-deep boards 5.25 apart)
+	for i, c in { 13.25, 23.5, 33.75 } do
 		cube("Bar", at(f + c - 0.5, 1, top - 1), at(f + c + 0.5, 11, top), { Color = WALL })
 		local m = Instance.new("Model")
 		m.Name = "Swing"
 		m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-		for j, w in { 2, 6 } do
-			cube("Board", at(f + c - 2, w, y - 1), at(f + c + 2, w + 4, y), { Color = if (i + j) % 2 == 0 then LIGHT else DARK, Parent = m })
+		for j, w in { 0, 4, 8 } do
+			for k, d in { -4, 0 } do
+				cube("Board", at(f + c + d, w, y - 1), at(f + c + d + 4, w + 4, y), { Color = if (i + j + k) % 2 == 0 then LIGHT else DARK, Parent = m })
+			end
 		end
-		for _, w in { 2.5, 9.5 } do
+		for _, w in { 1.5, 10.5 } do
 			local rope = part({ Name = "Rope", Shape = Enum.PartType.Cylinder, Size = V(16, 0.3, 0.3), CFrame = CFrame.new(at(f + c, w, y + 8)) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(70, 74, 82), Smooth = true, Parent = m })
 			rope.Material = Enum.Material.SmoothPlastic
 			rope.CanCollide, rope.CanQuery, rope.CanTouch = false, false, false

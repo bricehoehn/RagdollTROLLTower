@@ -47,8 +47,8 @@ GameConfig.TrollButtons = { -- the troll course's red buttons (Server/TrollButto
 }
 
 GameConfig.Swings = { -- the troll course's swings (StarterPlayerScripts/Swings.local.luau; Brice, 2026-10-13)
-	Period = 3, -- seconds for one swing out and back (agent's pick)
-	Angle = 14, -- degrees out from hanging straight down, each way (agent's pick: ~4 studs each way on 16-stud ropes)
+	Period = 4, -- seconds for one swing out and back (was 3; Brice, 2026-10-17: half of players quit here)
+	Angle = 7, -- degrees out from hanging straight down, each way (~2 studs each way on 16-stud ropes; was 14)
 }
 
 GameConfig.Admin = { -- the Admin pass's panel (Server/Admin.server.luau, Shared/AdminUI.luau; Brice, 2026-10-14)
