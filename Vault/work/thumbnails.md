@@ -35,7 +35,7 @@ tools/studio/thumb_kit.luau.
   outer wall-top corner (-41, 320, -41), facing out diagonally, the noob held out over the lava ~370 studs down
   (Brice: "it needs to show depth and be high in the air"; the lobby-ledge version was too low). The troll and coil
   courses show tiny far below. Camera (-41.1, 326.6, -41.1) looking at (-47, 304, -47), FOV 80. TrolledAtTop deleted, the
-  copy's ClockTime back to 15.
+  copy's ClockTime back to 15. The copy's LavaSea parts are Fabric (were SmoothPlastic: the sun glare showed on them).
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
 - Hug-style remakes (his 4 trend references): the bacon = his avatar on the Man body, the girls on the Woman body,
