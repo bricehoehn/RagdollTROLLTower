@@ -2,9 +2,9 @@
 What's live + game-wide warnings only (under ~20 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = master up to 55baa36 (Brice published 2026-10-17: "published"; nothing uncommitted), with the place as
-  open in Studio. New live: Playtime marked IsPrimary on the player list, HUD buttons smaller in a left column (right
-  pair level). Before (83602d3): nuke rework, throws through passable walls, 7.5 s stand-up, swatter sound, pan fix,
+- LIVE = master up to 6c3c4f1 (Brice published 2026-10-17: "published"; nothing uncommitted), with the place as
+  open in Studio. New live: easier troll-course swings (bigger boards, calmer; in the place + config), Playtime marked
+  IsPrimary on the player list, HUD buttons smaller in a left column (right pair level). Before (83602d3): nuke rework, throws through passable walls, 7.5 s stand-up, swatter sound, pan fix,
   drawn group-sign lock. Watch: the player list order, the HUD on phones, the nuke with a full server, the grab-axis
   bug (Vault/work/code.md).
 - master = game v2 (map, tower obby, troll + coil courses, grab / throw, items, HUD + Shop, saves).
