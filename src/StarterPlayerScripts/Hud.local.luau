@@ -6,7 +6,10 @@
 -- Layout: PC and console (Roblox-Core rule, measured at 1920 x 1080): the left column starts under Roblox's chat box
 -- (y 436), the right one under the player list (y 402), 20 px from the edges, scaled with the screen's height (on a
 -- short screen the left four become a 2 x 2 grid). Phones and tablets: the 2 x 2 grid top left under Roblox's top bar
--- and the right pair top right, above the thumbstick and the jump button.
+-- and the right pair top right, above the thumbstick and the jump button. Everywhere a quarter smaller than the design
+-- and close to the screen's sides (Brice, 2026-10-17: "the buttons are huge ... near the edge of left. same w 2 buttons
+-- on the right, moved to the right. and make em a bit smaller"): SIZE, EDGE; on phones the gui ignores the device's
+-- safe area (ScreenInsets None: it kept them ~65 points in from each side) and keeps EDGE_TOUCH from the sides.
 local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -68,7 +71,9 @@ local RIGHT: { Spec } = {
 
 local CHAT_BOTTOM = 436 -- (Roblox's chat box ends at y 424 on PC, + 12)
 local LIST_BOTTOM = 402 -- (the player list ends at y 390, + 12)
-local EDGE = 20
+local EDGE = 12 -- px from the screen's sides on PC / console (was 20, scaled)
+local EDGE_TOUCH = 10 -- points from the sides on phones / tablets
+local SIZE = 0.75 -- every button this share of its design size (Brice, 2026-10-17: smaller)
 local GAP = 12
 local TAG_ABOVE = 0.34 -- (the value tag pokes this far above its tile, of the tile's width)
 local GRID_TILE = 100 -- (the 2 x 2 grid's tiles, all one size)
@@ -239,9 +244,10 @@ local function layout()
 		items[spec.key].button.Holder.Visible = checked()
 	end
 	local s, grid, leftTop, rightTop, edge
+	gui.ScreenInsets = if touch then Enum.ScreenInsets.None else Enum.ScreenInsets.DeviceSafeInsets
 	if touch then
 		-- (a phone / tablet: no chat box to dodge; keep clear of the thumbstick (lower left) and jump (lower right))
-		edge = 16
+		edge = EDGE_TOUCH
 		leftTop = GuiService:GetGuiInset().Y + 8
 		rightTop = leftTop
 		grid = true
@@ -258,8 +264,8 @@ local function layout()
 		end
 		s = math.min(s, (view.Y - LIST_BOTTOM - 16) / rightHeight())
 	end
-	s = math.max(s, 0.35)
-	local e = edge * s
+	s = math.max(s * SIZE, 0.3)
+	local e = edge
 	if grid then
 		local t = GRID_TILE * s
 		local top = leftTop + tagRoom(left, GRID_TILE) * s
