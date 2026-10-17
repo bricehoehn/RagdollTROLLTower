@@ -52,9 +52,9 @@ tools/studio/thumb_kit.luau.
   outside the wall facing up (Neck 65). Camera (-39.54, 324.34, -42.68) looking at (-40.14, 318.63, -44.42), FOV 80:
   both courses and the lobby far below.
 - #3 Prone hold (2026-10-17): set LavaProne: the headless bacon lying on his stomach along the middle lime peg at the
-  top of the shaft (Obby.Level10.Peg at -14, 316.5, -34, axis along z, tip z -28; root -14, 319.08, -29.6: shoulders at the tip),
-  his LEFT arm over the tip holding the noob's raised right hand; the noob's front touches the peg's end (Brice: noob
-  close to the peg, bacon scooted back) (Brice: "holding left arm of bacon not right"), the noob
+  top of the shaft (Obby.Level10.Peg at -14, 316.5, -34, axis along z, tip z -28; root -14, 319.08, -30.3), his LEFT
+  arm over the tip holding the noob's raised right hand; the noob sits ~0.7 stud inside the peg's end on purpose
+  (Brice placed it by eye from his top camera: back 1 stud, then out 0.3) (Brice: "holding left arm of bacon not right"), the noob
   dangling face-up over the whole shaft. Camera (-14.3, 321.0, -27.6) looking at (-13.4, 300, -21), FOV 80.
 ## Waiting on Brice
 - His framing + screenshot of Lava first person; the other 4 of the batch to pick (ideas: reverse first person,
