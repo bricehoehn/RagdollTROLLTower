@@ -3,7 +3,8 @@
 -- plays its own copy where it happens, from the events it already gets (Fx remote, the grapple's shot, a limp body
 -- landing), so nothing extra goes over the network. Roblox-licensed libraries only (ProSoundEffects).
 --   Boom: the nuke landing, everywhere at once (deeper and longer: played slower, the bass pushed up, a reverb tail).
---   Swat: the fly swatter hitting someone. Pan1 / Pan2: the frying pan hitting someone, either one at random (Brice,
+--   Swat: the fly swatter hitting someone (played from 0.32 s: the clip is near-silent until the crack at 0.34-0.5,
+--   loudest 0.41; Brice, 2026-10-16: the sound was "delayed a bit" live). Pan1 / Pan2: the frying pan hitting someone, either one at random (Brice,
 --   2026-10-15); both clank from the first 0.02 s, peak RMS 0.25 (the swatter's 0.31 at 0.9: so 1.1). Whoosh1 /
 --   Whoosh2: a quiet bit of air on every swing of the swatter and the pan, either one at random (Brice, 2026-10-15: "1
 --   and 2 both completely random"); measured: silent for 0.13 s, loudest at 0.21 (RMS 0.022 / 0.032, a tenth of the
@@ -26,7 +27,7 @@ local Sounds = {}
 type Def = { id: number, volume: number, speed: number?, bass: boolean?, reach: number?, from: number?, to: number? }
 Sounds.List = {
 	Boom = { id = 9114554567, volume = 1.4, speed = 0.7, bass = true }, -- Gas Fire Explosion 3 (SFX)
-	Swat = { id = 9120660382, volume = 0.9 }, -- Whip Cracks 2 (SFX)
+	Swat = { id = 9120660382, volume = 0.9, from = 0.32 }, -- Whip Cracks 2 (SFX): silent until 0.32 s (crack 0.34-0.5)
 	Pan1 = { id = 9125782351, volume = 1.1 }, -- Pot Clank Hit Metal Pan Some Ring Handle Stove 8 (SFX): bang + ring, 1.7 s
 	Pan2 = { id = 9125781459, volume = 1.1 }, -- Pot Clank Hit Metal Pan Some Ring Handle Stove 6 (SFX): short, 0.7 s
 	Whoosh1 = { id = 9118006568, volume = 1.4, from = 0.1, to = 0.45 }, -- Racquet Swish Badminton Racquet 17 (SFX)
