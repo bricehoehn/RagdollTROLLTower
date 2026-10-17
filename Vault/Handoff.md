@@ -2,10 +2,11 @@
 What's live + game-wide warnings only (under ~20 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = master up to 83602d3 (Brice publishing 2026-10-16: "ok im publishing"; nothing uncommitted), with the place
-  as open in Studio (the pan fix in ServerStorage.Art, the drawn lock on the group sign, everything before). New live:
-  nuke rework, throws through passable walls, Playtime-first player list, 7.5 s stand-up, swatter sound. Watch: the
-  nuke with a full server, the player list order, the grab-axis bug (Vault/work/code.md).
+- LIVE = master up to 55baa36 (Brice published 2026-10-17: "published"; nothing uncommitted), with the place as
+  open in Studio. New live: Playtime marked IsPrimary on the player list, HUD buttons smaller in a left column (right
+  pair level). Before (83602d3): nuke rework, throws through passable walls, 7.5 s stand-up, swatter sound, pan fix,
+  drawn group-sign lock. Watch: the player list order, the HUD on phones, the nuke with a full server, the grab-axis
+  bug (Vault/work/code.md).
 - master = game v2 (map, tower obby, troll + coil courses, grab / throw, items, HUD + Shop, saves).
   The scrapped v1 is in archive/game-v1/ (README) and git tag `game-v1`; parts come back when he asks.
 - His real save, at his asks: 2026-10-16 Playtime + Trolls reset to 0 (were 48707 s / 121), then Escapes +99999.

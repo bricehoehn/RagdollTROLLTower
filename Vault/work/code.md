@@ -1,4 +1,4 @@
-# Code: all live (83602d3, 2026-10-16); grab-axis bug needs a 2-player test
+# Code: all live (55baa36, 2026-10-17); grab-axis bug needs a 2-player test
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -67,6 +67,12 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   cloned from it by Group.local).
 - His real save reset at his ask: Playtime 48707 -> 0, Trolls 121 -> 0 (backup in this chat's scratchpad JSON).
   Saves add deltas, so his live server can't put it back; his list shows the old value until he rejoins.
+
+## Live since 2026-10-17 (55baa36): needs his live check
+- Player list: Playtime has an IsPrimary BoolValue (Roblox's documented switch); order alone left Trolls first live.
+  Check: the list ranks by playtime with him at the top.
+- HUD buttons a quarter smaller in one left column (phones: centred a little high, at the screen side; PC: under the
+  chat box), Admin / Animations level on the right (Vault/work/ui.md). Check on a real phone: the camera notch, the joystick.
 
 ## Next
 - Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): after picking someone up the carrier turns oddly, as if
