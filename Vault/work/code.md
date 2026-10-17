@@ -1,4 +1,4 @@
-# Code: pan + swatter sound + 7.5 s stand-up unpublished; grab bug not reproduced (2026-10-16)
+# Code: all live (83602d3, 2026-10-16); grab-axis bug needs a 2-player test
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -52,7 +52,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   live clip (a thrown player lying there shook ~15 times a second on his screen); tested with 0.2 s fake lag. Watch live: a grapple on a lying
   body, walking into one, bodies on moving floors.
 
-## Unpublished (2026-10-16): Brice publishes; the pan fix is in the place (Ctrl+S / publish)
+## Live since 2026-10-16 (83602d3): watch with real players
 - Swatter hit sound from 0.32 s (a4e1388). Auto stand up 7.5 s (e20d76c, tested 7.59 s).
 - Painful Pan: the grey inside sat ~0.01 over the body's inner floor; they crossed in Roblox and the body covered half
   the grey on the pedestal (his photos). ServerStorage.Art.FryingPan.FryingPan_Inside moved 0.05 toward the opening
