@@ -31,9 +31,10 @@ tools/studio/thumb_kit.luau.
   (ServerStorage.Art.FlySwatter, flat side to the camera) at the noob, who's knocked leaning back off the peg's end
   (one foot on the edge, arms flung up); camera (-31, 298.5, 4) looking at (-31.5, 292.5, -4), FOV 70.
 - Ad batch (2026-10-17): his ad numbers (judged by cost per play + CTR): First person and Swat best; wide shots and
-  a lone noob worst. #1 Lava first person: set LavaFirstPerson = the FirstPerson set turned to face west on
-  Base.CutoutLanding's edge (x -52, top y 8, z -26), the noob held out over the lava sea (top y -51), a troll-course
-  hop tile at the side. Camera (-52.5, 13.6, -26) looking at (-54.6, 5.5, -26), FOV 80. TrolledAtTop deleted, the
+  a lone noob worst. #1 Lava first person: set LavaFirstPerson = the FirstPerson set on the tower's NW
+  outer wall-top corner (-41, 320, -41), facing out diagonally, the noob held out over the lava ~370 studs down
+  (Brice: "it needs to show depth and be high in the air"; the lobby-ledge version was too low). The troll and coil
+  courses show tiny far below. Camera (-41.1, 326.6, -41.1) looking at (-47, 304, -47), FOV 80. TrolledAtTop deleted, the
   copy's ClockTime back to 15.
 - Brice made 2 Become Admin, 3 One Throw, and enhanced 4 / 6 / 7 (agent's notes: admin sky blue -> sunset, noob face
   bigger; One Throw left side needs height); recommended main thumbnail: One Throw = Back to Start.
