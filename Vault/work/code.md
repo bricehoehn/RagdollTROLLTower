@@ -60,6 +60,9 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): sometimes after picking someone up "the axis in which
   the middle of your body is changes" and his movement feels off. Not looked into yet: watch the clip frame by frame
   first (suspects: the carry pose's CarrierHip / HipHeight, the held body's mass or collisions, the root part).
+  Brice's hunch: it happens when you grab someone mid-jump. Fits the code: Carry.grab welds the body where it is
+  (the weld starts at their spot, then C0 snaps to the hold), and their humanoid's jump / freefall state and upward
+  velocity come with them into your assembly. Test that first: grab a jumping target.
 - Nuke rework idea: docs/TODO.md.
 
 ## Later
