@@ -8,7 +8,7 @@ What's live + game-wide warnings only (under ~20 lines). Each topic's status: Va
   (Vault/work/code.md).
 - master = game v2 (map, tower obby, troll + coil courses, grab / throw, items, HUD + Shop, saves).
   The scrapped v1 is in archive/game-v1/ (README) and git tag `game-v1`; parts come back when he asks.
-- 2026-10-14: his real save's Playtime wiped to 0 at his ask (was 15428 s; Trolls kept); backup in that chat only.
+- His real save, at his asks: 2026-10-16 Playtime + Trolls reset to 0 (were 48707 s / 121), then Escapes +99999.
 
 ## Watch out
 - The new map is built in the place itself (Workspace.Base, a green 80 x 80 box, its rooms, pedestals, outfit
