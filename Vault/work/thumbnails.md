@@ -58,6 +58,9 @@ tools/studio/thumb_kit.luau.
   Then (his side camera, FOV 120): head + Pal Hair + trollface back on the bacon (copied from YeetDrop), relaxed pose
   (right arm hugging the peg, knees bent, head looking down at the noob) (Brice: "holding left arm of bacon not right"), the noob
   dangling face-up over the whole shaft. Camera (-14.3, 321.0, -27.6) looking at (-13.4, 300, -21), FOV 80.
+- #5 Peg KO (2026-10-17): set PegKO: the noob alone, knocked out on his back along the same middle lime peg (root
+  -14, ~319.2, -31.2, head toward the tip), arms flung out, one leg hanging off the side, head lolled (sad decal; the
+  prompt makes it knocked out). Camera (-11.5, 325.5, -26.5) looking down at him, FOV 70.
 ## Waiting on Brice
 - His framing + screenshot of Lava first person; the other 4 of the batch to pick (ideas: reverse first person,
   giant troll, prank in progress, swat close-up, first person + title).
