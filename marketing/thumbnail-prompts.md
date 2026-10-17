@@ -73,6 +73,25 @@ SHOCKED and scared: eyes wide, eyebrows up, mouth open in a yell.
 Do not change anything else. No text, no watermarks, no extra characters, no motion lines.
 ```
 
+### Lava first person (ad batch 2026-10-17, set LavaFirstPerson)
+```
+Image 1 is the exact picture: a first-person Roblox Studio screenshot from the top corner of a very tall tower.
+Keep it exactly: the camera, the framing, the two white Roblox hands gripping the noob under his shoulders, his
+pose, my black jacket and feet at the bottom, the green studded wall top on the right, the tiny blue obby path and
+blue block on the left and the tiny purple block on the right far below, and every object's shape, place, color
+and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+crisp edges, smooth plastic surfaces, richer saturated colors, the same square Roblox studs. The lava far below
+glows bright orange-red with a little heat haze and fades softly into the distance, so the drop looks huge and
+deep; a warm glow lights the noob from below.
+
+One face change: the noob looks straight up into the camera, TERRIFIED: eyes wide with tiny pupils, eyebrows raised,
+mouth open screaming, one tear rolling down.
+
+Do not change anything else. No text, no watermarks, no extra characters, no shine or glare on the lava.
+```
+
 ## Older two-step prompts (before the staged shots; kept for reference, not the method any more)
 Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own avatar, the bacon man, and the classic
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
