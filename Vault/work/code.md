@@ -1,4 +1,4 @@
-# Code: all live (6c3c4f1, 2026-10-17); grab-axis bug needs a 2-player test
+# Code: all live (6c3c4f1, 2026-10-17); purchase-save bug to fix (review 10-18); grab-axis needs 2 players
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -77,6 +77,10 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   chat box), Admin / Animations level on the right (Vault/work/ui.md). Check on a real phone: the camera notch, the joystick.
 
 ## Next
+- Fix first (code review 2026-10-18, read only, not tested): Shop.server.luau ~405-417 ProcessReceipt returns
+  PurchaseGranted before the Escapes / Spins are saved and keeps no PurchaseId: a server crash within ~10 s loses a
+  paid buy. Daily Claim has no throttle (Daily.server.luau ~92): spamming it queues UpdateAsyncs (save budget).
+  Carrying hands the victim's body to the carrier's client (Carry.luau ~308): an exploiter could drag them into lava.
 - Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): after picking someone up the carrier turns oddly, as if
   pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump
   (no weight, balance point on the carrier, no tilt), and the noob grabbed me mid-jump (my game went PlatformStanding
