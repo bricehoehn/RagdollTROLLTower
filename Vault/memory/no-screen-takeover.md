@@ -3,6 +3,7 @@ name: no-screen-takeover
 description: Never drive Brice's mouse / screen (computer use) for Studio actions; tell him the key (e.g. Ctrl+S) instead
 metadata:
   type: feedback
+  verified: 2026-10-14
 ---
 
 Don't use computer use (mouse / keyboard on his desktop) for things in Roblox Studio, even saving. 2026-10-14: he asked

@@ -3,6 +3,7 @@ name: blender-from-his-references
 description: Blender models are made in his Blender chat from reference photos he sends; don't draft new models on your own
 metadata:
   type: feedback
+  verified: 2026-10-13
 ---
 
 Brice (2026-10-13), after I drafted a fly swatter and a grapple hook while he was away: "im going to have my blender chat remake the items u made. i appricate ur effort but i want ti send him references".

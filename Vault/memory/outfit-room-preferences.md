@@ -3,6 +3,7 @@ name: outfit-room-preferences
 description: Brice's rules for the outfit room's preset characters (mannequins) - doll-body women with cute faces, trendy R15 guys, white skin, alternate, swap the least used
 metadata:
   type: feedback
+  verified: 2026-10-14
 ---
 
 When changing the outfit room's mannequins (Shared/Outfits.luau), follow what Brice set on 2026-10-14:

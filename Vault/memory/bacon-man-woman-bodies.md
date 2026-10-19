@@ -6,6 +6,7 @@ metadata:
   type: feedback
   originSessionId: 56cde140-a050-47ec-8ab4-731e35a88785
   modified: 2026-10-14T12:47:08.991Z
+  verified: 2026-10-14
 ---
 
 Brice (2026-10-14, angry, for the Hug Tower style thumbnails): "i said no r6 or r15 they should use the man and

@@ -3,6 +3,7 @@ name: no-obby-bot-tests
 description: Brice doesn't want the obby bot-tested or new test tools written; screenshots + spot checks only, use the preset tools/studio scripts
 metadata:
   type: feedback
+  verified: 2026-10-12
 ---
 
 Map / obby changes: show screenshots and stop. No jump bots or climb runs, and no new test scripts. When a check is

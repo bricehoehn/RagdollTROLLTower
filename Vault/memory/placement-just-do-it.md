@@ -6,6 +6,7 @@ metadata:
   type: feedback
   originSessionId: 79f3c519-d17a-4e5e-9412-d88826c320d6
   modified: 2026-10-15T22:00:36.636Z
+  verified: 2026-10-15
 ---
 
 Brice, 2026-10-15, after I spent a while measuring his leaderboard screenshot (camera height, which wall his outline

@@ -3,6 +3,7 @@ name: overnight-finish-standard
 description: Brice wants Ragdoll Troll Tower finished to "triple A" polish, matching the Hug Tower photos, decided without him while he sleeps
 metadata:
   type: feedback
+  verified: 2026-10-14
 ---
 
 2026-10-12 (night): "VIGOROUSLY work... 1-1 replica of the photos... completely finished game... polished and ready to play
