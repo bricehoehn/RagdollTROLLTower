@@ -1,4 +1,4 @@
-# Thumbnails: girl ad batch: #1 Slip grip staged, Brice framing (2026-10-19)
+# Thumbnails: girl ad batch: 5 scenes staged, waiting for his photos (2026-10-20)
 Prompts: marketing/thumbnail-prompts.md ("The staged shots" on top = the ones to copy; older two-step prompts below).
 Photos: marketing/thumbnail-refs/ (hug/ = the remakes). Rules: the thumbnails-ads skill. Re-shoots:
 tools/studio/thumb_kit.luau.
@@ -68,11 +68,18 @@ tools/studio/thumb_kit.luau.
   between campaigns: under ~1000 impressions or < ~0.5% apart = noise. Formula: troll above, scared noob below, a deep
   rainbow shaft under him.
 - Girl ad batch (Brice, 2026-10-19: "replace the noob with a girl model ... cutesie ones, blonde one, switch them
-  up"): girls from Shared/Outfits.luau (bundle look via GetBundleDetailsAsync -> outfit, + its Face.Head, skin, items).
-  The file had reopened without ThumbnailSets (only Coils, Art in ServerStorage): sets now built inline (AnimationConstraint
-  joints). #1 Slip grip = Workspace.SlipGrip: the headless bacon prone on the middle peg, root (-14, ~319.6, -28), chest
-  over the tip, LEFT hand holding Lavender Doll's right hand by the fingertips; she hangs face-up toward the camera.
-  Camera (-14.07, 324.1, -25.6) looking at (-14.15, 303.8, -19.5), FOV 90 (12_slip_grip_staged.jpg). Next girls:
-  Pink Princess, Blocky Doll, Pink Sporty, Leopard Baddie, Y2K Hot Pink (blonde, cute).
+  up"; prep all 5, he shoots them later): sets in ServerStorage.ThumbnailSets (built with GirlKit = tools/studio/girl_kit.luau:
+  girls from Shared/Outfits like the mannequins, AnimationConstraint joints; pose a fresh rig twice). Show one at a
+  time (move it to Workspace; the others show in each other's shots). The file reopened without the older sets.
+  Refs: marketing/thumbnail-refs 12-16. Camera spots (FOV 50):
+  1 SlipGrip (Lavender Doll hangs by her fingertips from the headless prone bacon, middle lime peg; moved back 1 stud
+    at his ask): (-14.07, 327.8, -26.3) -> (-14.15, 302, -20.6).
+  2 FPSwat (Pink Princess teetering on the top west peg's tip, your own hand swinging the fly swatter):
+    (-34.8, 298.4, -4.3) -> (-25, 294, -3.8). The drop barely shows: tilt down a bit.
+  3 DoubleDangle (Leopard Baddie + Y2K Hot Pink, one per hand, Level09 peg x 14): (14, 277.6, 28.6) -> (14, 258, 21);
+    the bacon's neck hole shows: nudge forward.
+  4 YeetAbove (trollface bacon holds Choco Doll by the ankle, Level08 peg x -14): (-11, 251, 17) -> (-14, 234, 28).
+  5 ShoulderCarry (trollface bacon, Red Bow over his left shoulder, Level09 peg x 24, yellow for contrast):
+    (36, 279, 27) -> (24, 274.5, 30.5); her legs stick out straight.
 ## Waiting on Brice
 - Which shots go in the ad batch; the 5th idea.
