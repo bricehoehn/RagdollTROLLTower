@@ -153,7 +153,9 @@
   twice that, 0 = off). Brice dropped the Music ON / OFF row and the corner mute button for it. Sound effects and
   Throw aim line: a studded ON / OFF bar, SettingSounds (Sounds.play skips every effect; StudUI.muted +
   UiFx.setMuted silence the button clicks) and SettingAim (Troll.local hides the aim line). All are your own player's
-  attributes, which only your game sees (nil = on). Not saved (a save field needs Brice's OK). Tested with real
+  attributes, which only your game sees (nil = on). Distance blur (2026-10-20, Brice: "a button that disables and
+  enables it in settings"): SettingBlur turns the place's Lighting.DepthOfField on / off on your screen only. Four
+  rows: ROW_TOP 0.073, ROW_PITCH 0.235, ROW_H 0.17 (centred, measured on a screenshot). Tested with real
   clicks and a drag: the toggles went OFF and effects stopped; dragging the slider to 80% set the music to 0.12.
 - Sounds (Brice's picks, 2026-10-14; options and ids: docs/SOUNDS.md): `Shared/Sounds.luau` holds the effects and
   play(name, at?, scale?) (client only; every effect at LOUDNESS 0.75 of its listed volume: Brice, "all sounds 25
@@ -1120,8 +1122,9 @@
   claim in one store call), Won = { [item] = true } (markWon, written at once; each sets Owns<item> on join), and
   Trolls (2026-10-14, Brice's OK: the leaderstats Trolls column's change is added like Spins; on join the column
   starts at the saved count plus any this visit already got). Trolls tested: +3 -> autosave stored 3; +2 then a kick
-  -> 5; rejoined -> the column shows the saved count. Settings = { Music 0..1, Sounds, Aim } (2026-10-14, Brice: "add
-  function to remember music options etc"): Shared/SettingsUI sends remote SaveSettings(music, sounds, aim) 0.6 s
+  -> 5; rejoined -> the column shows the saved count. Settings = { Music 0..1, Sounds, Aim, Blur (2026-10-20; an old
+  client's missing Blur = on) } (2026-10-14, Brice: "add
+  function to remember music options etc"): Shared/SettingsUI sends remote SaveSettings(music, sounds, aim, blur) 0.6 s
   after a change in the window (throttled 0.25 s on the server, music in 5% steps); the next save writes the whole
   table (the last choice wins, not added up); on join the server sets SettingMusicVolume / SettingSounds /
   SettingAim on the player. Tested: real clicks set the aim line OFF and music 25% -> the autosave stored

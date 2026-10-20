@@ -13,7 +13,7 @@
 --   Shop spends it); added like Escapes, starts at 0.
 --   Receipts = { [PurchaseId] = os.time() }: the last RECEIPTS_KEPT product purchases already credited (2026-10-19:
 --   a bought Escape / spins are written with their receipt before Roblox is told it's granted: Saves.creditPurchase).
---   Settings = { Music = 0..1, Sounds = bool, Aim = bool }: the Settings window's choices (Brice, 2026-10-14: "add
+--   Settings = { Music = 0..1, Sounds = bool, Aim = bool, Blur = bool (2026-10-20) }: the Settings window's choices (Brice, 2026-10-14: "add
 --   function to remember music options etc"): set back on the player on join (attributes SettingMusicVolume /
 --   SettingSounds / SettingAim, the ones Shared/SettingsUI reads); the client sends a change with remote
 --   SaveSettings(music, sounds, aim) and it's written with the next save (the last choice wins, not added up).
@@ -46,7 +46,7 @@ local savedEscapes: { [Player]: number } = {} -- the Escapes the save already ho
 local savedSpins: { [Player]: number } = {} -- the same for Spins
 local savedTrolls: { [Player]: number } = {} -- and for the Trolls column
 local savedCash: { [Player]: number } = {} -- and for $Trolls (player attribute Cash)
-local newSettings: { [Player]: { Music: number, Sounds: boolean, Aim: boolean } } = {} -- changed, not saved yet
+local newSettings: { [Player]: { Music: number, Sounds: boolean, Aim: boolean, Blur: boolean } } = {} -- changed, not saved yet
 local lastSettings: { [Player]: number } = {}
 local loaded: { [Player]: boolean } = {}
 local busy: { [Player]: boolean } = {}
@@ -122,6 +122,9 @@ local function load(player: Player)
 					if s.Aim == false then
 						player:SetAttribute("SettingAim", false)
 					end
+					if s.Blur == false then
+						player:SetAttribute("SettingBlur", false)
+					end
 				end
 				player:SetAttribute("DailyAt", tonumber(t.DailyAt) or 0)
 				player:SetAttribute("Streak", tonumber(t.Streak) or 0)
@@ -166,7 +169,7 @@ local function save(player: Player)
 			data.Trolls = math.max(0, (tonumber(data.Trolls) or 0) + addTrolls)
 			data.Cash = math.max(0, (tonumber(data.Cash) or 0) + addCash)
 			if settings then
-				data.Settings = { Music = settings.Music, Sounds = settings.Sounds, Aim = settings.Aim }
+				data.Settings = { Music = settings.Music, Sounds = settings.Sounds, Aim = settings.Aim, Blur = settings.Blur }
 			end
 			return data
 		end)
@@ -376,16 +379,19 @@ end
 
 function Saves.start()
 	-- the Settings window's choices (Shared/SettingsUI): kept until the next save writes them
-	Remotes.event("SaveSettings").OnServerEvent:Connect(function(player, music, sounds, aim)
+	Remotes.event("SaveSettings").OnServerEvent:Connect(function(player, music, sounds, aim, blur)
 		if typeof(music) ~= "number" or music ~= music or typeof(sounds) ~= "boolean" or typeof(aim) ~= "boolean" then
 			return
+		end
+		if typeof(blur) ~= "boolean" then
+			blur = true
 		end
 		local t = os.clock()
 		if t - (lastSettings[player] or 0) < 0.25 then
 			return
 		end
 		lastSettings[player] = t
-		newSettings[player] = { Music = math.clamp(math.round(music * 20) / 20, 0, 1), Sounds = sounds, Aim = aim }
+		newSettings[player] = { Music = math.clamp(math.round(music * 20) / 20, 0, 1), Sounds = sounds, Aim = aim, Blur = blur }
 	end)
 	local function joined(player: Player)
 		task.spawn(load, player)

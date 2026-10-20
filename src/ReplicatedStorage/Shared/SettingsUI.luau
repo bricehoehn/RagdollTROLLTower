@@ -2,7 +2,8 @@
 -- The HUD's Settings window (client; StarterPlayerScripts/Hud.local.luau fills it; Brice, 2026-10-14: music, sound
 -- effects, the throw's aim line). Each row: a name and a studded ON / OFF bar (the music: a volume slider). The choices
 -- live on your own player as attributes (nil = on): SettingSounds (Shared/Sounds' effects and every button click:
--- StudUI and the RBLX_UI kit), SettingAim (Troll.local's aim line). Saved between visits (Brice, 2026-10-14: "add
+-- StudUI and the RBLX_UI kit), SettingAim (Troll.local's aim line), SettingBlur (the far blur, Lighting.DepthOfField,
+-- on your screen only; Brice, 2026-10-20: "a button that disables and enables it in settings"). Saved between visits (Brice, 2026-10-14: "add
 -- function to remember music options etc"): each change is sent to the server (remote SaveSettings), which writes it
 -- in your save and sets the attributes back when you join (Server/Saves).
 -- Music volume (Brice, 2026-10-14: "add the music slider", then "remove music button since there is a slider": no
@@ -27,7 +28,11 @@ local ROWS = {
 	{ key = "SettingMusicVolume", text = "Music volume", slider = true },
 	{ key = "SettingSounds", text = "Sound effects" },
 	{ key = "SettingAim", text = "Throw aim line" },
+	{ key = "SettingBlur", text = "Distance blur" },
 }
+local ROW_TOP = 0.073 -- (the rows' top: the four sit centred in the window, measured on a screenshot)
+local ROW_PITCH = 0.235
+local ROW_H = 0.17
 
 local SettingsUI = {}
 
@@ -43,7 +48,8 @@ local function remember()
 			saveRemote:FireServer(
 				if typeof(v) == "number" then v else 0.5,
 				player:GetAttribute("SettingSounds") ~= false,
-				player:GetAttribute("SettingAim") ~= false
+				player:GetAttribute("SettingAim") ~= false,
+				player:GetAttribute("SettingBlur") ~= false
 			)
 		end
 	end)
@@ -61,6 +67,16 @@ local function applySounds()
 end
 player:GetAttributeChangedSignal("SettingSounds"):Connect(applySounds)
 applySounds()
+
+-- the far blur follows Distance blur (the place's Lighting.DepthOfField; turned off here on your screen only)
+local function applyBlur()
+	local blur = game:GetService("Lighting"):FindFirstChildOfClass("DepthOfFieldEffect")
+	if blur then
+		blur.Enabled = SettingsUI.on("SettingBlur")
+	end
+end
+player:GetAttributeChangedSignal("SettingBlur"):Connect(applyBlur)
+applyBlur()
 
 function SettingsUI.musicVolume(): number
 	local v = player:GetAttribute("SettingMusicVolume")
@@ -148,7 +164,7 @@ end
 
 function SettingsUI.fill(content: Frame, _color: Color3)
 	for i, row in ROWS do
-		local y = 0.06 + (i - 1) * 0.31
+		local y = ROW_TOP + (i - 1) * ROW_PITCH
 		local label = Instance.new("TextLabel")
 		label.Name = "Label_" .. row.key
 		label.BackgroundTransparency = 1
@@ -157,12 +173,12 @@ function SettingsUI.fill(content: Frame, _color: Color3)
 		label.TextColor3 = INK
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		label.Text = row.text
-		label.Position = UDim2.fromScale(0.06, y + 0.04)
-		label.Size = UDim2.fromScale(0.5, 0.13)
+		label.Position = UDim2.fromScale(0.06, y + ROW_H * 0.2)
+		label.Size = UDim2.fromScale(0.5, ROW_H * 0.6)
 		label.ZIndex = 3
 		label.Parent = content
 		if row.slider then
-			slider(content, 0.6, y, 0.34, 0.2, label)
+			slider(content, 0.6, y, 0.34, ROW_H, label)
 			continue
 		end
 		local button: TextButton? = nil
@@ -171,7 +187,7 @@ function SettingsUI.fill(content: Frame, _color: Color3)
 				button:Destroy()
 			end
 			local on = SettingsUI.on(row.key)
-			local x, w, h = 0.6, 0.34, 0.2
+			local x, w, h = 0.6, 0.34, ROW_H
 			local b = StudUI.bar({
 				Name = "Toggle_" .. row.key,
 				Color = if on then GREEN else GRAY,
