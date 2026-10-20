@@ -1,4 +1,4 @@
-# Thumbnails: ad batch shots taken (lava FP, prone hold, side dangle); today's sets removed (2026-10-17)
+# Thumbnails: ad results read (prone hold wide + yeet drop win); new scene ideas next (2026-10-19)
 Prompts: marketing/thumbnail-prompts.md ("The staged shots" on top = the ones to copy; older two-step prompts below).
 Photos: marketing/thumbnail-refs/ (hug/ = the remakes). Rules: the thumbnails-ads skill. Re-shoots:
 tools/studio/thumb_kit.luau.
@@ -61,5 +61,11 @@ tools/studio/thumb_kit.luau.
 - #5 Peg KO (2026-10-17): set PegKO: the noob alone, knocked out on his back along the same middle lime peg (root
   -14, ~319.2, -31.2, head toward the tip), arms flung out, one leg hanging off the side, head lolled (sad decal; the
   prompt makes it knocked out). Camera (-11.5, 325.5, -26.5) looking down at him, FOV 70.
+- Ad results (his Ads Manager screenshots, 2026-10-19), paused ads compared (active ones' CPP rises with Roblox's push):
+  best = prone hold WIDE (shaft deep below, 4.1% / $0.005 on 13.5k impressions), yeet drop (4.1% / $0.006), swat
+  (3.2-3.4% / $0.007-0.011), first person (3.3% / $0.009). Worst = no drop under the victim or poor contrast: lava first
+  person, carpet jealous, Become Admin (all 1.2%), the lone falling noob (1.6-2.8%). Same picture swings 1.8-4.1% CTR
+  between campaigns: under ~1000 impressions or < ~0.5% apart = noise. Formula: troll above, scared noob below, a deep
+  rainbow shaft under him.
 ## Waiting on Brice
 - Which shots go in the ad batch; the 5th idea.
