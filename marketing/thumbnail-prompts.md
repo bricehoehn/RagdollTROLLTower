@@ -200,6 +200,28 @@ eyes wide open with tears welling up, eyebrows raised, mouths open screaming.
 Do not change anything else. No text, no watermarks, no extra characters.
 ```
 
+### Yeet from above (15b_yeet_above_his.jpg, set YeetAbove, FOV 100, girl ad batch 2026-10-20)
+```
+Image 1 is the exact picture: a wide-angle Roblox Studio screenshot from above, at the top of a very tall, colorful
+obby tower. Keep it exactly: the camera, the wide-angle framing, the bacon-hair Roblox guy (orange hair, black jacket,
+blue shirt) standing on the end of a yellow studded peg looking up at the camera with one hand raised, his other arm
+stretched out holding the cute Roblox girl (brown pigtails, brown lace top and skirt) upside down by her ankle, her
+arms flung out over the drop, the colorful shaft (orange, pink, purple, blue) falling away below them down to the
+small green floor at the very bottom, the yellow walls and pegs, and every object's shape, place, color and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, slight depth of
+field on the far bottom of the shaft only, so the drop looks huge and deep. Every stud stays exactly as in the
+screenshot: same size, spacing, count and square shape on every surface, clean and crisp like real Roblox studs; no
+blurry, melted, warped or extra studs.
+
+Faces: the bacon keeps the black-and-white trollface grin exactly, with no other face under it. The girl looks at the
+camera, TERRIFIED, in the same cute doll face style (big glossy dark eyes): eyes wide open with tears welling up,
+eyebrows raised, mouth open screaming.
+
+Do not change anything else. No text, no watermarks, no extra characters.
+```
+
 ## Older two-step prompts (before the staged shots; kept for reference, not the method any more)
 Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own avatar, the bacon man, and the classic
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
