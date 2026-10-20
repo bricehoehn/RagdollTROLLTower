@@ -11,6 +11,8 @@
 --   player list's Trolls column (leaderstats.Trolls, Server/Trolls.luau adds to it) starts at the saved count.
 --   Cash = $Trolls not spent yet (Brice, 2026-10-19: the currency; player attribute Cash, Server/Trolls.luau pays it,
 --   Shop spends it); added like Escapes, starts at 0.
+--   Receipts = { [PurchaseId] = os.time() }: the last RECEIPTS_KEPT product purchases already credited (2026-10-19:
+--   a bought Escape / spins are written with their receipt before Roblox is told it's granted: Saves.creditPurchase).
 --   Settings = { Music = 0..1, Sounds = bool, Aim = bool }: the Settings window's choices (Brice, 2026-10-14: "add
 --   function to remember music options etc"): set back on the player on join (attributes SettingMusicVolume /
 --   SettingSounds / SettingAim, the ones Shared/SettingsUI reads); the client sends a change with remote
@@ -27,6 +29,7 @@ local Remotes = require(script.Parent.Remotes)
 
 local STORE = if RunService:IsStudio() then "PlayerData_Studio_v1" else "PlayerData_v1"
 local SAVE_EVERY = 10 -- seconds between saves of a change
+local RECEIPTS_KEPT = 50 -- product receipts remembered per player (Roblox re-sends one until it's acknowledged)
 
 local Saves = {}
 
@@ -178,6 +181,68 @@ local function save(player: Player)
 			warn("[Saves] escapes / spins / trolls save failed for " .. player.Name .. ": " .. tostring(err))
 		end
 	end)
+end
+
+-- a bought product that adds to a saved count (Escapes or Spins): written to the save together with its receipt id
+-- BEFORE the purchase is acknowledged, so a server crash can't lose it and a re-sent receipt can't give it twice.
+-- "granted" (in the save now, and on the player's attribute), "already" (that receipt was credited before),
+-- "later" (not loaded yet or the store failed: Roblox sends it again), "nostore" (Studio without API access: the
+-- caller grants it the old way)
+function Saves.creditPurchase(player: Player, purchaseId: string, field: string, count: number): string
+	if not store then
+		return "nostore"
+	end
+	if not loaded[player] then
+		return "later"
+	end
+	local result = "later"
+	exclusive(player, function()
+		local dupe = false
+		local ok, err = pcall((store :: DataStore).UpdateAsync, store, key(player), function(old)
+			local data = if typeof(old) == "table" then old else {}
+			local receipts = if typeof(data.Receipts) == "table" then data.Receipts else {}
+			if receipts[purchaseId] then
+				dupe = true
+				return nil -- (no write)
+			end
+			dupe = false
+			data[field] = math.max(0, (tonumber(data[field]) or 0) + count)
+			receipts[purchaseId] = os.time()
+			local ids = {}
+			for id in receipts do
+				table.insert(ids, id)
+			end
+			if #ids > RECEIPTS_KEPT then
+				table.sort(ids, function(a, b)
+					return (tonumber(receipts[a]) or 0) < (tonumber(receipts[b]) or 0)
+				end)
+				for i = 1, #ids - RECEIPTS_KEPT do
+					receipts[ids[i]] = nil
+				end
+			end
+			data.Receipts = receipts
+			return data
+		end)
+		if not ok then
+			if usable(err) then
+				warn("[Saves] purchase credit failed for " .. player.Name .. ": " .. tostring(err))
+			end
+			return
+		end
+		if dupe then
+			result = "already"
+			return
+		end
+		-- the save holds it already: count it as saved, so the next save doesn't add it again
+		if field == "Escapes" then
+			savedEscapes[player] = (savedEscapes[player] or 0) + count
+		elseif field == "Spins" then
+			savedSpins[player] = (savedSpins[player] or 0) + count
+		end
+		player:SetAttribute(field, (player:GetAttribute(field) or 0) + count)
+		result = "granted"
+	end)
+	return result
 end
 
 -- true once the player's save has been read (so a purchase never spends $Trolls the save may not hold yet)

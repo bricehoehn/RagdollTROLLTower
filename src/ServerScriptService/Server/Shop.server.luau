@@ -65,13 +65,15 @@ local function bundle(player: Player, key: string)
 	end
 end
 
-local function grant(player: Player, key: string)
+-- credited = true: the count (Escapes / Spins) is already saved and added (Saves.creditPurchase): listeners of
+-- ItemGranted mustn't add it again
+local function grant(player: Player, key: string, credited: boolean?)
 	local item = ShopItems[key]
 	if item.Kind ~= "Product" and item.Kind ~= "Group" then
 		player:SetAttribute("Owns" .. key, true)
 		bundle(player, key)
 	end
-	granted:Fire(player, key, item)
+	granted:Fire(player, key, item, credited == true)
 	if item.Kind == "Pass" then
 		-- bought now: its held item (the Starter Pack's coils too) into the hotbar, not the hand; owned from before:
 		-- taken from its pedestal (Brice, 2026-10-14: "walk up to it and put it in ur inventory")
@@ -400,18 +402,57 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	end
 end)
 
--- products: granted once per receipt (Roblox re-sends a receipt until it's acknowledged; a saved receipt history
--- comes with saves)
-MarketplaceService.ProcessReceipt = function(receipt)
+-- products: granted once per receipt (Roblox re-sends a receipt until it's acknowledged). One that adds to a saved
+-- count (Escapes, Spins) is written to the save with its receipt id first (Saves.creditPurchase; code review
+-- 2026-10-18: granted before saving, a server crash within ~10 s lost a paid buy): acknowledged only once saved, and
+-- never given twice. The rest (the nuke, Unlock Now) act at once and last only this visit.
+local function savedCount(item): (string?, number)
+	if item.Spins then
+		return "Spins", item.Spins
+	elseif item.Escapes then
+		return "Escapes", item.Escapes
+	end
+	return nil, 0
+end
+local function processReceipt(receipt): Enum.ProductPurchaseDecision
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	if not player then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	for key, item in ShopItems do
 		if item.Kind == "Product" and item.Id == receipt.ProductId then
-			grant(player, key)
+			local field, count = savedCount(item)
+			if field then
+				local result = Saves.creditPurchase(player, tostring(receipt.PurchaseId), field, count)
+				if result == "later" then
+					return Enum.ProductPurchaseDecision.NotProcessedYet
+				elseif result == "already" then
+					return Enum.ProductPurchaseDecision.PurchaseGranted
+				end
+				grant(player, key, result == "granted")
+			else
+				grant(player, key)
+			end
 			return Enum.ProductPurchaseDecision.PurchaseGranted
 		end
 	end
 	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
+MarketplaceService.ProcessReceipt = processReceipt
+-- Studio only: workspace attribute DevReceipt = "<ProductId>:<PurchaseId>" runs a fake receipt for the first player
+-- through the same code; the decision lands in DevReceiptResult
+if game:GetService("RunService"):IsStudio() then
+	workspace:GetAttributeChangedSignal("DevReceipt"):Connect(function()
+		local v = workspace:GetAttribute("DevReceipt")
+		if typeof(v) ~= "string" then
+			return
+		end
+		workspace:SetAttribute("DevReceipt", nil)
+		local productId, purchaseId = string.match(v, "^(%d+):(.+)$")
+		local player = Players:GetPlayers()[1]
+		if productId and player then
+			local decision = processReceipt({ PlayerId = player.UserId, ProductId = tonumber(productId), PurchaseId = purchaseId })
+			workspace:SetAttribute("DevReceiptResult", decision.Name)
+		end
+	end)
 end

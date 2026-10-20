@@ -88,13 +88,31 @@ local function announce(player: Player, prize: any)
 	end
 end
 
+-- (code review 2026-10-18: Claim had no throttle, so spamming it queued a store call each time: one per player
+-- every CLAIM_GAP seconds, and none while the attribute DailyAt says it isn't ready yet)
+local CLAIM_GAP = 2
+local lastClaim: { [Player]: number } = {}
+Players.PlayerRemoving:Connect(function(player)
+	lastClaim[player] = nil
+end)
+
 remote.OnServerEvent:Connect(function(player, action)
 	if action == "Claim" then
+		local clock = os.clock()
+		if clock - (lastClaim[player] or 0) < CLAIM_GAP then
+			return
+		end
+		lastClaim[player] = clock
 		local t = now()
 		local every = D.Every
 		if isStudio and workspace:GetAttribute("DevDailyReady") == true then
 			workspace:SetAttribute("DevDailyReady", nil)
 			every = 0
+		end
+		local at = player:GetAttribute("DailyAt")
+		if typeof(at) == "number" and at > 0 and t - at < every then
+			Remotes.notify(player, "Your free spins aren't ready yet", "error")
+			return
 		end
 		local given = Saves.claimDaily(player, t, every, D.Grace, D.Days)
 		if given > 0 then
@@ -136,9 +154,9 @@ end)
 -- bought spins
 task.spawn(function()
 	local granted = ServerStorage:WaitForChild("ItemGranted") :: BindableEvent
-	granted.Event:Connect(function(player: Player, key: string)
+	granted.Event:Connect(function(player: Player, key: string, _item, credited: boolean?)
 		local item = ShopItems[key]
-		if item and item.Spins then
+		if item and item.Spins and not credited then -- (bought ones are already added and saved: Saves.creditPurchase)
 			addSpins(player, item.Spins)
 		end
 	end)

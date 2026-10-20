@@ -77,10 +77,11 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   chat box), Admin / Animations level on the right (Vault/work/ui.md). Check on a real phone: the camera notch, the joystick.
 
 ## Next
-- Fix first (code review 2026-10-18, read only, not tested): Shop.server.luau ~405-417 ProcessReceipt returns
-  PurchaseGranted before the Escapes / Spins are saved and keeps no PurchaseId: a server crash within ~10 s loses a
-  paid buy. Daily Claim has no throttle (Daily.server.luau ~92): spamming it queues UpdateAsyncs (save budget).
-  Carrying hands the victim's body to the carrier's client (Carry.luau ~308): an exploiter could drag them into lava.
+- Fixed 2026-10-19, not published: the code review's three "Fix first" bugs (paid Escapes / spins saved with their
+  receipt before granting, daily claim throttled, a carrier teleporting drops the body; docs/DEVELOPER_NOTES.md Shop).
+- $Trolls currency (docs/TODO.md, his picks): step 1 done (saved balance, earned per Troll, anti-farm); next step 2
+  Shop (balance shown, Escape button split R$ 8 | 30 $Trolls, both halves the same size, also on the held escape
+  button), step 3 bounty / payback banners (no "3+ players" notice: backend only), the 20-Escapes product.
 - Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): after picking someone up the carrier turns oddly, as if
   pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump
   (no weight, balance point on the carrier, no tilt), and the noob grabbed me mid-jump (my game went PlatformStanding

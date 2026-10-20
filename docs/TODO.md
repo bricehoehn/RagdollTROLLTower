@@ -8,8 +8,12 @@ Build order: docs/ROADMAP.md.
 - Trolls as a currency: spend Trolls to unlock things instead of only finishing the obbies. Must not change the
   player list or the map leaderboard (lifetime Trolls stays; a separate spendable balance). Brice so far: the currency is written
   "$Trolls" (the $ goes on the word, never on the number); Escapes ("revives") cost about $25 Trolls (he thought of $50).
-  Still open: what else it buys, whether nuke kills count, where to spend. Bounty: he likes it (ties in with the
-  5-Troll red outline streak).
+  Decided 2026-10-19 (roadmap and sketches OK'd: "everything looks good"): only Escapes, 30 $Trolls each; nuke
+  kills count; spent in the Shop, which shows your balance; the Escape button split in half (R$ 8 | 30 $Trolls), both
+  halves the same size, the held escape button too; start at 0; payback +1; bounty = the victim's Trolls when 5+
+  (max 10); anti-farm (3+ players, same victim 3 min, AFK 60 s) is backend only, never shown (no "3+ players"
+  notice). Plus a developer product "20 Escapes" at 50% off (20 x R$ 8 = 160 -> R$ 80; Brice creates it in Creator
+  Hub, then its id goes in ShopItems). Step 1 (balance, earning) done; steps 2-3 next.
 
 ## Ideas for after launch (agent, 2026-10-12)
 - Prize wheel / paid spins like the reference (+1 / +5 / +10): Roblox requires showing the odds before purchase.

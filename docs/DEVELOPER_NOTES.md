@@ -506,9 +506,16 @@
   an E / ButtonX prompt (Buy / Take, range 10) and a name + price BillboardGui; changing the attribute swaps the item.
   Items with no Art (Escape) are sold by other server code through ServerStorage.ShopUse (player, key).
   Getting an item: player attribute Owns<Key> (Free + Pass; passes re-checked on join and after purchase) and
-  ServerStorage.ItemGranted (BindableEvent: player, key, item) fires for gameplay hooks (products too). Id 0: Studio
-  gives it free as a test, live says "coming soon". This script owns MarketplaceService.ProcessReceipt (no saved
-  receipt history yet). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
+  ServerStorage.ItemGranted (BindableEvent: player, key, item, credited) fires for gameplay hooks (products too). Id 0: Studio
+  gives it free as a test, live says "coming soon". This script owns MarketplaceService.ProcessReceipt: a product
+  with Escapes / Spins (ShopItems) is written to the save with its PurchaseId first (Saves.creditPurchase: UpdateAsync,
+  save field Receipts keeps the last 50) and only then acknowledged; a re-sent receipt isn't paid twice; credited =
+  true tells Carry / Daily not to add it again. Not saved yet (store down, save not loaded): NotProcessedYet, Roblox
+  re-sends it. The nuke and Unlock Now act at once (nothing saved). Tested with DevReceipt: saved at once, a repeat
+  ignored, the 10 s save didn't add it again. Daily Claim: one per player every 2 s and no store call while DailyAt
+  says it isn't ready (tested: 20 fast claims = 1). Carrying: the carrier's game moves the welded pair, so a carrier
+  moving sideways faster than 150 studs/s (checked every 0.25 s) drops the body where they were (Carry
+  watchCarriers; tested: walking kept it, a 200-stud teleport dropped it 3 studs from the old spot). `StarterPlayerScripts/Pedestals.local.luau` turns (60 deg/s) and bobs the displays on each
   client and shows ReplicatedStorage.ShopNotice messages as Roblox notifications (the HUD look is another chat's).
   Held items (ShopItems Equip: MagicCarpet, FlySwatter, GrappleHook, SpeedCoil, JumpCoil). Owned from before (join
   check, a gift, a wheel win): nothing on spawn; the pedestal's prompt says Take for its owner and a press puts the

@@ -61,7 +61,7 @@ local ShopItems = {
 	-- (GameConfig.Throw.PassBoost, Shared/ThrowPath.strength); sold in the HUD's Shop window (Shared/Store). Icon = an
 	-- image id for a Shop card with no 3D model (StoreUI): the pass icon Brice uploaded (its displayIconImageAssetId)
 	StrongThrow = { Name = "x2 Throw", Kind = "Pass", Id = 2037842320, Price = 49, Icon = 111380216989857 },
-	Escape = { Name = "Escape", Kind = "Product", Id = 3718508664, Price = 8 },
+	Escape = { Name = "Escape", Kind = "Product", Id = 3718508664, Price = 8, Escapes = 1 }, -- (Escapes: saved with its receipt)
 	-- daily wheel spins (Brice, 2026-10-14: "1 for R$ 25, 5 for R$ 99"; Server/Daily adds Spins): paid random items, so
 	-- the wheel shows its odds before buying and the buy is refused where PolicyService says ArePaidRandomItemsRestricted
 	Spins1 = { Name = "1 Spin", Kind = "Product", Id = 3718533179, Price = 25, Spins = 1, PaidRandom = true },

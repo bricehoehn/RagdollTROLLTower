@@ -550,7 +550,46 @@ function Carry.unprotect(character: Model)
 	end
 end
 
+-- a held body is welded to its carrier, so the carrier's game moves both (needed: the carrier walks them to the edge).
+-- An exploiter's game could teleport the pair anywhere (code review 2026-10-18), so the server watches every carrier:
+-- moving sideways faster than TELEPORT_SPEED (over a TELEPORT_CHECK window; the magic carpet flies 80) drops the body
+-- where the carrier was a moment ago.
+local TELEPORT_SPEED = 150
+local TELEPORT_CHECK = 0.25
+local function watchCarriers()
+	local last: { [Model]: { at: number, pos: Vector3 } } = {}
+	while true do
+		task.wait(TELEPORT_CHECK)
+		local now = os.clock()
+		for carrier in last do
+			if not carrying[carrier] then
+				last[carrier] = nil
+			end
+		end
+		for carrier in carrying do
+			local root = carrier:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") then
+				local was = last[carrier]
+				if was then
+					local moved = (root.Position - was.pos) * Vector3.new(1, 0, 1)
+					if moved.Magnitude / math.max(now - was.at, 1e-3) > TELEPORT_SPEED then
+						local target = carrying[carrier]
+						Carry.letGo(carrier, "Drop")
+						if target and target.Parent then
+							target:PivotTo(CFrame.new(was.pos) * target:GetPivot().Rotation)
+						end
+						last[carrier] = nil
+						continue
+					end
+				end
+				last[carrier] = { at = now, pos = root.Position }
+			end
+		end
+	end
+end
+
 function Carry.Start()
+	task.spawn(watchCarriers)
 	-- one spawn bubble, ours (G.SpawnProtection): a SpawnLocation's own lasts its Duration (it was 10 s while the
 	-- protection was 4 s: grabbable inside the bubble)
 	for _, d in workspace:GetDescendants() do
@@ -675,9 +714,11 @@ function Carry.Start()
 	end)
 	task.spawn(function()
 		local granted = ServerStorage:WaitForChild("ItemGranted") :: BindableEvent
-		granted.Event:Connect(function(player: Player, key: string)
+		granted.Event:Connect(function(player: Player, key: string, _item, credited: boolean?)
 			if key == "Escape" then
-				player:SetAttribute("Escapes", (player:GetAttribute("Escapes") or 0) + 1)
+				if not credited then -- (a bought one is already added and saved: Saves.creditPurchase)
+					player:SetAttribute("Escapes", (player:GetAttribute("Escapes") or 0) + 1)
+				end
 				spendEscape(player) -- (still held: out now; else it's kept for next time)
 			end
 		end)
