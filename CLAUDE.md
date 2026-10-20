@@ -44,6 +44,7 @@ Ragdoll Troll Tower only.
 | Blender models | docs/BLENDER.md |
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
+| What an older publish shipped (history; live checks owed stay in Vault/work/code.md) | docs/RELEASES.md |
 | Ideas for later | docs/TODO.md |
 | Sounds and music (options, Brice's picks) | docs/SOUNDS.md |
 | Daily Rewards wheel, Admin panel | docs/DAILY_WHEEL_PROMPT.md (the work order + Brice's open picks) |
