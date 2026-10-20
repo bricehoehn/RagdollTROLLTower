@@ -1,8 +1,10 @@
-# Code: all live (356e191, 2026-10-19): $Trolls steps 1-2, PC UI bigger; step 3 bounty next; grab-axis needs 2 players
+# Code: live 356e191; "Lifetime Trolls" rename (8c78b49) not published; $Trolls button spot + step 3 next (2026-10-20)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
+- 8c78b49 (not published): player list column + wall board say "Lifetime Trolls" (Brice: not the balance).
+  Waiting on Brice: where the "$Trolls = xx" studded button goes (recommended: bottom of the left HUD column).
 - Whole v2 game playable: tower obby, troll + coil courses, arena, lobby rooms, grab / throw / ragdoll, items, HUD,
   Shop, Starter Pack, Admin, Daily wheel, Settings (saved), saves (Trolls column saved), analytics.
 - Lava sea 50 studs under the map (tools/studio/build_lava.luau, Fabric: no glare), warm sunset sky (Lighting, in the
