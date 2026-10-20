@@ -11,6 +11,8 @@
 --   Torso joints (Root, Waist, Neck): x > 0 leans back / tips the head back, x < 0 leans forward.
 --   An optional 4th-6th number moves the joint (studs, the parent part's axes): e.g. Root { x, 0, 0, 0, -0.3, 0 } drops
 --   the hips 0.3.
+-- Lead: the carried body's part the hands hold; a throw pushes it first, so the body flies that end first (Server/Throw;
+-- Brice, 2026-10-19: "thrown from where the hands are actually holding the player"). No Lead = a random tumble.
 local CarryPoses = {}
 
 -- the order the Animations menu lists them in; Classic is everyone's free default
@@ -72,6 +74,7 @@ CarryPoses.Poses = {
 	-- a big hug: lifted off the ground facing the carrier, kicking and waving
 	Classic = {
 		Torso = true,
+		Lead = "Head", -- (held by the shoulders: head and shoulders first)
 		Offset = frame(Vector3.new(0, 0.7, -1.75), Vector3.yAxis, Vector3.zAxis),
 		Carrier = function(_t: number)
 			return {

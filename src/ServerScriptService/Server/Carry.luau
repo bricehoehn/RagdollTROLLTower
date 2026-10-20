@@ -340,6 +340,7 @@ end
 -- their feet in front, like "Escape" / "Timeout" without the extras), "Escape", "Timeout", "Gone"
 -- (someone left or died)
 function Carry.letGo(carrier: Model, how: string, power: number?)
+	local poseName = carrier:GetAttribute("CarryPose")
 	local target = carrying[carrier]
 	if not target then
 		return
@@ -392,7 +393,7 @@ function Carry.letGo(carrier: Model, how: string, power: number?)
 		task.spawn(function()
 			RunService.Heartbeat:Wait()
 			if target.Parent and not carriedBy[target] then
-				Throw.launch(target, carrier, power)
+				Throw.launch(target, carrier, power, CarryPoses.get(poseName).Lead)
 			end
 			if entry then
 				unpose(entry)

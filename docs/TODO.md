@@ -8,8 +8,6 @@ Build order: docs/ROADMAP.md.
 - Trolls as a currency: spend Trolls to unlock things instead of only finishing the obbies. Must not change the
   player list or the map leaderboard (lifetime Trolls stays; a separate spendable balance). Open picks: what it buys,
   whether nuke kills count, where to spend, the name.
-- Thrown bodies fly head and shoulders first (where they're carried), so the ragdoll travels head first: smoother,
-  cooler. Its own simple prompt.
 
 ## Ideas for after launch (agent, 2026-10-12)
 - Prize wheel / paid spins like the reference (+1 / +5 / +10): Roblox requires showing the odds before purchase.

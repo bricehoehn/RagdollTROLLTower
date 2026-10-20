@@ -109,8 +109,9 @@ end
 -- send `target` flying as a funny ragdoll (throws, slaps, the hammer, products): tumbling, flailing, bouncy, BONK
 -- on hard hits, knocking over whoever it hits. `by` (the thrower / hitter) can't be knocked over
 -- in the first moment. opts: Fx (pop-up kind for the clients, default "Throw"), Text (pop-up text), Fire (burn for a
--- bit), Spin (rad/s, default T.Spin), SpareBy (it never knocks `by` over: the grapple pulls bodies to their hitter).
--- Already flying: just pushed again.
+-- bit), Spin (rad/s, default T.Spin), SpareBy (it never knocks `by` over: the grapple pulls bodies to their hitter),
+-- Lead (a body part's name: that end swings round and leads the flight instead of a random tumble, until the body
+-- hits something or lands). Already flying: just pushed again.
 function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string]: any }?)
 	local o = opts or {}
 	local torso = torsoOf(target)
@@ -118,6 +119,20 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 		return
 	end
 	local spin = rng:NextUnitVector() * (o.Spin or T.Spin)
+	local lead = if typeof(o.Lead) == "string" then target:FindFirstChild(o.Lead) else nil
+	local leadAxis: Vector3? = nil -- (the lead part's direction from the torso, in the torso's frame)
+	if lead and lead:IsA("BasePart") and lead ~= torso and velocity.Magnitude > 1 then
+		local out = lead.Position - torso.Position
+		if out.Magnitude > 0.1 then
+			leadAxis = torso.CFrame:VectorToObjectSpace(out.Unit)
+			-- turn the held end toward the flight: about the axis from it to the velocity, fast enough to get there in
+			-- LeadTurn (the AlignOrientation below catches it)
+			local from, to = out.Unit, velocity.Unit
+			local axis = from:Cross(to)
+			local angle = math.acos(math.clamp(from:Dot(to), -1, 1))
+			spin = if axis.Magnitude > 1e-3 then axis.Unit * (angle / T.LeadTurn) else Vector3.zero
+		end
+	end
 	local already = target:GetAttribute("Thrown") == true
 	Trolls.blame(target, by) -- (if this kills them, it's a Troll for `by`)
 	Ragdoll.start(target, { Settle = true, MinTime = T.MinTime, MaxTime = T.MaxTime, Floppiness = T.Floppiness })
@@ -146,6 +161,38 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 	end
 	target:SetAttribute("Thrown", true)
 	local pass = passWalls(target)
+
+	-- the held end keeps leading: an AlignOrientation turns the torso so that end points along the flight, steered
+	-- each frame by the velocity (up the arc, then diving), gone at the first hit or landing
+	local steer: AlignOrientation? = nil
+	local steerAt: Attachment? = nil
+	if leadAxis then
+		local at = Instance.new("Attachment")
+		at.Name = "ThrowLead"
+		at.Axis = leadAxis
+		at.SecondaryAxis = if math.abs(leadAxis.Y) < 0.9 then Vector3.yAxis:Cross(leadAxis).Unit else Vector3.xAxis
+		at.Parent = torso
+		local align = Instance.new("AlignOrientation")
+		align.Name = "ThrowLead"
+		align.Mode = Enum.OrientationAlignmentMode.OneAttachment
+		align.AlignType = Enum.AlignType.PrimaryAxisParallel
+		align.Attachment0 = at
+		align.PrimaryAxis = velocity.Unit
+		align.MaxTorque = T.LeadTorque
+		align.Responsiveness = 25
+		align.Parent = torso
+		steer, steerAt = align, at
+	end
+	local function unsteer()
+		if steer then
+			steer:Destroy()
+			steer = nil
+		end
+		if steerAt then
+			steerAt:Destroy()
+			steerAt = nil
+		end
+	end
 
 	-- bouncy while it flies and tumbles, back to normal once it has landed (T.LandSpeed for T.LandHold: a bouncy body
 	-- lying on the ground never quite settles), bouncy again if it's sent flying (T.Rebounce)
@@ -185,6 +232,7 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 			removed:Disconnect()
 		end
 		setBouncy(false)
+		unsteer()
 		if pass then
 			pass:Destroy()
 		end
@@ -209,6 +257,14 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 			setBouncy(true)
 		end
 		local now = os.clock()
+		if steer then
+			-- off at the first hit (losing speed fast) or once it has all but stopped; else follow the flight
+			if lastSpeed - speed > 6 or speed < T.LandSpeed * 2 or now - started > 4 then
+				unsteer()
+			elseif speed > 1 then
+				steer.PrimaryAxis = v.Unit
+			end
+		end
 		if lastSpeed - speed > T.BonkDrop and bonks < 3 and now - lastBonk > 0.6 then
 			bonks += 1
 			lastBonk = now
@@ -233,7 +289,7 @@ end
 
 -- throw `target` (already let go of) from `thrower` the way the thrower's character faces, at `power` 0..1 (how long
 -- they held the button; nil = the farthest throw); counts toward the thrower's Throws
-function Throw.launch(target: Model, thrower: Model?, power: number?)
+function Throw.launch(target: Model, thrower: Model?, power: number?, lead: string?)
 	local throwerRoot = thrower and thrower:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local facing = if throwerRoot then throwerRoot.CFrame.LookVector else Vector3.zAxis
 	local super = rng:NextNumber() < T.SuperChance
@@ -247,7 +303,7 @@ function Throw.launch(target: Model, thrower: Model?, power: number?)
 	if player then
 		Throw.counted(player)
 	end
-	Throw.fly(target, velocity, thrower, { Fx = if super then "SuperThrow" else "Throw" })
+	Throw.fly(target, velocity, thrower, { Fx = if super then "SuperThrow" else "Throw", Lead = lead })
 end
 
 -- one more throw for `player` (kept for saves; not shown)

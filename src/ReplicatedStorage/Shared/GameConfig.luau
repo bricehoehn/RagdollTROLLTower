@@ -141,6 +141,9 @@ GameConfig.Throw = {
 	AimWidth = 0.3, -- a plain white line (Brice: "a regular almost clear line")
 	AimTransparency = 0.6,
 	Spin = 9, -- rad/s tumble
+	LeadTurn = 0.3, -- a thrown body's held end (CarryPoses Lead) swings round to lead the flight in about this long...
+	LeadTorque = 6000, -- ...and is kept pointing along the flight this firmly (AlignOrientation) until it hits
+	-- something or lands (Brice, 2026-10-19: "the body should essentially go head first after you push it")
 	SuperChance = 0.12, -- sometimes it's a SUPER THROW...
 	SuperScale = 1.65, -- ...this much harder
 	PassBoost = math.sqrt(2), -- the x2 Throw pass (ShopItems.StrongThrow): twice as far (distance ~ speed squared)

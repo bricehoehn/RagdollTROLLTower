@@ -238,6 +238,11 @@
   (click / tap / R2 input, the holder's timer, the ESCAPE button, carry poses, aim line, Trolls over heads, pop-ups).
   Changed from v1: the controls and feel below (Brice, 2026-10-13; numbers in GameConfig Grab + Throw); throws are
   still counted (player attribute Throws) but not shown or saved.
+  A thrown body flies its held end first (Brice, 2026-10-19): each carry pose's Lead (Shared/CarryPoses; Classic =
+  Head, held by the shoulders) is the part the throw pushes; Throw.fly(opts.Lead) spins it toward the flight (Throw
+  LeadTurn) and an AlignOrientation "ThrowLead" on the torso keeps it pointing along the velocity (up the arc, then
+  diving; LeadTorque) until the first hit (losing 6 studs/s in a frame), a near stop or 4 s. Poses without Lead, swats,
+  pan hits and admin powers keep the random tumble. Tested on the noob: head 9-20 degrees off the flight all the way.
   A flying body (Throw.fly: throws, swats, pan hits, admin powers) goes through the walls its player can walk through
   and only those (Brice, 2026-10-16): the group wall (tag GroupWall) when InGroup, each playtime wall (tag
   PlaytimeWall) Shared/Playtime.isOpen says is open: NoCollisionConstraints (folder PassWalls in the character) until
