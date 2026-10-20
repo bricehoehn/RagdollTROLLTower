@@ -158,6 +158,27 @@ eyes): eyes wide open with tears welling up, eyebrows raised, mouth open screami
 Do not change anything else. No text, no watermarks, no extra characters.
 ```
 
+### First-person swat (13b_fp_swat_his.jpg, set FPSwat, girl ad batch 2026-10-20)
+```
+Image 1 is the exact picture: a first-person Roblox Studio screenshot looking down from the top of a very tall,
+colorful obby tower shaft. Keep it exactly: the camera, the framing, my white Roblox hand on the left gripping the
+dark-blue fly swatter raised high, my other white hand reaching out on the right, the round lime-green peg end at the
+bottom, the cute blonde Roblox girl (long wavy hair, pink bow and tiara, pink-and-white striped top and skirt)
+standing on its edge and tipping backward with both arms flung up, the shaft levels (orange, pink, purple, blue)
+dropping away behind and below her, and every object's shape, place, color and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, slight depth of
+field on the far bottom of the shaft only, so the drop looks huge and deep. Every stud stays exactly as in the
+screenshot: same size, spacing, count and square shape on every surface, clean and crisp like real Roblox studs; no
+blurry, melted, warped or extra studs.
+
+One face change: she looks straight at the camera, TERRIFIED, in the same cute doll face style (big glossy dark
+eyes): eyes wide open with tears welling up, eyebrows raised, mouth open screaming.
+
+Do not change anything else. No text, no watermarks, no extra characters.
+```
+
 ## Older two-step prompts (before the staged shots; kept for reference, not the method any more)
 Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own avatar, the bacon man, and the classic
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
