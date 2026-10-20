@@ -6,8 +6,10 @@ Build order: docs/ROADMAP.md.
 - Bounty (top): more Trolls for payback (trolling whoever just trolled you); the player is told and prompted, e.g. a
   notification at the top of the screen.
 - Trolls as a currency: spend Trolls to unlock things instead of only finishing the obbies. Must not change the
-  player list or the map leaderboard (lifetime Trolls stays; a separate spendable balance). Open picks: what it buys,
-  whether nuke kills count, where to spend, the name.
+  player list or the map leaderboard (lifetime Trolls stays; a separate spendable balance). Brice so far: shown with a
+  "$" in front ("$25 Trolls") so it reads as money; Escapes ("revives") cost about $25 Trolls (he thought of $50).
+  Still open: what else it buys, whether nuke kills count, where to spend. Bounty: he likes it (ties in with the
+  5-Troll red outline streak).
 
 ## Ideas for after launch (agent, 2026-10-12)
 - Prize wheel / paid spins like the reference (+1 / +5 / +10): Roblox requires showing the odds before purchase.
