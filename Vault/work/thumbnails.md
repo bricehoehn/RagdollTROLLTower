@@ -77,7 +77,8 @@ tools/studio/thumb_kit.luau.
   2 FPSwat (Pink Princess teetering on the top west peg's tip, your own hand swinging the fly swatter):
     (-34.8, 298.4, -4.3) -> (-25, 294, -3.8). The drop barely shows: tilt down a bit.
   3 DoubleDangle (Leopard Baddie + Y2K Hot Pink, one per hand, Level09 peg x 14): (14, 277.6, 28.6) -> (14, 258, 21);
-    the bacon's neck hole shows: nudge forward.
+    the bacon's neck hole shows: nudge forward. For his shot the see-through north walls (Level02-08 WallNorth,
+    0.5) were made solid (original in attribute ThumbOrigTransparency): put back after the batch.
   4 YeetAbove (trollface bacon holds Choco Doll by the ankle, Level08 peg x -14): (-11, 251, 17) -> (-14, 234, 28).
   5 ShoulderCarry (trollface bacon, Red Bow over his left shoulder, Level09 peg x 24, yellow for contrast):
     (36, 279, 27) -> (24, 274.5, 30.5); her legs stick out straight.
