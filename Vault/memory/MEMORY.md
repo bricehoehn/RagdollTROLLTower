@@ -13,3 +13,4 @@
 - [Thumbnail staging split](thumbnail-staging-split.md) — I stage the scene in his thumbnail place; he moves the camera and screenshots
 - [Placement: just do it](placement-just-do-it.md) — where-to-put-it asks: place it by his words fast, screenshot, let him adjust
 - [Noob isn't a real player](noob-not-a-real-player.md) — test ragdoll/throw on your own character with 0.2 s lag; say what needs a live test
+- [Ideas: talk first, one each](ideas-talk-first-one-each.md) — several ideas pitched: discuss, note in TODO, build each in its own prompt
