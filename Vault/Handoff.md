@@ -1,5 +1,5 @@
 # Handoff: Ragdoll Troll Tower
-What's live + game-wide warnings only (under ~25 lines). Each topic's status: Vault/work/<topic>.md.
+What's live + game-wide warnings only (under ~40 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
 - LIVE = master up to 6c3c4f1 (Brice published 2026-10-17: "published"; nothing uncommitted), with the place as
