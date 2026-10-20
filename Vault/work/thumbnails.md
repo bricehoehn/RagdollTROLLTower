@@ -1,4 +1,4 @@
-# Thumbnails: ad results read (prone hold wide + yeet drop win); new scene ideas next (2026-10-19)
+# Thumbnails: girl ad batch: #1 Slip grip staged, Brice framing (2026-10-19)
 Prompts: marketing/thumbnail-prompts.md ("The staged shots" on top = the ones to copy; older two-step prompts below).
 Photos: marketing/thumbnail-refs/ (hug/ = the remakes). Rules: the thumbnails-ads skill. Re-shoots:
 tools/studio/thumb_kit.luau.
@@ -67,5 +67,12 @@ tools/studio/thumb_kit.luau.
   person, carpet jealous, Become Admin (all 1.2%), the lone falling noob (1.6-2.8%). Same picture swings 1.8-4.1% CTR
   between campaigns: under ~1000 impressions or < ~0.5% apart = noise. Formula: troll above, scared noob below, a deep
   rainbow shaft under him.
+- Girl ad batch (Brice, 2026-10-19: "replace the noob with a girl model ... cutesie ones, blonde one, switch them
+  up"): girls from Shared/Outfits.luau (bundle look via GetBundleDetailsAsync -> outfit, + its Face.Head, skin, items).
+  The file had reopened without ThumbnailSets (only Coils, Art in ServerStorage): sets now built inline (AnimationConstraint
+  joints). #1 Slip grip = Workspace.SlipGrip: the headless bacon prone on the middle peg, root (-14, ~319.6, -28), chest
+  over the tip, LEFT hand holding Lavender Doll's right hand by the fingertips; she hangs face-up toward the camera.
+  Camera (-14.07, 324.1, -25.6) looking at (-14.15, 303.8, -19.5), FOV 90 (12_slip_grip_staged.jpg). Next girls:
+  Pink Princess, Blocky Doll, Pink Sporty, Leopard Baddie, Y2K Hot Pink (blonde, cute).
 ## Waiting on Brice
 - Which shots go in the ad batch; the 5th idea.
