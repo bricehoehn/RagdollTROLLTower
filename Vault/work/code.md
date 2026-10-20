@@ -1,4 +1,4 @@
-# Code: $Trolls step 1 + review fixes done, not published (2026-10-19); grab-axis needs 2 players
+# Code: all live (d92bbb5, 2026-10-19): $Trolls steps 1-2; step 3 bounty next; grab-axis needs 2 players
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
@@ -77,10 +77,10 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
   chat box), Admin / Animations level on the right (Vault/work/ui.md). Check on a real phone: the camera notch, the joystick.
 
 ## Next
-- Fixed 2026-10-19, not published: the code review's three "Fix first" bugs (paid Escapes / spins saved with their
+- Fixed 2026-10-19, live: the code review's three "Fix first" bugs (paid Escapes / spins saved with their
   receipt before granting, daily claim throttled, a carrier teleporting drops the body; docs/DEVELOPER_NOTES.md Shop).
 - $Trolls currency (docs/TODO.md, his picks): step 1 (saved balance, earned per Troll, anti-farm) and step 2 (Shop
-  balance, split Escape buttons, 20 Escapes product 3720190551) done, not published. Next: step 3 bounty / payback
+  balance, split Escape buttons, 20 Escapes product 3720190551) live 2026-10-19. Next: step 3 bounty / payback
   banners + head tag (no "3+ players" notice: backend only).
 - Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): after picking someone up the carrier turns oddly, as if
   pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump

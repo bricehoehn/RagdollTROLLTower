@@ -2,11 +2,11 @@
 What's live + game-wide warnings only (under ~40 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = master up to 6c3c4f1 (Brice published 2026-10-17: "published"; nothing uncommitted), with the place as
-  open in Studio. New live: easier troll-course swings (bigger boards, calmer; in the place + config), Playtime marked
-  IsPrimary on the player list, HUD buttons smaller in a left column (right pair level). Before (83602d3): nuke rework, throws through passable walls, 7.5 s stand-up, swatter sound, pan fix,
-  drawn group-sign lock. Watch: the player list order, the HUD on phones, the nuke with a full server, the grab-axis
-  bug (Vault/work/code.md).
+- LIVE = master up to d92bbb5 (Brice published 2026-10-19: "published"; nothing uncommitted). New live: $Trolls
+  (spendable currency: earned per Troll with hidden anti-farm, Escapes for 30 $Trolls, Shop balance, split Escape
+  buttons), 20 Escapes product (R$ 80), head-first throws, purchase / daily / carry-teleport fixes. Before: easier
+  swings, IsPrimary player list, HUD column, nuke rework. Watch: $Trolls with 3+ real players, the 20-pack buy, the
+  player list order, the HUD on phones, the grab-axis bug (Vault/work/code.md).
 - master = game v2 (map, tower obby, troll + coil courses, grab / throw, items, HUD + Shop, saves).
   The scrapped v1 is in archive/game-v1/ (README) and git tag `game-v1`; parts come back when he asks.
 - His real save, at his asks: 2026-10-16 Playtime + Trolls reset to 0 (were 48707 s / 121), then Escapes +99999.
