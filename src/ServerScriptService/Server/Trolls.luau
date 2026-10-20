@@ -11,8 +11,8 @@
 -- $Trolls (Brice, 2026-10-19): each Troll also pays the spendable currency (player attribute Cash, saved by Saves),
 -- server only: 1, or the victim's bounty (their Trolls when they had the red line, up to BountyMax), plus CashPayback
 -- for trolling whoever last trolled you within PaybackWindow. Nothing when the server has fewer than CashMinPlayers
--- players, the victim isn't a player, paid this player within CashSameVictim, or hasn't moved by themselves for
--- CashAfk (anti-farm; never shown). The player list and the map board keep the all-time Trolls, never spent.
+-- players or the victim isn't a player (anti-farm; never shown). CashSameVictim / CashAfk (a repeat victim, an AFK
+-- one) are off at 0 since Brice's live test. The player list and the map board keep the all-time Trolls, never spent.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,7 +41,7 @@ local function cashFor(by: Player, owner: Player?, streak: number): number
 		if not owner or #Players:GetPlayers() < C.CashMinPlayers then
 			return 0
 		end
-		if os.clock() - (movedAt[owner :: Player] or 0) > C.CashAfk then
+		if C.CashAfk > 0 and os.clock() - (movedAt[owner :: Player] or 0) > C.CashAfk then
 			return 0
 		end
 	end
@@ -52,7 +52,7 @@ local function cashFor(by: Player, owner: Player?, streak: number): number
 		paidAt[by] = paid
 	end
 	local id = if owner then owner.UserId else 0
-	if paid[id] and now - paid[id] < C.CashSameVictim and not test then
+	if C.CashSameVictim > 0 and paid[id] and now - paid[id] < C.CashSameVictim and not test then
 		return 0
 	end
 	paid[id] = now

@@ -775,7 +775,7 @@ local function toastLayer(): Frame
 		end
 		local phone = math.min(size.X, size.Y) < 600
 		local s = math.clamp(math.min(size.X / 1100, size.Y / 640), 0.55, 1.3)
-		scale.Scale = if phone then s * 0.62 else s * 0.8
+		scale.Scale = if phone then s * 0.62 else s * 1.0 -- (PC 0.8 until Brice, 2026-10-19: a quarter bigger)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	gui.Parent = player:WaitForChild("PlayerGui")

@@ -29,7 +29,9 @@
   0.8 the left four become a 2 x 2 grid); phones (touch, no keyboard): one column down the left side, all one size,
   centred at 45% of the height between Roblox's top bar and 72% (the thumbstick), the right pair level with it (above
   62%: the jump button), 10 points from the sides with ScreenInsets None (the device safe area kept them ~65 points
-  in). Every button at SIZE 0.75 at most (Brice, 2026-10-17: "the buttons are huge", then "centered, maybe slightly
+  in). Every button at SIZE 0.75 at most, PC / console x PC_BIGGER 1.25 (Brice, 2026-10-19: "ui is too small on pc";
+  also the windows up to 1.25 x 760 wide, the toasts and the held / holder buttons at 1.0 instead of 0.8 on PC;
+  phones unchanged) (Brice, 2026-10-17: "the buttons are huge", then "centered, maybe slightly
   upwards but not too high, lined up on the left side ... the other 2 admin n stuff on the right"; a ~390-point-tall
   phone: ~44-point buttons with all four, more without the Starter Pack). Tested in Studio: PC and phone layouts. Pictures only, no words under
   the buttons (Brice, 2026-10-14: "remove the words"; StudUI.button still takes a Label for other uses). The left
@@ -968,8 +970,8 @@
   (added like Escapes; everyone starts at 0). Trolls.luau pays it with each Troll, server only: 1, or the victim's
   bounty (their Trolls if 5+, at most GameConfig.Trolls.BountyMax 10), + CashPayback 1 for trolling whoever last
   trolled you within 60 s; nuke kills count. Anti-farm, never shown: no $Trolls with fewer than 3 players in the
-  server, for a non-player victim, from the same victim within 180 s, or from a victim who hasn't walked / jumped /
-  climbed by themselves for 60 s (checked each second on the server). Saves.isLoaded(player) gates spending. Tested
+  server or for a non-player victim (Brice, 2026-10-19, after his live test: "less strict"; the same-victim 180 s and
+  AFK 60 s checks are still in Trolls.luau, off at GameConfig CashSameVictim / CashAfk = 0). Saves.isLoaded(player) gates spending. Tested
   solo with the noob: DevCashAnyone on = +1, saved; off = 0 while the list still counts. Not tested: 3 players,
   bounty, payback, AFK (need real players).
   Spending (step 2, 2026-10-19): only Escapes, GameConfig.Trolls.EscapeCash 30. Remote Escape("Cash")

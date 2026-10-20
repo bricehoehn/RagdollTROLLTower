@@ -74,6 +74,8 @@ local LIST_BOTTOM = 402 -- (the player list ends at y 390, + 12)
 local EDGE = 12 -- px from the screen's sides on PC / console (was 20, scaled)
 local EDGE_TOUCH = 10 -- points from the sides on phones / tablets
 local SIZE = 0.75 -- every button this share of its design size (Brice, 2026-10-17: smaller)
+local PC_BIGGER = 1.25 -- PC / console: buttons and windows a quarter bigger (Brice, 2026-10-19: "ui is too small on pc";
+-- phones keep SIZE)
 local GAP = 12
 local TAG_ABOVE = 0.34 -- (the value tag pokes this far above its tile, of the tile's width)
 local GRID_TILE = 100 -- (the 2 x 2 grid's tiles, all one size)
@@ -86,7 +88,8 @@ local function fitWindow(window: StudUI.Window, width: number?)
 	local w = width or 760
 	local view = (Workspace.CurrentCamera :: Camera).ViewportSize
 	local inset = GuiService:GetGuiInset().Y
-	local s = math.min(1, (view.X - 40) / (w + 40), (view.Y - inset - 60) / (w * 560 / 760))
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local s = math.min(if touch then 1 else PC_BIGGER, (view.X - 40) / (w + 40), (view.Y - inset - 60) / (w * 560 / 760))
 	window:setSize(w * s)
 end
 
@@ -292,7 +295,7 @@ local function layout()
 			sc = math.min(view.Y / 1080, room / gridHeight(left), 1)
 		end
 		sc = math.min(sc, (view.Y - LIST_BOTTOM - 16) / rightHeight())
-		sc = math.max(sc * SIZE, 0.3)
+		sc = math.max(sc * SIZE * PC_BIGGER, 0.3)
 		local leftH
 		if grid then
 			local t = GRID_TILE * sc

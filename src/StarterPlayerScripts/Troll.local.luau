@@ -1377,7 +1377,7 @@ local function layout()
 	end
 	local phone = math.min(size.X, size.Y) < 600
 	local fit = math.clamp(math.min(size.X / 1100, size.Y / 640), 0.55, 1.3)
-	holderScale.Scale = if phone then fit * 0.62 else fit * 0.8
+	holderScale.Scale = if phone then fit * 0.62 else fit * 1.0 -- (PC 0.8 until Brice, 2026-10-19: a quarter bigger)
 	-- (above Roblox's hotbar: held items live there)
 	holder.Position = if phone then UDim2.new(0.5, 0, 1, -66) else UDim2.new(0.5, 0, 1, -86)
 end
