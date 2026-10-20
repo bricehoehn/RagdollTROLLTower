@@ -132,6 +132,26 @@ tear.
 Do not change anything else. No text, no watermarks, no extra characters.
 ```
 
+### Slip grip (12c_slip_grip_his.jpg, set SlipGrip, girl ad batch 2026-10-20)
+```
+Image 1 is the exact picture: a first-person Roblox Studio screenshot of me lying on my stomach on a lime-green
+studded peg at the top of a very tall, colorful tower shaft, looking down it. Keep it exactly: the camera, the
+framing, my white Roblox hand and black sleeve at the bottom left holding the girl's hand by her fingertips, the round
+lime end of the peg at the bottom, the cute blonde Roblox girl (pigtails, small pink bow, lavender top, white skirt)
+hanging below it by that one arm, her other arm flung out, the lime pegs on the right, every level of the shaft
+(orange, pink, purple, blue) down to the small green lobby floor at the very bottom, and every object's shape,
+place, color and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, the same square
+Roblox studs, slight depth of field on the far bottom of the shaft only, so the drop looks huge and deep.
+
+One face change: she looks straight up into the camera, TERRIFIED, in the same cute doll face style (big glossy dark
+eyes): eyes wide open with tears welling up, eyebrows raised, mouth open screaming.
+
+Do not change anything else. No text, no watermarks, no extra characters.
+```
+
 ## Older two-step prompts (before the staged shots; kept for reference, not the method any more)
 Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own avatar, the bacon man, and the classic
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
