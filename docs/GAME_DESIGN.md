@@ -246,7 +246,9 @@ re-check each with him as its part comes back.
   while any bubble is on you).
 - Throw: a high arc up to ~65 studs on flat ground (v2: hold the click and let go, toward where your character faces,
   above). Funny extras: tumble spin, flailing limbs, bouncy until you get up, BONK + circling stars on hard hits,
-  flying bodies knock over players they hit (OOF), 12% SUPER THROWs (1.65x), YEET / GOTCHA / ESCAPED pop-ups (no
+  flying bodies knock over players they hit (OOF), thrown bodies fly the held end first and stay floppy the whole time
+  (Brice, 2026-10-19: Classic holds the shoulders, so head and shoulders first; every future carry animation names
+  the part its hands hold and is thrown from there, e.g. held by the legs = legs first), 12% SUPER THROWs (1.65x), YEET / GOTCHA / ESCAPED pop-ups (no
   trail: Brice removed v1's rainbow trail, 2026-10-13). Above every head: Trolls (Brice, 2026-10-13: "1 Troll" for
   each player who dies because of you, thrown / slapped / yanked to their death or dying while you hold them; nothing
   at 0; back to 0 when you die), colored by tier (10 / 50 / 100 / 500). At 5 Trolls a red line around your body
