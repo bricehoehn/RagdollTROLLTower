@@ -6,6 +6,7 @@ building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ra
 - 8c78b49 (not published): player list column + wall board say "Lifetime Trolls" (Brice: not the balance).
   Also not published: gold "$Trolls: n" bar top centre (Hud), press = Shop; pop-ups start under it. Phone look untested.
   Also: far blur (Lighting.DepthOfField medium, in the place: needs his Ctrl+S) + Settings "Distance blur" ON / OFF (saved).
+  Also: spawn drop (limp from the top of the tower, safe until up + 2 s, blurry screen clears as you fall). Live check: grab a spawner.
 - Whole v2 game playable: tower obby, troll + coil courses, arena, lobby rooms, grab / throw / ragdoll, items, HUD,
   Shop, Starter Pack, Admin, Daily wheel, Settings (saved), saves (Trolls column saved), analytics.
 - Lava sea 50 studs under the map (tools/studio/build_lava.luau, Fabric: no glare), warm sunset sky (Lighting, in the

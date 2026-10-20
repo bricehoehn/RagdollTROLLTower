@@ -29,6 +29,8 @@ local Trolls = require(script.Parent.Trolls)
 
 local G = GameConfig.Grab
 local T = GameConfig.Throw
+local S = GameConfig.Spawn
+local F = GameConfig.Falls
 local CARRIED_GROUP = "Carried"
 
 local Carry = {}
@@ -507,15 +509,70 @@ local function throttled(player: Player): boolean
 	return false
 end
 
-local function onCharacter(character: Model)
-	character:AddTag("TrollCharacter")
-	character:SetAttribute("ProtectedUntil", now() + G.SpawnProtection)
+-- the spawn bubble (a ForceField + ProtectedUntil): a player dropped in from the top stays safe while limp from the
+-- drop and S.SafeAfterUp after standing up (S.SafeMax at most); a dummy, or a drop that never went limp, G.SpawnProtection
+local function protectSpawn(character: Model, dropped: boolean)
 	local bubble = Instance.new("ForceField")
 	bubble.Name = "SpawnBubble"
 	bubble.Parent = character
-	task.delay(G.SpawnProtection, function()
+	local function endIn(seconds: number)
+		character:SetAttribute("ProtectedUntil", now() + seconds)
+		task.delay(seconds, function()
+			bubble:Destroy()
+		end)
+	end
+	if not dropped then
+		endIn(G.SpawnProtection)
+		return
+	end
+	character:SetAttribute("ProtectedUntil", now() + S.SafeMax)
+	task.spawn(function()
+		local started = os.clock()
+		local wasLimp = false
+		while bubble.Parent and character.Parent and os.clock() - started < S.SafeMax do
+			if Ragdoll.isRagdolled(character) then
+				wasLimp = true
+			elseif wasLimp then
+				endIn(S.SafeAfterUp) -- (stood up)
+				return
+			elseif os.clock() - started > 3 then
+				endIn(G.SpawnProtection) -- (the drop never went limp)
+				return
+			end
+			task.wait(0.1)
+		end
 		bubble:Destroy()
 	end)
+end
+
+-- every spawn drops in limp from just under the top room, down the middle of the tower, onto the SpawnLocation
+local function dropIn(player: Player, character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10) :: BasePart?
+	while root and not character:IsDescendantOf(workspace) and player.Character == character do
+		task.wait()
+	end
+	local base = workspace:FindFirstChild("Base")
+	local spawn = base and base:FindFirstChild("SpawnLocation")
+	if not root or player.Character ~= character or not (spawn and spawn:IsA("BasePart")) then
+		return
+	end
+	local angle, reach = math.random() * 2 * math.pi, math.sqrt(math.random()) * S.Spread
+	local at = Vector3.new(spawn.Position.X + math.cos(angle) * reach, S.DropHeight, spawn.Position.Z + math.sin(angle) * reach)
+	character:PivotTo(CFrame.new(at) * CFrame.Angles(0, math.random() * 2 * math.pi, 0))
+	root.AssemblyLinearVelocity = Vector3.zero
+	task.wait()
+	if player.Character == character then
+		Ragdoll.start(character, { Settle = true, MinTime = F.MinTime, MaxTime = F.MaxTime, Owner = player })
+	end
+end
+
+local function onCharacter(character: Model)
+	character:AddTag("TrollCharacter")
+	local player = Players:GetPlayerFromCharacter(character)
+	protectSpawn(character, player ~= nil)
+	if player then
+		task.spawn(dropIn, player, character)
+	end
 	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
 	if humanoid then
 		humanoid.Died:Connect(function()

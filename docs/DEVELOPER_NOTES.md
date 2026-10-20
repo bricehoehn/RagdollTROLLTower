@@ -284,7 +284,7 @@
   to ~70 mid-stride). Tested: walking + a missed R2, the joints moved at most 6 degrees a frame at both ends (the
   walk's own pace); a catch eased into the hold; a throw eased out at most 5 a frame. Server: swing
   cooldown, then `Carry.grab` if `refusal` allows (range ServerRange, cooldown, states, the spawn bubble: ProtectedUntil
-  or any ForceField on the target; Carry.Start turns SpawnLocation bubbles off, ours lasts Grab.SpawnProtection 5 s; the pair block), else just GrabAt (a swing at nobody; "apart" gets a toast, a protected target no words: Brice). `Carry.grab` welds the body where
+  or any ForceField on the target; Carry.Start turns SpawnLocation bubbles off, ours: see "Spawn drop" below; the pair block), else just GrabAt (a swing at nobody; "apart" gets a toast, a protected target no words: Brice). `Carry.grab` welds the body where
   it stands (CarryWeld attributes From / Hold = its C0 there / in the arms) and sets GrabAt; every client plays the
   swing (arms shoot out, settle into the hold by Grab.Lunge, or back down on a miss) and glides a caught body in with
   a little hop (Grab.PullIn, timed from when that client first sees the weld); the server sets C0 = Hold after PullIn.
@@ -1062,6 +1062,16 @@
   shaft). Colors: a rainbow fade, HSV saturation 0.3, value 0.96, hue +36 degrees per level from the base green:
   base (171,245,186), aqua (171,245,231), sky blue (171,215,245), blue (172,171,245), violet (216,171,245),
   pink (245,171,230), rose (245,171,186), peach (245,201,171), yellow (244,245,171), lime (200,245,171).
+- Spawn drop (Brice, 2026-10-20: "when people spawn, they fall from the top, and ragdoll down ... protection from
+  dmg/grabs until they stand up from the ragdoll, and then give them like 2 seconds"): Carry onCharacter -> dropIn
+  pivots every player's new body to GameConfig.Spawn.DropHeight 338 (just under Obby.Top.TopRoom.Floor, y 345) over
+  Base.SpawnLocation, up to Spread 8 studs off the middle (random), and Ragdoll.start's it like a fall (Owner = the
+  player: their game simulates it, Falls.MinTime / MaxTime). protectSpawn: ForceField "SpawnBubble" + ProtectedUntil
+  while limp, then SafeAfterUp 2 s after standing; SafeMax 15 s at most; no limp within 3 s (or a dummy) =
+  Grab.SpawnProtection 5 s. StarterPlayerScripts/SpawnBlur.local: a BlurEffect "SpawnBlur" in the camera, Size 40,
+  held 0.25 s, cleared over 1 s (Spawn.Blur / BlurHold / BlurFade). Tested in Studio (my own respawns): limp at y 338,
+  landed ~2 s later, bubble on while limp, up at MaxTime 7 s (nobody pressed jump) -> bubble gone 2 s later; blur
+  ~40 -> 0 in the first ~1.25 s of the fall. Not tested: someone trying to grab a dropping / limp spawner (2 players).
 - Lighting + sky (set in the place, matched to Brice's reference screenshots, 2026-10-12): the sun fixed at 3 pm
   (ClockTime 15, latitude 15; nothing changes it, so it never gets dark), Brightness 1.4 (more washes the sunny side
   out), GlobalShadows off (no cast shadows: roofed rooms are as evenly bright inside as the reference's), Ambient

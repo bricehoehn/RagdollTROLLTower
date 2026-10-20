@@ -15,6 +15,6 @@ What's live + game-wide warnings only (under ~40 lines). Each topic's status: Va
 ## Watch out
 - The new map is built in the place itself (Workspace.Base, a green 80 x 80 box, its rooms, pedestals, outfit
   podiums; Workspace.Lava; the Lighting), not from code: it lives only in Studio until Brice saves (Ctrl+S). Spawn: Base.SpawnLocation (its own
-  bubble is turned off by code: one 5 s bubble).
+  bubble is turned off by code; once published, every spawn drops in limp from the top: docs/DEVELOPER_NOTES.md "Spawn drop").
 - Saves: DataStore PlayerData_v1 (Studio: PlayerData_Studio_v1), key u<UserId> = { Playtime, Escapes, StarterGiven, Spins, DailyAt, Streak, Won, Trolls, Settings, Cash } (Cash = $Trolls, 2026-10-19)
   (docs/DEVELOPER_NOTES.md "Saves"): add fields, never rename or drop them.

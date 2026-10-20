@@ -13,6 +13,18 @@ GameConfig.Falls = {
 	StandBlend = 0.5, -- seconds: getting up, every screen blends the body from how it lay to standing (Troll.local)
 }
 
+GameConfig.Spawn = { -- dropping in (Brice, 2026-10-20: "when people spawn, they fall from the top, and ragdoll down")
+	DropHeight = 338, -- every spawn starts limp this high over the SpawnLocation (the tower's bottom), just under the top
+	-- room's floor (Obby.Top.TopRoom.Floor, y 345), and falls down the open middle of the tower
+	Spread = 8, -- studs from the middle at most (random), so players spawning together don't land on each other
+	SafeAfterUp = 2, -- protected while limp from the drop, then this long after standing up (Brice: "like 2 seconds")
+	SafeMax = 15, -- protected this long at most (never got up: lag, AFK)
+	Blur = 40, -- your screen starts this blurry (a BlurEffect's Size)...
+	BlurHold = 0.25, -- ...stays so this long...
+	BlurFade = 1, -- ...then clears over this long, while you fall (Brice: "a second or so where the screen is super blurry
+	-- and fades into clearness about a second in")
+}
+
 GameConfig.Obby = { -- the tower's pieces (Server/Obby.server.luau)
 	StripDamage = 0.35, -- share of your full health a glowing white strip takes per touch (Brice, 2026-10-13: "33
 	-- percent dmg when u touch it not 100"; 35 so three quick touches kill: health grows back ~1 a second, and 3 x 34
@@ -120,7 +132,8 @@ GameConfig.Grab = {
 	-- live the body reaches the thrower's screen a ping late and still passes through them then)
 	SetDownPairCooldown = 1, -- the same after a SET DOWN (Brice, 2026-10-15: "when u sit them down its a 1 second delay
 	-- rather than 3, only when setting them down"); none after an Escape
-	SpawnProtection = 5, -- seconds of the spawn bubble (Brice: 5 s bubble, 5 s safe). Nobody can grab or knock you
+	SpawnProtection = 5, -- seconds of the spawn bubble when there's no drop (dummies, a drop that failed; players get
+	-- GameConfig.Spawn's: limp + 2 s) (Brice: 5 s bubble, 5 s safe). Nobody can grab or knock you
 	-- while a bubble (ForceField) is on you (Brice: "where the clear globe is around you, you shouldn't be allowed to
 	-- be picked up"). The only spawn bubble is ours: Carry turns the SpawnLocations' own off.
 	EscapeProtection = 10, -- after an Escape, nobody can grab or knock you this long, like the spawn bubble (Brice,
