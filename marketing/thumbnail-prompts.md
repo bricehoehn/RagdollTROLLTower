@@ -179,6 +179,27 @@ eyes): eyes wide open with tears welling up, eyebrows raised, mouth open screami
 Do not change anything else. No text, no watermarks, no extra characters.
 ```
 
+### Double dangle (14b_double_dangle_his.jpg, set DoubleDangle, girl ad batch 2026-10-20)
+```
+Image 1 is the exact picture: a first-person Roblox Studio screenshot looking straight down a very tall, colorful
+obby tower shaft. Keep it exactly: the camera, the framing, my two white Roblox hands on the left and right, each one
+holding a blonde Roblox girl by her raised hand, both girls dangling side by side over the drop (left: long wavy
+blonde hair in a high ponytail, glam makeup; right: long blonde hair with braids, pink glasses, freckles, hot-pink
+top), the lime peg under them, every level of the shaft (pink, purple, blue, teal) down to the small green floor at
+the very bottom, the orange studded wall on the right, and every object's shape, place, color and count.
+
+Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
+gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, slight depth of
+field on the far bottom of the shaft only, so the drop looks huge and deep. Every stud stays exactly as in the
+screenshot: same size, spacing, count and square shape on every surface, clean and crisp like real Roblox studs; no
+blurry, melted, warped or extra studs.
+
+One face change: both girls look straight up into the camera, TERRIFIED, keeping their own face styles and makeup:
+eyes wide open with tears welling up, eyebrows raised, mouths open screaming.
+
+Do not change anything else. No text, no watermarks, no extra characters.
+```
+
 ## Older two-step prompts (before the staged shots; kept for reference, not the method any more)
 Reference photos: `marketing/thumbnail-refs/` (staged in Studio with Brice's own avatar, the bacon man, and the classic
 noob). Attach the listed photos, paste the shared block first, then the scene's block. One area wrong on a good
