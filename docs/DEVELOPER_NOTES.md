@@ -956,7 +956,15 @@
   (CoreScripts PlayerList PlayerKeys), so the hours are always two digits ("08:58:12" above "10:02:33" would be wrong
   unpadded: '9' > '1'); good to 99:59:59. The wall leaderboard shows it without the leading 0. Then leaderstats
   Trolls (IntValue; Brice, 2026-10-14: "ADD A TROLL COUNT(KILLS)"): every death Trolls.luau has ever credited you with
-  (saved: Saves.luau field Trolls, "trolls are remembered between all visits"; dying doesn't reset it). Which way the
+  (saved: Saves.luau field Trolls, "trolls are remembered between all visits"; dying doesn't reset it).
+  $Trolls (Brice, 2026-10-19: the spendable currency, written "$Trolls"): player attribute Cash, saved as field Cash
+  (added like Escapes; everyone starts at 0). Trolls.luau pays it with each Troll, server only: 1, or the victim's
+  bounty (their Trolls if 5+, at most GameConfig.Trolls.BountyMax 10), + CashPayback 1 for trolling whoever last
+  trolled you within 60 s; nuke kills count. Anti-farm, never shown: no $Trolls with fewer than 3 players in the
+  server, for a non-player victim, from the same victim within 180 s, or from a victim who hasn't walked / jumped /
+  climbed by themselves for 60 s (checked each second on the server). Saves.isLoaded(player) gates spending. Tested
+  solo with the noob: DevCashAnyone on = +1, saved; off = 0 while the list still counts. Not tested: 3 players,
+  bounty, payback, AFK (need real players). Which way the
   list sorts text (highest first, like numbers) is read from the code's number sort, not seen with 2 players yet. Tested: the column shows first; a real kill adding 1 not tested (execute_luau's require is its
   own copy of Trolls.luau). `Shared/Playtime.luau` says
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened

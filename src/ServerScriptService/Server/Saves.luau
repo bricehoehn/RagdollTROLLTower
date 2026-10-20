@@ -9,6 +9,8 @@
 --   won on the wheel (each makes player attribute Owns<key> true on join, like a pass).
 --   Trolls = every death ever credited to you (Brice, 2026-10-14: "trolls are remembered between all visits"): the
 --   player list's Trolls column (leaderstats.Trolls, Server/Trolls.luau adds to it) starts at the saved count.
+--   Cash = $Trolls not spent yet (Brice, 2026-10-19: the currency; player attribute Cash, Server/Trolls.luau pays it,
+--   Shop spends it); added like Escapes, starts at 0.
 --   Settings = { Music = 0..1, Sounds = bool, Aim = bool }: the Settings window's choices (Brice, 2026-10-14: "add
 --   function to remember music options etc"): set back on the player on join (attributes SettingMusicVolume /
 --   SettingSounds / SettingAim, the ones Shared/SettingsUI reads); the client sends a change with remote
@@ -39,6 +41,7 @@ end
 local savedEscapes: { [Player]: number } = {} -- the Escapes the save already holds (as this server knows it)
 local savedSpins: { [Player]: number } = {} -- the same for Spins
 local savedTrolls: { [Player]: number } = {} -- and for the Trolls column
+local savedCash: { [Player]: number } = {} -- and for $Trolls (player attribute Cash)
 local newSettings: { [Player]: { Music: number, Sounds: boolean, Aim: boolean } } = {} -- changed, not saved yet
 local lastSettings: { [Player]: number } = {}
 local loaded: { [Player]: boolean } = {}
@@ -95,6 +98,9 @@ local function load(player: Player)
 				local spins = tonumber(t.Spins) or 0
 				savedSpins[player] = spins
 				player:SetAttribute("Spins", spins + (player:GetAttribute("Spins") or 0))
+				local cash = tonumber(t.Cash) or 0
+				savedCash[player] = cash
+				player:SetAttribute("Cash", cash + (player:GetAttribute("Cash") or 0))
 				local trolls = tonumber(t.Trolls) or 0
 				savedTrolls[player] = trolls
 				local column = trollsColumn(player)
@@ -144,8 +150,9 @@ local function save(player: Player)
 		local addSpins = (player:GetAttribute("Spins") or 0) - (savedSpins[player] or 0)
 		local column = trollsColumn(player)
 		local addTrolls = if column then column.Value - (savedTrolls[player] or 0) else 0
+		local addCash = (player:GetAttribute("Cash") or 0) - (savedCash[player] or 0)
 		local settings = newSettings[player]
-		if add == 0 and addSpins == 0 and addTrolls == 0 and not settings then
+		if add == 0 and addSpins == 0 and addTrolls == 0 and addCash == 0 and not settings then
 			return
 		end
 		local ok, err = pcall((store :: DataStore).UpdateAsync, store, key(player), function(old)
@@ -153,6 +160,7 @@ local function save(player: Player)
 			data.Escapes = math.max(0, (tonumber(data.Escapes) or 0) + add)
 			data.Spins = math.max(0, (tonumber(data.Spins) or 0) + addSpins)
 			data.Trolls = math.max(0, (tonumber(data.Trolls) or 0) + addTrolls)
+			data.Cash = math.max(0, (tonumber(data.Cash) or 0) + addCash)
 			if settings then
 				data.Settings = { Music = settings.Music, Sounds = settings.Sounds, Aim = settings.Aim }
 			end
@@ -165,10 +173,16 @@ local function save(player: Player)
 			savedEscapes[player] = (savedEscapes[player] or 0) + add
 			savedSpins[player] = (savedSpins[player] or 0) + addSpins
 			savedTrolls[player] = (savedTrolls[player] or 0) + addTrolls
+			savedCash[player] = (savedCash[player] or 0) + addCash
 		elseif usable(err) then
 			warn("[Saves] escapes / spins / trolls save failed for " .. player.Name .. ": " .. tostring(err))
 		end
 	end)
+end
+
+-- true once the player's save has been read (so a purchase never spends $Trolls the save may not hold yet)
+function Saves.isLoaded(player: Player): boolean
+	return loaded[player] == true
 end
 
 local function waitLoaded(player: Player): boolean
@@ -319,6 +333,7 @@ function Saves.start()
 		savedEscapes[player] = nil
 		savedSpins[player] = nil
 		savedTrolls[player] = nil
+		savedCash[player] = nil
 		newSettings[player] = nil
 		lastSettings[player] = nil
 		loaded[player] = nil

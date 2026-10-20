@@ -8,6 +8,11 @@
 -- dying in your arms). Your own fall or walking into a kill strip by yourself counts for nobody.
 -- At GameConfig.Trolls.Outline (5) your body gets a red line around it (Brice, 2026-10-13: a Highlight named
 -- TrollOutline, outline only, hidden behind walls like the body), gone when you die.
+-- $Trolls (Brice, 2026-10-19): each Troll also pays the spendable currency (player attribute Cash, saved by Saves),
+-- server only: 1, or the victim's bounty (their Trolls when they had the red line, up to BountyMax), plus CashPayback
+-- for trolling whoever last trolled you within PaybackWindow. Nothing when the server has fewer than CashMinPlayers
+-- players, the victim isn't a player, paid this player within CashSameVictim, or hasn't moved by themselves for
+-- CashAfk (anti-farm; never shown). The player list and the map board keep the all-time Trolls, never spent.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,10 +22,48 @@ local Ragdoll = require(ReplicatedStorage.Ragdoll)
 
 local Trolls = {}
 
+local C = GameConfig.Trolls
+local isStudio = game:GetService("RunService"):IsStudio()
+
 local GRACE = 3 -- seconds after getting up (or getting free) that a death still counts for whoever caused it
 
 type Blame = { by: Player, freeAt: number? }
 local blamed: { [Model]: Blame } = {}
+local movedAt: { [Player]: number } = {} -- the last time each player walked, jumped or climbed by themselves
+local paidAt: { [Player]: { [number]: number } } = {} -- [troller][victim's UserId] = when that victim last paid them
+local trolledBy: { [Player]: { by: Player, at: number } } = {} -- who last trolled each player, for payback
+
+-- the $Trolls one Troll pays `by` for `owner` (0 = none); `streak` = the victim's Trolls before dying
+local function cashFor(by: Player, owner: Player?, streak: number): number
+	-- (Studio test: workspace attribute DevCashAnyone = true pays for the noob too, alone in the server)
+	local test = isStudio and workspace:GetAttribute("DevCashAnyone") == true
+	if not test then
+		if not owner or #Players:GetPlayers() < C.CashMinPlayers then
+			return 0
+		end
+		if os.clock() - (movedAt[owner :: Player] or 0) > C.CashAfk then
+			return 0
+		end
+	end
+	local now = os.clock()
+	local paid = paidAt[by]
+	if not paid then
+		paid = {}
+		paidAt[by] = paid
+	end
+	local id = if owner then owner.UserId else 0
+	if paid[id] and now - paid[id] < C.CashSameVictim and not test then
+		return 0
+	end
+	paid[id] = now
+	local cash = if streak >= C.Outline then math.min(streak, C.BountyMax) else 1
+	local last = trolledBy[by]
+	if owner and last and last.by == owner and now - last.at <= C.PaybackWindow then
+		cash += C.CashPayback
+		trolledBy[by] = nil
+	end
+	return cash
+end
 
 -- `by` (a character) just sent `victim` flying or grabbed them: their death counts for `by`'s player
 function Trolls.blame(victim: Model, by: Model?)
@@ -42,7 +85,9 @@ local function died(victim: Model)
 	local blame = blamed[victim]
 	blamed[victim] = nil
 	local owner = Players:GetPlayerFromCharacter(victim)
+	local streak = 0
 	if owner then
+		streak = owner:GetAttribute("Trolls") or 0
 		owner:SetAttribute("Trolls", 0) -- (dying resets yours)
 	end
 	if not blame or (blame.freeAt and os.clock() - blame.freeAt > GRACE) then
@@ -55,6 +100,13 @@ local function died(victim: Model)
 		local total = stats and stats:FindFirstChild("Trolls")
 		if total and total:IsA("IntValue") then
 			total.Value += 1
+		end
+		local cash = cashFor(by, owner, streak)
+		if cash > 0 then
+			by:SetAttribute("Cash", (by:GetAttribute("Cash") or 0) + cash)
+		end
+		if owner then
+			trolledBy[owner] = { by = by, at = os.clock() }
 		end
 	end
 end
@@ -108,7 +160,37 @@ local function track(player: Player)
 	outline(player)
 end
 
+-- who is moving by themselves (walking, jumping, climbing, swimming; not held or limp): the AFK check
+local SELF_MOVING = {
+	[Enum.HumanoidStateType.Running] = true,
+	[Enum.HumanoidStateType.Jumping] = true,
+	[Enum.HumanoidStateType.Climbing] = true,
+	[Enum.HumanoidStateType.Swimming] = true,
+}
+local function watchMoves()
+	while true do
+		task.wait(1)
+		local now = os.clock()
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if character and humanoid and root and root:IsA("BasePart") and SELF_MOVING[humanoid:GetState()]
+				and not character:GetAttribute("Carried") and not Ragdoll.isRagdolled(character)
+				and (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude > 2 then
+				movedAt[player] = now
+			end
+		end
+	end
+end
+
 function Trolls.Start()
+	Players.PlayerRemoving:Connect(function(player)
+		movedAt[player] = nil
+		paidAt[player] = nil
+		trolledBy[player] = nil
+	end)
+	task.spawn(watchMoves)
 	Players.PlayerAdded:Connect(track)
 	for _, player in Players:GetPlayers() do
 		track(player)

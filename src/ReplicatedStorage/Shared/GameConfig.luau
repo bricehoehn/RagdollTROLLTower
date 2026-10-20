@@ -23,6 +23,14 @@ GameConfig.Obby = { -- the tower's pieces (Server/Obby.server.luau)
 GameConfig.Trolls = { -- players who died because of you this life (Server/Trolls.luau)
 	Outline = 5, -- this many and your body gets a red line around it (Brice, 2026-10-13), until you die
 	OutlineColor = Color3.fromRGB(255, 0, 0),
+	-- $Trolls: the spendable currency (Brice, 2026-10-19; player attribute Cash, saved). Every Troll also pays $Trolls
+	-- unless one of these says no (anti-farm, server only, never shown):
+	CashMinPlayers = 3, -- fewer players than this in the server: no $Trolls (two friends farming each other)
+	CashSameVictim = 180, -- seconds before the same victim pays the same player again
+	CashAfk = 60, -- a victim who hasn't moved by themselves for this long pays nothing (throwing an AFK player off)
+	CashPayback = 1, -- extra $Trolls for trolling whoever last trolled you...
+	PaybackWindow = 60, -- ...within this many seconds
+	BountyMax = 10, -- a victim with Outline+ Trolls pays their Troll count (the bounty), at most this
 }
 
 GameConfig.TrollButtons = { -- the troll course's red buttons (Server/TrollButtons.server.luau; Brice, 2026-10-13)

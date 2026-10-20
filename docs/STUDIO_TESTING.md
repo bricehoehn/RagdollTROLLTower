@@ -22,7 +22,7 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
   `DevDummyGrab` / `DevDummyThrow` = "Noob" (it grabs / throws you), `DevPlayerGrab` = "Noob" (you grab it, wherever
   it is; both take the target's spawn bubble off first: nobody can be grabbed inside one), `DevPlayerLetGo` = "Throw" (the farthest throw, with the swing) / "Drop" / "Timeout", `DevSwatMe` = "Noob" (it swats you: the exact knock of a fly swatter hit, Throw.fly "SWAT!"), `DevEscapes` = n,
   `DevPlaytime` = n (seconds: everyone's JoinedAt moves n earlier, so the playtime hall's walls open sooner),
-  `DevMusicOff` = true (set in Edit, saved with the place, Brice 2026-10-14: keep it on so his tests are silent; live ignores it), `DevGroup` = "in" / "out" (you as a member of Brice's group or not: the group room's wall and balloons). Roblox's
+  `DevMusicOff` = true (set in Edit, saved with the place, Brice 2026-10-14: keep it on so his tests are silent; live ignores it), `DevGroup` = "in" / "out" (you as a member of Brice's group or not: the group room's wall and balloons), `DevCashAnyone` = true (kills pay $Trolls alone and for the noob: skips the 3-player, AFK and same-victim checks; clear it after). Roblox's
   group join prompt is CoreGui: screen_capture can't see it; a second PromptJoinAsync says "already in progress".
 
 ## Test profiles and Brice's test data
