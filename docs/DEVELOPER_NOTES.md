@@ -971,7 +971,16 @@
   server, for a non-player victim, from the same victim within 180 s, or from a victim who hasn't walked / jumped /
   climbed by themselves for 60 s (checked each second on the server). Saves.isLoaded(player) gates spending. Tested
   solo with the noob: DevCashAnyone on = +1, saved; off = 0 while the list still counts. Not tested: 3 players,
-  bounty, payback, AFK (need real players). Which way the
+  bounty, payback, AFK (need real players).
+  Spending (step 2, 2026-10-19): only Escapes, GameConfig.Trolls.EscapeCash 30. Remote Escape("Cash")
+  (Server/Carry): held with a saved Escape = that one first; else needs Saves.isLoaded and Cash >= 30, then Cash -30,
+  Escapes +1, used at once if held (else kept + a toast); short = "Not enough $Trolls". The Shop (Shared/StoreUI):
+  a gold "$Trolls: n" chip centred over the cards; the Escape card's button split into two halves the same size, R$
+  (green) | 30 $Trolls (gold, grey when short). Held (Troll.local): with saved Escapes one ESCAPE (n) button; with
+  none two 270 x 104 buttons side by side, ESCAPE / R$ 8 (red) | ESCAPE / 30 $Trolls (gold, grey when short), two lines
+  each. Product Escape20 "20 Escapes" (Id 3720190551, R$ 80 = half of 20 x 8; ShopItems Escapes = 20, saved with its
+  receipt; card x20 ESCAPES). Tested: shop screenshot, held buttons screenshot, 35 -> 5 and out, 5 = still held.
+  Which way the
   list sorts text (highest first, like numbers) is read from the code's number sort, not seen with 2 players yet. Tested: the column shows first; a real kill adding 1 not tested (execute_luau's require is its
   own copy of Trolls.luau). `Shared/Playtime.luau` says
   which walls are open for a player (by time, or skipped: player attribute PlaytimeSkipped = the last wall opened

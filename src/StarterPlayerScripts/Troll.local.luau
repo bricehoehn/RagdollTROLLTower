@@ -1164,22 +1164,71 @@ local function bottomButton(name: string, text: string, color: Color3, onClick: 
 	b.Parent = holder
 	return b
 end
-local escapeButton = bottomButton("Escape", "ESCAPE  R$ " .. Prices.text("Escape"), Color3.fromRGB(235, 70, 70), function()
+-- escapes you already have: one button says how many, not the price (Brice, 2026-10-15: with the price on it "they
+-- wont know they have any"); the server spends one of them first (Server/Carry). None: two buttons the same size
+-- side by side (Brice, 2026-10-19), ESCAPE R$ (this player's price: Shared/Prices) | ESCAPE n $Trolls (remote
+-- Escape("Cash"), grey while you can't afford it).
+local HALF = Vector2.new(270, BUTTON_SIZE.Y)
+local HALF_GAP = 12
+local GOLD = Color3.fromRGB(255, 176, 32)
+local escapeButton = bottomButton("Escape", "ESCAPE", Color3.fromRGB(235, 70, 70), function()
 	escapeRemote:FireServer()
 end)
--- escapes you already have: the button says how many, not the price (Brice, 2026-10-15: with the price on it "they
--- wont know they have any"); the server spends one of them first (Server/Carry). The price is this player's (Shared/Prices).
-do
-	local label = (escapeButton :: any).Body.Face:FindFirstChild("Label") :: TextLabel?
-	local function show()
-		local have = player:GetAttribute("Escapes") or 0
-		if label then
-			label.Text = if have > 0 then "ESCAPE (" .. have .. ")" else "ESCAPE  R$ " .. Prices.text("Escape")
-		end
-	end
-	player:GetAttributeChangedSignal("Escapes"):Connect(show)
-	Prices.watch(show)
+local function halfButton(name: string, color: Color3, side: number, onClick: () -> ()): TextButton
+	local b = StudUI.bar({ Name = name, Color = color, Text = "", Aspect = HALF.X / HALF.Y, OnClick = onClick })
+	b.AnchorPoint = Vector2.new(0.5, 1)
+	b.Position = UDim2.new(0.5, side * (HALF.X + HALF_GAP) / 2, 1, 0)
+	b.Size = UDim2.fromOffset(HALF.X, HALF.Y)
+	b.Visible = false
+	b.Parent = holder
+	return b
 end
+local escapeRobux = halfButton("EscapeRobux", Color3.fromRGB(235, 70, 70), -1, function()
+	escapeRemote:FireServer()
+end)
+local escapeCash: TextButton
+local cashColor: Color3? = nil
+local function cashButtonFor(color: Color3)
+	if escapeCash and cashColor == color then
+		return
+	end
+	local visible = escapeCash ~= nil and escapeCash.Visible
+	if escapeCash then
+		escapeCash:Destroy()
+	end
+	cashColor = color
+	escapeCash = halfButton("EscapeCash", color, 1, function()
+		escapeRemote:FireServer("Cash")
+	end)
+	escapeCash.Visible = visible
+end
+cashButtonFor(GOLD)
+local escapeShown = false
+local function labelOf(b: TextButton): TextLabel?
+	return (b :: any).Body.Face:FindFirstChild("Label") :: TextLabel?
+end
+local function showEscape()
+	local have = player:GetAttribute("Escapes") or 0
+	local cost = GameConfig.Trolls.EscapeCash
+	cashButtonFor(if (player:GetAttribute("Cash") or 0) >= cost then GOLD else Color3.fromRGB(150, 156, 168))
+	local one, robux, cash = labelOf(escapeButton), labelOf(escapeRobux), labelOf(escapeCash)
+	if one then
+		one.Text = "ESCAPE (" .. have .. ")"
+	end
+	if robux then
+		robux.Text = "ESCAPE\nR$ " .. Prices.text("Escape") -- (two lines each: both halves read alike)
+	end
+	if cash then
+		cash.Text = "ESCAPE\n" .. cost .. " $Trolls"
+	end
+	escapeButton.Visible = escapeShown and have > 0
+	escapeRobux.Visible = escapeShown and have <= 0
+	escapeCash.Visible = escapeShown and have <= 0
+end
+player:GetAttributeChangedSignal("Escapes"):Connect(showEscape)
+player:GetAttributeChangedSignal("Cash"):Connect(showEscape)
+Prices.watch(showEscape)
+showEscape()
 -- phones: SET DOWN while you hold someone (keyboard E, gamepad G.SetDownPad: no button on screen)
 local setDownButton = bottomButton("SetDown", "SET DOWN", Color3.fromRGB(53, 199, 89), setDown)
 
@@ -1292,7 +1341,8 @@ local function refresh()
 	end
 	allowReset(not carried)
 	bindEscape(carried)
-	escapeButton.Visible = carried
+	escapeShown = carried
+	showEscape()
 	local downing = me ~= nil and me:GetAttribute("SetDownAt") ~= nil
 	bindSetDown(carrying and not downing)
 	setDownButton.Visible = carrying and not downing and UI.Style.inputKind() == "touch"

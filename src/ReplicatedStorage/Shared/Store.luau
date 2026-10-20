@@ -4,7 +4,7 @@
 -- prices and ids come from Shared/ShopItems.
 local Store = {}
 
-Store.Order = { "Nuke", "MagicCarpet", "GrappleHook", "StrongThrow", "FlySwatter", "FryingPan", "SpeedCoil", "JumpCoil", "Escape" }
+Store.Order = { "Nuke", "MagicCarpet", "GrappleHook", "StrongThrow", "FlySwatter", "FryingPan", "SpeedCoil", "JumpCoil", "Escape", "Escape20" }
 
 Store.Blurb = {
 	Nuke = "Blast everyone off the tower!",
@@ -16,6 +16,7 @@ Store.Blurb = {
 	SpeedCoil = "Run twice as fast.",
 	JumpCoil = "Jump way higher.",
 	Escape = "Break free when grabbed.",
+	Escape20 = "20 Escapes, half price!",
 }
 
 -- the Starter Pack's worth if bought one by one (its window and the HUD tag)

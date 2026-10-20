@@ -13,7 +13,8 @@ Build order: docs/ROADMAP.md.
   halves the same size, the held escape button too; start at 0; payback +1; bounty = the victim's Trolls when 5+
   (max 10); anti-farm (3+ players, same victim 3 min, AFK 60 s) is backend only, never shown (no "3+ players"
   notice). Plus a developer product "20 Escapes" at 50% off (20 x R$ 8 = 160 -> R$ 80; Brice creates it in Creator
-  Hub, then its id goes in ShopItems). Step 1 (balance, earning) done; steps 2-3 next.
+  Hub, then its id goes in ShopItems). Steps 1 (balance, earning) and 2 (Shop, split buttons, 20 Escapes product 3720190551) done; step 3 (bounty / payback
+  banners, head tag) next.
 
 ## Ideas for after launch (agent, 2026-10-12)
 - Prize wheel / paid spins like the reference (+1 / +5 / +10): Roblox requires showing the odds before purchase.

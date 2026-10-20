@@ -20,6 +20,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local CarryPoses = require(ReplicatedStorage.Shared.CarryPoses)
+local Saves = require(script.Parent.Saves)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(script.Parent.Remotes)
 local Throw = require(script.Parent.Throw)
@@ -699,12 +700,33 @@ function Carry.Start()
 
 	-- the ESCAPE button: an escape bought earlier, else buy one (Shared/ShopItems Escape, 19 R$; Studio: a free test
 	-- while the product Id is 0); it's used as soon as it's granted
-	Remotes.event("Escape").OnServerEvent:Connect(function(player)
+	-- how = "Cash": pay with $Trolls instead (GameConfig.Trolls.EscapeCash; Brice, 2026-10-19), from the held button or
+	-- the Shop (not held: kept for later). Server only: the balance is the player attribute Cash, set only here and by
+	-- Server/Trolls; never before the save has loaded.
+	Remotes.event("Escape").OnServerEvent:Connect(function(player, how)
 		if throttled(player) then
 			return
 		end
 		local character = player.Character
-		if not character or not carriedBy[character] or spendEscape(player) then
+		local held = character ~= nil and carriedBy[character] ~= nil
+		if how == "Cash" then
+			if held and spendEscape(player) then
+				return -- (one saved up already: that one first)
+			end
+			local cost = GameConfig.Trolls.EscapeCash
+			local cash = player:GetAttribute("Cash") or 0
+			if not Saves.isLoaded(player) or cash < cost then
+				Remotes.notify(player, "Not enough $Trolls", "error")
+				return
+			end
+			player:SetAttribute("Cash", cash - cost)
+			player:SetAttribute("Escapes", (player:GetAttribute("Escapes") or 0) + 1)
+			if not (held and spendEscape(player)) then
+				Remotes.notify(player, "Bought an Escape with $Trolls!")
+			end
+			return
+		end
+		if not held or spendEscape(player) then
 			return
 		end
 		local shopUse = ServerStorage:WaitForChild("ShopUse", 5) :: BindableEvent?
@@ -714,12 +736,14 @@ function Carry.Start()
 	end)
 	task.spawn(function()
 		local granted = ServerStorage:WaitForChild("ItemGranted") :: BindableEvent
-		granted.Event:Connect(function(player: Player, key: string, _item, credited: boolean?)
-			if key == "Escape" then
+		granted.Event:Connect(function(player: Player, key: string, item, credited: boolean?)
+			if item and item.Kind == "Product" and item.Escapes then -- (Escape, Escape20)
 				if not credited then -- (a bought one is already added and saved: Saves.creditPurchase)
-					player:SetAttribute("Escapes", (player:GetAttribute("Escapes") or 0) + 1)
+					player:SetAttribute("Escapes", (player:GetAttribute("Escapes") or 0) + item.Escapes)
 				end
-				spendEscape(player) -- (still held: out now; else it's kept for next time)
+				if key == "Escape" then
+					spendEscape(player) -- (still held: out now; else it's kept for next time)
+				end
 			end
 		end)
 	end)

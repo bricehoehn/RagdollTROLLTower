@@ -5,7 +5,9 @@
 --     says OWNED; an item with no id yet says SOON in the live game (Studio: free tests, like the pedestals).
 --   StoreUI.starterPack(content): what's in the pack (both coils, 3 Escapes), what that's worth one by one, and
 --     the R$ button (OWNED once you have it).
--- Buying: remote ShopBuy(key) (Server/Shop.server.luau checks it and opens Roblox's purchase prompt).
+-- Buying: remote ShopBuy(key) (Server/Shop.server.luau checks it and opens Roblox's purchase prompt). The Escape card's
+-- button is split in two the same size (Brice, 2026-10-19): R$ and $Trolls (remote Escape("Cash"): Server/Carry
+-- checks and spends the balance). The shop's top line shows your $Trolls (player attribute Cash).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,12 +20,15 @@ local Prices = require(Shared:WaitForChild("Prices"))
 
 local player = Players.LocalPlayer
 local buyRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ShopBuy") :: RemoteEvent
+local escapeRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Escape") :: RemoteEvent
+local GameConfig = require(Shared:WaitForChild("GameConfig"))
 
 local STUDIO = RunService:IsStudio()
 local ROBUX = "rbxasset://textures/ui/common/robux.png"
 local GREEN = Color3.fromRGB(53, 199, 89)
 local GRAY = Color3.fromRGB(150, 156, 168)
 local RED = Color3.fromRGB(235, 70, 70)
+local GOLD = Color3.fromRGB(255, 176, 32) -- ($Trolls)
 local INK = Color3.fromRGB(40, 42, 54)
 local SOFT_INK = Color3.fromRGB(96, 100, 116)
 local FONT = StudUI.FONT
@@ -155,6 +160,38 @@ local function buyButton(slot: GuiObject, key: string, aspect: number)
 	refresh()
 end
 
+-- the $Trolls half of the Escape card's button: grey while you can't afford it (a press still says why)
+local function cashButton(slot: GuiObject, aspect: number)
+	local cost = GameConfig.Trolls.EscapeCash
+	local current: GuiObject? = nil
+	local shown: boolean? = nil
+	local function refresh()
+		local afford = (player:GetAttribute("Cash") or 0) >= cost
+		if afford == shown then
+			return
+		end
+		shown = afford
+		if current then
+			current:Destroy()
+		end
+		local button = StudUI.bar({
+			Name = "BuyCash",
+			Color = if afford then GOLD else GRAY,
+			Text = cost .. " $Trolls",
+			Aspect = aspect,
+			OnClick = function()
+				escapeRemote:FireServer("Cash")
+			end,
+		})
+		button.Size = UDim2.fromScale(1, 1)
+		button.ZIndex = slot.ZIndex + 1
+		button.Parent = slot
+		current = button
+	end
+	player:GetAttributeChangedSignal("Cash"):Connect(refresh)
+	refresh()
+end
+
 -- one shop card; returns its title and line (the grid sets their text sizes: one size for every card)
 local function card(parent: Instance, key: string, order: number, edge: Color3): (TextLabel, TextLabel)
 	local item = ShopItems[key]
@@ -176,6 +213,8 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 	art.Parent = frame
 	if key == "Escape" then
 		escapeTile(art, "ESCAPE", "BREAK FREE")
+	elseif key == "Escape20" then
+		escapeTile(art, "x20", "ESCAPES")
 	elseif item.Icon then
 		local icon = Instance.new("ImageLabel") -- (a pass's own icon: ShopItems Icon)
 		icon.Name = "Icon"
@@ -229,7 +268,22 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 	slot.Size = UDim2.fromScale(0.86, 0.15)
 	slot.ZIndex = 4
 	slot.Parent = frame
-	buyButton(slot, key, 0.86 / (0.15 * CARD_TALL))
+	local aspect = 0.86 / (0.15 * CARD_TALL)
+	if key == "Escape" then
+		-- two halves the same size, a small gap between: R$ | $Trolls
+		for i, fill in { function(half) buyButton(half, key, aspect * 0.48) end, function(half) cashButton(half, aspect * 0.48) end } do
+			local half = Instance.new("Frame")
+			half.Name = if i == 1 then "Robux" else "Cash"
+			half.BackgroundTransparency = 1
+			half.Position = UDim2.fromScale(if i == 1 then 0 else 0.52, 0)
+			half.Size = UDim2.fromScale(0.48, 1)
+			half.ZIndex = slot.ZIndex
+			half.Parent = slot
+			fill(half)
+		end
+	else
+		buyButton(slot, key, aspect)
+	end
 	return title, blurb
 end
 
@@ -254,7 +308,8 @@ function StoreUI.shop(content: Frame, color: Color3)
 	scroll.Name = "Items"
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
-	scroll.Size = UDim2.fromScale(1, 1)
+	scroll.Position = UDim2.fromOffset(0, 40)
+	scroll.Size = UDim2.new(1, 0, 1, -40)
 	scroll.CanvasSize = UDim2.new()
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -262,6 +317,38 @@ function StoreUI.shop(content: Frame, color: Color3)
 	scroll.ScrollBarImageColor3 = color:Lerp(Color3.new(0, 0, 0), 0.4)
 	scroll.ZIndex = 3
 	scroll.Parent = content
+	-- your $Trolls, centred over the cards
+	local balance = Instance.new("Frame")
+	balance.Name = "Balance"
+	balance.AnchorPoint = Vector2.new(0.5, 0)
+	balance.Position = UDim2.new(0.5, 0, 0, 4)
+	balance.Size = UDim2.fromOffset(190, 32)
+	balance.BackgroundColor3 = GOLD
+	balance.ZIndex = 3
+	StudUI.round(balance, 0.3)
+	balance.Parent = content
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = GOLD:Lerp(Color3.new(0, 0, 0), 0.55)
+	stroke.Thickness = 2
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = balance
+	local balanceText = plain(balance, "", {
+		Name = "Text",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.88, 0.72),
+		TextColor3 = Color3.new(1, 1, 1),
+		ZIndex = 4,
+	})
+	local textStroke = Instance.new("UIStroke")
+	textStroke.Color = GOLD:Lerp(Color3.new(0, 0, 0), 0.6)
+	textStroke.Thickness = 1.5
+	textStroke.Parent = balanceText
+	local function showBalance()
+		balanceText.Text = "$Trolls: " .. (player:GetAttribute("Cash") or 0)
+	end
+	player:GetAttributeChangedSignal("Cash"):Connect(showBalance)
+	showBalance()
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop = UDim.new(0, 6)
 	pad.PaddingBottom = UDim.new(0, 10)
