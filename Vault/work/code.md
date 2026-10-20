@@ -1,4 +1,4 @@
-# Code: all live (6c3c4f1, 2026-10-17); purchase-save bug to fix (review 10-18); grab-axis needs 2 players
+# Code: $Trolls step 1 + review fixes done, not published (2026-10-19); grab-axis needs 2 players
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
