@@ -1064,7 +1064,9 @@
   (ClockTime 15, latitude 15; nothing changes it, so it never gets dark), Brightness 1.4 (more washes the sunny side
   out), GlobalShadows off (no cast shadows: roofed rooms are as evenly bright inside as the reference's), Ambient
   (170,170,176) (indoor light), OutdoorAmbient (190,190,196) (bright shady side), EnvironmentDiffuse 0.2 / Specular
-  0.6. Sky (Brice, 2026-10-15: the map "isnt vibrant enough", the sky not the lighting; "realistic and good looking
+  0.6. Lighting.DepthOfField (Brice, 2026-10-20, picked "medium" from before / after shots): Enabled, FarIntensity
+  0.35, FocusDistance 0, InFocusRadius 100, NearIntensity 0: sharp within ~100 studs, the far courses and horizon go
+  soft (0.2 barely shows, 0.5 too strong). Sky (Brice, 2026-10-15: the map "isnt vibrant enough", the sky not the lighting; "realistic and good looking
   clouds nice and deep blue", picked A of 9 Creator Store skies): deep blue with realistic cumulus, low clouds round
   the horizon, clear overhead. Faces Bk 591058823, Dn 591059876, Ft 591058104, Lf 591057861, Rt 591057625, Up
   591059642, set on the place's own Sky (only the textures copied from model 79778158338852: it hid a Script
