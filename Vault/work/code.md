@@ -1,4 +1,4 @@
-# Code: all live (d92bbb5, 2026-10-19): $Trolls steps 1-2; step 3 bounty next; grab-axis needs 2 players
+# Code: all live (356e191, 2026-10-19): $Trolls steps 1-2, PC UI bigger; step 3 bounty next; grab-axis needs 2 players
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. Reusable kits for other games: Documents/RBLX_Creations (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 

@@ -2,7 +2,8 @@
 What's live + game-wide warnings only (under ~40 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = master up to d92bbb5 (Brice published 2026-10-19: "published"; nothing uncommitted). New live: $Trolls
+- LIVE = master up to 356e191 (Brice published 2026-10-19: "done"; nothing uncommitted). New live: PC UI 25% bigger,
+  $Trolls anti-farm = only the 3-player rule. Before (d92bbb5): $Trolls
   (spendable currency: earned per Troll with hidden anti-farm, Escapes for 30 $Trolls, Shop balance, split Escape
   buttons), 20 Escapes product (R$ 80), head-first throws, purchase / daily / carry-teleport fixes. Before: easier
   swings, IsPrimary player list, HUD column, nuke rework. Watch: $Trolls with 3+ real players, the 20-pack buy, the
