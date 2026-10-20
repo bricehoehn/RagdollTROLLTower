@@ -4,6 +4,10 @@
 Each scene is staged for real in the thumbnail copy, Brice frames the camera and screenshots, and the prompt only
 enhances that one screenshot. Make 4 versions; fix a single spot with select / edit; text goes on afterwards in
 Canva / Photopea. Sets and cameras: Vault/work/thumbnails.md.
+Studs (Brice, 2026-10-20): every prompt says the studs stay correct, clean and true to how they look in the
+screenshot on Roblox (same size, spacing, count and shape on every surface; no melted, blurry, warped or invented
+studs). Line to use: "Every stud stays exactly as in the screenshot: same size, spacing, count and square shape on
+every surface, clean and crisp like real Roblox studs; no blurry, melted, warped or extra studs."
 
 ### Yeet drop (1d_yeet_drop_close.jpg, set YeetDrop)
 ```
@@ -144,7 +148,9 @@ place, color and count.
 
 Change only the quality: a polished, glossy 3D render like the best Roblox game thumbnails. Soft clean lighting,
 gentle shadows where things touch, crisp edges, smooth plastic surfaces, richer saturated colors, the same square
-Roblox studs, slight depth of field on the far bottom of the shaft only, so the drop looks huge and deep.
+Roblox studs, slight depth of field on the far bottom of the shaft only, so the drop looks huge and deep. Every stud
+stays exactly as in the screenshot: same size, spacing, count and square shape on every surface, clean and crisp like
+real Roblox studs; no blurry, melted, warped or extra studs.
 
 One face change: she looks straight up into the camera, TERRIFIED, in the same cute doll face style (big glossy dark
 eyes): eyes wide open with tears welling up, eyebrows raised, mouth open screaming.
