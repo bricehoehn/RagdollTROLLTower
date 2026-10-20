@@ -740,6 +740,7 @@ StudUI.TOAST_RED = Color3.fromRGB(235, 72, 72) -- (not now / not allowed)
 local TOAST_LINE = 30 -- px per line of text before the screen's scale
 local TOAST_MAX = 3 -- on screen at once (the oldest goes first)
 local toastList: Frame? = nil
+local toastTop = 10 -- px under Roblox's top bar (StudUI.toastTop moves it, e.g. under a HUD piece at the top)
 local toastOrder = 0
 
 -- the pop-ups' own layer: top middle, below Roblox's top bar, between the chat and the player list on PC; sized with
@@ -758,7 +759,7 @@ local function toastLayer(): Frame
 	list.Name = "List"
 	list.BackgroundTransparency = 1
 	list.AnchorPoint = Vector2.new(0.5, 0)
-	list.Position = UDim2.new(0.5, 0, 0, 10)
+	list.Position = UDim2.new(0.5, 0, 0, toastTop)
 	list.Size = UDim2.fromOffset(1000, 400)
 	list.Parent = gui
 	local layout = Instance.new("UIListLayout")
@@ -782,6 +783,14 @@ local function toastLayer(): Frame
 	fit()
 	toastList = list
 	return list
+end
+
+-- where the pop-ups start, in px under Roblox's top bar (10 unless something sits at the top middle)
+function StudUI.toastTop(px: number)
+	toastTop = px
+	if toastList then
+		toastList.Position = UDim2.new(0.5, 0, 0, px)
+	end
 end
 
 function StudUI.toast(text: string, opts: { Color: Color3?, Duration: number? }?): () -> ()

@@ -31,7 +31,11 @@
   62%: the jump button), 10 points from the sides with ScreenInsets None (the device safe area kept them ~65 points
   in). Every button at SIZE 0.75 at most, PC / console x PC_BIGGER 1.25 (Brice, 2026-10-19: "ui is too small on pc";
   also the windows up to 1.25 x 760 wide, the toasts and the held / holder buttons at 1.0 instead of 0.8 on PC;
-  phones unchanged) (Brice, 2026-10-17: "the buttons are huge", then "centered, maybe slightly
+  phones unchanged). Top middle, 8 px under Roblox's top bar: a gold StudUI.bar "$Trolls: n" (player attribute Cash;
+  240 x 64 design px at the tiles' scale: 225 x 60 at 1920 x 1080), press = the Shop (Brice, 2026-10-20, picked the top
+  centre). StudUI.toastTop moves the pop-ups under it; the nuke banner moved down to y 175. The layout re-runs when
+  GuiService.TopbarInset changes (its height is 0 for a moment on join)
+  (Brice, 2026-10-17: "the buttons are huge", then "centered, maybe slightly
   upwards but not too high, lined up on the left side ... the other 2 admin n stuff on the right"; a ~390-point-tall
   phone: ~44-point buttons with all four, more without the Starter Pack). Tested in Studio: PC and phone layouts. Pictures only, no words under
   the buttons (Brice, 2026-10-14: "remove the words"; StudUI.button still takes a Label for other uses). The left

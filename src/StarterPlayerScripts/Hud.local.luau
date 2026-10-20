@@ -10,6 +10,8 @@
 -- and close to the screen's sides (Brice, 2026-10-17: "the buttons are huge ... near the edge of left. same w 2 buttons
 -- on the right, moved to the right. and make em a bit smaller"): SIZE, EDGE; on phones the gui ignores the device's
 -- safe area (ScreenInsets None: it kept them ~65 points in from each side) and keeps EDGE_TOUCH from the sides.
+-- Top middle, under Roblox's top bar: your $Trolls on a gold studded bar (Brice, 2026-10-20: "$Trolls = xx", picked the
+-- top centre); press it = the Shop. The pop-ups (StudUI toasts) start under it.
 local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -82,6 +84,8 @@ local GRID_TILE = 100 -- (the 2 x 2 grid's tiles, all one size)
 local GRID_PITCH = GRID_TILE + GAP -- (tile to tile across the grid)
 
 local items: { [string]: Item } = {}
+local CASH_W, CASH_H = 240, 64 -- (the $Trolls bar, design px like the tiles)
+local GOLD = Color3.fromRGB(255, 176, 32) -- ($Trolls, as in the Shop)
 
 -- `width`: the window's width on a big screen (760; the Daily wheel's is wider: spec.width), shrunk to fit smaller ones
 local function fitWindow(window: StudUI.Window, width: number?)
@@ -180,6 +184,29 @@ do
 	end)
 end
 
+-- your $Trolls (player attribute Cash, set by the server)
+local cashBar = StudUI.bar({
+	Name = "Cash",
+	Color = GOLD,
+	Text = "",
+	Aspect = CASH_W / CASH_H,
+	OnClick = function()
+		toggle(items.Shop)
+	end,
+})
+cashBar.AnchorPoint = Vector2.new(0.5, 0)
+cashBar.Parent = gui
+do
+	local label = (cashBar :: any).Body.Face:FindFirstChild("Label") :: TextLabel?
+	local function show()
+		if label then
+			label.Text = "$Trolls: " .. (player:GetAttribute("Cash") or 0)
+		end
+	end
+	player:GetAttributeChangedSignal("Cash"):Connect(show)
+	show()
+end
+
 -- layout -------------------------------------------------------------------------------------------------------------
 local function put(key: string, x: number, y: number, size: number)
 	local item = items[key]
@@ -246,6 +273,8 @@ local function layout()
 	for _, spec in RIGHT do
 		items[spec.key].button.Holder.Visible = checked()
 	end
+	cashBar.Visible = checked()
+	local cashScale = SIZE
 	gui.ScreenInsets = if touch then Enum.ScreenInsets.None else Enum.ScreenInsets.DeviceSafeInsets
 	-- every phone / PC layout: the left ones in one column down the left side, the right pair level with its middle
 	-- (Brice, 2026-10-17: "centered, maybe slightly upwards but not too high, lined up on the left side of the screen
@@ -284,6 +313,7 @@ local function layout()
 		local middle = view.Y * 0.45
 		local colTop = math.clamp(middle - h * sc / 2, top, math.max(top, bottom - h * sc))
 		column(left, EDGE_TOUCH, colTop, sc, GRID_TILE)
+		cashScale = sc
 		placeRight(sc, colTop + h * sc / 2, top, view.Y * 0.62)
 	else
 		-- (PC / console: the column starts under Roblox's chat box (it can't go higher), the right pair level with its
@@ -311,7 +341,15 @@ local function layout()
 			leftH = columnH(left) * sc
 		end
 		placeRight(sc, CHAT_BOTTOM + leftH / 2, LIST_BOTTOM, view.Y - 16)
+		cashScale = sc
 	end
+	-- the $Trolls bar: top middle under Roblox's top bar (clear of the chat box and the player list on PC); the pop-ups
+	-- start under it
+	local inset = GuiService:GetGuiInset().Y
+	local cashH = math.floor(CASH_H * cashScale + 0.5)
+	cashBar.Position = UDim2.fromOffset(math.floor(view.X / 2 + 0.5), inset + 8)
+	cashBar.Size = UDim2.fromOffset(math.floor(CASH_W * cashScale + 0.5), cashH)
+	StudUI.toastTop(8 + cashH + GAP)
 	for _, item in items do
 		if item.window then
 			fitWindow(item.window, item.spec.width)
@@ -327,6 +365,7 @@ local function watchCamera()
 	layout()
 end
 Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout) -- (Roblox's top bar: its height is 0 for a moment on join)
 watchCamera()
 
 -- bought the Starter Pack: a moment to see it OWNED, then its window closes and its button goes
