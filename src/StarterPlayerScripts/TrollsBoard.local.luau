@@ -17,6 +17,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local StudUI = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StudUI"))
+local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 
 local player = Players.LocalPlayer
 
@@ -62,7 +63,7 @@ local function live(id: number): (number?, string?)
 	if not stats then
 		return nil, nil
 	end
-	local trolls = stats:FindFirstChild("Trolls")
+	local trolls = stats:FindFirstChild(GameConfig.Trolls.Column)
 	local playtime = stats:FindFirstChild("Playtime")
 	return if trolls and trolls:IsA("IntValue") then trolls.Value else nil,
 		if playtime and playtime:IsA("StringValue") then (playtime.Value:gsub("^0(%d)", "%1")) else nil -- ("08:58:12" in
@@ -174,7 +175,7 @@ for i, name in VIEWS do
 	local tab = StudUI.bar({
 		Name = name,
 		Color = if name == "Playtime" then StudUI.TOAST_BLUE else Color3.fromRGB(255, 140, 40),
-		Text = string.upper(name),
+		Text = if name == "Trolls" then "LIFETIME TROLLS" else string.upper(name), -- (not the $Trolls balance: Brice)
 		Aspect = 300 / TABS_H,
 		OnClick = function()
 			touchedAt = os.clock()
@@ -200,7 +201,10 @@ header.Parent = panel
 local headerText = columns(header, 30, DIM)
 headerText.rank.Text = "#"
 headerText.name.Text = "PLAYER"
-headerText.trolls.Text = "TROLLS"
+headerText.trolls.Text = "LIFETIME TROLLS"
+-- (wider to the left than its column, same right edge: the name column has room)
+headerText.trolls.Position = UDim2.new(1, -560, 0, 0)
+headerText.trolls.Size = UDim2.new(0, 300, 1, 0)
 headerText.time.Text = "PLAYTIME"
 
 local listTop = PAD + TITLE_H + 12 + TABS_H + 6 + HEADER_H

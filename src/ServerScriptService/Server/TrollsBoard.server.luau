@@ -79,7 +79,7 @@ local function total(player: Player): (number?, number?)
 		return nil, nil
 	end
 	local stats = player:FindFirstChild("leaderstats")
-	local column = stats and stats:FindFirstChild("Trolls")
+	local column = stats and stats:FindFirstChild(GameConfig.Trolls.Column)
 	local trolls = if column and column:IsA("IntValue") then column.Value else 0
 	local at = player:GetAttribute("JoinedAt")
 	local visit = if typeof(at) == "number"

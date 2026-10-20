@@ -97,7 +97,7 @@ local function died(victim: Model)
 	if by.Parent and by ~= owner then
 		by:SetAttribute("Trolls", (by:GetAttribute("Trolls") or 0) + 1)
 		local stats = by:FindFirstChild("leaderstats")
-		local total = stats and stats:FindFirstChild("Trolls")
+		local total = stats and stats:FindFirstChild(C.Column)
 		if total and total:IsA("IntValue") then
 			total.Value += 1
 		end

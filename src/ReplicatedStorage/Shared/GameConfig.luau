@@ -33,6 +33,9 @@ GameConfig.Trolls = { -- players who died because of you this life (Server/Troll
 	CashPayback = 1, -- extra $Trolls for trolling whoever last trolled you...
 	PaybackWindow = 60, -- ...within this many seconds
 	BountyMax = 10, -- a victim with Outline+ Trolls pays their Troll count (the bounty), at most this
+	-- the player list's all-time Trolls column (leaderstats IntValue; its name is the header players see): "Lifetime
+	-- Trolls" so nobody mistakes it for the $Trolls balance (Brice, 2026-10-20; was "Trolls")
+	Column = "Lifetime Trolls",
 	EscapeCash = 30, -- one Escape costs this many $Trolls (Brice, 2026-10-19: "30 trolls or something"; the only thing
 	-- $Trolls buy)
 }

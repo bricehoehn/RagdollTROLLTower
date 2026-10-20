@@ -27,6 +27,7 @@ local RunService = game:GetService("RunService")
 
 local Remotes = require(script.Parent.Remotes)
 
+local COLUMN = require(game:GetService("ReplicatedStorage").Shared.GameConfig).Trolls.Column -- (leaderstats)
 local STORE = if RunService:IsStudio() then "PlayerData_Studio_v1" else "PlayerData_v1"
 local SAVE_EVERY = 10 -- seconds between saves of a change
 local RECEIPTS_KEPT = 50 -- product receipts remembered per player (Roblox re-sends one until it's acknowledged)
@@ -79,7 +80,7 @@ end
 -- the player list's Trolls column (made on join by Server/Playtime.server.luau)
 local function trollsColumn(player: Player, wait: boolean?): IntValue?
 	local stats = if wait then player:WaitForChild("leaderstats", 10) else player:FindFirstChild("leaderstats")
-	local column = if not stats then nil elseif wait then stats:WaitForChild("Trolls", 10) else stats:FindFirstChild("Trolls")
+	local column = if not stats then nil elseif wait then stats:WaitForChild(COLUMN, 10) else stats:FindFirstChild(COLUMN)
 	return if column and column:IsA("IntValue") then column else nil
 end
 

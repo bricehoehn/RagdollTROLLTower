@@ -21,6 +21,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Playtime = require(ReplicatedStorage.Shared.Playtime)
 local Remotes = require(script.Parent.Remotes)
 local ShopItems = require(ReplicatedStorage.Shared.ShopItems)
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 
 local ASK_EVERY = 1 -- seconds between one player's skip / ad requests
 local AUTOSAVE = 60 -- seconds between saves
@@ -139,7 +140,7 @@ local function joined(player: Player)
 		primary.Parent = playtime
 		playtime.Parent = stats
 		local trolls = Instance.new("IntValue")
-		trolls.Name = "Trolls"
+		trolls.Name = GameConfig.Trolls.Column
 		trolls.Parent = stats
 		stats.Parent = player
 	end

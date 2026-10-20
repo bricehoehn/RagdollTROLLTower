@@ -966,6 +966,9 @@
   unpadded: '9' > '1'); good to 99:59:59. The wall leaderboard shows it without the leading 0. Then leaderstats
   Trolls (IntValue; Brice, 2026-10-14: "ADD A TROLL COUNT(KILLS)"): every death Trolls.luau has ever credited you with
   (saved: Saves.luau field Trolls, "trolls are remembered between all visits"; dying doesn't reset it).
+  Its name, the header players see, is GameConfig.Trolls.Column = "Lifetime Trolls" (Brice, 2026-10-20: so nobody
+  takes it for the $Trolls balance); every lookup reads that. The wall board's tab and header say LIFETIME TROLLS;
+  its store / view key stays "Trolls", and so does the save field.
   $Trolls (Brice, 2026-10-19: the spendable currency, written "$Trolls"): player attribute Cash, saved as field Cash
   (added like Escapes; everyone starts at 0). Trolls.luau pays it with each Troll, server only: 1, or the victim's
   bounty (their Trolls if 5+, at most GameConfig.Trolls.BountyMax 10), + CashPayback 1 for trolling whoever last
