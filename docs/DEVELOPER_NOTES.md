@@ -25,8 +25,9 @@
   IgnoreGuiInset) with six buttons, each opening its own window (contents below, else "COMING SOON!"): left Starter Pack
   (green value tag from StoreUI.packTag(), pulsing), Shop, Daily, Settings; right Admin (black, "ADMIN" on it), Animations. Layout: PC / console:
   left column from y 436 (under Roblox's chat box: it can't go higher), the right pair in the screen's bottom quarter
-  (centred at 87.5% of the height, between 75% and 16 px from the bottom; Brice, 2026-10-20: Roblox's player list grows
-  over anything higher in a full server and can't be shortened; at 1920 x 1080 Admin y 837-940, Animations 951-1054), 12 px in, scale = screen height / 1080 (max 1.3, fitted to the room left; under
+  (centred at 84% of the height, between 70% and 16 px from the bottom; Brice, 2026-10-20: Roblox's player list grows
+  over anything higher in a full server and can't be shortened; 87.5% sat "too close to bottom"; at 1920 x 1080 Admin
+  y 799-902, Animations 913-1016), 12 px in, scale = screen height / 1080 (max 1.3, fitted to the room left; under
   0.8 the left four become a 2 x 2 grid); phones (touch, no keyboard): one column down the left side, all one size,
   centred at 45% of the height between Roblox's top bar and 72% (the thumbstick), the right pair level with it (above
   62%: the jump button), 10 points from the sides with ScreenInsets None (the device safe area kept them ~65 points

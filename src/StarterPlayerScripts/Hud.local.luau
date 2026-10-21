@@ -342,7 +342,8 @@ local function layout()
 		end
 		-- (the right pair in the bottom quarter of the screen: Roblox's player list grows down over anything higher in a
 		-- full server and can't be shortened; Brice, 2026-10-20: "lower them ... to the lower 25 percent of the right side")
-		placeRight(sc, view.Y * 0.875, view.Y * 0.75, view.Y - 16)
+		-- (centred at 84%: at 87.5% they sat too close to the bottom, Brice: "raise them slightly")
+		placeRight(sc, view.Y * 0.84, view.Y * 0.7, view.Y - 16)
 		cashScale = sc
 	end
 	-- the $Trolls bar: top middle under Roblox's top bar (clear of the chat box and the player list on PC); the pop-ups
