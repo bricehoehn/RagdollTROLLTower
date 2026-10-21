@@ -119,7 +119,11 @@ end
 -- push back lands where the air pushes on average (the pushes are near enough parallel), so the air can't turn the body
 -- either: at the torso's middle the legs out-caught the head and arms and every drop turned head first (Brice,
 -- 2026-10-21: "wind looked better beside it making it turn head first")
-local function wind(character: Model, phase: number, dt: number)
+local function isLeg(name: string): boolean
+	return string.find(name, "Leg") ~= nil or string.find(name, "Foot") ~= nil
+end
+
+local function wind(character: Model, phase: number, dt: number, legShare: number?, cap: number?)
 	local F = GameConfig.Flail
 	local torso = torsoOf(character)
 	if not torso then
@@ -140,7 +144,9 @@ local function wind(character: Model, phase: number, dt: number)
 					side = dir:Cross(Vector3.xAxis)
 				end
 				side = side.Unit * math.sin(t * 11 + phase + share * 7)
-				local push = (-dir + side * F.Wobble) * (F.Drag * share * speed * speed * part:GetMass() * dt)
+				local s = if legShare and isLeg(name) then share * legShare else share
+				local felt = math.min(speed, cap or math.huge)
+				local push = (-dir + side * F.Wobble) * (F.Drag * s * felt * felt * part:GetMass() * dt)
 				part:ApplyImpulse(push)
 				total += push
 				local m = push.Magnitude
@@ -154,6 +160,43 @@ local function wind(character: Model, phase: number, dt: number)
 	end
 end
 
+-- Natural: the joints almost loose while flying (each socket's own friction kept in attribute FlailFriction and put
+-- back on landing, unless something else changed it meanwhile, e.g. the ragdoll ending)
+local function loosen(character: Model, on: boolean)
+	local F = GameConfig.Flail
+	for _, d in character:GetDescendants() do
+		if d:IsA("BallSocketConstraint") then
+			local kept = d:GetAttribute("FlailFriction")
+			local loose = if d.Parent and isLeg(d.Parent.Name) then F.LegFriction else F.Friction
+			if on and kept == nil then
+				d:SetAttribute("FlailFriction", d.MaxFrictionTorque)
+				d.MaxFrictionTorque = loose
+			elseif not on and kept ~= nil then
+				if d.MaxFrictionTorque == loose then
+					d.MaxFrictionTorque = kept
+				end
+				d:SetAttribute("FlailFriction", nil)
+			end
+		end
+	end
+end
+
+-- Natural: the body turns over slowly, on an axis that drifts, the limbs swinging after it
+local function tumble(character: Model, phase: number, dt: number)
+	local F = GameConfig.Flail
+	local torso = torsoOf(character)
+	if not torso then
+		return
+	end
+	local t = os.clock() * 0.6 + phase
+	local axis = Vector3.new(math.sin(t), math.sin(t * 0.8 + 2.1), math.sin(t * 0.7 + 4.2))
+	if axis.Magnitude < 0.2 then
+		return
+	end
+	local want = axis.Unit * F.Tumble
+	torso.AssemblyAngularVelocity = torso.AssemblyAngularVelocity:Lerp(want, 1 - math.exp(-F.TumbleEase * dt))
+end
+
 -- back to fully limp (landed, got up, or someone else simulates the body now)
 function Flail.relax(character: Model)
 	for _, partName in JOINTS do
@@ -162,6 +205,11 @@ function Flail.relax(character: Model)
 		if align and align:IsA("AlignOrientation") and align.Enabled then
 			align.Enabled = false
 		end
+	end
+	local head = character:FindFirstChild("Head")
+	local neck = head and head:FindFirstChild("NeckBallSocket")
+	if neck and neck:GetAttribute("FlailFriction") ~= nil then
+		loosen(character, false)
 	end
 end
 
@@ -182,6 +230,25 @@ function Flail.step(character: Model, phase: number, dt: number)
 		flailing = false
 	end
 	local style = styleOf()
+	if style == "Natural" then
+		local neck = head and head:FindFirstChild("NeckBallSocket")
+		local loose = neck ~= nil and neck:GetAttribute("FlailFriction") ~= nil
+		if speed > F.MinSpeed then
+			loose = true
+		elseif speed < F.RelaxSpeed then
+			loose = false
+		end
+		wind(character, phase, dt, F.LegDrag, F.DragCap) -- (always: at a crawl the air does next to nothing)
+		if loose and neck then
+			if neck:GetAttribute("FlailFriction") == nil then
+				loosen(character, true)
+			end
+			tumble(character, phase, dt)
+		else
+			Flail.relax(character)
+		end
+		return
+	end
 	if style == "Wind" then
 		Flail.relax(character)
 		wind(character, phase, dt) -- (always: at a crawl the air does next to nothing)

@@ -122,13 +122,23 @@ GameConfig.Flail = { -- limp bodies flying through the air flail like they're sc
 	Spin = 12, -- rad/s: rigs without the joint upgrade wave their limbs' spin instead
 	-- (Brice, 2026-10-21: "more ragdoll-y as it falls": two looks to compare; Studio: workspace attribute DevFlail =
 	-- "Pose" / "Loose" / "Wind" picks one live)
-	Style = "Pose", -- "Pose" (above), "Loose" (the same pose, pulled softly) or "Wind" (no pose: air drag)
+	Style = "Pose", -- "Pose" (above), "Loose" (the same pose, pulled softly), "Wind" (no pose: air drag) or "Natural"
+	-- (Brice, 2026-10-21: "i want it to ragdoll as it falls and look natural": no pose; loose joints, a slow tumble, the
+	-- air drag below)
 	LooseSpeed = 5, -- Loose: slower waves...
 	LooseTorque = 500, -- ...a soft pull...
 	LooseResponse = 12, -- ...followed lazily, so the limbs flop around it
 	Drag = 0.0045, -- Wind: per-stud/s squared, the air pushing on arms and legs (hands / feet full, upper limbs 0.6,
 	-- head 0.3), so they trail up behind a fall; the torso gets it back so the fall's speed doesn't change
 	Wobble = 0.25, -- Wind: sideways flutter, a share of the drag
+	Friction = 2, -- Natural: the joints' friction while flying (limp on the ground: ~15; standing ~40), so limbs swing
+	LegFriction = 8, -- Natural: hips, knees and ankles a little stiffer...
+	DragCap = 110, -- Natural: the air pushes no harder than at this speed (a real body stops speeding up; a 300-stud
+	-- drop reaches 360 studs/s, where the push folded the legs up)
+	LegDrag = 0.35, -- ...and the air pushes the legs this share of the arms' (heavy legs hang; at full drag and loose
+	-- hips the feet swung up level with the chest: Brice, 2026-10-21, "legs looked a bit off")
+	Tumble = 1.2, -- Natural: rad/s the body slowly turns over, on an axis that drifts...
+	TumbleEase = 1.5, -- ...eased into this fast (per s), so it never jerks
 }
 
 GameConfig.Grab = {
