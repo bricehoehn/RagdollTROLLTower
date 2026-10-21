@@ -185,6 +185,7 @@ end
 -- "3,200"; "just have trolls and cash and each troll is 100 cash"): lifetime Trolls (the player list's column, never
 -- goes down) over your Cash (Shared/Money: $100 a Troll; spent in the Shop). Press the cash row = the Shop.
 local Money = require(ReplicatedStorage.Shared:WaitForChild("Money"))
+local Sounds = require(ReplicatedStorage.Shared:WaitForChild("Sounds"))
 -- (design px, scaled like the tiles; the gap keeps the two pictures, 1.3 x a row tall, apart: Brice, 2026-10-20,
 -- "theyre touching" at 6)
 local STATS_W, ROW_H, ROW_GAP = 300, 60, 26
@@ -315,7 +316,9 @@ local function trolled(cash: number)
 	words.Size = UDim2.new(0, words.TextBounds.X + 4, 0.8, 0)
 	pop.Position = UDim2.fromScale(0.5, 0.34)
 	size.Scale = 0
-	StudUI.play("Success")
+	if cash > 0 then
+		Sounds.play("TrollCash") -- (the cha-ching)
+	end
 	TweenService:Create(size, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	task.delay(0.8, function()
 		-- fly into the row's icon, shrinking to its size and fading at the very end
@@ -331,6 +334,7 @@ local function trolled(cash: number)
 		task.wait(0.55)
 		pop:Destroy()
 		pops -= 1
+		Sounds.play("TrollTing") -- (the coin landing)
 		if cash > 0 then
 			bump(cashScale)
 			TweenService:Create(shownCash, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),

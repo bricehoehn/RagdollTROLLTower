@@ -20,7 +20,11 @@ libraries (APMOfficial music, ProSoundEffects), so none of them can be taken dow
   slam (9116632772). Nuke falling = hiss into rumble (9126223866) + a quiet sci-fi klaxon (9118805558, "dont make it
   super loud"). The TROLL pad warning: waiting on Brice.
 
-## Troll pop: options (2026-10-20, waiting on Brice)
+## Troll pop (Brice's picks, 2026-10-20)
+- Pop: freesound 209578 "Cash Register Purchase" by Zott820 (CC0; preview mp3 in marketing/sounds/, waiting on
+  Brice's upload). Lands on the money noob: Coin Bounce 3 (9113848469), in the game (Sounds TrollTing).
+
+### Options shown first (none picked: "none sound like cha ching")
 Cha-ching when the "+$100" pops up, a ting when it lands on the money noob (Brice: "maybe a chaching when money pops
 up, and a ting as it hits the money on the bottom left"). All ProSoundEffects.
 
