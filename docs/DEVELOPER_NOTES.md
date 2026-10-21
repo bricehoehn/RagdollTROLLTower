@@ -1052,7 +1052,8 @@
   on Owns<key>). The Shop's top line: StudUI.Icons.Cash (36 px) + outlined white "$1,500" (26 px, sized by
   TextService), the pair centred. Tested 2026-10-21 Studio: buy $1,500 -> $500 + coil in backpack, second press
   "already have", pan "Need $2,500 more", death = coil gone, Owns set = one OWNED. Not tested: phones (the two-line
-  cash button is small), 2 players.
+  cash button is small), 2 players. Analytics: custom event "Cash buy" (detail = the item key) + a journey step
+  (Analytics.cashBought; 2026-10-21; tested: FlySwatter logged).
   Which way the
   list sorts text (highest first, like numbers) is read from the code's number sort, not seen with 2 players yet. Tested: the column shows first; a real kill adding 1 not tested (execute_luau's require is its
   own copy of Trolls.luau). `Shared/Playtime.luau` says

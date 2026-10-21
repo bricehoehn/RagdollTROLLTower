@@ -18,8 +18,9 @@
 --     (Shop, Starter Pack, Daily, Settings, Admin, Animations), Admin power, Bought (item key), Outfit tried on and
 --     Outfit buy prompt (the outfit's name: which mannequins get used, Brice 2026-10-14: "track which are used the
 --     most and least so we can replace the least"; Creator Hub > Analytics > Custom events, broken down by Custom
---     Field 1).
--- Other server code calls Analytics.action / shopLooked / shopPrompted; the rest is watched here.
+--     Field 1), Cash buy (item key: an item bought with $Trolls, until death; 2026-10-21. Not a Shop funnel step: that
+--     one counts Robux buys).
+-- Other server code calls Analytics.action / cashBought / shopLooked / shopPrompted; the rest is watched here.
 local AnalyticsService = game:GetService("AnalyticsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -117,6 +118,14 @@ function Analytics.action(player: Player, detail: string)
 	end
 	custom(player, "Action", detail)
 	journey(player, detail)
+end
+
+-- an item bought with $Trolls (Shop's CashBuy): event "Cash buy", the item's key as the detail, and a journey step
+function Analytics.cashBought(player: Player, key: string)
+	if visits[player] then
+		custom(player, "Cash buy", key)
+		journey(player, "Cash buy " .. key)
+	end
 end
 
 -- an outfit mannequin used: event "Outfit tried on" / "Outfit buy prompt", the outfit's name as the detail

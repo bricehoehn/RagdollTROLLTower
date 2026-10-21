@@ -259,6 +259,7 @@ Remotes.event("CashBuy").OnServerEvent:Connect(function(player, key)
 	end
 	player:SetAttribute("Cash", cash - cost)
 	take:Fire(player, key, true, true) -- (free = paid for in Cash: kept until death; into the hotbar)
+	Analytics.cashBought(player, key)
 	Remotes.notify(player, item.Name .. " until death: in your hotbar!")
 end)
 Players.PlayerRemoving:Connect(function(player)
