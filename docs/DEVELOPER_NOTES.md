@@ -1002,15 +1002,24 @@
   workspace.DevDummies), burn in the lava (Ragdolls.burnDummy, Obby lava) and die when they fall below y -60
   (DevTools keepNoob), so a Troll works solo (Brice, 2026-10-20: "killing the noob should give me money"); tested: lava
   and fall each +1 Troll, +$100.
-  Spending (step 2, 2026-10-19): only Escapes, GameConfig.Trolls.EscapeCash 30. Remote Escape("Cash")
+  Spending (step 2, 2026-10-19): Escapes, GameConfig.Trolls.EscapeCash 30. Remote Escape("Cash")
   (Server/Carry): held with a saved Escape = that one first; else needs Saves.isLoaded and Cash >= 30, then Cash -30,
   Escapes +1, used at once if held (else "Bought an Escape for $3,000!"); short = "Need $X more" (the same message
   again replaces the one showing: Troll.local). The Shop (Shared/StoreUI):
-  a gold "Cash: $n" chip centred over the cards; the Escape card's button split into two halves the same size, R$
+  your Cash centred over the cards (see below); the Escape card's button split into two halves the same size, R$
   (green) | $3,000 (gold, grey when short). Held (Troll.local): with saved Escapes one ESCAPE (n) button; with
   none two 270 x 104 buttons side by side, ESCAPE / R$ 8 (red) | ESCAPE / $3,000 (gold, grey when short), two lines
   each. Product Escape20 "20 Escapes" (Id 3720190551, R$ 80 = half of 20 x 8; ShopItems Escapes = 20, saved with its
   receipt; card x20 ESCAPES). Tested: shop screenshot, held buttons screenshot, 35 -> 5 and out, 5 = still held.
+  Items until death for Cash (Brice, 2026-10-21, his prices): GameConfig.Trolls.CashItems SpeedCoil 10 / JumpCoil 10 /
+  FlySwatter 20 / FryingPan 30 ($1,000 / $1,000 / $2,000 / $3,000). Remote CashBuy(key) (Server/Shop): refuses if you
+  own the pass (Owns<key>), aren't loaded / alive, or already hold that tool ("You already have the X"); short = "Need
+  $X more"; else Cash - cost, ItemTake(free, stow) = the tool in your hotbar until you die, "X until death: in your
+  hotbar!". Shop card: R$ | "$1,000 / UNTIL DEATH" halves; once you own the pass for good, one OWNED button (rebuilt
+  on Owns<key>). The Shop's top line: StudUI.Icons.Cash (36 px) + outlined white "$1,500" (26 px, sized by
+  TextService), the pair centred. Tested 2026-10-21 Studio: buy $1,500 -> $500 + coil in backpack, second press
+  "already have", pan "Need $2,500 more", death = coil gone, Owns set = one OWNED. Not tested: phones (the two-line
+  cash button is small), 2 players.
   Which way the
   list sorts text (highest first, like numbers) is read from the code's number sort, not seen with 2 players yet. Tested: the column shows first; a real kill adding 1 not tested (execute_luau's require is its
   own copy of Trolls.luau). `Shared/Playtime.luau` says

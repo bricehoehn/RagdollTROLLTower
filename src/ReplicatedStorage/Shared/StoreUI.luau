@@ -6,11 +6,14 @@
 --   StoreUI.starterPack(content): what's in the pack (both coils, 3 Escapes), what that's worth one by one, and
 --     the R$ button (OWNED once you have it).
 -- Buying: remote ShopBuy(key) (Server/Shop.server.luau checks it and opens Roblox's purchase prompt). The Escape card's
--- button is split in two the same size (Brice, 2026-10-19): R$ and $Trolls (remote Escape("Cash"): Server/Carry
--- checks and spends the balance). The shop's top line shows your $Trolls (player attribute Cash).
+-- button is split in two the same size (Brice, 2026-10-19): R$ and Cash (remote Escape("Cash"): Server/Carry
+-- checks and spends the balance); so are the coils', swatter's and pan's (GameConfig.Trolls.CashItems, remote
+-- CashBuy: Server/Shop), whose Cash half says UNTIL DEATH; a pass you own for good = one OWNED button (Brice,
+-- 2026-10-21). The shop's top line shows your Cash the way the HUD does: the money noob + "$3,200".
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 
 local Shared = script.Parent
 local ShopItems = require(Shared:WaitForChild("ShopItems"))
@@ -21,6 +24,7 @@ local Prices = require(Shared:WaitForChild("Prices"))
 local player = Players.LocalPlayer
 local buyRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ShopBuy") :: RemoteEvent
 local escapeRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Escape") :: RemoteEvent
+local cashBuyRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CashBuy") :: RemoteEvent
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
 local Money = require(Shared:WaitForChild("Money"))
 
@@ -29,7 +33,7 @@ local ROBUX = "rbxasset://textures/ui/common/robux.png"
 local GREEN = Color3.fromRGB(53, 199, 89)
 local GRAY = Color3.fromRGB(150, 156, 168)
 local RED = Color3.fromRGB(235, 70, 70)
-local GOLD = Color3.fromRGB(255, 176, 32) -- ($Trolls)
+local GOLD = Color3.fromRGB(255, 176, 32) -- (Cash)
 local INK = Color3.fromRGB(40, 42, 54)
 local SOFT_INK = Color3.fromRGB(96, 100, 116)
 local FONT = StudUI.FONT
@@ -161,9 +165,8 @@ local function buyButton(slot: GuiObject, key: string, aspect: number)
 	refresh()
 end
 
--- the $Trolls half of the Escape card's button: grey while you can't afford it (a press still says why)
-local function cashButton(slot: GuiObject, aspect: number)
-	local cost = GameConfig.Trolls.EscapeCash
+-- the Cash half of a card's button: grey while you can't afford it (a press still says why); `sub` = a second line
+local function cashButton(slot: GuiObject, aspect: number, cost: number, onClick: () -> (), sub: string?)
 	local current: GuiObject? = nil
 	local shown: boolean? = nil
 	local function refresh()
@@ -178,11 +181,9 @@ local function cashButton(slot: GuiObject, aspect: number)
 		local button = StudUI.bar({
 			Name = "BuyCash",
 			Color = if afford then GOLD else GRAY,
-			Text = Money.text(cost),
+			Text = Money.text(cost) .. (if sub then "\n" .. sub else ""),
 			Aspect = aspect,
-			OnClick = function()
-				escapeRemote:FireServer("Cash")
-			end,
+			OnClick = onClick,
 		})
 		button.Size = UDim2.fromScale(1, 1)
 		button.ZIndex = slot.ZIndex + 1
@@ -270,9 +271,9 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 	slot.ZIndex = 4
 	slot.Parent = frame
 	local aspect = 0.86 / (0.15 * CARD_TALL)
-	if key == "Escape" then
-		-- two halves the same size, a small gap between: R$ | $Trolls
-		for i, fill in { function(half) buyButton(half, key, aspect * 0.48) end, function(half) cashButton(half, aspect * 0.48) end } do
+	-- two halves the same size, a small gap between: R$ | Cash
+	local function split(cost: number, onClick: () -> (), sub: string?)
+		for i, fill in { function(half) buyButton(half, key, aspect * 0.48) end, function(half) cashButton(half, aspect * 0.48, cost, onClick, sub) end } do
 			local half = Instance.new("Frame")
 			half.Name = if i == 1 then "Robux" else "Cash"
 			half.BackgroundTransparency = 1
@@ -282,6 +283,32 @@ local function card(parent: Instance, key: string, order: number, edge: Color3):
 			half.Parent = slot
 			fill(half)
 		end
+	end
+	local lifeCost = GameConfig.Trolls.CashItems[key]
+	if key == "Escape" then
+		split(GameConfig.Trolls.EscapeCash, function()
+			escapeRemote:FireServer("Cash")
+		end)
+	elseif lifeCost then
+		-- (owned for good = one OWNED button; else R$ for good | Cash until death)
+		local shownOwned: boolean? = nil
+		local function fill()
+			local owned = player:GetAttribute("Owns" .. key) == true
+			if owned == shownOwned then
+				return
+			end
+			shownOwned = owned
+			slot:ClearAllChildren()
+			if owned then
+				buyButton(slot, key, aspect)
+			else
+				split(lifeCost, function()
+					cashBuyRemote:FireServer(key)
+				end, "UNTIL DEATH")
+			end
+		end
+		player:GetAttributeChangedSignal("Owns" .. key):Connect(fill)
+		fill()
 	else
 		buyButton(slot, key, aspect)
 	end
@@ -318,38 +345,51 @@ function StoreUI.shop(content: Frame, color: Color3)
 	scroll.ScrollBarImageColor3 = color:Lerp(Color3.new(0, 0, 0), 0.4)
 	scroll.ZIndex = 3
 	scroll.Parent = content
-	-- your $Trolls, centred over the cards
+	-- your Cash, centred over the cards, the way the HUD shows it (Brice, 2026-10-21: the gold "Cash: $200" pill
+	-- "doesnt exactly match the ui vibe"): the money noob + outlined white "$200", the pair centred together
+	local BAL_H, BAL_TEXT, BAL_GAP = 36, 26, 6 -- (px: the picture's height, the words' size, the gap between)
 	local balance = Instance.new("Frame")
 	balance.Name = "Balance"
 	balance.AnchorPoint = Vector2.new(0.5, 0)
-	balance.Position = UDim2.new(0.5, 0, 0, 4)
-	balance.Size = UDim2.fromOffset(190, 32)
-	balance.BackgroundColor3 = GOLD
+	balance.Position = UDim2.new(0.5, 0, 0, 2)
+	balance.Size = UDim2.fromOffset(BAL_H, BAL_H)
+	balance.BackgroundTransparency = 1
 	balance.ZIndex = 3
-	StudUI.round(balance, 0.3)
 	balance.Parent = content
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = GOLD:Lerp(Color3.new(0, 0, 0), 0.55)
-	stroke.Thickness = 2
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Parent = balance
-	local balanceText = plain(balance, "", {
+	local noob = Instance.new("ImageLabel")
+	noob.Name = "Icon"
+	noob.Image = StudUI.Icons.Cash
+	noob.BackgroundTransparency = 1
+	noob.Size = UDim2.fromOffset(BAL_H, BAL_H)
+	noob.ZIndex = 4
+	noob.Parent = balance
+	local balanceText = StudUI.text(balance, "", {
 		Name = "Text",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.88, 0.72),
-		TextColor3 = Color3.new(1, 1, 1),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, BAL_H + BAL_GAP, 0.5, 0),
+		Size = UDim2.fromOffset(0, BAL_TEXT + 6),
+		TextScaled = false,
+		TextWrapped = false, -- (StudUI.text's TextScaled had turned it on)
+		TextSize = BAL_TEXT,
+		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 4,
 	})
-	local textStroke = Instance.new("UIStroke")
-	textStroke.Color = GOLD:Lerp(Color3.new(0, 0, 0), 0.6)
-	textStroke.Thickness = 1.5
-	textStroke.Parent = balanceText
+	-- (the words' box fits the words, so the pair stays centred as the number grows; measured by TextService, since
+	-- TextBounds shrinks and grows with the window's pop-up UIScale)
+	local measure = Instance.new("GetTextBoundsParams")
+	measure.Font = balanceText.FontFace
+	measure.Size = BAL_TEXT
 	local function showBalance()
-		balanceText.Text = "Cash: " .. Money.text(player:GetAttribute("Cash") or 0)
+		local text = Money.text(player:GetAttribute("Cash") or 0)
+		measure.Text = text
+		local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, measure)
+		local wide = math.ceil(if ok then bounds.X else #text * BAL_TEXT * 0.6) + 4
+		balanceText.Text = text
+		balanceText.Size = UDim2.fromOffset(wide, BAL_TEXT + 6)
+		balance.Size = UDim2.fromOffset(BAL_H + BAL_GAP + wide, BAL_H)
 	end
 	player:GetAttributeChangedSignal("Cash"):Connect(showBalance)
-	showBalance()
+	task.spawn(showBalance) -- (it waits on TextService)
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop = UDim.new(0, 6)
 	pad.PaddingBottom = UDim.new(0, 10)

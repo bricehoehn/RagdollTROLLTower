@@ -19,6 +19,8 @@ Build order: docs/ROADMAP.md.
   no more "$Trolls": Trolls (lifetime) + Cash in dollars, $100 a Troll, Escape $3,000, payback +$100, bounty max $500;
   both shown bottom left like his photo, a "+$100" pop flies into the cash for every Troll. Step 3 picks: the bounty
   tag in dollars, the payback marker only the victim sees.
+  Added 2026-10-21 (Brice: "you lose it when u die", "ok i agree with the prices"): Speed / Jump Coil $1,000, Fly
+  Swatter $2,000, Painful Pan $3,000 for Cash, kept until death; owned for good = one OWNED button; wording UNTIL DEATH.
 
 ## Ideas for after launch (agent, 2026-10-12)
 - Prize wheel / paid spins like the reference (+1 / +5 / +10): Roblox requires showing the odds before purchase.

@@ -30,6 +30,7 @@ local Analytics = require(script.Parent.Analytics)
 local Remotes = require(script.Parent.Remotes)
 local Saves = require(script.Parent.Saves)
 local Store = require(ReplicatedStorage.Shared.Store)
+local Money = require(ReplicatedStorage.Shared.Money)
 
 local FLOAT = 1.2 -- gap between the pedestal's top and the item's bottom
 local PROMPT_RANGE = 10
@@ -229,6 +230,39 @@ Remotes.event("ShopBuy").OnServerEvent:Connect(function(player, key)
 		end
 	end
 	use(player, key)
+end)
+
+-- a held item for Cash, until death (GameConfig.Trolls.CashItems; the Shop's gold button): the Cash is spent only
+-- when the item can be handed over (save loaded, not owned for good, not already held this life, alive)
+local cashBuyAt: { [Player]: number } = {}
+Remotes.event("CashBuy").OnServerEvent:Connect(function(player, key)
+	local cost = typeof(key) == "string" and GameConfig.Trolls.CashItems[key]
+	local item = cost and ShopItems[key]
+	if not cost or not item or os.clock() - (cashBuyAt[player] or 0) < COOLDOWN then
+		return
+	end
+	cashBuyAt[player] = os.clock()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if player:GetAttribute("Owns" .. key) or not Saves.isLoaded(player) or not humanoid or humanoid.Health <= 0 or not backpack then
+		return
+	end
+	if backpack:FindFirstChild(item.Name) or (character :: Model):FindFirstChild(item.Name) then
+		tell(player, "You already have the " .. item.Name)
+		return
+	end
+	local cash = player:GetAttribute("Cash") or 0
+	if cash < cost then
+		Remotes.notify(player, "Need " .. Money.text(cost - cash) .. " more", "error")
+		return
+	end
+	player:SetAttribute("Cash", cash - cost)
+	take:Fire(player, key, true, true) -- (free = paid for in Cash: kept until death; into the hotbar)
+	Remotes.notify(player, item.Name .. " until death: in your hotbar!")
+end)
+Players.PlayerRemoving:Connect(function(player)
+	cashBuyAt[player] = nil
 end)
 
 local function label(parent: Instance, adornee: Attachment, item)

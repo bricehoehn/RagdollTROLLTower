@@ -1,11 +1,14 @@
-# Code: Trolls + Cash HUD done, not published (2026-10-20); bounty visuals next
+# Code: Cash items until death done, not published (2026-10-21); bounty visuals next
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
 - Committed, not published: PC right pair in the bottom quarter (c80b908, c9441bb); Trolls + Cash ($100 a Troll,
-  bounty max $500, bottom-left pair, the "+$100" pop flying into it; top $Trolls bar gone, nuke banner back to y 120).
+  bounty max $500, bottom-left pair, the "+$100" pop flying into it; top $Trolls bar gone, nuke banner back to y 120);
+  pop sounds; coils / swatter / pan for Cash until death, OWNED when owned for good, Shop Cash line = money noob + "$n",
+  wheel says UNTIL DEATH (2026-10-21).
+- Live check owed once published: the "$1,000 / UNTIL DEATH" button readable on a phone.
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
 - b4a4f58: grabbing / hitting a player while they drop in or lie there after spawning (should fail; bubble invisible).

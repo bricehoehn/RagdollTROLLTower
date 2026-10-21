@@ -3,7 +3,7 @@
 -- owns everything (Server/Daily.server.luau, remote Daily): this only draws and asks.
 --   Left: the wheel, as big as the window allows (the Daily window is wider: Hud spec width). GameConfig.Daily.Prizes
 --   as equal slices clockwise from the top (each its color exactly between two black lines, the item's own store
---   icon cropped round, a short line: FOREVER / TILL YOU DIE ...), a still hub in the middle and a red pointer at the
+--   icon cropped round, a short line: FOREVER / UNTIL DEATH ...), a still hub in the middle and a red pointer at the
 --   top. SPIN asks the server; its answer ("Result", slice) turns the wheel 5 rounds + onto that slice over
 --   Daily.SpinTime (redrawn every frame: buildWheel), easing out, ticking as each slice passes the pointer; then the prize pops up with confetti (a gold flash for a
 --   rare one).

@@ -52,8 +52,12 @@ GameConfig.Trolls = { -- players who died because of you this life (Server/Troll
 	-- the player list's all-time Trolls column (leaderstats IntValue; its name is the header players see): "Lifetime
 	-- Trolls" so nobody mistakes it for the $Trolls balance (Brice, 2026-10-20; was "Trolls")
 	Column = "Lifetime Trolls",
-	EscapeCash = 30, -- one Escape costs this many $Trolls (Brice, 2026-10-19: "30 trolls or something"; the only thing
-	-- $Trolls buy)
+	EscapeCash = 30, -- one Escape costs this many $Trolls (Brice, 2026-10-19: "30 trolls or something")
+	-- held items for Cash, kept only until you die (Brice, 2026-10-21: "make speed coil and jump coil purchasable ... but
+	-- you lose it when u die. and make fly swatter and pan ..."; he OK'd these prices: $1,000 / $1,000 / $2,000 /
+	-- $3,000). Units like EscapeCash (x CashValue on screen). Sold in the Shop beside each pass's R$ button (Server/Shop
+	-- remote CashBuy); owning the pass forever = one OWNED button instead.
+	CashItems = { SpeedCoil = 10, JumpCoil = 10, FlySwatter = 20, FryingPan = 30 },
 }
 
 GameConfig.TrollButtons = { -- the troll course's red buttons (Server/TrollButtons.server.luau; Brice, 2026-10-13)
@@ -322,16 +326,16 @@ GameConfig.Daily = { -- the Daily Rewards wheel (Server/Daily.server.luau, Share
 		{ Key = "Grapple", Name = "GRAPPLE HOOK", Sub = "FOREVER", Chance = 0.1, Kind = "Forever", Item = "GrappleHook", Icon = 109673405281590, Color = Color3.fromRGB(255, 196, 40) },
 		{ Key = "Escape1", Name = "1 ESCAPE", Chance = 25, Kind = "Grant", Item = "Escape", Count = 1, Icon = 113974783454125, Color = Color3.fromRGB(58, 160, 255) },
 		{ Key = "Carpet", Name = "MAGIC CARPET", Sub = "FOREVER", Chance = 1, Kind = "Forever", Item = "MagicCarpet", Icon = 116968208264954, Color = Color3.fromRGB(166, 107, 255) },
-		{ Key = "Swatter", Name = "FLY SWATTER", Sub = "TILL YOU DIE", Chance = 14, Kind = "Life", Item = "FlySwatter", Icon = 104895571466809, Color = Color3.fromRGB(53, 199, 89) },
+		{ Key = "Swatter", Name = "FLY SWATTER", Sub = "UNTIL DEATH", Chance = 14, Kind = "Life", Item = "FlySwatter", Icon = 104895571466809, Color = Color3.fromRGB(53, 199, 89) },
 		{ Key = "Speed", Name = "SPEED COIL", Sub = "FOREVER", Chance = 3, Kind = "Forever", Item = "SpeedCoil", Icon = 114781932249026, Color = Color3.fromRGB(235, 70, 70) },
 		{ Key = "Skip", Name = "UNLOCK ROOM", Sub = "PLAYTIME", Chance = 17, Kind = "Grant", Item = "PlaytimeSkip", Count = 1, Icon = 111366753438736, Color = Color3.fromRGB(255, 140, 40) },
 		{ Key = "Throw", Name = "x2 THROW", Sub = "FOREVER", Chance = 1, Kind = "Forever", Item = "StrongThrow", Icon = 111380216989857, Color = Color3.fromRGB(255, 196, 40) },
 		{ Key = "Spin", Name = "SPIN AGAIN", Chance = 15.9, Kind = "Spin", Count = 1, Color = Color3.fromRGB(58, 160, 255) },
 		{ Key = "Jump", Name = "JUMP COIL", Sub = "FOREVER", Chance = 3, Kind = "Forever", Item = "JumpCoil", Icon = 99258798000919, Color = Color3.fromRGB(40, 190, 230) },
-		{ Key = "GrappleLife", Name = "GRAPPLE HOOK", Sub = "TILL YOU DIE", Chance = 8, Kind = "Life", Item = "GrappleHook", Icon = 109673405281590, Color = Color3.fromRGB(255, 140, 40) },
+		{ Key = "GrappleLife", Name = "GRAPPLE HOOK", Sub = "UNTIL DEATH", Chance = 8, Kind = "Life", Item = "GrappleHook", Icon = 109673405281590, Color = Color3.fromRGB(255, 140, 40) },
 		{ Key = "Nuke", Name = "KILL EVERYONE", Sub = "FREE NUKE", Chance = 1, Kind = "Grant", Item = "Nuke", Count = 1, Icon = 95271123198078, Color = Color3.fromRGB(235, 70, 70) },
 		{ Key = "Escape3", Name = "3 ESCAPES", Chance = 6, Kind = "Grant", Item = "Escape", Count = 3, Icon = 113974783454125, Color = Color3.fromRGB(53, 199, 89) },
-		{ Key = "CarpetLife", Name = "MAGIC CARPET", Sub = "TILL YOU DIE", Chance = 5, Kind = "Life", Item = "MagicCarpetTop", Icon = 116968208264954, Color = Color3.fromRGB(166, 107, 255) },
+		{ Key = "CarpetLife", Name = "MAGIC CARPET", Sub = "UNTIL DEATH", Chance = 5, Kind = "Life", Item = "MagicCarpetTop", Icon = 116968208264954, Color = Color3.fromRGB(166, 107, 255) },
 	},
 }
 
