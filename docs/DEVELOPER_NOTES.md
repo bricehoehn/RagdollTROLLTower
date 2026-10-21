@@ -477,6 +477,12 @@
   DevFlail = "Pose" / "Loose" / "Wind" switches live. Tested 2026-10-21 own spawn drop: all land in 2.0 s; Wind keeps
   the head up (0.4-1.0; before the centre fix it went head first, -1.0), hands rise above the shoulders. Not tested: a
   thrown (server-simulated) body with Wind, 2 players.
+  "Natural" (Brice, 2026-10-21: "i want it to ragdoll as it falls and look natural"): no pose; while flying the joints'
+  friction drops to Flail.Friction 2 (hips / knees / ankles LegFriction 8; each socket's own kept in attribute
+  FlailFriction, put back on landing), the torso eases (TumbleEase 1.5) toward a slow turn on a drifting axis (Tumble
+  1.2 rad/s), and Wind's drag runs with the legs at LegDrag 0.35, never harder than at DragCap 110 studs/s (uncapped,
+  a 330-stud drop's 360 studs/s folded the legs up to chest height). Tested 2026-10-21 own spawn drop: hands above the
+  shoulders, feet under the body, body leans slowly (up 0.75-0.98), lands in 1.9 s.
 - Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls move their limbs smoothly
   (now the flailing pull above; before it, eased spin waves: the old random 22 rad/s kicks every 0.12 s doubled the
   limb twitch). Your camera follows a smoothed point while you're limp
