@@ -38,6 +38,10 @@ StudUI.Icons = {
 	Animations = "rbxassetid://130897722062177", -- (the noob dancing: concepts/D_noob_dance.png; Brice: the Blender one's
 	-- colors were off next to the others)
 	Lock = "rbxassetid://134420485660399", -- (locked: pops around you after an Escape, Troll.local)
+	-- (the HUD's Trolls and Cash rows and the Troll pop; Brice picked them 2026-10-20 from concepts/E_stats_noob.png and
+	-- F_stats_3d.png: "use the noob sitting on money ... for the troll use the purple guy")
+	Trolls = "rbxassetid://120923428001781", -- (a purple devil face with a sly smirk)
+	Cash = "rbxassetid://128572342300608", -- (the noob sitting on a pile of cash, throwing bills)
 }
 
 -- Roblox's own UI sounds (the ones Brice's RBLX_UI kit uses): a soft tick on hover, a bright click on press

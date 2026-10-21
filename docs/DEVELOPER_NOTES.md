@@ -34,13 +34,16 @@
   in). Every button at SIZE 0.75 at most, PC / console x PC_BIGGER 1.25 (Brice, 2026-10-19: "ui is too small on pc";
   also the windows up to 1.25 x 760 wide, the toasts and the held / holder buttons at 1.0 instead of 0.8 on PC;
   phones unchanged). Bottom left, `Stats` (Brice, 2026-10-20, his reference photo: a troll face + "14 Kills" over a
-  cash stack + "3,200"): two outlined rows, 😈 "N Trolls" (the leaderstats Lifetime Trolls column) over 💵 "$3,200"
+  cash stack + "3,200"): two rows, a picture (1.3 x the row tall) + outlined words: StudUI.Icons.Trolls (a purple devil
+  face) "N Trolls" (the leaderstats Lifetime Trolls column) over StudUI.Icons.Cash (the noob on a cash pile) "$3,200"
   (Cash via Shared/Money); 300 x (2 x 60 + 6) design px at the tiles' scale; press the cash row = the Shop. PC: 12 px
   in, 16 px off the bottom (281 x 118 at 1920 x 1080); phones: right under the left column. Every Troll (remote
-  Trolled from Server/Trolls, with the Cash paid): a pop at 34% height, centred, 😈 "+$100" (green; "+1 TROLL" when it
+  Trolled from Server/Trolls, with the Cash paid): a pop at 34% height, centred, the devil face + "+$100" (green; "+1 TROLL" when it
   paid nothing), springs in 0.35 s, waits, flies 0.55 s into the cash icon (the troll icon when nothing was paid),
   shrinking, words fading; then the row bounces and counts up 0.4 s. The cash number waits for pops in flight (a
-  new balance waits 0.3 s for its pop). The emoji icons are placeholders until Brice OKs his own icons. The layout
+  new balance waits 0.3 s for its pop). Pictures: Brice's picks from two Figma AI sheets (marketing/ui-icons/concepts/
+  E_stats_noob.png #4, F_stats_3d.png #6; 2026-10-20), cut out + outlined like the HUD's (marketing/ui-icons/Trolls.png,
+  Cash.png). The layout
   re-runs when GuiService.TopbarInset changes (its height is 0 for a moment on join)
   (Brice, 2026-10-17: "the buttons are huge", then "centered, maybe slightly
   upwards but not too high, lined up on the left side ... the other 2 admin n stuff on the right"; a ~390-point-tall

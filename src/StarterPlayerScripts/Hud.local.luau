@@ -190,7 +190,7 @@ local stats = Instance.new("Frame")
 stats.Name = "Stats"
 stats.BackgroundTransparency = 1
 stats.Parent = gui
-local function statRow(name: string, icon: string, order: number): (TextButton, TextLabel, UIScale, TextLabel)
+local function statRow(name: string, icon: string, order: number): (TextButton, TextLabel, UIScale, ImageLabel)
 	local row = Instance.new("TextButton")
 	row.Name = name
 	row.Text = ""
@@ -201,24 +201,28 @@ local function statRow(name: string, icon: string, order: number): (TextButton, 
 	row.Parent = stats
 	local scale = Instance.new("UIScale")
 	scale.Parent = row
-	local pic = StudUI.text(row, icon, {
-		Name = "Icon",
-		Size = UDim2.fromScale(ROW_H / STATS_W * 1.1, 1.1),
-		Position = UDim2.fromScale(0, -0.05),
-		ZIndex = 2,
-	})
+	local pic = Instance.new("ImageLabel")
+	pic.Name = "Icon"
+	pic.Image = icon
+	pic.BackgroundTransparency = 1
+	pic.AnchorPoint = Vector2.new(0, 0.5)
+	pic.Position = UDim2.fromScale(0, 0.5)
+	pic.Size = UDim2.fromScale(1.3, 1.3) -- (a little taller than the row: the pictures have room around them)
+	pic.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	pic.ZIndex = 2
+	pic.Parent = row
 	local label = StudUI.text(row, "", {
 		Name = "Value",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.fromScale(ROW_H / STATS_W * 1.25, 0.5),
-		Size = UDim2.fromScale(1 - ROW_H / STATS_W * 1.25, 0.82),
+		Position = UDim2.fromScale(ROW_H / STATS_W * 1.35, 0.5),
+		Size = UDim2.fromScale(1 - ROW_H / STATS_W * 1.35, 0.82),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 2,
 	})
 	return row, label, scale, pic
 end
-local trollRow, trollText, trollScale, trollIcon = statRow("Trolls", "😈", 1)
-local cashRow, cashText, cashScale, cashIcon = statRow("Cash", "💵", 2)
+local trollRow, trollText, trollScale, trollIcon = statRow("Trolls", StudUI.Icons.Trolls, 1)
+local cashRow, cashText, cashScale, cashIcon = statRow("Cash", StudUI.Icons.Cash, 2)
 cashRow.Activated:Connect(function()
 	toggle(items.Shop)
 end)
@@ -263,7 +267,7 @@ player:GetAttributeChangedSignal("Cash"):Connect(function()
 end)
 
 -- every Troll you get (remote Trolled from Server/Trolls, with the Cash it paid): a pop in the middle of the screen,
--- a little above it so it never covers your character (the camera looks at you from behind, a bit low), "😈 +$100"
+-- a little above it so it never covers your character (the camera looks at you from behind, a bit low), the devil face + "+$100"
 -- (or "+1 TROLL" when it paid nothing); it springs in, waits a beat, then flies into the cash row (the troll row when
 -- nothing was paid), which bounces and counts up (Brice, 2026-10-20: "an animation should pop up in middle of screen
 -- and then go into the money sign animating into it smoothly")
@@ -282,7 +286,14 @@ local function trolled(cash: number)
 	pop.Parent = gui
 	local size = Instance.new("UIScale")
 	size.Parent = pop
-	StudUI.text(pop, "😈", { Name = "Icon", Size = UDim2.fromScale(1, 1), SizeConstraint = Enum.SizeConstraint.RelativeYY, ZIndex = 21 })
+	local face = Instance.new("ImageLabel")
+	face.Name = "Icon"
+	face.Image = StudUI.Icons.Trolls
+	face.BackgroundTransparency = 1
+	face.Size = UDim2.fromScale(1, 1)
+	face.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	face.ZIndex = 21
+	face.Parent = pop
 	local words = StudUI.text(pop, if cash > 0 then "+" .. Money.text(cash) else "+1 TROLL", {
 		Name = "Words",
 		AnchorPoint = Vector2.new(0, 0.5),
