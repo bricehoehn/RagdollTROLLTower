@@ -42,6 +42,7 @@ StudUI.Icons = {
 	-- F_stats_3d.png: "use the noob sitting on money ... for the troll use the purple guy")
 	Trolls = "rbxassetid://120923428001781", -- (a purple devil face with a sly smirk)
 	Cash = "rbxassetid://128572342300608", -- (the noob sitting on a pile of cash, throwing bills)
+	CashStack = "rbxassetid://98376691973978", -- (a banded stack of bills: the Troll pop when it pays, F_stats_3d.png #7)
 }
 
 -- Roblox's own UI sounds (the ones Brice's RBLX_UI kit uses): a soft tick on hover, a bright click on press

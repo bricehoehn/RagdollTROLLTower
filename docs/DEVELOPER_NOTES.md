@@ -36,9 +36,11 @@
   phones unchanged). Bottom left, `Stats` (Brice, 2026-10-20, his reference photo: a troll face + "14 Kills" over a
   cash stack + "3,200"): two rows, a picture (1.3 x the row tall) + outlined words: StudUI.Icons.Trolls (a purple devil
   face) "N Trolls" (the leaderstats Lifetime Trolls column) over StudUI.Icons.Cash (the noob on a cash pile) "$3,200"
-  (Cash via Shared/Money); 300 x (2 x 60 + 6) design px at the tiles' scale; press the cash row = the Shop. PC: 12 px
-  in, 16 px off the bottom (281 x 118 at 1920 x 1080); phones: right under the left column. Every Troll (remote
-  Trolled from Server/Trolls, with the Cash paid): a pop at 34% height, centred, the devil face + "+$100" (green; "+1 TROLL" when it
+  (Cash via Shared/Money); 300 x (2 x 60 + 26) design px at the tiles' scale (the gap keeps the pictures 8 px apart:
+  Brice, "theyre touching" at 6); press the cash row = the Shop. PC: 12 px
+  in, 16 px off the bottom (281 x 137 at 1920 x 1080); phones: right under the left column. Every Troll (remote
+  Trolled from Server/Trolls, with the Cash paid): a pop at 34% height, centred, the cash stack (StudUI.Icons.CashStack;
+  the devil face when nothing was paid) + "+$100" (green; "+1 TROLL" when it
   paid nothing), springs in 0.35 s, waits, flies 0.55 s into the cash icon (the troll icon when nothing was paid),
   shrinking, words fading; then the row bounces and counts up 0.4 s. The cash number waits for pops in flight (a
   new balance waits 0.3 s for its pop). Pictures: Brice's picks from two Figma AI sheets (marketing/ui-icons/concepts/

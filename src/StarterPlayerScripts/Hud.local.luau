@@ -185,7 +185,9 @@ end
 -- "3,200"; "just have trolls and cash and each troll is 100 cash"): lifetime Trolls (the player list's column, never
 -- goes down) over your Cash (Shared/Money: $100 a Troll; spent in the Shop). Press the cash row = the Shop.
 local Money = require(ReplicatedStorage.Shared:WaitForChild("Money"))
-local STATS_W, ROW_H, ROW_GAP = 300, 60, 6 -- (design px, scaled like the tiles)
+-- (design px, scaled like the tiles; the gap keeps the two pictures, 1.3 x a row tall, apart: Brice, 2026-10-20,
+-- "theyre touching" at 6)
+local STATS_W, ROW_H, ROW_GAP = 300, 60, 26
 local stats = Instance.new("Frame")
 stats.Name = "Stats"
 stats.BackgroundTransparency = 1
@@ -288,7 +290,8 @@ local function trolled(cash: number)
 	size.Parent = pop
 	local face = Instance.new("ImageLabel")
 	face.Name = "Icon"
-	face.Image = StudUI.Icons.Trolls
+	-- (money paid = the cash stack, which lands on the money noob; nothing paid = the devil face; Brice, 2026-10-20)
+	face.Image = if cash > 0 then StudUI.Icons.CashStack else StudUI.Icons.Trolls
 	face.BackgroundTransparency = 1
 	face.Size = UDim2.fromScale(1, 1)
 	face.SizeConstraint = Enum.SizeConstraint.RelativeYY
