@@ -1168,7 +1168,11 @@
   top now): base sky blue (171,215,245), blue (172,171,245), violet (216,171,245), pink (245,171,230), rose
   (245,171,186), peach (245,201,171), yellow (244,245,171), lime (200,245,171), green (171,245,186), aqua (171,245,231)
   at Level10; the lobby-green parts of Arena / CoilCourse went sky blue with the base.
-- Spawn drop (Brice, 2026-10-20: "when people spawn, they fall from the top, and ragdoll down ... protection from
+- Spawn drop: OFF since 2026-10-21 (GameConfig.Spawn.Drop = false; Brice: "disable spawn drop", average session time
+  fell ~6.6 -> 4.7 min the day it went live; suspected, same publish had the death fade, far blur, $Trolls bar): spawns
+  stand on the SpawnLocation with Grab.SpawnProtection 5 s (invisible SpawnBubble); blur + death fade unchanged.
+  Tested in Play: respawn at y 3, bubble 5 s, no errors. With Drop = true (Brice, 2026-10-20: "when people spawn,
+  they fall from the top, and ragdoll down ... protection from
   dmg/grabs until they stand up from the ragdoll, and then give them like 2 seconds"): Carry onCharacter -> dropIn
   pivots every player's new body to GameConfig.Spawn.DropHeight 338 (just under Obby.Top.TopRoom.Floor, y 345) over
   Base.SpawnLocation, up to Spread 8 studs off the middle (random), and Ragdoll.start's it like a fall (Owner = the

@@ -14,6 +14,8 @@ GameConfig.Falls = {
 }
 
 GameConfig.Spawn = { -- dropping in (Brice, 2026-10-20: "when people spawn, they fall from the top, and ragdoll down")
+	Drop = false, -- off (Brice, 2026-10-21: "disable spawn drop", session time fell ~25% the day it went live): spawns
+	-- stand on the SpawnLocation with Grab.SpawnProtection; true brings the drop back
 	DropHeight = 338, -- every spawn starts limp this high over the SpawnLocation (the tower's bottom), just under the top
 	-- room's floor (Obby.Top.TopRoom.Floor, y 345), and falls down the open middle of the tower
 	Spread = 8, -- studs from the middle at most (random), so players spawning together don't land on each other

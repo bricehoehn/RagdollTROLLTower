@@ -572,8 +572,8 @@ end
 local function onCharacter(character: Model)
 	character:AddTag("TrollCharacter")
 	local player = Players:GetPlayerFromCharacter(character)
-	protectSpawn(character, player ~= nil)
-	if player then
+	protectSpawn(character, player ~= nil and S.Drop)
+	if player and S.Drop then
 		task.spawn(dropIn, player, character)
 	end
 	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
