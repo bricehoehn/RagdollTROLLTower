@@ -1,16 +1,15 @@
-# Code: live 356e191; Lifetime Trolls rename + $Trolls top bar not published; step 3 next (2026-10-20)
+# Code: all live (b4a4f58, 2026-10-20): spawn drop, death fade, $Trolls bar; step 3 bounty next
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
-## Now (committed, not published)
-- 8c78b49: player list column + wall board say "Lifetime Trolls" (Brice: not the balance).
-- Gold "$Trolls: n" bar top centre (Hud), press = Shop; pop-ups start under it. Phone look untested.
-- Far blur (Lighting.DepthOfField medium, in the place: needs his Ctrl+S) + Settings "Distance blur" ON / OFF (saved).
-- Spawn drop: limp from the top of the tower, safe until up + 2 s, blurry screen clears as you fall. Live check: grab
-  a spawner.
+## Now
+- Everything committed is live (b4a4f58, 2026-10-20).
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
+- b4a4f58: grabbing / hitting a player while they drop in or lie there after spawning (should fail; bubble invisible).
+- b4a4f58: the $Trolls bar on a real phone (size, clear of Roblox's buttons); "Lifetime Trolls" header shows in full.
+- b4a4f58: the death fade feels smooth for lava, nuke and thrown deaths; the far blur doesn't hide far players.
 - 6c3c4f1: Troll course funnel step 6 completion (Swings -> Plank bridge lost 53% before the bigger, calmer swings).
 - 6c3c4f1: the player list ranks by Playtime (IsPrimary), Brice at the top.
 - 6c3c4f1: the HUD's left button column on a real phone: the camera notch, the joystick (Vault/work/ui.md).
@@ -23,7 +22,7 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Frying Pan: tested on the noob only, not with 2 players.
 
 ## Next
-- $Trolls currency (docs/TODO.md, his picks): steps 1-2 live 2026-10-19. Next: step 3 bounty / payback banners + head
+- $Trolls currency (docs/TODO.md, his picks): steps 1-2 live 2026-10-19, balance bar live 2026-10-20. Next: step 3 bounty / payback banners + head
   tag (no "3+ players" notice: backend only).
 - Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): after picking someone up the carrier turns oddly, as if
   pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump

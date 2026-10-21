@@ -3,6 +3,14 @@
 History only, newest first. Current state: docs/DEVELOPER_NOTES.md. Live checks still owed and work not yet
 published: Vault/work/code.md. Entries up to 2026-10-19 moved here from the code note on 2026-10-20, as written then.
 
+## b4a4f58 (Brice published 2026-10-20)
+- Trolls column renamed "Lifetime Trolls" (player list + wall board), so nobody takes it for the balance.
+- Gold "$Trolls: n" bar top centre of the HUD (press = Shop); pop-ups and the nuke banner start under it.
+- Far blur: Lighting.DepthOfField medium (in the place) + Settings "Distance blur" ON / OFF (saved: Settings.Blur).
+- Spawn drop: every spawn falls limp from just under the top room down the tower; protected (invisible bubble) while
+  limp + 2 s after standing (15 s max).
+- Death fade: black before respawning, fades back in with a short spawn blur.
+
 ## 356e191 (Brice published 2026-10-19)
 - The code review's three "Fix first" bugs: paid Escapes / spins saved with their receipt before granting, daily claim
   throttled, a carrier teleporting drops the body (docs/DEVELOPER_NOTES.md Shop).
