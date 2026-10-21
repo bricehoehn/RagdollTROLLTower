@@ -5,8 +5,7 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 
 ## Now
 - Committed, not published: SelfFly off + smooth copies of flying bodies (BodyCopy.local; his pick "3" after thrown
-  bodies looked "suuuper jitery" live). Waiting on his Studio look (DevSmooth true / false to compare; Studio's
-  network lag left at 0.2 s for it: reset settings().Network.IncomingReplicationLag = 0 after).
+  bodies looked "suuuper jitery" live). He's publishing it to judge it live (2026-10-21); Studio lag back at 0.
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
 - f51e0bc: the Natural fall (spawn drop, falls, throws) and its landing; the "$1,000 / UNTIL DEATH" button on a phone;
