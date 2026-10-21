@@ -4,7 +4,7 @@
 -- each opens its own window, empty for now ("coming soon"). Pictures only, no words under them (Brice, 2026-10-14:
 -- "remove the words"). Look and feel (hover / press / sounds / pop-up windows): Shared/StudUI.
 -- Layout: PC and console (Roblox-Core rule, measured at 1920 x 1080): the left column starts under Roblox's chat box
--- (y 436), the right pair level with its middle (under the player list, y 402), scaled with the screen's height (on a
+-- (y 436), the right pair in the screen's bottom quarter (Roblox's player list covers anything higher in a full server), scaled with the screen's height (on a
 -- short screen the left four become a 2 x 2 grid). Phones and tablets: one column down the left side, all one size,
 -- centred a little above the middle between Roblox's top bar and the thumbstick, the right pair level with it. Everywhere a quarter smaller than the design
 -- and close to the screen's sides (Brice, 2026-10-17: "the buttons are huge ... near the edge of left. same w 2 buttons
@@ -340,7 +340,9 @@ local function layout()
 			column(left, EDGE, CHAT_BOTTOM, sc)
 			leftH = columnH(left) * sc
 		end
-		placeRight(sc, CHAT_BOTTOM + leftH / 2, LIST_BOTTOM, view.Y - 16)
+		-- (the right pair in the bottom quarter of the screen: Roblox's player list grows down over anything higher in a
+		-- full server and can't be shortened; Brice, 2026-10-20: "lower them ... to the lower 25 percent of the right side")
+		placeRight(sc, view.Y * 0.875, view.Y * 0.75, view.Y - 16)
 		cashScale = sc
 	end
 	-- the $Trolls bar: top middle under Roblox's top bar (clear of the chat box and the player list on PC); the pop-ups
