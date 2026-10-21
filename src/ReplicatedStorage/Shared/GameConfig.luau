@@ -23,6 +23,8 @@ GameConfig.Spawn = { -- dropping in (Brice, 2026-10-20: "when people spawn, they
 	BlurHold = 0.25, -- ...stays so this long...
 	BlurFade = 1, -- ...then clears over this long, while you fall (Brice: "a second or so where the screen is super blurry
 	-- and fades into clearness about a second in")
+	FadeOut = 0.7, -- dying: your screen goes black over this long, fully black just before you respawn (Players.RespawnTime)
+	FadeIn = 0.8, -- spawning: back from black over this long (Brice, 2026-10-20: "a seamless fade in and out")
 }
 
 GameConfig.Obby = { -- the tower's pieces (Server/Obby.server.luau)

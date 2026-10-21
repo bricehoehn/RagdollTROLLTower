@@ -1069,7 +1069,10 @@
   player: their game simulates it, Falls.MinTime / MaxTime). protectSpawn: ForceField "SpawnBubble" (Visible = false: protects but isn't drawn; Brice, 2026-10-20: "dont wanna see the ugly blue") + ProtectedUntil
   while limp, then SafeAfterUp 2 s after standing; SafeMax 15 s at most; no limp within 3 s (or a dummy) =
   Grab.SpawnProtection 5 s. StarterPlayerScripts/SpawnBlur.local: a BlurEffect "SpawnBlur" in the camera, Size 40,
-  held 0.25 s, cleared over 1 s (Spawn.Blur / BlurHold / BlurFade). Tested in Studio (my own respawns): limp at y 338,
+  held 0.25 s, cleared over 1 s (Spawn.Blur / BlurHold / BlurFade). Death fade (same script, Brice 2026-10-20: "a
+  seamless fade in and out"): gui DeathFade (DisplayOrder 100, a black Frame) goes black over Spawn.FadeOut 0.7 s,
+  starting RespawnTime (3) - 0.8 s after Died; every new body starts black and fades in over FadeIn 0.8 s. Tested:
+  killed my character -> black from 2.2 s, fully black 3.0 s, new body 3.3 s, clear by 4.0 s. Tested in Studio (my own respawns): limp at y 338,
   landed ~2 s later, bubble on while limp, up at MaxTime 7 s (nobody pressed jump) -> bubble gone 2 s later; blur
   ~40 -> 0 in the first ~1.25 s of the fall. Not tested: someone trying to grab a dropping / limp spawner (2 players).
 - Lighting + sky (set in the place, matched to Brice's reference screenshots, 2026-10-12): the sun fixed at 3 pm
