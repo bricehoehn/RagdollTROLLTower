@@ -997,7 +997,10 @@
   AFK 60 s checks are still in Trolls.luau, off at GameConfig CashSameVictim / CashAfk = 0). Saves.isLoaded(player) gates spending. Tested
   solo with the noob: DevCashAnyone on = +1, saved; off = 0 while the list still counts. Not tested: 3 players,
   bounty, payback, AFK (need real players). 2026-10-20: DevPlayerGrab the noob + kill it (DevCashAnyone) = +1 Troll,
-  $4,300 -> $4,400, the pop and count-up seen.
+  $4,300 -> $4,400, the pop and count-up seen. In Studio the test noob / dummies always pay (Trolls cashFor: victim in
+  workspace.DevDummies), burn in the lava (Ragdolls.burnDummy, Obby lava) and die when they fall below y -60
+  (DevTools keepNoob), so a Troll works solo (Brice, 2026-10-20: "killing the noob should give me money"); tested: lava
+  and fall each +1 Troll, +$100.
   Spending (step 2, 2026-10-19): only Escapes, GameConfig.Trolls.EscapeCash 30. Remote Escape("Cash")
   (Server/Carry): held with a saved Escape = that one first; else needs Saves.isLoaded and Cash >= 30, then Cash -30,
   Escapes +1, used at once if held (else "Bought an Escape for $3,000!"); short = "Need $X more" (the same message

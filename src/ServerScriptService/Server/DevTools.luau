@@ -67,6 +67,9 @@ local function keepNoob()
 	while true do
 		local humanoid = noob and noob:FindFirstChildOfClass("Humanoid")
 		local root = noob and noob:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if humanoid and root and humanoid.Health > 0 and root.Position.Y < -60 then
+			humanoid.Health = 0 -- (fell out of the map: dies, so whoever knocked it off gets the Troll)
+		end
 		local gone = not noob or not noob.Parent or not humanoid or humanoid.Health <= 0 or not root or root.Position.Y < -60
 		if gone then
 			if noob then

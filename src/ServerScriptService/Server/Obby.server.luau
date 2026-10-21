@@ -7,6 +7,7 @@
 -- launches you up limp and on fire, then you die and respawn in the lobby (Ragdolls.burn).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -79,6 +80,8 @@ local function addLava(part: Instance)
 		local player = hum and Players:GetPlayerFromCharacter(hum.Parent)
 		if player and hum.Health > 0 then
 			Ragdolls.burn(player)
+		elseif hum and hum.Health > 0 and RunService:IsStudio() and hum.Parent.Parent == workspace:FindFirstChild("DevDummies") then
+			Ragdolls.burnDummy(hum.Parent :: Model) -- (Studio's test noob: Server/DevTools)
 		end
 	end)
 end

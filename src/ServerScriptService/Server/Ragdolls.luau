@@ -13,7 +13,7 @@ local Remotes = require(script.Parent.Remotes)
 
 local Ragdolls = {}
 
-local burning: { [Player]: boolean } = {}
+local burning: { [Player | Model]: boolean } = {} -- (players; Studio test dummies by their model)
 local limp: { [Model]: number } = {} -- every ragdolled character (players and Studio dummies) -> its wave's phase
 
 local function torsoOf(character: Model): BasePart?
@@ -129,17 +129,16 @@ end
 
 -- lava: launch up limp with fire, then dead (still limp: a death a throw caused counts as a Troll for the thrower,
 -- Server/Trolls.luau) and back in the lobby after Players.RespawnTime
-function Ragdolls.burn(player: Player)
-	local character = player.Character
+local function burnBody(character: Model?, key: Player | Model)
 	local torso = character and torsoOf(character)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if burning[player] or not character or not torso or not humanoid or humanoid.Health <= 0 then
+	if burning[key] or not character or not torso or not humanoid or humanoid.Health <= 0 then
 		return
 	end
 	if character:GetAttribute("Carried") then
 		return -- (whoever holds them is over the lava: they burn first and drop them)
 	end
-	burning[player] = true
+	burning[key] = true
 	Remotes.event("Fx"):FireAllClients("Burn", character, "HOT!")
 	local L = GameConfig.Lava
 	Ragdoll.start(character)
@@ -157,11 +156,20 @@ function Ragdolls.burn(player: Player)
 	smoke.RiseVelocity = 6
 	smoke.Parent = torso
 	task.delay(L.Time, function()
-		burning[player] = nil
+		burning[key] = nil
 		if character.Parent then
 			humanoid.Health = 0 -- (not TakeDamage: a spawn bubble doesn't save you from lava)
 		end
 	end)
+end
+
+function Ragdolls.burn(player: Player)
+	burnBody(player.Character, player)
+end
+
+-- a Studio test dummy (the noob) in the lava burns like a player, so knocking it in counts as a Troll
+function Ragdolls.burnDummy(model: Model)
+	burnBody(model, model)
 end
 
 function Ragdolls.isBurning(player: Player): boolean

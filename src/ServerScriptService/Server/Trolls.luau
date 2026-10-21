@@ -35,9 +35,13 @@ local paidAt: { [Player]: { [number]: number } } = {} -- [troller][victim's User
 local trolledBy: { [Player]: { by: Player, at: number } } = {} -- who last trolled each player, for payback
 
 -- the $Trolls one Troll pays `by` for `owner` (0 = none); `streak` = the victim's Trolls before dying
-local function cashFor(by: Player, owner: Player?, streak: number): number
-	-- (Studio test: workspace attribute DevCashAnyone = true pays for the noob too, alone in the server)
-	local test = isStudio and workspace:GetAttribute("DevCashAnyone") == true
+local function cashFor(by: Player, owner: Player?, streak: number, victim: Model): number
+	-- (Studio test: the test noob / dummies (Server/DevTools) always pay, alone in the server, so a Troll can be tried
+	-- solo (Brice, 2026-10-20: "killing the noob should give me money as a testing"); workspace attribute
+	-- DevCashAnyone = true skips the checks for every victim)
+	local dummies = workspace:FindFirstChild("DevDummies")
+	local test = isStudio
+		and (workspace:GetAttribute("DevCashAnyone") == true or (dummies ~= nil and victim:IsDescendantOf(dummies)))
 	if not test then
 		if not owner or #Players:GetPlayers() < C.CashMinPlayers then
 			return 0
@@ -102,7 +106,7 @@ local function died(victim: Model)
 		if total and total:IsA("IntValue") then
 			total.Value += 1
 		end
-		local cash = cashFor(by, owner, streak)
+		local cash = cashFor(by, owner, streak, victim)
 		if cash > 0 then
 			by:SetAttribute("Cash", (by:GetAttribute("Cash") or 0) + cash)
 		end
