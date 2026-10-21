@@ -27,10 +27,7 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Frying Pan: tested on the noob only, not with 2 players.
 
 ## Next
-- Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): after picking someone up the carrier turns oddly, as if
-  pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump
-  (no weight, balance point on the carrier, no tilt), and the noob grabbed me mid-jump (my game went PlatformStanding
-  at once). Needs a 2-player test; suspect the held player's own game (network) until then.
+(nothing queued)
 
 ## Later
 - Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
@@ -38,7 +35,7 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
 
 ## Waiting on Brice
-- A 2-player test (covers the grab bug and the 2-player checks above); rewarded ads (turn on Rewarded Video in Creator
+- A 2-player test (the 2-player checks above); rewarded ads (turn on Rewarded Video in Creator
   Hub once eligible).
 
 ## Watch out
