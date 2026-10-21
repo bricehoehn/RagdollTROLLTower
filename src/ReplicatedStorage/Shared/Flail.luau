@@ -13,6 +13,22 @@ local GameConfig = require(script.Parent.GameConfig)
 
 local Flail = {}
 
+local isStudio = game:GetService("RunService"):IsStudio()
+
+-- which look (GameConfig.Flail.Style; Studio: workspace attribute DevFlail overrides it, to compare live)
+local function styleOf(): string
+	local dev = if isStudio then workspace:GetAttribute("DevFlail") else nil
+	return if typeof(dev) == "string" then dev else GameConfig.Flail.Style
+end
+
+-- Wind: how much air each part catches (the torso none: it takes the push back)
+local DRAG = {
+	LeftHand = 1, RightHand = 1, LeftFoot = 1, RightFoot = 1,
+	LeftLowerArm = 0.8, RightLowerArm = 0.8, LeftLowerLeg = 0.8, RightLowerLeg = 0.8,
+	LeftUpperArm = 0.6, RightUpperArm = 0.6, LeftUpperLeg = 0.6, RightUpperLeg = 0.6,
+	Head = 0.3,
+}
+
 -- joint -> the part it moves (the joint upgrade puts each AnimationConstraint in that part, named like the joint)
 local JOINTS = {
 	LeftShoulder = "LeftUpperArm",
@@ -98,6 +114,46 @@ local function spin(character: Model, phase: number, dt: number)
 	end
 end
 
+-- Wind: the air pushes on each limb against its own motion (speed squared), so arms and legs trail up behind a
+-- falling body and flutter; the torso gets the same push back, so the body falls exactly as fast as without it. The
+-- push back lands where the air pushes on average (the pushes are near enough parallel), so the air can't turn the body
+-- either: at the torso's middle the legs out-caught the head and arms and every drop turned head first (Brice,
+-- 2026-10-21: "wind looked better beside it making it turn head first")
+local function wind(character: Model, phase: number, dt: number)
+	local F = GameConfig.Flail
+	local torso = torsoOf(character)
+	if not torso then
+		return
+	end
+	local total = Vector3.zero
+	local at, weight = Vector3.zero, 0
+	local t = os.clock()
+	for name, share in DRAG do
+		local part = character:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			local v = part.AssemblyLinearVelocity
+			local speed = v.Magnitude
+			if speed > 1 then
+				local dir = v / speed
+				local side = dir:Cross(Vector3.yAxis)
+				if side.Magnitude < 0.1 then
+					side = dir:Cross(Vector3.xAxis)
+				end
+				side = side.Unit * math.sin(t * 11 + phase + share * 7)
+				local push = (-dir + side * F.Wobble) * (F.Drag * share * speed * speed * part:GetMass() * dt)
+				part:ApplyImpulse(push)
+				total += push
+				local m = push.Magnitude
+				at += part.Position * m
+				weight += m
+			end
+		end
+	end
+	if weight > 0 then
+		torso:ApplyImpulseAtPosition(-total, at / weight)
+	end
+end
+
 -- back to fully limp (landed, got up, or someone else simulates the body now)
 function Flail.relax(character: Model)
 	for _, partName in JOINTS do
@@ -125,6 +181,12 @@ function Flail.step(character: Model, phase: number, dt: number)
 	elseif speed < F.RelaxSpeed then
 		flailing = false
 	end
+	local style = styleOf()
+	if style == "Wind" then
+		Flail.relax(character)
+		wind(character, phase, dt) -- (always: at a crawl the air does next to nothing)
+		return
+	end
 	if not flailing then
 		Flail.relax(character)
 		return
@@ -133,13 +195,14 @@ function Flail.step(character: Model, phase: number, dt: number)
 		spin(character, phase, dt)
 		return
 	end
-	local pose = CarryPoses.transforms(scared(os.clock() * F.Speed + phase))
+	local loose = style == "Loose"
+	local pose = CarryPoses.transforms(scared(os.clock() * (if loose then F.LooseSpeed else F.Speed) + phase))
 	for name, partName in JOINTS do
 		local limbAlign, a0, target = alignFor(character, name, partName)
 		if limbAlign and a0 and target then
 			target.CFrame = a0.CFrame * pose[name]
-			limbAlign.MaxTorque = F.Torque
-			limbAlign.Responsiveness = F.Response
+			limbAlign.MaxTorque = if loose then F.LooseTorque else F.Torque
+			limbAlign.Responsiveness = if loose then F.LooseResponse else F.Response
 			limbAlign.Enabled = true
 		end
 	end

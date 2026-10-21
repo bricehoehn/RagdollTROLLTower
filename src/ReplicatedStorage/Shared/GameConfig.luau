@@ -120,6 +120,15 @@ GameConfig.Flail = { -- limp bodies flying through the air flail like they're sc
 	MinSpeed = 18, -- flailing starts while the body flies faster than this...
 	RelaxSpeed = 10, -- ...and stops below this (landed): fully limp again
 	Spin = 12, -- rad/s: rigs without the joint upgrade wave their limbs' spin instead
+	-- (Brice, 2026-10-21: "more ragdoll-y as it falls": two looks to compare; Studio: workspace attribute DevFlail =
+	-- "Pose" / "Loose" / "Wind" picks one live)
+	Style = "Pose", -- "Pose" (above), "Loose" (the same pose, pulled softly) or "Wind" (no pose: air drag)
+	LooseSpeed = 5, -- Loose: slower waves...
+	LooseTorque = 500, -- ...a soft pull...
+	LooseResponse = 12, -- ...followed lazily, so the limbs flop around it
+	Drag = 0.0045, -- Wind: per-stud/s squared, the air pushing on arms and legs (hands / feet full, upper limbs 0.6,
+	-- head 0.3), so they trail up behind a fall; the torso gets it back so the fall's speed doesn't change
+	Wobble = 0.25, -- Wind: sideways flutter, a share of the drag
 }
 
 GameConfig.Grab = {
