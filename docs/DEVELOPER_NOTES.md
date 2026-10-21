@@ -478,7 +478,7 @@
   the head up (0.4-1.0; before the centre fix it went head first, -1.0), hands rise above the shoulders. Not tested: a
   thrown (server-simulated) body with Wind, 2 players.
   "Natural" (Brice, 2026-10-21: "i want it to ragdoll as it falls and look natural"): no pose; while flying the joints'
-  friction drops to Flail.Friction 2 (hips / knees / ankles LegFriction 8; each socket's own kept in attribute
+  friction drops to Flail.Friction 6 (hips / knees / ankles LegFriction 12; 2 / 8 until Brice found it too loose; each socket's own kept in attribute
   FlailFriction, put back on landing), the torso eases (TumbleEase 1.5) toward a slow turn on a drifting axis (Tumble
   1.2 rad/s), and Wind's drag runs with the legs at LegDrag 0.35, never harder than at DragCap 110 studs/s (uncapped,
   a 330-stud drop's 360 studs/s folded the legs up to chest height). Tested 2026-10-21 own spawn drop: hands above the

@@ -131,8 +131,9 @@ GameConfig.Flail = { -- limp bodies flying through the air flail like they're sc
 	Drag = 0.0045, -- Wind: per-stud/s squared, the air pushing on arms and legs (hands / feet full, upper limbs 0.6,
 	-- head 0.3), so they trail up behind a fall; the torso gets it back so the fall's speed doesn't change
 	Wobble = 0.25, -- Wind: sideways flutter, a share of the drag
-	Friction = 2, -- Natural: the joints' friction while flying (limp on the ground: ~15; standing ~40), so limbs swing
-	LegFriction = 8, -- Natural: hips, knees and ankles a little stiffer...
+	Friction = 6, -- Natural: the joints' friction while flying (limp on the ground: ~15; standing ~40), so limbs swing
+	-- (2 until Brice, 2026-10-21: "a bit too loose now when ragdolling down")
+	LegFriction = 12, -- Natural: hips, knees and ankles a little stiffer (8 until the same day)...
 	DragCap = 110, -- Natural: the air pushes no harder than at this speed (a real body stops speeding up; a 300-stud
 	-- drop reaches 360 studs/s, where the push folded the legs up)
 	LegDrag = 0.35, -- ...and the air pushes the legs this share of the arms' (heavy legs hang; at full drag and loose
