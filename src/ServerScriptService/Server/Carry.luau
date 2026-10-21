@@ -514,6 +514,8 @@ end
 local function protectSpawn(character: Model, dropped: boolean)
 	local bubble = Instance.new("ForceField")
 	bubble.Name = "SpawnBubble"
+	bubble.Visible = false -- (it still protects; Brice, 2026-10-20: "make it disappear, but still function ... dont wanna
+	-- see the ugly blue")
 	bubble.Parent = character
 	local function endIn(seconds: number)
 		character:SetAttribute("ProtectedUntil", now() + seconds)

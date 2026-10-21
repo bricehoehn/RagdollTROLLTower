@@ -1066,7 +1066,7 @@
   dmg/grabs until they stand up from the ragdoll, and then give them like 2 seconds"): Carry onCharacter -> dropIn
   pivots every player's new body to GameConfig.Spawn.DropHeight 338 (just under Obby.Top.TopRoom.Floor, y 345) over
   Base.SpawnLocation, up to Spread 8 studs off the middle (random), and Ragdoll.start's it like a fall (Owner = the
-  player: their game simulates it, Falls.MinTime / MaxTime). protectSpawn: ForceField "SpawnBubble" + ProtectedUntil
+  player: their game simulates it, Falls.MinTime / MaxTime). protectSpawn: ForceField "SpawnBubble" (Visible = false: protects but isn't drawn; Brice, 2026-10-20: "dont wanna see the ugly blue") + ProtectedUntil
   while limp, then SafeAfterUp 2 s after standing; SafeMax 15 s at most; no limp within 3 s (or a dummy) =
   Grab.SpawnProtection 5 s. StarterPlayerScripts/SpawnBlur.local: a BlurEffect "SpawnBlur" in the camera, Size 40,
   held 0.25 s, cleared over 1 s (Spawn.Blur / BlurHold / BlurFade). Tested in Studio (my own respawns): limp at y 338,
