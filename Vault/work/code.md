@@ -1,21 +1,17 @@
-# Code: smooth ragdolls for everyone (no hand-back) committed, not published (2026-10-21)
+# Code: smooth ragdolls for everyone (no hand-back) live since 2d3a547 (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
-- Committed, not published (his "sure do it", 2026-10-21): the server keeps thrown / knocked bodies until they get
-  up (HandBack off) and every screen, the victim's too, shows a smooth copy of every limp body it doesn't simulate,
-  played 0.1 s behind (docs/DEVELOPER_NOTES.md smooth copies). Studio 0.2 s lag: clean from both sides; a throw into a
-  wall a few studs away snaps once at the hit.
-- Also not published: the player's name over a flying body rides the copy (his clip, 2026-10-21: the body flew
-  smooth, the name tag stayed at his arms, then hopped about it). Tested in Studio: name on the copy while it
-  flies, back on the body after.
-- After he publishes: throw real players down the arena walkway and get thrown: no second fling, no pop ~1 s after
-  landing, no jitter while flying or lying, the name stays on the flying body. Watch: a body lying on flat ground that keeps creeping and never freezes
-  (seen once in Studio).
+- Nothing unpublished. Waiting on his live test of 2d3a547 (below). Still rough after it: the next step is the
+  server's own timestamped position updates for flying bodies (more often than Roblox's bursts; offered to him
+  2026-10-21, his call after the test).
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
+- 2d3a547: throw real players down the arena walkway and get thrown: no second fling, no pop ~1 s after landing, no
+  jitter flying or lying, the name stays on the flying body. Watch: a body on flat ground that keeps creeping and
+  never freezes (seen once in Studio); a throw into a wall a few studs away snaps once at the hit (expected).
 - b632ff3: smooth throws confirmed by Brice ("looks good", 2026-10-21). Still to watch: head tags on a flying body, a
   slap / admin power with fire (the fire stays on the hidden real body).
 - f51e0bc: the Natural fall (spawn drop, falls, throws) and its landing; the "$1,000 / UNTIL DEATH" button on a phone;

@@ -2,9 +2,11 @@
 What's live + game-wide warnings only (under ~40 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = master up to b632ff3 (Brice published 2026-10-21, third time that day: "publshing now"; nothing
-  uncommitted). New live: smooth copies of flying bodies on every screen (BodyCopy.local) with slides and the exact
-  launch; throws server-flown again (SelfFly off). Before (f51e0bc, same day): Trolls + Cash
+- LIVE = master up to 2d3a547 (Brice published 2026-10-21: "published"; nothing uncommitted). New live: the server
+  keeps thrown / knocked bodies until they get up (HandBack off), every screen (the victim's too) shows every limp
+  body through a smooth copy played 0.1 s behind, and the name over a flying body rides the copy. Before (b632ff3,
+  same day): smooth copies of flying bodies with slides and the exact launch; throws server-flown again (SelfFly
+  off). Before (f51e0bc, same day): Trolls + Cash
   HUD pair, coils / swatter / pan for Cash until death, bounty tag + pop-ups, PAYBACK marker, the Natural fall, camera
   locked while you fall, the darker warm lighting and the colours shifted two levels (the place's own state).
   Before (b4a4f58): spawn drop, death fade, far blur. What each shipped: docs/RELEASES.md. Watch: Vault/work/code.md

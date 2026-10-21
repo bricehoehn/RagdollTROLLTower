@@ -3,6 +3,12 @@
 History only, newest first. Current state: docs/DEVELOPER_NOTES.md. Live checks still owed and work not yet
 published: Vault/work/code.md. Entries up to 2026-10-19 moved here from the code note on 2026-10-20, as written then.
 
+## 2d3a547 (Brice published 2026-10-21; 6010143 between, the hand-back pose + guard)
+- Limp bodies: the server keeps a thrown or knocked body until it gets up (no hand-back to its player: the owner
+  switch popped it ~1 s after landing); every screen, the victim's too, shows every limp body it doesn't simulate as
+  a smooth copy played 0.1 s behind its updates, until it lies frozen. Roblox's name and health bar over a flying
+  player ride the copy (the name had stayed at the thrower's arms, then hopped about).
+
 ## b632ff3 (Brice published 2026-10-21, third publish that day; ad135a8 between, the first copy version)
 - Thrown bodies: each screen draws a smooth copy of a flying limp body it doesn't simulate (no network steps), slides
   shown, a throw's exact launch sent to every screen (no stall then fling). Self-flown throws off again (the bodies
