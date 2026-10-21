@@ -1,27 +1,17 @@
-# Code: ready to publish (bounty, Cash items, Natural fall); thrown-body jitter pick waiting (2026-10-21)
+# Code: f51e0bc live (bounty, Cash items, Natural fall); thrown-body jitter: check live (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
-- Committed, not published: PC right pair in the bottom quarter (c80b908, c9441bb); Trolls + Cash ($100 a Troll,
-  bounty max $500, bottom-left pair, the "+$100" pop flying into it; top $Trolls bar gone, nuke banner back to y 120);
-  pop sounds; coils / swatter / pan for Cash until death, OWNED when owned for good, Shop Cash line = money noob + "$n",
-  wheel says UNTIL DEATH (2026-10-21); bounty tag "BOUNTY $500", bounty pop-ups, PAYBACK marker (2026-10-21).
-- Live check owed once published: the "$1,000 / UNTIL DEATH" button readable on a phone; with 3+ players: the bounty
-  claim pop-up, the PAYBACK marker on whoever trolled you and "Payback! +$100".
-
-- Lighting trial in Studio, not saved, waiting on his yes (2026-10-21, his pick "B" + "a little" warmth): Ambient
-  (133,133,140), OutdoorAmbient (148,148,156), Brightness 1.6, ColorCorrection brightness -0.08 / contrast 0.28 /
-  saturation 0.5 / tint (255,245,230), Bloom 0.1; shadows still off. The old look (to undo): docs/DEVELOPER_NOTES.md
-  "Lighting + sky". Once he keeps it (Ctrl+S): rewrite that entry.
-- Map colors shifted 2 levels in Studio, not saved, waiting on his yes (2026-10-21, his ask: "the bottom 2 colors are
-  put on top and the bottoms start with light blue"): each part's hue moved to the level two above's (same saturation /
-  brightness: every level shares them), in Base, Obby (TopRoom too), Level02-10, and the lobby-green parts of Arena /
-  CoilCourse; lobby now light blue, then blue, purple ... green, aqua at the top. Undo = the same hue step back 2
-  (match each part's hue to the nearest Level wall hue, s >= 0.25, v >= 0.7). Kept: update DEVELOPER_NOTES' color lines.
+- Nothing unpublished (f51e0bc live, 2026-10-21).
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
+- f51e0bc: a throw on your own screen (jittery in Studio solo: freeze ~0.25 s, a 4.8-stud jump, ~16 Hz steps); if
+  still bad live, his option: your own game flies your thrown body (rule change + a server check on knocks).
+- f51e0bc: the Natural fall (spawn drop, falls, throws) and its landing; the "$1,000 / UNTIL DEATH" button on a phone;
+  with 3+ players: bounty claim pop-up, PAYBACK marker, "Payback! +$100"; Cash buy events in Analytics (~24 h).
+- f51e0bc: the new lighting and colours on a phone (darker: readable signs, lava still bright).
 - b4a4f58: grabbing / hitting a player while they drop in or lie there after spawning (should fail; bubble invisible).
 - b4a4f58: "Lifetime Trolls" header shows in full.
 - b4a4f58: the death fade feels smooth for lava, nuke and thrown deaths; the far blur doesn't hide far players.
@@ -43,12 +33,6 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
 
 ## Waiting on Brice
-- Thrown body jittery on your own screen (Brice, 2026-10-21; same with the old and new fall, not from today's work):
-  measured in Studio solo, the body holds still ~0.25 s after the throw, jumps 4.8 studs, then moves in ~16 Hz pulses
-  (the server simulates it). Options given: your own game flies your thrown body (smooth; needs his hard-rule OK,
-  knocks it causes would need a server check), or check live first.
-- Falling look: Natural is now the default (2026-10-21), his test owed; Pose / Loose / Wind stay in Studio
-  (workspace attribute DevFlail in Play) to compare.
 - A 2-player test (the 2-player checks above); rewarded ads (turn on Rewarded Video in Creator
   Hub once eligible).
 

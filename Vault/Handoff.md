@@ -2,10 +2,11 @@
 What's live + game-wide warnings only (under ~40 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = master up to b4a4f58 (Brice published 2026-10-20: "publsihed"; nothing uncommitted). New live: spawn drop
-  (limp from the top, invisible bubble until up + 2 s), death fade, far blur + its setting, $Trolls bar top centre,
-  "Lifetime Trolls" column. Before (356e191): PC UI 25% bigger, $Trolls (Escapes for 30, Shop balance, split Escape
-  buttons), 20 Escapes product, head-first throws. Watch: Vault/work/code.md "Live checks owed".
+- LIVE = master up to f51e0bc (Brice published 2026-10-21: "published"; nothing uncommitted). New live: Trolls + Cash
+  HUD pair, coils / swatter / pan for Cash until death, bounty tag + pop-ups, PAYBACK marker, the Natural fall, camera
+  locked while you fall, the darker warm lighting and the colours shifted two levels (the place's own state).
+  Before (b4a4f58): spawn drop, death fade, far blur. What each shipped: docs/RELEASES.md. Watch: Vault/work/code.md
+  "Live checks owed".
 - master = game v2 (map, tower obby, troll + coil courses, grab / throw, items, HUD + Shop, saves).
   The scrapped v1 is in archive/game-v1/ (README) and git tag `game-v1`; parts come back when he asks.
 - His real save, at his asks: 2026-10-16 Playtime + Trolls reset to 0 (were 48707 s / 121), then Escapes +99999.

@@ -1122,9 +1122,11 @@
   one (WallNorth T 0.5, no collide / query / touch, + WallNorthBlocker, invisible) and the south one is solid (Brice,
   2026-10-13: "make this wall solid, and make the other wall the see thru one, EXCEPT the bottom one", then "the
   complete other side, 180 degrees"; the lobby keeps its see-through south side), no floors (open
-  shaft). Colors: a rainbow fade, HSV saturation 0.3, value 0.96, hue +36 degrees per level from the base green:
-  base (171,245,186), aqua (171,245,231), sky blue (171,215,245), blue (172,171,245), violet (216,171,245),
-  pink (245,171,230), rose (245,171,186), peach (245,201,171), yellow (244,245,171), lime (200,245,171).
+  shaft). Colors: a rainbow fade, HSV saturation 0.3, value 0.96, hue +36 degrees per level from the base sky blue
+  (Brice, 2026-10-21: "shift all colors down twice", set in the place; until then base green ... lime, the two at the
+  top now): base sky blue (171,215,245), blue (172,171,245), violet (216,171,245), pink (245,171,230), rose
+  (245,171,186), peach (245,201,171), yellow (244,245,171), lime (200,245,171), green (171,245,186), aqua (171,245,231)
+  at Level10; the lobby-green parts of Arena / CoilCourse went sky blue with the base.
 - Spawn drop (Brice, 2026-10-20: "when people spawn, they fall from the top, and ragdoll down ... protection from
   dmg/grabs until they stand up from the ragdoll, and then give them like 2 seconds"): Carry onCharacter -> dropIn
   pivots every player's new body to GameConfig.Spawn.DropHeight 338 (just under Obby.Top.TopRoom.Floor, y 345) over
@@ -1139,9 +1141,10 @@
   landed ~2 s later, bubble on while limp, up at MaxTime 7 s (nobody pressed jump) -> bubble gone 2 s later; blur
   ~40 -> 0 in the first ~1.25 s of the fall. Not tested: someone trying to grab a dropping / limp spawner (2 players).
 - Lighting + sky (set in the place, matched to Brice's reference screenshots, 2026-10-12): the sun fixed at 3 pm
-  (ClockTime 15, latitude 15; nothing changes it, so it never gets dark), Brightness 1.4 (more washes the sunny side
-  out), GlobalShadows off (no cast shadows: roofed rooms are as evenly bright inside as the reference's), Ambient
-  (170,170,176) (indoor light), OutdoorAmbient (190,190,196) (bright shady side), EnvironmentDiffuse 0.2 / Specular
+  (ClockTime 15, latitude 15; nothing changes it, so it never gets dark), Brightness 1.6, GlobalShadows off (no cast
+  shadows: roofed rooms are as evenly bright inside as the reference's), Ambient (133,133,140) (indoor light),
+  OutdoorAmbient (148,148,156) (shady side) (Brice, 2026-10-21: "a lil darker", picked "B" + "a little" warmth; were
+  1.4 / (170,170,176) / (190,190,196)), EnvironmentDiffuse 0.2 / Specular
   0.6. Lighting.DepthOfField (Brice, 2026-10-20, picked "medium" from before / after shots): Enabled, FarIntensity
   0.35, FocusDistance 0, InFocusRadius 100, NearIntensity 0: sharp within ~100 studs, the far courses and horizon go
   soft (0.2 barely shows, 0.5 too strong). Sky (Brice, 2026-10-15: the map "isnt vibrant enough", the sky not the lighting; "realistic and good looking
@@ -1158,8 +1161,9 @@
   "the clouds are straight white"). Atmosphere Density 0.2, Offset 0, Color (195, 215, 240), Decay (110, 145, 200)
   (light blue to match the blue sky, Brice 2026-10-15; with the sunset (255, 185, 140) / (230, 130, 90)), Glare 0,
   Haze 0: the lava fades into the distance; any Haze tinted the sky itself. ColorCorrection
-  "Crisp" (Brice's pick of 3, 2026-10-15, with the blue sky: "crisp is fine do it"): saturation 0.45 / contrast
-  0.25 / brightness -0.02 / tint white, Bloom 0.15 / 24 / 1.6 (were 0.25 / 0.1 / tint (235,243,255), Bloom 0.5: the
+  saturation 0.5 / contrast 0.28 / brightness -0.08 / tint (255,245,230) warm, Bloom 0.1 / 24 / 1.6 (lighting B + warmth,
+  2026-10-21; before: "Crisp", Brice's pick of 3, 2026-10-15: saturation 0.45 / contrast 0.25 / brightness -0.02 / tint
+  white, Bloom 0.15 (were 0.25 / 0.1 / tint (235,243,255), Bloom 0.5: the
   blue tint balanced the sunset; the strong glow made the floors milky), SunRays 0.06 / 0.5. Before the lava: the
   classic sky (rbxasset://textures/sky/sky512_*.tex, blue below the horizon, like the reference), Atmosphere Density 0.
 - Leaderboard (Brice, 2026-10-15: "a leaderboard to show everyones trolls" from every server, top 25, scrollable,

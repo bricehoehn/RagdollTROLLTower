@@ -3,6 +3,17 @@
 History only, newest first. Current state: docs/DEVELOPER_NOTES.md. Live checks still owed and work not yet
 published: Vault/work/code.md. Entries up to 2026-10-19 moved here from the code note on 2026-10-20, as written then.
 
+## f51e0bc (Brice published 2026-10-21)
+- Trolls + Cash: $100 a Troll, the bottom-left Trolls / Cash pair (pictures), the "+$100" pop flying into it with
+  sounds; the top $Trolls bar gone. PC: Admin + Animations in the bottom quarter.
+- Shop: Speed / Jump Coil $1,000, Fly Swatter $2,000, Painful Pan $3,000 for Cash, kept until death; OWNED once owned
+  for good. Analytics event "Cash buy".
+- Bounty: "BOUNTY $500" over the head, pop-ups when someone gets / claims one; PAYBACK marker over whoever trolled you
+  (3+ players only).
+- Head tags stay upright over a limp body. Your camera locks on your body while your own game simulates it (spawn drop).
+- Falling look "Natural": loose joints, slow tumble, arms trailing up; firm again on landing (less bounce).
+- In the place: lighting B + warmth (darker, warmer) and the map colours shifted two levels (lobby sky blue).
+
 ## b4a4f58 (Brice published 2026-10-20)
 - Trolls column renamed "Lifetime Trolls" (player list + wall board), so nobody takes it for the balance.
 - Gold "$Trolls: n" bar top centre of the HUD (press = Shop); pop-ups and the nuke banner start under it.
