@@ -219,6 +219,13 @@ GameConfig.Throw = {
 	BonkDrop = 40, -- losing this much speed in one step = a BONK (stars around the head)
 	MinTime = 0.5, -- limp at least this long after a throw, then up once rested (1 s at the earliest: Falls.MinTime)
 	MaxTime = 9,
+	-- a thrown player's own game flies their body (Brice, 2026-10-21: "when someone throws me its super studdery", 300
+	-- ping; OK'd the rule change, "sure"): the server decides the throw and hands the body over with its launch; their
+	-- game starts the flight itself (Server/Throw, Falls.local). Off = the server flies every thrown body (as before)
+	SelfFly = true,
+	SelfTimeout = 1.5, -- s: their game hasn't taken the flight over by then (gone, frozen): the server flies it
+	SelfSlack = 12, -- studs: a self-flown body knocks people only while it's no farther from its launch than a throw
+	-- could take it (plus this), and no faster (plus Slack studs/s); else the server takes it back
 }
 
 GameConfig.Group = { -- Brice's group: joining it unlocks the group room's see-through wall and its balloons

@@ -7,6 +7,9 @@
 -- click and save yourself") or being limp start the count again.
 -- While you're limp from your own fall your game simulates your body (Ragdoll RagdollSelf), so it also flails your arms
 -- and legs (Shared/Flail): the server's pull didn't reach a body it doesn't simulate.
+-- Thrown, your game flies your body too (Server/Throw, GameConfig.Throw.SelfFly): remote ThrowSelf(token, velocity,
+-- spin) hands it over; once your game simulates it (RagdollSelf, and the torso gets no network updates) it launches it
+-- from where you see it, answers ThrowSelf(token), and keeps the held end leading (the server's ThrowLead).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,6 +17,7 @@ local RunService = game:GetService("RunService")
 local Flail = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Flail"))
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 local fallRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FallRagdoll") :: RemoteEvent
+local throwRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ThrowSelf") :: RemoteEvent
 
 local F = GameConfig.Falls
 local player = Players.LocalPlayer
@@ -38,6 +42,42 @@ local peak = 0
 local lastY = 0
 local phase = Random.new():NextNumber(0, 100) -- your limbs' wave
 
+local function torsoOf(character: Model): BasePart?
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	return if torso and torso:IsA("BasePart") then torso else nil
+end
+
+local launch: { token: number, velocity: Vector3, spin: Vector3, character: Model, at: number }? = nil
+throwRemote.OnClientEvent:Connect(function(token, velocity, spin)
+	local character = player.Character
+	if character and typeof(token) == "number" and typeof(velocity) == "Vector3" and typeof(spin) == "Vector3" then
+		launch = { token = token, velocity = velocity, spin = spin, character = character, at = os.clock() }
+	end
+end)
+
+-- the throw starts on your screen once your game simulates the body (before that, the server's copy would win)
+RunService.PreSimulation:Connect(function()
+	local l = launch
+	if not l then
+		return
+	end
+	local torso = torsoOf(l.character)
+	if not torso or not l.character.Parent or os.clock() - l.at > 2 then
+		launch = nil
+		return
+	end
+	if l.character:GetAttribute("RagdollSelf") and torso.ReceiveAge == 0 then
+		launch = nil
+		for _, part in l.character:GetChildren() do
+			if part:IsA("BasePart") then
+				part.AssemblyLinearVelocity = l.velocity
+				part.AssemblyAngularVelocity = l.spin
+			end
+		end
+		throwRemote:FireServer(l.token)
+	end
+end)
+
 RunService.Heartbeat:Connect(function(dt)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -49,6 +89,11 @@ RunService.Heartbeat:Connect(function(dt)
 	if character:GetAttribute("RagdollSelf") then
 		Flail.step(character, phase, dt)
 		flailing = character
+		local torso = torsoOf(character)
+		local lead = torso and torso:FindFirstChild("ThrowLead")
+		if torso and lead and lead:IsA("AlignOrientation") and torso.AssemblyLinearVelocity.Magnitude > 1 then
+			lead.PrimaryAxis = torso.AssemblyLinearVelocity.Unit -- (the held end leads the flight)
+		end
 	elseif flailing == character then
 		Flail.relax(character) -- (up again, or the server took the body over)
 		flailing = nil

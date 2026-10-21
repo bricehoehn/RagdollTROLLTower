@@ -10,11 +10,12 @@ Ragdoll Troll Tower only.
 ## Hard rules
 - Copy the trend, never the games: no names, art, floor designs, code or assets taken from other troll towers.
 - Grab, throw and ragdoll are server-owned: clients only request; the server checks range, cooldown and the target's
-  state, so exploiters can't grab or fling people. One exception (Brice OK'd it, 2026-10-13): while you're limp from
-  your own fall, your own client may simulate your body (no mid-air pause); anything another player causes (throws,
-  knocks, drops) stays server-owned until the body has landed and all but stopped, then goes
-  back to its own player (Brice OK'd it, 2026-10-13: "give your limp body back to your own game ... do this"; it lay
-  still on their screen instead of jiggling in network steps; Ragdoll Settings.HandBack).
+  state, so exploiters can't grab or fling people. Exceptions, each OK'd by Brice: while you're limp from your own fall
+  your own client may simulate your body (2026-10-13: no mid-air pause); a body another player knocks or drops stays
+  server-owned until it has landed and all but stopped, then goes back to its own player (2026-10-13: "give your limp
+  body back to your own game ... do this"; Ragdoll Settings.HandBack); thrown, your own game flies your body from the
+  launch the server picked (2026-10-21, "sure", after a 300-ping throw was "super studdery"; GameConfig.Throw.SelfFly):
+  the server still decides every throw, and a self-flown body knocks people only on a path a throw could take.
 - Every action works on touch, keyboard/mouse and gamepad.
 - Building (Brice, 2026-10-12, "a rule to follow making this game"): walls and floors are 1 stud thick. Walls stand
   alongside a floor's edge, outside it, never on top: keep the floor its full size, put each wall's inner face on the

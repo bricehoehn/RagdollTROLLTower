@@ -18,7 +18,35 @@ local T = GameConfig.Throw
 local Throw = {}
 
 local fx = Remotes.event("Fx")
+local selfRemote = Remotes.event("ThrowSelf")
 local rng = Random.new()
+
+-- a thrown player's own game flies their body (T.SelfFly; Brice OK'd it, 2026-10-21: in the server's network steps
+-- the flight was "super studdery" on their screen, worst at high ping). The server still decides every throw (range,
+-- cooldown, the target's state, the launch) and hands the body over with remote ThrowSelf(token, velocity, spin);
+-- their game launches it from where it sees it (no jump) and answers ThrowSelf(token). Until it answers the flight
+-- knocks nobody; no answer in SelfTimeout = the server flies it. While self-flown it knocks people only on a path a
+-- throw could take (SelfSlack), else the server takes it back: a cheater can steer only their own flight.
+type Flight = { token: number, at: Vector3, speed: number, started: number, taken: boolean }
+local flights: { [Model]: Flight } = {}
+local nextToken = 0
+
+-- the flight still looks like a throw: no farther from its launch, no faster, than gravity allows (plus the slack)
+local function plausible(flight: Flight, torso: BasePart): boolean
+	local t = os.clock() - flight.started
+	local g = workspace.Gravity
+	local reach = flight.speed * t + 0.5 * g * t * t + T.SelfSlack
+	local fastest = flight.speed + g * t + T.SelfSlack
+	return (torso.Position - flight.at).Magnitude <= reach and torso.AssemblyLinearVelocity.Magnitude <= fastest
+end
+
+selfRemote.OnServerEvent:Connect(function(player, token)
+	local character = player.Character
+	local flight = character and flights[character]
+	if flight and flight.token == token then
+		flight.taken = true
+	end
+end)
 
 local function torsoOf(character: Model): BasePart?
 	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
@@ -137,10 +165,31 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 	Trolls.blame(target, by) -- (if this kills them, it's a Troll for `by`)
 	Ragdoll.start(target, { Settle = true, MinTime = T.MinTime, MaxTime = T.MaxTime, Floppiness = T.Floppiness })
 	Ragdoll.fling(target, velocity, spin)
+	local owner = if T.SelfFly then Players:GetPlayerFromCharacter(target) else nil
+	local flight: Flight? = nil
+	if owner then
+		nextToken += 1
+		flight = { token = nextToken, at = torso.Position, speed = velocity.Magnitude, started = os.clock(), taken = false }
+		flights[target] = flight
+	else
+		flights[target] = nil
+	end
 	task.spawn(function()
 		-- a weld may just have gone away: the body is the server's again only from the next frame
 		RunService.Heartbeat:Wait()
-		if Ragdoll.isRagdolled(target) then
+		if not Ragdoll.isRagdolled(target) then
+			return
+		end
+		if owner and flight and flights[target] == flight then
+			Ragdoll.giveTo(target, owner)
+			selfRemote:FireClient(owner, flight.token, velocity, spin)
+			task.wait(T.SelfTimeout)
+			if flights[target] == flight and not flight.taken and Ragdoll.isRagdolled(target) then
+				flights[target] = nil -- (their game never took it: the server flies it from where it is)
+				Ragdoll.claim(target)
+				Ragdoll.fling(target, velocity, spin)
+			end
+		else
 			Ragdoll.claim(target)
 			Ragdoll.fling(target, velocity, spin)
 		end
@@ -239,6 +288,7 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 		if target.Parent then
 			target:SetAttribute("Thrown", nil)
 		end
+		flights[target] = nil
 	end
 	beat = RunService.Heartbeat:Connect(function(dt)
 		if not torso.Parent then
@@ -257,11 +307,18 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 			setBouncy(true)
 		end
 		local now = os.clock()
+		local flight = flights[target]
+		if flight and flight.taken and not plausible(flight, torso) then
+			flights[target] = nil -- (not a path a throw takes: the server flies it from here)
+			flight = nil
+			Ragdoll.claim(target)
+		end
 		if steer then
-			-- off at the first hit (losing speed fast) or once it has all but stopped; else follow the flight
+			-- off at the first hit (losing speed fast) or once it has all but stopped; else follow the flight (a
+			-- self-flown body: its own game steers it, Falls.local)
 			if lastSpeed - speed > 6 or speed < T.LandSpeed * 2 or now - started > 4 then
 				unsteer()
-			elseif speed > 1 then
+			elseif speed > 1 and not flight then
 				steer.PrimaryAxis = v.Unit
 			end
 		end
@@ -271,7 +328,7 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 			fx:FireAllClients("Bonk", target)
 		end
 		lastSpeed = speed
-		if speed > T.KnockSpeed then
+		if speed > T.KnockSpeed and (not flight or flight.taken) then
 			knockNear(target, by, v, now - started, o.SpareBy == true)
 		end
 	end)

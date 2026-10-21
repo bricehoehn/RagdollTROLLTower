@@ -502,7 +502,18 @@
   Humanoid after getting up. Measured on a thrown body
   (server-simulated, ~15 steps a second in Studio): the torso's step changed up to 2.1 studs from one frame to the
   next, the camera's 0.14. The body itself shows those steps on your screen while it slides (6-9 frames over 10
-  degrees a throw). Hand-back (Ragdoll Settings.HandBack; Brice OK'd the rule change): once the body has landed and
+  degrees a throw). Self-flown throws (GameConfig.Throw.SelfFly, Brice OK'd the rule change 2026-10-21 after a
+  300-ping throw looked "super studdery"; Server/Throw + Falls.local): a thrown player's body goes to their own game
+  the frame after the launch (Ragdoll.giveTo) with remote ThrowSelf(token, velocity, spin); their game launches it
+  once it simulates it (RagdollSelf and torso ReceiveAge 0) and answers ThrowSelf(token); no answer in SelfTimeout
+  1.5 s = the server claims and flies it. Until the answer the body knocks nobody; after it, only while it stays within
+  launch speed x t + gravity + SelfSlack 12 studs of the launch and no faster, else the server claims it back. The
+  held end's ThrowLead is steered by their game (the server stops setting it). Admin powers, slaps and swatter hits
+  go through Throw.fly too. NPC targets: the server, as before. Tested 2026-10-21 Studio with 0.2 s lag, noob throws
+  me: handed over at 0.01 s and never taken back (2.6 s), on my screen steady 1-2 studs a frame from the first frame
+  (before, no lag: still ~0.25 s, then a 4.8-stud jump, then ~16 Hz pulses). Not tested: a self-flown body knocking
+  someone over (a moved dummy goes limp first), 2 real players, the thrower's view (it may hang a moment longer).
+  Hand-back (Ragdoll Settings.HandBack; Brice OK'd the rule change): once the body has landed and
   is under HandBackBelow 2 studs/s for two checks in a row (0.2 s), its own player simulates it (RagdollSelf), so it
   lies still on their screen. Tested, 3 throws: handed back at 1.6-2.2 s, the switch moved it 0.00-0.03 studs, no
   frame over 10 degrees after it, the worst turn while nearly still 0.1-2 degrees (before: 8-11). Not sooner: the

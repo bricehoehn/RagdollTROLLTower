@@ -4,11 +4,11 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
-- Nothing unpublished (f51e0bc live, 2026-10-21).
+- Committed, not published: self-flown throws (your own game flies your thrown body; Brice: 300-ping throws "super
+  studdery"). Live check owed once published: a throw at high ping on your screen, a thrown body knocking someone,
+  the thrower's view of the release.
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
-- f51e0bc: a throw on your own screen (jittery in Studio solo: freeze ~0.25 s, a 4.8-stud jump, ~16 Hz steps); if
-  still bad live, his option: your own game flies your thrown body (rule change + a server check on knocks).
 - f51e0bc: the Natural fall (spawn drop, falls, throws) and its landing; the "$1,000 / UNTIL DEATH" button on a phone;
   with 3+ players: bounty claim pop-up, PAYBACK marker, "Payback! +$100"; Cash buy events in Analytics (~24 h).
 - f51e0bc: the new lighting and colours on a phone (darker: readable signs, lava still bright).

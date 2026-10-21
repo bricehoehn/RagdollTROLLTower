@@ -23,6 +23,8 @@
 --   Ragdoll.fling(character, velocity, spin?)  launch every body part (velocity in studs/s, spin in rad/s); right
 --       after a weld or joint change, fling again on the next Heartbeat (Roblox may hand a player's body back to
 --       them for that frame; Ragdoll.start claims it back)
+--   Ragdoll.giveTo(character, player)     a limp body its own player simulates from now (their game must then move
+--       it: velocities the server sets don't reach it); Ragdoll.claim takes it back
 --   Ragdoll.isRagdolled(character)        also works on clients (reads the "Ragdolled" attribute)
 --   Ragdoll.Changed:Connect(fn(character, on))  server signal
 -- Client (one LocalScript): Ragdoll.startClient() sends your jump as a get-up request (RemoteEvent GetUp, made in
@@ -697,6 +699,16 @@ function Ragdoll.claim(character: Model)
 		own(character, state)
 	else
 		setOwner(character, nil)
+	end
+end
+
+-- its own player simulates this limp body from now (until a throw / knock / claim takes it to the server)
+function Ragdoll.giveTo(character: Model, player: Player)
+	local state = active[character]
+	if state and Players:GetPlayerFromCharacter(character) == player then
+		unfreeze(character, state)
+		state.owner = player
+		own(character, state)
 	end
 end
 
