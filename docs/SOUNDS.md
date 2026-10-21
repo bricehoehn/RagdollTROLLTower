@@ -20,6 +20,26 @@ libraries (APMOfficial music, ProSoundEffects), so none of them can be taken dow
   slam (9116632772). Nuke falling = hiss into rumble (9126223866) + a quiet sci-fi klaxon (9118805558, "dont make it
   super loud"). The TROLL pad warning: waiting on Brice.
 
+## Troll pop: options (2026-10-20, waiting on Brice)
+Cha-ching when the "+$100" pops up, a ting when it lands on the money noob (Brice: "maybe a chaching when money pops
+up, and a ting as it hits the money on the bottom left"). All ProSoundEffects.
+
+| Cha-ching (pop) | Link |
+|---|---|
+| A Cash Register 1 | https://create.roblox.com/store/asset/9113728042 |
+| B Cash Register 2 | https://create.roblox.com/store/asset/9113728049 |
+| C Cash Register 4 | https://create.roblox.com/store/asset/9113728183 |
+| D Cash Register 1 (short) | https://create.roblox.com/store/asset/9113728625 |
+| E Cash Register 5 (short) | https://create.roblox.com/store/asset/9113728756 |
+
+| Ting (lands) | Link |
+|---|---|
+| 1 Sparkle ding (short) | https://create.roblox.com/store/asset/9126073026 |
+| 2 Coin bounce | https://create.roblox.com/store/asset/9113848469 |
+| 3 Coin throw | https://create.roblox.com/store/asset/9113849651 |
+| 4 Muted bell ding | https://create.roblox.com/store/asset/9114557074 |
+| 5 Coins jingle | https://create.roblox.com/store/asset/9113849492 |
+
 ## Lobby music (Brice: "very slight, turn offable, fun energetic, won't get old")
 Plan: plays only in the lobby (Workspace.Base), at a low volume (0.075: Brice halved 0.15), and fades out on the tower and courses. A
 MUSIC on/off switch goes in the HUD's Settings window.
