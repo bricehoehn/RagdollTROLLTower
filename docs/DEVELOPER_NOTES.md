@@ -43,7 +43,7 @@
   the devil face when nothing was paid) + "+$100" (green; "+1 TROLL" when it
   paid nothing), springs in 0.35 s, waits, flies 0.55 s into the cash icon (the troll icon when nothing was paid),
   shrinking, words fading; then the row bounces and counts up 0.4 s. Sounds (Shared/Sounds): TrollCash as it pops
-  up when it paid (the cha-ching, 79092241399434), TrollTing as it lands (coin bounce). The cash number waits for pops in flight (a
+  up when it paid (the cha-ching, 79092241399434), TrollTing as it lands (Roblox GUI - Purchase). The cash number waits for pops in flight (a
   new balance waits 0.3 s for its pop). Pictures: Brice's picks from two Figma AI sheets (marketing/ui-icons/concepts/
   E_stats_noob.png #4, F_stats_3d.png #6; 2026-10-20), cut out + outlined like the HUD's (marketing/ui-icons/Trolls.png,
   Cash.png). The layout

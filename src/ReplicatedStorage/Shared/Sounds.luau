@@ -47,10 +47,10 @@ Sounds.List = {
 	Spin = { id = 9125419776, volume = 1.2, from = 0.42, to = 0.8 }, -- Cable Swish, Thick Spinning (SFX): one swish, looped
 	-- the Troll pop (Hud.local; Brice's picks, 2026-10-20): TrollCash when "+$100" pops up (freesound 209578 "Cash Register
 	-- Purchase" by Zott820, CC0, uploaded to the game's group; measured: silent until 0.09 s, loud 0.11-0.45 (RMS up to
-	-- 0.18), a tail to 1.5), TrollTing when it lands on the money noob (measured: the coin hits at once, RMS 0.17,
-	-- bounces at 0.43 and 0.66, silent from 1.0 s)
+	-- 0.18), a tail to 1.5), TrollTing when it lands on the money noob (Brice swapped the coin bounce for Roblox's
+	-- purchase sound; measured: loud at once, RMS 0.135, gone by 0.65 s)
 	TrollCash = { id = 79092241399434, volume = 0.9, from = 0.08, to = 1.6 }, -- Cash Register Purchase (freesound, CC0)
-	TrollTing = { id = 9113848469, volume = 0.8, to = 1 }, -- Coin Bounce 3 (SFX)
+	TrollTing = { id = 17208380755, volume = 1, to = 0.7 }, -- Roblox GUI - Purchase
 } :: { [string]: Def }
 
 local LOUDNESS = 0.75 -- every effect at 3/4 of its volume below (Brice, 2026-10-14: "make all sounds 25 percent quieter")

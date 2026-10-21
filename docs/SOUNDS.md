@@ -22,7 +22,7 @@ libraries (APMOfficial music, ProSoundEffects), so none of them can be taken dow
 
 ## Troll pop (Brice's picks, 2026-10-20)
 - Pop: freesound 209578 "Cash Register Purchase" by Zott820 (CC0; preview mp3 in marketing/sounds/, uploaded to
-  bbrriicceeWorks as 79092241399434; Sounds TrollCash). Lands on the money noob: Coin Bounce 3 (9113848469), in the game (Sounds TrollTing).
+  bbrriicceeWorks as 79092241399434; Sounds TrollCash). Lands on the money noob: Roblox GUI - Purchase (17208380755; was Coin Bounce 3, Brice swapped it), Sounds TrollTing.
 
 ### Options shown first (none picked: "none sound like cha ching")
 Cha-ching when the "+$100" pops up, a ting when it lands on the money noob (Brice: "maybe a chaching when money pops
