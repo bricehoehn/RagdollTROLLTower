@@ -3,6 +3,10 @@
 History only, newest first. Current state: docs/DEVELOPER_NOTES.md. Live checks still owed and work not yet
 published: Vault/work/code.md. Entries up to 2026-10-19 moved here from the code note on 2026-10-20, as written then.
 
+## 626a6c8 (Brice published 2026-10-21, after 2d3a547)
+- Spawn drop off (GameConfig.Spawn.Drop = false): spawns stand on the SpawnLocation with the 5 s invisible bubble;
+  death fade, spawn blur, far blur unchanged. Why: average session time 6.3-7.3 min (Oct 15-19) -> 4.7 min on Oct 20.
+
 ## 2d3a547 (Brice published 2026-10-21; 6010143 between, the hand-back pose + guard)
 - Limp bodies: the server keeps a thrown or knocked body until it gets up (no hand-back to its player: the owner
   switch popped it ~1 s after landing); every screen, the victim's too, shows every limp body it doesn't simulate as

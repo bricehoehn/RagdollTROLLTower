@@ -2,7 +2,8 @@
 What's live + game-wide warnings only (under ~40 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = master up to 2d3a547 (Brice published 2026-10-21: "published"; nothing uncommitted). New live: the server
+- LIVE = master up to 626a6c8 (Brice published 2026-10-21: "ok published"; nothing uncommitted). New live: spawn
+  drop OFF (spawns stand on the pad; check session time ~Oct 23-24). Before (2d3a547, same day): the server
   keeps thrown / knocked bodies until they get up (HandBack off), every screen (the victim's too) shows every limp
   body through a smooth copy played 0.1 s behind, and the name over a flying body rides the copy. Before (b632ff3,
   same day): smooth copies of flying bodies with slides and the exact launch; throws server-flown again (SelfFly

@@ -1,12 +1,11 @@
-# Code: spawn drop off (unpublished); smooth ragdolls live since 2d3a547 (2026-10-21)
+# Code: spawn drop off, live since 626a6c8 (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
-- Unpublished: spawn drop OFF (GameConfig.Spawn.Drop = false; Brice: "disable spawn drop"; session time fell
-  ~25% the day it went live, suspected). Tested in Play. After publish: compare daily session time / bounce in
-  Analytics for 2 days vs Oct 15-19 (6.3-7.3 min). Waiting on his live test of 2d3a547 (below). Still rough after it: the next step is the
+- Nothing unpublished. Spawn drop OFF live (626a6c8, 2026-10-21): on ~Oct 23-24 compare daily session time and
+  first-play bounce in Analytics vs Oct 15-19 (6.3-7.3 min; Oct 20 with the drop 4.7 min). Waiting on his live test of 2d3a547 (below). Still rough after it: the next step is the
   server's own timestamped position updates for flying bodies (more often than Roblox's bursts; offered to him
   2026-10-21, his call after the test).
 
