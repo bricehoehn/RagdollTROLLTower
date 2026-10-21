@@ -13,8 +13,8 @@ Build order: docs/ROADMAP.md.
   halves the same size, the held escape button too; start at 0; payback +1; bounty = the victim's Trolls when 5+
   (max 10); anti-farm (3+ players, same victim 3 min, AFK 60 s) is backend only, never shown (no "3+ players"
   notice). Plus a developer product "20 Escapes" at 50% off (20 x R$ 8 = 160 -> R$ 80; Brice creates it in Creator
-  Hub, then its id goes in ShopItems). Steps 1 (balance, earning) and 2 (Shop, split buttons, 20 Escapes product 3720190551) done; step 3 (bounty / payback
-  banners, head tag) next.
+  Hub, then its id goes in ShopItems). Steps 1 (balance, earning), 2 (Shop, split buttons, 20 Escapes product 3720190551) and 3 (bounty / payback
+  pop-ups, head tag, PAYBACK marker; 2026-10-21) done.
   Changed 2026-10-20 (Brice: "just have trolls and cash and each troll is 100 cash"; "a bounty should be 500 no more"):
   no more "$Trolls": Trolls (lifetime) + Cash in dollars, $100 a Troll, Escape $3,000, payback +$100, bounty max $500;
   both shown bottom left like his photo, a "+$100" pop flies into the cash for every Troll. Step 3 picks: the bounty

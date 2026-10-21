@@ -997,7 +997,18 @@
   server or for a non-player victim (Brice, 2026-10-19, after his live test: "less strict"; the same-victim 180 s and
   AFK 60 s checks are still in Trolls.luau, off at GameConfig CashSameVictim / CashAfk = 0). Saves.isLoaded(player) gates spending. Tested
   solo with the noob: DevCashAnyone on = +1, saved; off = 0 while the list still counts. Not tested: 3 players,
-  bounty, payback, AFK (need real players). 2026-10-20: DevPlayerGrab the noob + kill it (DevCashAnyone) = +1 Troll,
+  bounty, payback, AFK (need real players).
+  Bounty + payback on screen (step 3, 2026-10-21; Brice's picks: the tag in dollars, the payback marker only the victim
+  sees), all only while Cash pays (3+ players; Studio: DevCashAnyone), never saying why: Trolls.luau sets player
+  attribute Bounty (units, 0 = none; recomputed on Trolls change, join / leave, DevCashAnyone) -> Troll.local's gold
+  BountyTag "BOUNTY $500" where the ADMIN tag sat (3.75 studs; ADMIN moves up to 4.65 while it shows). Pop-ups to
+  everyone: "X has a $500 bounty!" (yours: "You have a $500 bounty on your head!") when it starts; "X claimed Y's $500
+  bounty!" (green) when a player trolls them and gets paid. Getting trolled: "X trolled you! Troll them back for
+  +$100" + remote Payback(by, untilServerTime) -> a red PAYBACK / "+$100  42s" BillboardGui (190 x 72 px, seen
+  through walls, any distance, follows their respawns) over them on your screen only, gone at the window's end, when
+  you claim it ("Payback! +$100"), or when they leave (Payback(nil)). Tested 2026-10-21 Studio: solo = no Bounty;
+  DevCashAnyone + Trolls 5 = $500 tag + pop-up; death = 0; the marker on the noob (fired by hand) counts down and
+  clears; a noob kill still pays with no errors. Not tested (needs 3 real players): the claim and payback pop-ups. 2026-10-20: DevPlayerGrab the noob + kill it (DevCashAnyone) = +1 Troll,
   $4,300 -> $4,400, the pop and count-up seen. In Studio the test noob / dummies always pay (Trolls cashFor: victim in
   workspace.DevDummies), burn in the lava (Ragdolls.burnDummy, Obby lava) and die when they fall below y -60
   (DevTools keepNoob), so a Troll works solo (Brice, 2026-10-20: "killing the noob should give me money"); tested: lava

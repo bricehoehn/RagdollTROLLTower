@@ -13,11 +13,17 @@
 -- for trolling whoever last trolled you within PaybackWindow. Nothing when the server has fewer than CashMinPlayers
 -- players or the victim isn't a player (anti-farm; never shown). CashSameVictim / CashAfk (a repeat victim, an AFK
 -- one) are off at 0 since Brice's live test. The player list and the map board keep the all-time Trolls, never spent.
+-- Bounty and payback on screen (Brice, 2026-10-20 picks: the tag in dollars, the payback marker only the victim sees):
+-- player attribute Bounty (units; 0 = none) = what trolling you pays, set here and drawn over your head ("BOUNTY $500",
+-- Troll.local); everyone gets a pop-up when someone gets one and when someone claims one. Whoever trolls you is marked
+-- on your screen only for PaybackWindow (remote Payback(by, untilServerTime); nil = gone), with a pop-up. All of it
+-- only while Cash pays (CashMinPlayers+ players), so it never promises money that won't come (and never says why).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local Money = require(ReplicatedStorage.Shared.Money)
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local Remotes = require(script.Parent.Remotes)
 
@@ -33,6 +39,46 @@ local blamed: { [Model]: Blame } = {}
 local movedAt: { [Player]: number } = {} -- the last time each player walked, jumped or climbed by themselves
 local paidAt: { [Player]: { [number]: number } } = {} -- [troller][victim's UserId] = when that victim last paid them
 local trolledBy: { [Player]: { by: Player, at: number } } = {} -- who last trolled each player, for payback
+
+-- Cash pays in this server right now (enough players; Studio: workspace attribute DevCashAnyone = true skips it)
+local function paying(): boolean
+	return #Players:GetPlayers() >= C.CashMinPlayers or (isStudio and workspace:GetAttribute("DevCashAnyone") == true)
+end
+
+-- everyone's screen: `mine` for `player`, `others` for the rest
+local function tellAll(player: Player, mine: string, others: string, kind: string?)
+	for _, p in Players:GetPlayers() do
+		Remotes.notify(p, if p == player then mine else others, kind)
+	end
+end
+
+-- a player's bounty (Bounty attribute, units): their Trolls once they have the red line, at most BountyMax
+local function setBounty(player: Player)
+	local trolls = player:GetAttribute("Trolls") or 0
+	local bounty = if trolls >= C.Outline and paying() then math.min(trolls, C.BountyMax) else 0
+	local old = player:GetAttribute("Bounty") or 0
+	if bounty == old then
+		return
+	end
+	player:SetAttribute("Bounty", bounty)
+	if old == 0 and player.Parent then
+		local amount = Money.text(bounty)
+		tellAll(player, "You have a " .. amount .. " bounty on your head!", player.DisplayName .. " has a " .. amount .. " bounty!")
+	end
+end
+
+local function setBounties()
+	for _, player in Players:GetPlayers() do
+		setBounty(player)
+	end
+end
+
+-- `victim`'s screen marks `by` until the window ends (nil = take the mark away)
+local function markPayback(victim: Player, by: Player?)
+	if victim.Parent then
+		Remotes.event("Payback"):FireClient(victim, by, if by then workspace:GetServerTimeNow() + C.PaybackWindow else nil)
+	end
+end
 
 -- the $Trolls one Troll pays `by` for `owner` (0 = none); `streak` = the victim's Trolls before dying
 local function cashFor(by: Player, owner: Player?, streak: number, victim: Model): number
@@ -66,6 +112,8 @@ local function cashFor(by: Player, owner: Player?, streak: number, victim: Model
 	if owner and last and last.by == owner and now - last.at <= C.PaybackWindow then
 		cash += C.CashPayback
 		trolledBy[by] = nil
+		markPayback(by, nil)
+		Remotes.notify(by, "Payback! +" .. Money.text(C.CashPayback), "success")
 	end
 	return cash
 end
@@ -91,6 +139,7 @@ local function died(victim: Model)
 	blamed[victim] = nil
 	local owner = Players:GetPlayerFromCharacter(victim)
 	local streak = 0
+	local bounty = if owner then owner:GetAttribute("Bounty") or 0 else 0
 	if owner then
 		streak = owner:GetAttribute("Trolls") or 0
 		owner:SetAttribute("Trolls", 0) -- (dying resets yours)
@@ -111,8 +160,17 @@ local function died(victim: Model)
 			by:SetAttribute("Cash", (by:GetAttribute("Cash") or 0) + cash)
 		end
 		Remotes.event("Trolled"):FireClient(by, cash) -- (the troller's screen: the "+$100" pop, Hud.local)
+		if owner and bounty > 0 and cash > 0 then
+			local amount = Money.text(bounty)
+			tellAll(by, "You claimed " .. owner.DisplayName .. "'s " .. amount .. " bounty!",
+				by.DisplayName .. " claimed " .. owner.DisplayName .. "'s " .. amount .. " bounty!", "success")
+		end
 		if owner then
 			trolledBy[owner] = { by = by, at = os.clock() }
+			if paying() then
+				markPayback(owner, by)
+				Remotes.notify(owner, by.DisplayName .. " trolled you! Troll them back for +" .. Money.text(C.CashPayback))
+			end
 		end
 	end
 end
@@ -159,6 +217,7 @@ local function track(player: Player)
 	player:SetAttribute("Trolls", player:GetAttribute("Trolls") or 0)
 	player:GetAttributeChangedSignal("Trolls"):Connect(function()
 		outline(player)
+		setBounty(player)
 	end)
 	player.CharacterAdded:Connect(function()
 		outline(player)
@@ -195,7 +254,18 @@ function Trolls.Start()
 		movedAt[player] = nil
 		paidAt[player] = nil
 		trolledBy[player] = nil
+		for victim, last in trolledBy do
+			if last.by == player then
+				trolledBy[victim] = nil
+				markPayback(victim, nil)
+			end
+		end
+		task.defer(setBounties) -- (fewer players: bounties may stop paying)
 	end)
+	Players.PlayerAdded:Connect(setBounties)
+	if isStudio then
+		workspace:GetAttributeChangedSignal("DevCashAnyone"):Connect(setBounties)
+	end
 	task.spawn(watchMoves)
 	Players.PlayerAdded:Connect(track)
 	for _, player in Players:GetPlayers() do

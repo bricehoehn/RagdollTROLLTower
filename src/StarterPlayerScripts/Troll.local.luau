@@ -1,7 +1,8 @@
 -- Troll gameplay on the client: click / tap / R2 to grab (both arms swing out), hold and let go to throw, E / ButtonX /
 -- the SET DOWN button (phones) to set them down on their feet, the throw tip at the top, the timer for the holder, ESCAPE (R$ 8) and no reset for the held player, the aim line, carry poses + the grab swing and
--- throw swing on every carrying / carried body, Trolls counts above heads, and the BONK / YEET pop-ups. The server
--- decides everything (Server/Carry, Server/Throw).
+-- throw swing on every carrying / carried body, Trolls counts and bounties above heads, the PAYBACK marker over whoever
+-- just trolled you, and the BONK / YEET pop-ups. The server decides everything (Server/Carry, Server/Throw,
+-- Server/Trolls).
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -31,6 +32,7 @@ local setDownRemote = remotes:WaitForChild("SetDown") :: RemoteEvent
 local escapeRemote = remotes:WaitForChild("Escape") :: RemoteEvent
 local fxRemote = remotes:WaitForChild("Fx") :: RemoteEvent
 local notifyRemote = remotes:WaitForChild("Notify") :: RemoteEvent
+local paybackRemote = remotes:WaitForChild("Payback") :: RemoteEvent
 
 local G = GameConfig.Grab
 local T = GameConfig.Throw
@@ -1545,7 +1547,25 @@ local function addCounter(character: Instance)
 	end
 	update()
 	local conn = owner:GetAttributeChangedSignal("Trolls"):Connect(update)
-	-- the Admin pass's rainbow ADMIN tag, above the Trolls count (Brice, 2026-10-14; Server/Admin.server.luau)
+	-- the bounty, above the Trolls count (Brice, 2026-10-20: in dollars; Server/Trolls sets attribute Bounty)
+	local wanted = Instance.new("BillboardGui")
+	wanted.Name = "BountyTag"
+	wanted.Adornee = head
+	wanted.LightInfluence = 0
+	wanted.Size = UDim2.fromScale(4.4, 0.9)
+	wanted.StudsOffsetWorldSpace = Vector3.new(0, 3.75, 0)
+	wanted.MaxDistance = 90
+	wanted.ResetOnSpawn = false
+	local price = Instance.new("TextLabel")
+	price.BackgroundTransparency = 1
+	price.Size = UDim2.fromScale(1, 1)
+	price.Font = Enum.Font.FredokaOne
+	price.TextScaled = true
+	price.TextColor3 = Color3.fromRGB(255, 205, 50)
+	price.TextStrokeTransparency = 0
+	price.TextStrokeColor3 = Color3.fromRGB(20, 20, 30)
+	price.Parent = wanted
+	-- the Admin pass's rainbow ADMIN tag, above the Trolls count (and the bounty) (Brice, 2026-10-14; Server/Admin.server.luau)
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "AdminTag"
 	tag.Adornee = head
@@ -1581,6 +1601,14 @@ local function addCounter(character: Instance)
 	end
 	admin()
 	local adminConn = owner:GetAttributeChangedSignal("OwnsAdmin"):Connect(admin)
+	local function bounty()
+		local units = owner:GetAttribute("Bounty") or 0
+		price.Text = "BOUNTY " .. Money.text(units)
+		wanted.Enabled = units > 0
+		tag.StudsOffsetWorldSpace = Vector3.new(0, if units > 0 then 4.65 else 3.75, 0)
+	end
+	bounty()
+	local bountyConn = owner:GetAttributeChangedSignal("Bounty"):Connect(bounty)
 	-- trying on an outfit with its own head swaps the Head part: follow the new one (pinned to the old, destroyed head
 	-- the count floated at the map's middle, Brice's screenshot 2026-10-14)
 	local function follow(child: Instance)
@@ -1588,6 +1616,7 @@ local function addCounter(character: Instance)
 			local now = character:FindFirstChild("Head")
 			gui.Adornee = now
 			tag.Adornee = now
+			wanted.Adornee = now
 		end
 	end
 	local addedConn = character.ChildAdded:Connect(follow)
@@ -1600,9 +1629,12 @@ local function addCounter(character: Instance)
 		end
 	end)
 	tag.Parent = playerGui
+	wanted.Parent = playerGui
 	gui.Destroying:Connect(function()
 		conn:Disconnect()
 		adminConn:Disconnect()
+		bountyConn:Disconnect()
+		wanted:Destroy()
 		addedConn:Disconnect()
 		removedConn:Disconnect()
 		tag:Destroy()
@@ -1610,6 +1642,83 @@ local function addCounter(character: Instance)
 	gui.Parent = playerGui
 	counters[character] = gui
 end
+
+-- PAYBACK: whoever just trolled you, marked on your screen only, until the window ends (Server/Trolls: remote
+-- Payback(by, untilServerTime), nil = gone; Brice, 2026-10-20: "only the victim sees"). Seen through walls and from
+-- anywhere so you can hunt them down; follows them when they respawn. (`by` may be a Model: Studio's test noob)
+local payback: { gui: BillboardGui, conn: RBXScriptConnection?, untilTime: number }? = nil
+
+local function clearPayback()
+	if payback then
+		if payback.conn then
+			payback.conn:Disconnect()
+		end
+		payback.gui:Destroy()
+		payback = nil
+	end
+end
+
+local function markPayback(by: Instance?, untilTime: number?)
+	clearPayback()
+	if not by or typeof(untilTime) ~= "number" or not (by:IsA("Player") or by:IsA("Model")) then
+		return
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "PaybackMark"
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.Size = UDim2.fromOffset(190, 72)
+	gui.StudsOffset = Vector3.new(0, 4.3, 0)
+	gui.MaxDistance = math.huge
+	gui.ResetOnSpawn = false
+	local word = Instance.new("TextLabel")
+	word.BackgroundTransparency = 1
+	word.Size = UDim2.fromScale(1, 0.6)
+	word.Font = Enum.Font.FredokaOne
+	word.TextScaled = true
+	word.Text = "PAYBACK"
+	word.TextColor3 = Color3.fromRGB(255, 70, 70)
+	word.TextStrokeTransparency = 0
+	word.TextStrokeColor3 = Color3.fromRGB(20, 20, 30)
+	word.Parent = gui
+	local sub = word:Clone()
+	sub.Position = UDim2.fromScale(0, 0.6)
+	sub.Size = UDim2.fromScale(1, 0.4)
+	sub.TextColor3 = Color3.new(1, 1, 1)
+	sub.Parent = gui
+	local mark = { gui = gui, conn = nil :: RBXScriptConnection?, untilTime = untilTime }
+	payback = mark
+	local function stick(character: Instance?)
+		gui.Adornee = character and character:FindFirstChild("Head") or nil
+	end
+	if by:IsA("Player") then
+		stick(by.Character)
+		mark.conn = by.CharacterAdded:Connect(function(character)
+			character:WaitForChild("Head", 10)
+			if payback == mark then
+				stick(character)
+			end
+		end)
+	else
+		stick(by)
+	end
+	gui.Parent = playerGui
+	task.spawn(function()
+		while payback == mark do
+			local left = math.ceil(untilTime - serverNow())
+			if left <= 0 or not by.Parent then
+				clearPayback()
+				break
+			end
+			if not gui.Adornee or not gui.Adornee.Parent then
+				stick(if by:IsA("Player") then by.Character else by)
+			end
+			sub.Text = "+" .. Money.text(GameConfig.Trolls.CashPayback) .. "  " .. left .. "s"
+			task.wait(0.25)
+		end
+	end)
+end
+paybackRemote.OnClientEvent:Connect(markPayback)
 
 -- the Admin pass's [ADMIN] tag in front of its owner's chat messages, in rainbow letters
 local RAINBOW = { "#ff465a", "#ffaa28", "#ffeb3c", "#50e16e", "#3ca0ff" }

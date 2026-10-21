@@ -1,4 +1,4 @@
-# Code: Cash items until death done, not published (2026-10-21); bounty visuals next
+# Code: bounty tag + payback marker done, not published (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
@@ -7,8 +7,9 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Committed, not published: PC right pair in the bottom quarter (c80b908, c9441bb); Trolls + Cash ($100 a Troll,
   bounty max $500, bottom-left pair, the "+$100" pop flying into it; top $Trolls bar gone, nuke banner back to y 120);
   pop sounds; coils / swatter / pan for Cash until death, OWNED when owned for good, Shop Cash line = money noob + "$n",
-  wheel says UNTIL DEATH (2026-10-21).
-- Live check owed once published: the "$1,000 / UNTIL DEATH" button readable on a phone.
+  wheel says UNTIL DEATH (2026-10-21); bounty tag "BOUNTY $500", bounty pop-ups, PAYBACK marker (2026-10-21).
+- Live check owed once published: the "$1,000 / UNTIL DEATH" button readable on a phone; with 3+ players: the bounty
+  claim pop-up, the PAYBACK marker on whoever trolled you and "Payback! +$100".
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
 - b4a4f58: grabbing / hitting a player while they drop in or lie there after spawning (should fail; bubble invisible).
@@ -26,8 +27,6 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Frying Pan: tested on the noob only, not with 2 players.
 
 ## Next
-- Bounty visuals (his picks: tag in dollars, payback marker only the victim sees): "BOUNTY $500" head tag at 5+,
-  server pop-ups (got a bounty / claimed it), payback target 60 s. No "3+ players" notice: backend only.
 - Grab bug (his clip Downloads/TrimmedclipfromOct152026.mp4): after picking someone up the carrier turns oddly, as if
   pivoting off-center (his hunch: grabbing someone mid-jump). Not reproduced in Studio: grabbed the noob mid-jump
   (no weight, balance point on the carrier, no tilt), and the noob grabbed me mid-jump (my game went PlatformStanding
