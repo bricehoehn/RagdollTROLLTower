@@ -544,6 +544,14 @@
   switch jumps the body on its own screen by about its speed x 0.1-0.3 s (tried: 12 studs/s 3.9 studs, 6: 0.5-0.9,
   2 with one check caught a bounce: 0.5), so the slide itself still shows the steps. Bodies on the ground come to rest in ~1.5 s
   with no jitter. Server-owned bodies still reach other screens in network steps (Studio solo shows the most).
+  Hand-back pose + guard (2026-10-21, Brice's live clip at 150 ping: a thrown player lay still ~1.3 s on the thrower's
+  screen, then popped up ~10 studs in one frame and fell off; suspected: their game took the body over from its own
+  late view of it; Studio can't show it): the server sends its pose with the hand-back (Ragdoll RemoteEvent Pose) and
+  the player's game puts every part there (still) the frame it takes over; for HandBackGuard 1 s a torso more than
+  HandBackDrift 4 studs from the hand-back spot goes back to the server, put back in that pose, and stays the
+  server's until the next hit (state.kept). Tested 0.2 s lag: takeover moved it 0.05 studs; a forced 12-stud jump
+  right after the hand-back was taken back within 0.75 s and put back within 0.01 studs. Turning HandBack off instead
+  was tried and dropped: your own resting body then shook ~10 degrees a frame on your screen for 4 s+.
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
   there). Measured in Play, 2026-10-13.

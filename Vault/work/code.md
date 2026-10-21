@@ -1,11 +1,12 @@
-# Code: b632ff3 live; thrown players "fling again" after landing, open (2026-10-21)
+# Code: b632ff3 live; hand-back fix for "fling again" committed, not published (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
-- Committed, not published: SelfFly off + smooth copies of flying bodies (BodyCopy.local; his pick "3" after thrown
-  bodies looked "suuuper jitery" live): live since b632ff3 (2026-10-21), with slides and the exact launch.
+- Committed, not published: hand-back pose + guard (docs/DEVELOPER_NOTES.md "Hand-back pose + guard") for Brice's
+  "lands then flings again" (his clip: lay still ~1.3 s, then popped up ~10 studs in one frame). Cause suspected, not
+  reproducible in Studio: his live test after publishing decides it.
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
 - b632ff3: smooth throws confirmed by Brice ("looks good", 2026-10-21). Still to watch: head tags on a flying body, a
@@ -28,12 +29,9 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Frying Pan: tested on the noob only, not with 2 players.
 
 ## Next
-- Open bug (Brice, 2026-10-21, live, his ping 150): a body he throws lands, then "a second" later flings again,
-  "usually larger", "they skip kinda", only real players. Not reproduced in Studio (0.2 s fake lag): the noob thrown
-  (copy lands in step), you thrown (hand-back at ~0.5 s, frozen ~1.4 s later, no move). Suspects, unconfirmed: the
-  hand-back's owner switch (stall then jump on other screens) or getting up (jump). HandBack = false tried and
-  dropped: your own resting body then shook ~10 deg a frame on your screen for 4 s+ (on: under 1, frozen ~1 s).
-  Waiting on his screen recording.
+- After he publishes: throw real players down the arena walkway (his pick: the long straight past the lobby) a few
+  times; a landed body should stay down. Still flinging = the cause is
+  something else (next suspect: getting up with a jump).
 
 ## Later
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).

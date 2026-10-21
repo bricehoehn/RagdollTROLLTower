@@ -34,7 +34,9 @@
 --
 -- While limp, the server simulates the whole body (network owner = server), so every player sees the same fall and
 -- a client can't wriggle out of it (except with Owner). With Settings.HandBack, a player's body goes back to them once
--- it has landed and nearly stopped (their own screen then shows it smooth instead of in network steps). The
+-- it has landed and nearly stopped (their own screen then shows it smooth instead of in network steps), with the
+-- server's pose (RemoteEvent Pose: their game starts from where the server has the body, not from its own late view of
+-- it); a body that then jumps away (HandBackDrift within HandBackGuard) goes back to the server, put back. The
 -- character model gets the attribute Ragdolled = true and the tag Ragdolled; RagdollSelf = true while its own player
 -- simulates it (Owner, HandBack): limb velocities the server sets (flailing) didn't reach a body it doesn't simulate,
 -- so that player's game waves its own limbs.
@@ -64,6 +66,13 @@ Ragdoll.Settings = {
 	HandBack = true,
 	HandBackBelow = 2, -- studs/s
 	HandBackGround = 3.5, -- studs
+	-- handed back, the body starts from the server's pose on its player's screen (Pose). For HandBackGuard seconds a
+	-- torso more than HandBackDrift studs from where it was handed back goes back to the server, put back in that pose,
+	-- and stays the server's until the next hit (TROLL, Brice 2026-10-21, live clip at 150 ping: a thrown player lay
+	-- still ~1.3 s on the thrower's screen, then in one frame popped up ~10 studs and fell off the walkway: suspected
+	-- their game took the body over from its own late view of it; not reproducible in Studio)
+	HandBackGuard = 1,
+	HandBackDrift = 4,
 	-- a limp body that has come to rest is frozen where it lies (its parts anchored, in the pose it rested in) until
 	-- anything acts on it. Every screen but the one simulating it got a resting ragdoll through Roblox's network
 	-- smoothing, which guesses its motion between updates and snaps back on each: lying still it wobbled there
@@ -115,6 +124,8 @@ type State = {
 	autoOwner: boolean, -- an NPC whose network owner Roblox picked (players always get their own body back)
 	owner: Player?, -- who simulates the limp body: its own player (Owner, or HandBack once landed), else the server
 	slow: number, -- HandBack: checks in a row it has been all but still on the ground
+	handed: { at: number, torso: Vector3, poses: { [BasePart]: CFrame } }?, -- HandBack: when, where, the pose (guard)
+	kept: boolean?, -- HandBack: taken back by the guard: no hand-back until the next start
 	ancestry: RBXScriptConnection?, -- forgets the state if the character is removed while limp
 	vital: { RBXScriptConnection }, -- kills the body if it loses its head, torso or root while limp
 	rest: number, -- RestFreeze: seconds every part has been slow
@@ -273,6 +284,7 @@ local function unfreeze(character: Model, state: State)
 	if not frozen then
 		return
 	end
+	state.handed = nil -- (something acts on it: moving is fine)
 	state.frozen = nil
 	for _, connection in state.touches do
 		connection:Disconnect()
@@ -382,6 +394,52 @@ local function frozenCheck(character: Model, state: State)
 	end
 end
 
+-- HandBack: the body is theirs from here (landed; a new throw or knock takes it back), starting from the server's pose
+local poseRemote: RemoteEvent? = nil
+local function handBack(character: Model, state: State, player: Player)
+	local torso = torsoOf(character)
+	if not torso then
+		return
+	end
+	local poses: { [BasePart]: CFrame } = {}
+	local list = {}
+	for _, part in bodyParts(character) do
+		poses[part] = part.CFrame
+		table.insert(list, { part, part.CFrame })
+	end
+	state.handed = { at = os.clock(), torso = torso.Position, poses = poses }
+	state.owner = player
+	if poseRemote then
+		poseRemote:FireClient(player, character, list)
+	end
+	own(character, state)
+end
+
+-- handed back and jumped away with nothing acting on it: the server takes it back where it was
+local function guardHandBack(character: Model, state: State)
+	local handed = state.handed :: { at: number, torso: Vector3, poses: { [BasePart]: CFrame } }
+	local torso = torsoOf(character)
+	if os.clock() - handed.at > Ragdoll.Settings.HandBackGuard or not torso then
+		state.handed = nil
+		return
+	end
+	if (torso.Position - handed.torso).Magnitude <= Ragdoll.Settings.HandBackDrift then
+		return
+	end
+	state.handed = nil
+	state.kept = true
+	state.owner = nil
+	setOwner(character, nil)
+	for part, cf in handed.poses do
+		if part.Parent == character then
+			part.AssemblyLinearVelocity = Vector3.zero
+			part.AssemblyAngularVelocity = Vector3.zero
+			part.CFrame = cf
+		end
+	end
+	own(character, state)
+end
+
 -- Roblox hands a player's body back to them when its assemblies change (a weld or joint goes away), at the end of
 -- that frame: claim it again on the next frame, and keep checking while it's limp (bodies their player simulates
 -- are left alone)
@@ -404,11 +462,13 @@ local function watchOwners()
 					setOwner(character, nil)
 				end
 				local player = Players:GetPlayerFromCharacter(character)
-				if not state.owner and player and Ragdoll.Settings.HandBack then
+				if state.handed and state.owner then
+					guardHandBack(character, state)
+				end
+				if not state.owner and player and Ragdoll.Settings.HandBack and not state.kept then
 					state.slow = if landed(character) then state.slow + 1 else 0
 					if state.slow >= 2 then
-						state.owner = player -- (landed: theirs from here; a new throw or knock takes it back)
-						own(character, state)
+						handBack(character, state, player)
 					end
 				end
 			end
@@ -562,6 +622,8 @@ function Ragdoll.start(character: Model, options: { [string]: any }?)
 	end
 	state.token += 1
 	state.slow = 0
+	state.handed = nil
+	state.kept = nil
 	local token = state.token
 	character:SetAttribute("CanGetUp", nil)
 	if opts.Duration then
@@ -696,6 +758,7 @@ function Ragdoll.claim(character: Model)
 	if state then
 		unfreeze(character, state)
 		state.owner = nil
+		state.handed = nil
 		own(character, state)
 	else
 		setOwner(character, nil)
@@ -708,6 +771,7 @@ function Ragdoll.giveTo(character: Model, player: Player)
 	if state and Players:GetPlayerFromCharacter(character) == player then
 		unfreeze(character, state)
 		state.owner = player
+		state.handed = nil
 		own(character, state)
 	end
 end
@@ -736,6 +800,10 @@ if RunService:IsServer() then
 			Ragdoll.stop(character)
 		end
 	end)
+	local pose = Instance.new("RemoteEvent")
+	pose.Name = "Pose"
+	pose.Parent = script
+	poseRemote = pose
 end
 
 -- a client doesn't re-pose the limbs of a body it doesn't simulate when its joints come back on: set every joint a
@@ -908,12 +976,38 @@ function Ragdoll.startClient()
 	if player.Character then
 		watch(player.Character)
 	end
+	-- handed back (HandBack): once your game simulates the body (RagdollSelf, and the torso gets no network updates),
+	-- it starts from the server's pose, not from where your screen last had it
+	local pending: { character: Model, list: { any }, at: number }? = nil
+	(script:WaitForChild("Pose") :: RemoteEvent).OnClientEvent:Connect(function(character, list)
+		if typeof(character) == "Instance" and character == player.Character and type(list) == "table" then
+			pending = { character = character :: Model, list = list, at = os.clock() }
+		end
+	end)
 	-- your limp body's humanoid stays in Physics (keepPhysics: the server does the same while it simulates the body)
 	RunService.PreSimulation:Connect(function()
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if humanoid and Ragdoll.isRagdolled(character) then
 			keepPhysics(humanoid)
+		end
+		local p = pending
+		if p then
+			local torso = p.character:FindFirstChild("UpperTorso") or p.character:FindFirstChild("Torso")
+			if p.character ~= character or not Ragdoll.isRagdolled(p.character) or os.clock() - p.at > 2 then
+				pending = nil
+			elseif p.character:GetAttribute("RagdollSelf") and torso and torso:IsA("BasePart") and torso.ReceiveAge == 0 then
+				pending = nil
+				for _, entry in p.list do
+					local part, cf = entry[1], entry[2]
+					if typeof(part) == "Instance" and part:IsA("BasePart") and part.Parent == p.character
+						and typeof(cf) == "CFrame" then
+						part.AssemblyLinearVelocity = Vector3.zero
+						part.AssemblyAngularVelocity = Vector3.zero
+						part.CFrame = cf
+					end
+				end
+			end
 		end
 	end)
 end
