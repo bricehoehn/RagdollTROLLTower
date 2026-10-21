@@ -1,12 +1,16 @@
-# Code: hand-back guard stops the second fling; smooth-ragdoll plan waiting on Brice (2026-10-21)
+# Code: smooth ragdolls for everyone (no hand-back) committed, not published (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
-- Committed, not published: hand-back pose + guard (docs/DEVELOPER_NOTES.md "Hand-back pose + guard") for Brice's
-  "lands then flings again" (his clip: lay still ~1.3 s, then popped up ~10 studs in one frame). Cause suspected, not
-  reproducible in Studio: his live test after publishing decides it.
+- Committed, not published (his "sure do it", 2026-10-21): the server keeps thrown / knocked bodies until they get
+  up (HandBack off) and every screen, the victim's too, shows a smooth copy of every limp body it doesn't simulate,
+  played 0.1 s behind (docs/DEVELOPER_NOTES.md smooth copies). Studio 0.2 s lag: clean from both sides; a throw into a
+  wall a few studs away snaps once at the hit.
+- After he publishes: throw real players down the arena walkway and get thrown: no second fling, no pop ~1 s after
+  landing, no jitter while flying or lying. Watch: a body lying on flat ground that keeps creeping and never freezes
+  (seen once in Studio).
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
 - b632ff3: smooth throws confirmed by Brice ("looks good", 2026-10-21). Still to watch: head tags on a flying body, a
@@ -29,12 +33,6 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Frying Pan: tested on the noob only, not with 2 players.
 
 ## Next
-- 6010143 live test (Brice, 2026-10-21, clip on the arena walkway): no second fling, "a little jitter": the body lay
-  ~1 s, popped up briefly ~1 s after landing and dropped back (the guard taking it back): the hand-back's owner switch
-  is the cause (the pose sync alone doesn't stop it). Also "when im flung ... it jittery a little".
-- Proposed, waiting on his OK: no owner switches while limp (server keeps thrown / knocked bodies until they get up,
-  HandBack off) + every screen, the victim's too, shows a smooth copy of every server-owned limp body, played ~0.1 s
-  behind from the server's updates (in between, not guessed ahead), until it freezes.
 
 ## Later
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).

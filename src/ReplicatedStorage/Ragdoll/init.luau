@@ -63,7 +63,11 @@ Ragdoll.Settings = {
 	-- (TROLL, Brice 2026-10-13: "it doesnt stay at rest when ur ragdolled": in the server's network steps a body nearly
 	-- at rest still jiggled up to 6-16 degrees a frame; handed back, 2-5). Not sooner: at the hand-back the body jumps
 	-- on its own screen by about its speed x 0.1-0.3 s (12 studs/s: 3.9 studs, 6: 0.5-0.9; one check at 2 caught bounces)
-	HandBack = true,
+	-- TROLL: off since 2026-10-21 (Brice: "what is the best way to make both the viewer and the person being ragdolled
+	-- have the best experience", then "sure do it"): every owner switch stalled the body on other screens, then jumped
+	-- it (his live clip: ~1 s after landing it popped up, the HandBackGuard took it back). The server keeps a thrown or
+	-- knocked body until it gets up, and every screen, theirs too, shows it through a smooth copy (BodyCopy.local)
+	HandBack = false,
 	HandBackBelow = 2, -- studs/s
 	HandBackGround = 3.5, -- studs
 	-- handed back, the body starts from the server's pose on its player's screen (Pose). For HandBackGuard seconds a

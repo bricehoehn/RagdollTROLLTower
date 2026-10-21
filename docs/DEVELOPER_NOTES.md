@@ -514,44 +514,40 @@
   (before, no lag: still ~0.25 s, then a 4.8-stud jump, then ~16 Hz pulses). Not tested: a self-flown body knocking
   someone over (a moved dummy goes limp first), 2 real players, the thrower's view (it may hang a moment longer).
   SelfFly is OFF since 2026-10-21 (live for one publish, a4ddc3f): Brice saw the bodies he threw "suuuper jitery"
-  (their game -> server -> his: twice the network). Instead: smooth copies (BodyCopy.local, GameConfig.Smooth, his
-  pick "3", 2026-10-21): every screen hides a limp body it doesn't simulate while it flies faster than StartSpeed 20
-  and draws a local look-alike (the character cloned, scripts / sounds / joints / effects / tags stripped, anchored,
-  no collisions, in Workspace.BodyCopies) moved every frame: it carries on along the last network update's arc
-  (velocity, spin, gravity, at most Ahead 0.25 s; meeting a wall or floor it slides along it as far off as the body
-  was, at most Clearance 1: stopping there, a sliding body stood still then "telepot to where they slid", Brice
-  2026-10-21) and eases
-  onto it (Follow 10/s; limbs take the body's own pose around the torso, Pose 15/s); slower than EndSpeed 4 for
-  EndHold 0.3 s it lands on the real body over Blend 0.25 s and the real one shows again. Head tags, stars and
-  pop-ups (PlayerGui BillboardGuis on the body's parts) move onto it; for your own body an ObjectValue
-  "SmoothTorso" points Ragdoll's camera at it (followed like RagdollSelf). Studio: workspace attribute DevSmooth =
-  false / true. Tested 2026-10-21 Studio, 0.2 s lag: thrown by the noob, the real body on my screen sat still 30
-  frames then jumped 12.9 studs; the copy moved from the first frame, at most 0.8 a frame, the camera with it;
-  throwing the noob: real 14.8 + 3.1-stud jumps, copy at most 0.9; my copy had my shirt, pants, accessory and the
-  four head tags, the real parts all hidden. Throws (Brice, same day, live: "they get thrown, fall, then randomly
-  fling again": the body still sat in the thrower's arms on his screen, the copy stalled there, then caught up):
-  Server/Throw fires remote Launch(character, torso CFrame, velocity, spin) to every screen; the copy starts at once
-  on that exact arc (LaunchAhead 1.5 s) and ignores updates until the body has left the launch spot on that screen by
-  LaunchWait 2 studs (or LaunchHold 1 s); updates from your own game's physics (torso ReceiveAge 0: the thrower's
-  game still moving the body it let go of) never count. Tested 0.2 s lag: thrown, copy at most 0.54 a frame (was
-  1.14), no stall, ends 0.04 off the body; throwing the noob, real jumps up to 7.1, copy at most 0.6, ends on it.
-  Not tested: 2 real players, real 300-ping bursts, fire / smoke on the
-  real torso (it stays on the hidden body: a little off the copy).
-  Hand-back (Ragdoll Settings.HandBack; Brice OK'd the rule change): once the body has landed and
-  is under HandBackBelow 2 studs/s for two checks in a row (0.2 s), its own player simulates it (RagdollSelf), so it
-  lies still on their screen. Tested, 3 throws: handed back at 1.6-2.2 s, the switch moved it 0.00-0.03 studs, no
-  frame over 10 degrees after it, the worst turn while nearly still 0.1-2 degrees (before: 8-11). Not sooner: the
-  switch jumps the body on its own screen by about its speed x 0.1-0.3 s (tried: 12 studs/s 3.9 studs, 6: 0.5-0.9,
-  2 with one check caught a bounce: 0.5), so the slide itself still shows the steps. Bodies on the ground come to rest in ~1.5 s
-  with no jitter. Server-owned bodies still reach other screens in network steps (Studio solo shows the most).
-  Hand-back pose + guard (2026-10-21, Brice's live clip at 150 ping: a thrown player lay still ~1.3 s on the thrower's
-  screen, then popped up ~10 studs in one frame and fell off; suspected: their game took the body over from its own
-  late view of it; Studio can't show it): the server sends its pose with the hand-back (Ragdoll RemoteEvent Pose) and
-  the player's game puts every part there (still) the frame it takes over; for HandBackGuard 1 s a torso more than
-  HandBackDrift 4 studs from the hand-back spot goes back to the server, put back in that pose, and stays the
-  server's until the next hit (state.kept). Tested 0.2 s lag: takeover moved it 0.05 studs; a forced 12-stud jump
-  right after the hand-back was taken back within 0.75 s and put back within 0.01 studs. Turning HandBack off instead
-  was tried and dropped: your own resting body then shook ~10 degrees a frame on your screen for 4 s+.
+  (their game -> server -> his: twice the network). Instead: smooth copies (BodyCopy.local, GameConfig.Smooth).
+  Since 2026-10-21 (Brice: "no jitter, clean ragdolling" for the viewer and the one ragdolled, "sure do it"): the
+  server keeps every thrown or knocked body until it gets up (Ragdoll Settings.HandBack = false: each owner switch
+  stalled the body on other screens, then jumped it), and every screen, theirs too, shows each limp body it doesn't
+  simulate as a local look-alike (the character cloned, scripts / sounds / joints / effects / tags stripped, anchored,
+  no collisions, in Workspace.BodyCopies; the real parts hidden, re-hidden after Roblox's camera script, which showed
+  your own body for a frame when you were thrown) from the moment it goes limp until it is frozen at rest. The copy
+  plays the body's network updates as a timeline Delay 0.1 s behind the newest: each update's time = the last one's +
+  how far it moved / the faster of their two speeds (over TimeBySpeed 4 studs/s; slower: when it arrived), nudged
+  Drift 0.2 of the way back to real time; the clock runs up to 25% faster / slower (CatchUp 1.5) to stay Delay behind
+  and jumps if over MaxBehind 0.5. Between two updates it glides on a curve through both with their speeds (slow:
+  straight); past the newest it carries on along the arc (gravity, spin, at most Ahead 0.3 s; meeting a wall or floor
+  it slides along it, at most Clearance 1 off). The copy moves with the timeline's speed (its own momentum carried it
+  past walls the timeline stopped at, then pulled it back) and eases onto its place (Follow 25/s fast, FollowSlow 8
+  /s slow, by speed up to FastSpeed 20; limbs Pose 20/s); frozen at rest, it settles onto the body over Blend 0.25 s
+  and the real one shows. Over MaxGap 15 studs off it jumps (a teleport). Head tags, stars and pop-ups (PlayerGui
+  BillboardGuis on the body's parts) move onto it; for your own body an ObjectValue "SmoothTorso" points Ragdoll's
+  camera at it. Throws: Server/Throw fires remote Launch(character, torso CFrame, velocity, spin) to every screen; the
+  timeline restarts at once on that exact arc (LaunchAhead 1.5 s; not Delay behind: it sat still in the thrower's arms
+  that long) and ignores updates until the body has left the launch spot on that screen by LaunchWait 2 studs (or
+  LaunchHold 1 s). Studio: workspace attribute DevSmooth = false / true. Probe: tools/studio/body_copy_probe.luau.
+  Tested 2026-10-21 Studio, 0.2 s lag, 3-4 throws each: thrown by the noob, the biggest frame-to-frame change 0.33-0.59
+  studs (before: 1.2-2.2 in the first frames), the copy ends 0.00-0.07 off the frozen body, frozen 1.8-2.8 s after
+  the throw, gets up; throwing the noob into the open, 0.39-0.44; into the base's wall a few studs away, one snap of
+  1.1-1.3 at the hit (its updates say it hit the wall only after the copy flew on: 0.2 s late). Copy lag behind the
+  body: median 0.08-0.18 s. Not tested: 2 real players, real 150-300 ping bursts, fire / smoke on the real torso (it
+  stays on the hidden body: a little off the copy). Seen once in Studio: a server-kept body lying on flat ground crept
+  0.3-2.6 studs/s for 7 s and never froze (its copy follows it; other runs froze in 1.5-3 s).
+  Hand-back (Ragdoll Settings.HandBack, off since 2026-10-21; Brice OK'd the rule change): once the body had landed
+  and was under HandBackBelow 2 studs/s for two checks in a row (0.2 s), its own player simulated it (RagdollSelf).
+  With it the server sent its pose (Ragdoll RemoteEvent Pose) and the player's game put every part there the frame
+  it took over; for HandBackGuard 1 s a torso more than HandBackDrift 4 studs from the hand-back spot went back to
+  the server (state.kept). Live (Brice's clip, 150 ping) that stopped the second fling but a small pop stayed: why
+  it's off. The code stays for a switch back.
 - Known: right after release the thrower's screen can hold the body still for ~0.1-0.25 s (the body goes from the
   thrower's physics to the server's; Studio Play solo shows it most, server physics arriving ~15 times a second
   there). Measured in Play, 2026-10-13.

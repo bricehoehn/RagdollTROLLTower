@@ -46,6 +46,10 @@ Game v1 (scrapped 2026-10-12) had its own Dev switches and map recipes: `archive
 - Getting up in a test: press Space (user_keyboard_input) once CanGetUp is true. A `require` of
   ReplicatedStorage.Ragdoll in execute_luau is its own copy: its Ragdoll.stop finds no limp body and does nothing.
   Thrown by the noob: DevDummyGrab then DevDummyThrow = "Noob" (wait out your spawn bubble and the 3 s pair block).
+- Smooth copies (how a flying body looks on a screen): tools/studio/body_copy_probe.luau in the Client, fake lag
+  first (IncomingReplicationLag 0.2 in Edit, back to 0 after), then a throw; it writes frame-to-frame jerks (over 0.4
+  studs = a visible snap), how far the copy plays behind the body, when it froze. Throw several times from open
+  ground: a throw into a wall a few studs away always snaps once at the hit.
 - Brice (2026-10-12, said twice): no bot-testing of the obby and no new test tools: screenshots + spot checks
   (Vault/memory/no-obby-bot-tests.md).
 - Map preview without Play (Edit), for a map built from code: clone its module folder into ServerStorage, require

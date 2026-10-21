@@ -13,7 +13,8 @@ Ragdoll Troll Tower only.
   state, so exploiters can't grab or fling people. Exceptions, each OK'd by Brice: while you're limp from your own fall
   your own client may simulate your body (2026-10-13: no mid-air pause); a body another player knocks or drops stays
   server-owned until it has landed and all but stopped, then goes back to its own player (2026-10-13: "give your limp
-  body back to your own game ... do this"; Ragdoll Settings.HandBack); thrown, your own game flies your body from the
+  body back to your own game ... do this"; Ragdoll Settings.HandBack; off since 2026-10-21, "sure do it": the server
+  keeps it until you get up, every screen shows a smooth copy); thrown, your own game flies your body from the
   launch the server picked (2026-10-21, "sure"; GameConfig.Throw.SelfFly, OFF since the same day: the bodies he threw
   looked worse; smooth on-screen copies instead, GameConfig.Smooth): the server still decides every throw, and a
   self-flown body knocks people only on a path a throw could take.
