@@ -52,7 +52,7 @@ local function text(props: { [string]: any }): (TextLabel, UIStroke)
 	return label, stroke
 end
 
-local banner, bannerStroke = text({ Position = UDim2.new(0.5, 0, 0, 175), Size = UDim2.new(0.42, 0, 0, 64), TextColor3 = RED })
+local banner, bannerStroke = text({ Position = UDim2.new(0.5, 0, 0, 120), Size = UDim2.new(0.42, 0, 0, 64), TextColor3 = RED })
 local warning, warningStroke = text({ Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.new(0.42, 0, 0, 80), TextColor3 = RED,
 	Text = "☢️ NUKE INCOMING ☢️" })
 local count, countStroke = text({ Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(220, 220), TextColor3 = Color3.new(1, 1, 1) })

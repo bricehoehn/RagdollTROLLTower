@@ -15,6 +15,10 @@ Build order: docs/ROADMAP.md.
   notice). Plus a developer product "20 Escapes" at 50% off (20 x R$ 8 = 160 -> R$ 80; Brice creates it in Creator
   Hub, then its id goes in ShopItems). Steps 1 (balance, earning) and 2 (Shop, split buttons, 20 Escapes product 3720190551) done; step 3 (bounty / payback
   banners, head tag) next.
+  Changed 2026-10-20 (Brice: "just have trolls and cash and each troll is 100 cash"; "a bounty should be 500 no more"):
+  no more "$Trolls": Trolls (lifetime) + Cash in dollars, $100 a Troll, Escape $3,000, payback +$100, bounty max $500;
+  both shown bottom left like his photo, a "+$100" pop flies into the cash for every Troll. Step 3 picks: the bounty
+  tag in dollars, the payback marker only the victim sees.
 
 ## Ideas for after launch (agent, 2026-10-12)
 - Prize wheel / paid spins like the reference (+1 / +5 / +10): Roblox requires showing the odds before purchase.

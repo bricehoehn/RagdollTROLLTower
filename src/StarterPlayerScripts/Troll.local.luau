@@ -21,6 +21,7 @@ local ThrowPath = require(Shared:WaitForChild("ThrowPath"))
 local ShopItems = require(Shared:WaitForChild("ShopItems"))
 local StudUI = require(Shared:WaitForChild("StudUI"))
 local Prices = require(Shared:WaitForChild("Prices"))
+local Money = require(Shared:WaitForChild("Money"))
 local UI = require(ReplicatedStorage:WaitForChild("RBLX_UI"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -42,10 +43,22 @@ local app = UI.new({ Name = "Troll", Theme = "light", DisplayOrder = 9 })
 app:EnablePrompts({ Root = workspace })
 
 -- the server's messages: a studded pop-up at the top (StudUI.toast; kind "error" red, "success" green, else blue)
+-- (the same message again replaces the one showing instead of stacking: three "Not enough" stacked, Brice 2026-10-19)
+local shownNotes: { [string]: () -> () } = {}
 notifyRemote.OnClientEvent:Connect(function(text: string, kind: string?)
 	if typeof(text) == "string" then
 		local color = if kind == "error" then StudUI.TOAST_RED elseif kind == "success" then StudUI.TOAST_GREEN else nil
-		StudUI.toast(text, { Color = color, Duration = 2.5 })
+		local old = shownNotes[text]
+		if old then
+			old()
+		end
+		local dismiss = StudUI.toast(text, { Color = color, Duration = 2.5 })
+		shownNotes[text] = dismiss
+		task.delay(2.6, function()
+			if shownNotes[text] == dismiss then
+				shownNotes[text] = nil
+			end
+		end)
 	end
 end)
 
@@ -1219,7 +1232,7 @@ local function showEscape()
 		robux.Text = "ESCAPE\nR$ " .. Prices.text("Escape") -- (two lines each: both halves read alike)
 	end
 	if cash then
-		cash.Text = "ESCAPE\n" .. cost .. " $Trolls"
+		cash.Text = "ESCAPE\n" .. Money.text(cost)
 	end
 	escapeButton.Visible = escapeShown and have > 0
 	escapeRobux.Visible = escapeShown and have <= 0

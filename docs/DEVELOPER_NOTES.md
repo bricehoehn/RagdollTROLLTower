@@ -33,10 +33,15 @@
   62%: the jump button), 10 points from the sides with ScreenInsets None (the device safe area kept them ~65 points
   in). Every button at SIZE 0.75 at most, PC / console x PC_BIGGER 1.25 (Brice, 2026-10-19: "ui is too small on pc";
   also the windows up to 1.25 x 760 wide, the toasts and the held / holder buttons at 1.0 instead of 0.8 on PC;
-  phones unchanged). Top middle, 8 px under Roblox's top bar: a gold StudUI.bar "$Trolls: n" (player attribute Cash;
-  240 x 64 design px at the tiles' scale: 225 x 60 at 1920 x 1080), press = the Shop (Brice, 2026-10-20, picked the top
-  centre). StudUI.toastTop moves the pop-ups under it; the nuke banner moved down to y 175. The layout re-runs when
-  GuiService.TopbarInset changes (its height is 0 for a moment on join)
+  phones unchanged). Bottom left, `Stats` (Brice, 2026-10-20, his reference photo: a troll face + "14 Kills" over a
+  cash stack + "3,200"): two outlined rows, 😈 "N Trolls" (the leaderstats Lifetime Trolls column) over 💵 "$3,200"
+  (Cash via Shared/Money); 300 x (2 x 60 + 6) design px at the tiles' scale; press the cash row = the Shop. PC: 12 px
+  in, 16 px off the bottom (281 x 118 at 1920 x 1080); phones: right under the left column. Every Troll (remote
+  Trolled from Server/Trolls, with the Cash paid): a pop at 34% height, centred, 😈 "+$100" (green; "+1 TROLL" when it
+  paid nothing), springs in 0.35 s, waits, flies 0.55 s into the cash icon (the troll icon when nothing was paid),
+  shrinking, words fading; then the row bounces and counts up 0.4 s. The cash number waits for pops in flight (a
+  new balance waits 0.3 s for its pop). The emoji icons are placeholders until Brice OKs his own icons. The layout
+  re-runs when GuiService.TopbarInset changes (its height is 0 for a moment on join)
   (Brice, 2026-10-17: "the buttons are huge", then "centered, maybe slightly
   upwards but not too high, lined up on the left side ... the other 2 admin n stuff on the right"; a ~390-point-tall
   phone: ~44-point buttons with all four, more without the Starter Pack). Tested in Studio: PC and phone layouts. Pictures only, no words under
@@ -87,7 +92,7 @@
   a 1 nudged left (Fredoka's 1 draws right of middle).
   `StudUI.text`: Roblox's text UIStroke only draws a hairline inside the holes of 8 / o / e / a (they showed the color
   behind: Brice, 2026-10-14, "the inside of the 2 circles on the 8 doesnt have the black lining"), so each label gets
-  a `<Name>Lining` frame beside it (one ZIndex under, following its box, text, size and visibility) holding 8 dark copies
+  a `<Name>Lining` frame beside it (one ZIndex under, following its box, text, size, SizeConstraint and visibility) holding 8 dark copies
   of the text nudged around a circle by half the outline's width: the holes are lined like the outside. Every outlined
   rounded shape (lip, tag, window body) gets a `<Name>Backing` frame in the outline's color, 1 px bigger, one ZIndex
   under it, following its position / size: Roblox leaves a see-through hairline between a rounded fill and its
@@ -975,22 +980,26 @@
   Trolls (IntValue; Brice, 2026-10-14: "ADD A TROLL COUNT(KILLS)"): every death Trolls.luau has ever credited you with
   (saved: Saves.luau field Trolls, "trolls are remembered between all visits"; dying doesn't reset it).
   Its name, the header players see, is GameConfig.Trolls.Column = "Lifetime Trolls" (Brice, 2026-10-20: so nobody
-  takes it for the $Trolls balance); every lookup reads that. The wall board's tab and header say LIFETIME TROLLS;
+  takes it for the Cash balance); every lookup reads that. The wall board's tab and header say LIFETIME TROLLS;
   its store / view key stays "Trolls", and so does the save field.
-  $Trolls (Brice, 2026-10-19: the spendable currency, written "$Trolls"): player attribute Cash, saved as field Cash
-  (added like Escapes; everyone starts at 0). Trolls.luau pays it with each Troll, server only: 1, or the victim's
-  bounty (their Trolls if 5+, at most GameConfig.Trolls.BountyMax 10), + CashPayback 1 for trolling whoever last
-  trolled you within 60 s; nuke kills count. Anti-farm, never shown: no $Trolls with fewer than 3 players in the
+  Cash (Brice, 2026-10-19 as "$Trolls"; 2026-10-20: "just have trolls and cash and each troll is 100 cash"): player
+  attribute Cash, saved as field Cash (added like Escapes; everyone starts at 0), counted in Troll units; players see
+  dollars: Shared/Money (unit x GameConfig.Trolls.CashValue 100, commas: 30 = "$3,000"). Trolls.luau pays it with each
+  Troll, server only: 1, or the victim's bounty (their Trolls if 5+, at most GameConfig.Trolls.BountyMax 5 = $500;
+  Brice: "a bounty should be 500 no more"), + CashPayback 1 for trolling whoever last trolled you within 60 s; nuke
+  kills count; then remote Trolled tells the troller's HUD (the pop). Anti-farm, never shown: no Cash with fewer than 3 players in the
   server or for a non-player victim (Brice, 2026-10-19, after his live test: "less strict"; the same-victim 180 s and
   AFK 60 s checks are still in Trolls.luau, off at GameConfig CashSameVictim / CashAfk = 0). Saves.isLoaded(player) gates spending. Tested
   solo with the noob: DevCashAnyone on = +1, saved; off = 0 while the list still counts. Not tested: 3 players,
-  bounty, payback, AFK (need real players).
+  bounty, payback, AFK (need real players). 2026-10-20: DevPlayerGrab the noob + kill it (DevCashAnyone) = +1 Troll,
+  $4,300 -> $4,400, the pop and count-up seen.
   Spending (step 2, 2026-10-19): only Escapes, GameConfig.Trolls.EscapeCash 30. Remote Escape("Cash")
   (Server/Carry): held with a saved Escape = that one first; else needs Saves.isLoaded and Cash >= 30, then Cash -30,
-  Escapes +1, used at once if held (else kept + a toast); short = "Not enough $Trolls". The Shop (Shared/StoreUI):
-  a gold "$Trolls: n" chip centred over the cards; the Escape card's button split into two halves the same size, R$
-  (green) | 30 $Trolls (gold, grey when short). Held (Troll.local): with saved Escapes one ESCAPE (n) button; with
-  none two 270 x 104 buttons side by side, ESCAPE / R$ 8 (red) | ESCAPE / 30 $Trolls (gold, grey when short), two lines
+  Escapes +1, used at once if held (else "Bought an Escape for $3,000!"); short = "Need $X more" (the same message
+  again replaces the one showing: Troll.local). The Shop (Shared/StoreUI):
+  a gold "Cash: $n" chip centred over the cards; the Escape card's button split into two halves the same size, R$
+  (green) | $3,000 (gold, grey when short). Held (Troll.local): with saved Escapes one ESCAPE (n) button; with
+  none two 270 x 104 buttons side by side, ESCAPE / R$ 8 (red) | ESCAPE / $3,000 (gold, grey when short), two lines
   each. Product Escape20 "20 Escapes" (Id 3720190551, R$ 80 = half of 20 x 8; ShopItems Escapes = 20, saved with its
   receipt; card x20 ESCAPES). Tested: shop screenshot, held buttons screenshot, 35 -> 5 and out, 5 = still held.
   Which way the

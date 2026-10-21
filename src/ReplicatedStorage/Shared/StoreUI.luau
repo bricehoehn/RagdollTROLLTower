@@ -22,6 +22,7 @@ local player = Players.LocalPlayer
 local buyRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ShopBuy") :: RemoteEvent
 local escapeRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Escape") :: RemoteEvent
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
+local Money = require(Shared:WaitForChild("Money"))
 
 local STUDIO = RunService:IsStudio()
 local ROBUX = "rbxasset://textures/ui/common/robux.png"
@@ -177,7 +178,7 @@ local function cashButton(slot: GuiObject, aspect: number)
 		local button = StudUI.bar({
 			Name = "BuyCash",
 			Color = if afford then GOLD else GRAY,
-			Text = cost .. " $Trolls",
+			Text = Money.text(cost),
 			Aspect = aspect,
 			OnClick = function()
 				escapeRemote:FireServer("Cash")
@@ -345,7 +346,7 @@ function StoreUI.shop(content: Frame, color: Color3)
 	textStroke.Thickness = 1.5
 	textStroke.Parent = balanceText
 	local function showBalance()
-		balanceText.Text = "$Trolls: " .. (player:GetAttribute("Cash") or 0)
+		balanceText.Text = "Cash: " .. Money.text(player:GetAttribute("Cash") or 0)
 	end
 	player:GetAttributeChangedSignal("Cash"):Connect(showBalance)
 	showBalance()

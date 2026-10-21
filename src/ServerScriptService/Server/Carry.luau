@@ -20,6 +20,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
 local CarryPoses = require(ReplicatedStorage.Shared.CarryPoses)
+local Money = require(ReplicatedStorage.Shared.Money)
 local Saves = require(script.Parent.Saves)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Remotes = require(script.Parent.Remotes)
@@ -775,13 +776,13 @@ function Carry.Start()
 			local cost = GameConfig.Trolls.EscapeCash
 			local cash = player:GetAttribute("Cash") or 0
 			if not Saves.isLoaded(player) or cash < cost then
-				Remotes.notify(player, "Not enough $Trolls", "error")
+				Remotes.notify(player, "Need " .. Money.text(cost - cash) .. " more", "error")
 				return
 			end
 			player:SetAttribute("Cash", cash - cost)
 			player:SetAttribute("Escapes", (player:GetAttribute("Escapes") or 0) + 1)
 			if not (held and spendEscape(player)) then
-				Remotes.notify(player, "Bought an Escape with $Trolls!")
+				Remotes.notify(player, "Bought an Escape for " .. Money.text(cost) .. "!")
 			end
 			return
 		end

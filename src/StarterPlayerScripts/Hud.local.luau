@@ -10,8 +10,7 @@
 -- and close to the screen's sides (Brice, 2026-10-17: "the buttons are huge ... near the edge of left. same w 2 buttons
 -- on the right, moved to the right. and make em a bit smaller"): SIZE, EDGE; on phones the gui ignores the device's
 -- safe area (ScreenInsets None: it kept them ~65 points in from each side) and keeps EDGE_TOUCH from the sides.
--- Top middle, under Roblox's top bar: your $Trolls on a gold studded bar (Brice, 2026-10-20: "$Trolls = xx", picked the
--- top centre); press it = the Shop. The pop-ups (StudUI toasts) start under it.
+-- Bottom left: your Trolls and Cash (below), and the pop that flies into them for every Troll.
 local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -84,8 +83,6 @@ local GRID_TILE = 100 -- (the 2 x 2 grid's tiles, all one size)
 local GRID_PITCH = GRID_TILE + GAP -- (tile to tile across the grid)
 
 local items: { [string]: Item } = {}
-local CASH_W, CASH_H = 240, 64 -- (the $Trolls bar, design px like the tiles)
-local GOLD = Color3.fromRGB(255, 176, 32) -- ($Trolls, as in the Shop)
 
 -- `width`: the window's width on a big screen (760; the Daily wheel's is wider: spec.width), shrunk to fit smaller ones
 local function fitWindow(window: StudUI.Window, width: number?)
@@ -184,28 +181,155 @@ do
 	end)
 end
 
--- your $Trolls (player attribute Cash, set by the server)
-local cashBar = StudUI.bar({
-	Name = "Cash",
-	Color = GOLD,
-	Text = "",
-	Aspect = CASH_W / CASH_H,
-	OnClick = function()
-		toggle(items.Shop)
-	end,
-})
-cashBar.AnchorPoint = Vector2.new(0.5, 0)
-cashBar.Parent = gui
+-- your Trolls and Cash, bottom left (Brice, 2026-10-20, his reference: a troll face + "14 Kills" over a cash stack +
+-- "3,200"; "just have trolls and cash and each troll is 100 cash"): lifetime Trolls (the player list's column, never
+-- goes down) over your Cash (Shared/Money: $100 a Troll; spent in the Shop). Press the cash row = the Shop.
+local Money = require(ReplicatedStorage.Shared:WaitForChild("Money"))
+local STATS_W, ROW_H, ROW_GAP = 300, 60, 6 -- (design px, scaled like the tiles)
+local stats = Instance.new("Frame")
+stats.Name = "Stats"
+stats.BackgroundTransparency = 1
+stats.Parent = gui
+local function statRow(name: string, icon: string, order: number): (TextButton, TextLabel, UIScale, TextLabel)
+	local row = Instance.new("TextButton")
+	row.Name = name
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.BackgroundTransparency = 1
+	row.Position = UDim2.fromScale(0, (order - 1) * (ROW_H + ROW_GAP) / (2 * ROW_H + ROW_GAP))
+	row.Size = UDim2.fromScale(1, ROW_H / (2 * ROW_H + ROW_GAP))
+	row.Parent = stats
+	local scale = Instance.new("UIScale")
+	scale.Parent = row
+	local pic = StudUI.text(row, icon, {
+		Name = "Icon",
+		Size = UDim2.fromScale(ROW_H / STATS_W * 1.1, 1.1),
+		Position = UDim2.fromScale(0, -0.05),
+		ZIndex = 2,
+	})
+	local label = StudUI.text(row, "", {
+		Name = "Value",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromScale(ROW_H / STATS_W * 1.25, 0.5),
+		Size = UDim2.fromScale(1 - ROW_H / STATS_W * 1.25, 0.82),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 2,
+	})
+	return row, label, scale, pic
+end
+local trollRow, trollText, trollScale, trollIcon = statRow("Trolls", "😈", 1)
+local cashRow, cashText, cashScale, cashIcon = statRow("Cash", "💵", 2)
+cashRow.Activated:Connect(function()
+	toggle(items.Shop)
+end)
+local function bump(scale: UIScale)
+	scale.Scale = 1.18
+	TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+end
+-- lifetime Trolls: the leaderstats column (Shared/GameConfig.Trolls.Column)
 do
-	local label = (cashBar :: any).Body.Face:FindFirstChild("Label") :: TextLabel?
+	local leaderstats = player:WaitForChild("leaderstats", 30)
+	local column = leaderstats and leaderstats:WaitForChild(GameConfig.Trolls.Column, 30)
+	local last: number? = nil
 	local function show()
-		if label then
-			label.Text = "$Trolls: " .. (player:GetAttribute("Cash") or 0)
+		local n = if column and column:IsA("IntValue") then column.Value else 0
+		trollText.Text = Money.commas(n) .. (if n == 1 then " Troll" else " Trolls")
+		if last and n > last then
+			bump(trollScale)
 		end
+		last = n
 	end
-	player:GetAttributeChangedSignal("Cash"):Connect(show)
+	if column then
+		(column :: IntValue).Changed:Connect(show)
+	end
 	show()
 end
+-- Cash: counts up when a pop lands (below); straight to the balance otherwise (a buy, joining)
+local shownCash = Instance.new("NumberValue")
+shownCash.Value = player:GetAttribute("Cash") or 0
+local pops = 0 -- pops still flying: the number waits for them
+local function showCash()
+	cashText.Text = Money.text(math.floor(shownCash.Value + 0.5))
+end
+shownCash.Changed:Connect(showCash)
+showCash()
+player:GetAttributeChangedSignal("Cash"):Connect(function()
+	-- (a Troll's new balance can arrive just before its pop: wait a moment, the pop then counts it up when it lands)
+	task.delay(0.3, function()
+		if pops == 0 then
+			shownCash.Value = player:GetAttribute("Cash") or 0
+		end
+	end)
+end)
+
+-- every Troll you get (remote Trolled from Server/Trolls, with the Cash it paid): a pop in the middle of the screen,
+-- a little above it so it never covers your character (the camera looks at you from behind, a bit low), "😈 +$100"
+-- (or "+1 TROLL" when it paid nothing); it springs in, waits a beat, then flies into the cash row (the troll row when
+-- nothing was paid), which bounces and counts up (Brice, 2026-10-20: "an animation should pop up in middle of screen
+-- and then go into the money sign animating into it smoothly")
+local POP_W, POP_H = 420, 120 -- (design px)
+local popScale = 1
+local function trolled(cash: number)
+	local target = if cash > 0 then cashIcon else trollIcon
+	pops += 1
+	local pop = Instance.new("Frame")
+	pop.Name = "TrollPop"
+	pop.BackgroundTransparency = 1
+	pop.AnchorPoint = Vector2.new(0.5, 0.5)
+	pop.Position = UDim2.fromScale(0.5, -1) -- (off screen for one frame while the words are measured)
+	pop.Size = UDim2.fromOffset(POP_W * popScale, POP_H * popScale)
+	pop.ZIndex = 20
+	pop.Parent = gui
+	local size = Instance.new("UIScale")
+	size.Parent = pop
+	StudUI.text(pop, "😈", { Name = "Icon", Size = UDim2.fromScale(1, 1), SizeConstraint = Enum.SizeConstraint.RelativeYY, ZIndex = 21 })
+	local words = StudUI.text(pop, if cash > 0 then "+" .. Money.text(cash) else "+1 TROLL", {
+		Name = "Words",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromScale(POP_H / POP_W * 1.08, 0.5),
+		Size = UDim2.fromScale(1 - POP_H / POP_W * 1.08, 0.8),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = if cash > 0 then Color3.fromRGB(120, 255, 120) else StudUI.WHITE,
+		ZIndex = 21,
+	})
+	-- shrink the box to the face + words so the pair is centred on the screen
+	task.wait()
+	local gap = words.AbsolutePosition.X - pop.AbsolutePosition.X
+	local wide = gap + words.TextBounds.X
+	words.Position = UDim2.new(0, gap, 0.5, 0)
+	pop.Size = UDim2.fromOffset(math.min(wide, pop.AbsoluteSize.X), pop.AbsoluteSize.Y)
+	words.Size = UDim2.new(0, words.TextBounds.X + 4, 0.8, 0)
+	pop.Position = UDim2.fromScale(0.5, 0.34)
+	size.Scale = 0
+	StudUI.play("Success")
+	TweenService:Create(size, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(0.8, function()
+		-- fly into the row's icon, shrinking to its size and fading at the very end
+		local from = pop.AbsolutePosition + pop.AbsoluteSize / 2
+		local to = target.AbsolutePosition + target.AbsoluteSize / 2
+		local shrink = math.clamp(target.AbsoluteSize.Y / math.max(pop.AbsoluteSize.Y, 1), 0.15, 1)
+		local fly = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		pop.Position = UDim2.fromOffset(from.X - gui.AbsolutePosition.X, from.Y - gui.AbsolutePosition.Y)
+		TweenService:Create(pop, fly, { Position = UDim2.fromOffset(to.X - gui.AbsolutePosition.X, to.Y - gui.AbsolutePosition.Y) }):Play()
+		TweenService:Create(size, fly, { Scale = shrink }):Play()
+		TweenService:Create(words, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.25),
+			{ TextTransparency = 1 }):Play()
+		task.wait(0.55)
+		pop:Destroy()
+		pops -= 1
+		if cash > 0 then
+			bump(cashScale)
+			TweenService:Create(shownCash, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ Value = player:GetAttribute("Cash") or 0 }):Play()
+		end
+	end)
+end
+local trolledRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Trolled") :: RemoteEvent
+trolledRemote.OnClientEvent:Connect(function(cash: number)
+	if typeof(cash) == "number" then
+		trolled(cash)
+	end
+end)
 
 -- layout -------------------------------------------------------------------------------------------------------------
 local function put(key: string, x: number, y: number, size: number)
@@ -273,8 +397,14 @@ local function layout()
 	for _, spec in RIGHT do
 		items[spec.key].button.Holder.Visible = checked()
 	end
-	cashBar.Visible = checked()
-	local cashScale = SIZE
+	stats.Visible = checked()
+	-- your Trolls and Cash: x, bottom edge, scale
+	local function placeStats(x: number, bottom: number, sc: number)
+		local h = (2 * ROW_H + ROW_GAP) * sc
+		stats.Position = UDim2.fromOffset(math.floor(x + 0.5), math.floor(bottom - h + 0.5))
+		stats.Size = UDim2.fromOffset(math.floor(STATS_W * sc + 0.5), math.floor(h + 0.5))
+		popScale = math.max(sc / SIZE, 0.6)
+	end
 	gui.ScreenInsets = if touch then Enum.ScreenInsets.None else Enum.ScreenInsets.DeviceSafeInsets
 	-- every phone / PC layout: the left ones in one column down the left side, the right pair level with its middle
 	-- (Brice, 2026-10-17: "centered, maybe slightly upwards but not too high, lined up on the left side of the screen
@@ -313,7 +443,8 @@ local function layout()
 		local middle = view.Y * 0.45
 		local colTop = math.clamp(middle - h * sc / 2, top, math.max(top, bottom - h * sc))
 		column(left, EDGE_TOUCH, colTop, sc, GRID_TILE)
-		cashScale = sc
+		-- (under the column, above the thumbstick's corner)
+		placeStats(EDGE_TOUCH, colTop + h * sc + GAP * sc + (2 * ROW_H + ROW_GAP) * sc, sc)
 		placeRight(sc, colTop + h * sc / 2, top, view.Y * 0.62)
 	else
 		-- (PC / console: the column starts under Roblox's chat box (it can't go higher), the right pair level with its
@@ -344,15 +475,8 @@ local function layout()
 		-- full server and can't be shortened; Brice, 2026-10-20: "lower them ... to the lower 25 percent of the right side")
 		-- (centred at 84%: at 87.5% they sat too close to the bottom, Brice: "raise them slightly")
 		placeRight(sc, view.Y * 0.84, view.Y * 0.7, view.Y - 16)
-		cashScale = sc
+		placeStats(EDGE, view.Y - 16, sc)
 	end
-	-- the $Trolls bar: top middle under Roblox's top bar (clear of the chat box and the player list on PC); the pop-ups
-	-- start under it
-	local inset = GuiService:GetGuiInset().Y
-	local cashH = math.floor(CASH_H * cashScale + 0.5)
-	cashBar.Position = UDim2.fromOffset(math.floor(view.X / 2 + 0.5), inset + 8)
-	cashBar.Size = UDim2.fromOffset(math.floor(CASH_W * cashScale + 0.5), cashH)
-	StudUI.toastTop(8 + cashH + GAP)
 	for _, item in items do
 		if item.window then
 			fitWindow(item.window, item.spec.width)

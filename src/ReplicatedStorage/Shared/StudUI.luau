@@ -191,6 +191,7 @@ local function lining(label: TextLabel, stroke: UIStroke)
 		box.AnchorPoint = label.AnchorPoint
 		box.Position = label.Position
 		box.Size = label.Size
+		box.SizeConstraint = label.SizeConstraint
 		box.Rotation = label.Rotation
 		box.Visible = label.Visible
 		box.ZIndex = label.ZIndex - 1
@@ -213,7 +214,7 @@ local function lining(label: TextLabel, stroke: UIStroke)
 			copy.ZIndex = box.ZIndex
 		end
 	end
-	for _, property in { "AnchorPoint", "Position", "Size", "Rotation", "Visible", "ZIndex", "Parent" } do
+	for _, property in { "AnchorPoint", "Position", "Size", "SizeConstraint", "Rotation", "Visible", "ZIndex", "Parent" } do
 		label:GetPropertyChangedSignal(property):Connect(place)
 	end
 	for _, property in { "Text", "FontFace", "TextScaled", "TextSize", "TextWrapped", "TextXAlignment", "TextYAlignment", "TextTransparency", "ZIndex" } do

@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Ragdoll = require(ReplicatedStorage.Ragdoll)
+local Remotes = require(script.Parent.Remotes)
 
 local Trolls = {}
 
@@ -105,6 +106,7 @@ local function died(victim: Model)
 		if cash > 0 then
 			by:SetAttribute("Cash", (by:GetAttribute("Cash") or 0) + cash)
 		end
+		Remotes.event("Trolled"):FireClient(by, cash) -- (the troller's screen: the "+$100" pop, Hud.local)
 		if owner then
 			trolledBy[owner] = { by = by, at = os.clock() }
 		end
