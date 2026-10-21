@@ -762,6 +762,10 @@ end
 -- a point still carried on by the fall's speed went 3.4 studs into the floor and the camera dipped under the map for a
 -- moment (Brice). Getting up, it glides to where Roblox's camera follows a standing character, then hands the camera
 -- back (switching at once jumped the view ~2 studs up).
+-- While your own game simulates the body (RagdollSelf: your own fall, the spawn drop) there are no network steps to hide,
+-- so the point sits on the torso itself (Brice, 2026-10-21, after before / after drops: "it appears a lot better"):
+-- the smoothed point trailed a body that moves in whole physics steps (240 a second, never in between), so the body
+-- bobbed ~0.18 studs on screen every frame at any fall speed; locked, 0. Switching over, the gap closes over ~0.3 s.
 local CAMERA_FOLLOW = 6 -- 1/s: how fast the point closes in on the torso
 local CAMERA_HANDBACK = 0.5 -- seconds of the glide after getting up
 local R15_HEAD = Vector3.new(0, 1.5, 0) -- (Roblox's camera follows this far above a scaled R15 character's root part)
@@ -771,6 +775,7 @@ local function smoothCamera(player: Player)
 	local pos, vel = Vector3.zero, Vector3.zero
 	local upAt: number? = nil -- got up at (gliding back)
 	local upFrom = Vector3.zero
+	local locked: Vector3? = nil -- (simulated by your own game: the point's gap from the torso, closing)
 	RunService:BindToRenderStep("RagdollCamera", Enum.RenderPriority.Camera.Value - 1, function(dt: number)
 		local camera = workspace.CurrentCamera
 		local character = player.Character
@@ -803,9 +808,16 @@ local function smoothCamera(player: Player)
 					ahead -= vel / speed * past -- (not past the torso)
 				end
 			end
-			pos = ahead:Lerp(torso.Position, 1 - math.exp(-CAMERA_FOLLOW * step))
+			if character:GetAttribute("RagdollSelf") then
+				locked = (locked or (pos - torso.Position)) * math.exp(-10 * step)
+				pos = torso.Position + (locked :: Vector3)
+			else
+				locked = nil
+				pos = ahead:Lerp(torso.Position, 1 - math.exp(-CAMERA_FOLLOW * step))
+			end
 			if (torso.Position - pos).Magnitude > 20 then
 				pos, vel = torso.Position, torso.AssemblyLinearVelocity -- (teleported: catch up at once)
+				locked = nil
 			end
 			(focus :: Part).CFrame = CFrame.new(pos)
 		elseif focus then
@@ -825,6 +837,7 @@ local function smoothCamera(player: Player)
 			focus:Destroy()
 			focus = nil
 			upAt = nil
+			locked = nil
 			if humanoid then
 				camera.CameraSubject = humanoid
 			end

@@ -477,7 +477,12 @@
   never getting ahead of the torso along its motion (was an alpha-beta filter on the torso: Brice, 2026-10-13, "your
   player camera kind of twitches"; then "when ur falling and hit the ground ur camera goes under the map for a
   second": a point still carried on by the fall's speed went 3.4 studs into the floor; tested after: drops from 60
-  and 120, the camera stayed above y 3.7, the point at most 0.5 under the torso). Measured on a thrown body
+  and 120, the camera stayed above y 3.7, the point at most 0.5 under the torso). While your own game simulates the body (RagdollSelf:
+  your own falls, the spawn drop) the point sits on the torso itself (a gap left from before closes over ~0.3 s):
+  Brice, 2026-10-21, saw the spawn drop "studdery"; a body moves in whole 240 Hz physics steps, never in between, so
+  the trailing point let it bob ~0.18 studs on screen every frame at any fall speed (capping the fall at 100 studs/s
+  didn't help: "just falls slower"); locked, 0.000 over 351 limp frames incl. the landing bounce, camera back on the
+  Humanoid after getting up. Measured on a thrown body
   (server-simulated, ~15 steps a second in Studio): the torso's step changed up to 2.1 studs from one frame to the
   next, the camera's 0.14. The body itself shows those steps on your screen while it slides (6-9 frames over 10
   degrees a throw). Hand-back (Ragdoll Settings.HandBack; Brice OK'd the rule change): once the body has landed and
