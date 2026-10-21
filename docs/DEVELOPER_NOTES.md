@@ -483,6 +483,9 @@
   1.2 rad/s), and Wind's drag runs with the legs at LegDrag 0.35, never harder than at DragCap 110 studs/s (uncapped,
   a 330-stud drop's 360 studs/s folded the legs up to chest height). Tested 2026-10-21 own spawn drop: hands above the
   shoulders, feet under the body, body leans slowly (up 0.75-0.98), lands in 1.9 s.
+  Landing (Brice, 2026-10-21: "slightly less bounce"): the body slowing by Impact 40 studs/s in one frame along its
+  way = a hit: the ragdoll's own joint friction back and no tumble for ImpactHold 1 s (a throw or knock speeds it up,
+  so it doesn't count). Tested spawn drop: skid after landing 60 -> 13 studs/s, bounce ~1 stud, still 0.5 s after.
 - Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls move their limbs smoothly
   (now the flailing pull above; before it, eased spin waves: the old random 22 rad/s kicks every 0.12 s doubled the
   limb twitch). Your camera follows a smoothed point while you're limp

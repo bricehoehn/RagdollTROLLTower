@@ -139,6 +139,9 @@ GameConfig.Flail = { -- limp bodies flying through the air flail like they're sc
 	-- hips the feet swung up level with the chest: Brice, 2026-10-21, "legs looked a bit off")
 	Tumble = 1.2, -- Natural: rad/s the body slowly turns over, on an axis that drifts...
 	TumbleEase = 1.5, -- ...eased into this fast (per s), so it never jerks
+	Impact = 40, -- Natural: the body slowing this much in one frame (studs/s) = it hit something: joints back to
+	ImpactHold = 1, -- the ragdoll's own friction, no tumble, for this long (s) (Brice, 2026-10-21: "slightly less bounce":
+	-- loose and still tumbling, a straight drop skidded off at 60 studs/s)
 }
 
 GameConfig.Grab = {

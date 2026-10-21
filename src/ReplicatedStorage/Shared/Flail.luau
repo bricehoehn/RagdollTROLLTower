@@ -197,6 +197,30 @@ local function tumble(character: Model, phase: number, dt: number)
 	torso.AssemblyAngularVelocity = torso.AssemblyAngularVelocity:Lerp(want, 1 - math.exp(-F.TumbleEase * dt))
 end
 
+-- Natural: each flying body's last speed and when it last hit something (gone with the body). A hit = suddenly
+-- slower along the way it was going (a throw or a knock speeds it up instead)
+local hits: { [Model]: { velocity: Vector3, seen: number, at: number } } = {}
+
+local function hitSomething(character: Model, torso: BasePart): boolean
+	local F = GameConfig.Flail
+	local v = torso.AssemblyLinearVelocity
+	local hit = hits[character]
+	if not hit then
+		hit = { velocity = v, seen = os.clock(), at = -math.huge }
+		hits[character] = hit
+		character.Destroying:Once(function()
+			hits[character] = nil
+		end)
+	end
+	local before = hit.velocity
+	if os.clock() - hit.seen < 0.2 and before.Magnitude > F.Impact and (v - before):Dot(before.Unit) < -F.Impact then
+		hit.at = os.clock()
+	end
+	hit.velocity = v
+	hit.seen = os.clock()
+	return os.clock() - hit.at < F.ImpactHold
+end
+
 -- back to fully limp (landed, got up, or someone else simulates the body now)
 function Flail.relax(character: Model)
 	for _, partName in JOINTS do
@@ -236,6 +260,9 @@ function Flail.step(character: Model, phase: number, dt: number)
 		if speed > F.MinSpeed then
 			loose = true
 		elseif speed < F.RelaxSpeed then
+			loose = false
+		end
+		if hitSomething(character, torso) then
 			loose = false
 		end
 		wind(character, phase, dt, F.LegDrag, F.DragCap) -- (always: at a crawl the air does next to nothing)
