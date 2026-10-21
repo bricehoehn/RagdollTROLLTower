@@ -1,4 +1,4 @@
-# Code: bounty tag + payback marker done, not published (2026-10-21)
+# Code: ready to publish (bounty, Cash items, Natural fall); thrown-body jitter pick waiting (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
@@ -43,6 +43,10 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
 
 ## Waiting on Brice
+- Thrown body jittery on your own screen (Brice, 2026-10-21; same with the old and new fall, not from today's work):
+  measured in Studio solo, the body holds still ~0.25 s after the throw, jumps 4.8 studs, then moves in ~16 Hz pulses
+  (the server simulates it). Options given: your own game flies your thrown body (smooth; needs his hard-rule OK,
+  knocks it causes would need a server check), or check live first.
 - Falling look: Natural is now the default (2026-10-21), his test owed; Pose / Loose / Wind stay in Studio
   (workspace attribute DevFlail in Play) to compare.
 - A 2-player test (the 2-player checks above); rewarded ads (turn on Rewarded Video in Creator
