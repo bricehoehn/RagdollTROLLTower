@@ -513,6 +513,21 @@
   me: handed over at 0.01 s and never taken back (2.6 s), on my screen steady 1-2 studs a frame from the first frame
   (before, no lag: still ~0.25 s, then a 4.8-stud jump, then ~16 Hz pulses). Not tested: a self-flown body knocking
   someone over (a moved dummy goes limp first), 2 real players, the thrower's view (it may hang a moment longer).
+  SelfFly is OFF since 2026-10-21 (live for one publish, a4ddc3f): Brice saw the bodies he threw "suuuper jitery"
+  (their game -> server -> his: twice the network). Instead: smooth copies (BodyCopy.local, GameConfig.Smooth, his
+  pick "3", 2026-10-21): every screen hides a limp body it doesn't simulate while it flies faster than StartSpeed 20
+  and draws a local look-alike (the character cloned, scripts / sounds / joints / effects / tags stripped, anchored,
+  no collisions, in Workspace.BodyCopies) moved every frame: it carries on along the last network update's arc
+  (velocity, spin, gravity, at most Ahead 0.25 s, a raycast stops it Clearance 1 short of anything solid) and eases
+  onto it (Follow 10/s; limbs take the body's own pose around the torso, Pose 15/s); slower than EndSpeed 4 for
+  EndHold 0.3 s it lands on the real body over Blend 0.25 s and the real one shows again. Head tags, stars and
+  pop-ups (PlayerGui BillboardGuis on the body's parts) move onto it; for your own body an ObjectValue
+  "SmoothTorso" points Ragdoll's camera at it (followed like RagdollSelf). Studio: workspace attribute DevSmooth =
+  false / true. Tested 2026-10-21 Studio, 0.2 s lag: thrown by the noob, the real body on my screen sat still 30
+  frames then jumped 12.9 studs; the copy moved from the first frame, at most 0.8 a frame, the camera with it;
+  throwing the noob: real 14.8 + 3.1-stud jumps, copy at most 0.9; my copy had my shirt, pants, accessory and the
+  four head tags, the real parts all hidden. Not tested: 2 real players, real 300-ping bursts, fire / smoke on the
+  real torso (it stays on the hidden body: a little off the copy).
   Hand-back (Ragdoll Settings.HandBack; Brice OK'd the rule change): once the body has landed and
   is under HandBackBelow 2 studs/s for two checks in a row (0.2 s), its own player simulates it (RagdollSelf), so it
   lies still on their screen. Tested, 3 throws: handed back at 1.6-2.2 s, the switch moved it 0.00-0.03 studs, no

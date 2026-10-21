@@ -222,10 +222,24 @@ GameConfig.Throw = {
 	-- a thrown player's own game flies their body (Brice, 2026-10-21: "when someone throws me its super studdery", 300
 	-- ping; OK'd the rule change, "sure"): the server decides the throw and hands the body over with its launch; their
 	-- game starts the flight itself (Server/Throw, Falls.local). Off = the server flies every thrown body (as before)
-	SelfFly = true,
+	SelfFly = false, -- (true live 2026-10-21 for an hour: smooth for the thrown player, but Brice saw the bodies he
+	-- threw "suuuper jitery": from their game to the server to his, twice the network; GameConfig.Smooth instead)
 	SelfTimeout = 1.5, -- s: their game hasn't taken the flight over by then (gone, frozen): the server flies it
 	SelfSlack = 12, -- studs: a self-flown body knocks people only while it's no farther from its launch than a throw
 	-- could take it (plus this), and no faster (plus Slack studs/s); else the server takes it back
+}
+
+GameConfig.Smooth = { -- flying bodies your game doesn't simulate: a smooth copy on your screen (BodyCopy.local)
+	On = true, -- (Studio: workspace attribute DevSmooth = false / true overrides it, to compare)
+	StartSpeed = 20, -- a limp body faster than this gets the copy...
+	EndSpeed = 4, -- ...until it's slower than this...
+	EndHold = 0.3, -- ...for this long (s)...
+	Blend = 0.25, -- ...then the copy settles onto it over this long (s) and the real body shows again
+	Follow = 10, -- 1/s: how fast the copy eases onto where the body should be after each network update
+	Pose = 15, -- 1/s: how fast arms and legs ease onto the body's pose
+	Ahead = 0.25, -- s: at most this long carried on along the arc without a new update
+	Clearance = 1, -- studs: the copy stops this far short of a wall or floor in its way
+	MaxGap = 15, -- studs: farther off than this (a teleport): it jumps there
 }
 
 GameConfig.Group = { -- Brice's group: joining it unlocks the group room's see-through wall and its balloons

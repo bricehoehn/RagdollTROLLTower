@@ -1,14 +1,14 @@
-# Code: a4ddc3f live (self-flown throws, bounty, Cash items, Natural fall) (2026-10-21)
+# Code: smooth copies of flying bodies, waiting on his Studio look (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
-- Nothing unpublished (a4ddc3f live, 2026-10-21).
+- Committed, not published: SelfFly off + smooth copies of flying bodies (BodyCopy.local; his pick "3" after thrown
+  bodies looked "suuuper jitery" live). Waiting on his Studio look (DevSmooth true / false to compare; Studio's
+  network lag left at 0.2 s for it: reset settings().Network.IncomingReplicationLag = 0 after).
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
-- a4ddc3f: a throw at high ping on your own screen (smooth?), a thrown body knocking someone over (untested), the
-  thrower's view of the release (may hang a moment longer).
 - f51e0bc: the Natural fall (spawn drop, falls, throws) and its landing; the "$1,000 / UNTIL DEATH" button on a phone;
   with 3+ players: bounty claim pop-up, PAYBACK marker, "Payback! +$100"; Cash buy events in Analytics (~24 h).
 - f51e0bc: the new lighting and colours on a phone (darker: readable signs, lava still bright).

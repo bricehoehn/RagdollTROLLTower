@@ -14,8 +14,9 @@ Ragdoll Troll Tower only.
   your own client may simulate your body (2026-10-13: no mid-air pause); a body another player knocks or drops stays
   server-owned until it has landed and all but stopped, then goes back to its own player (2026-10-13: "give your limp
   body back to your own game ... do this"; Ragdoll Settings.HandBack); thrown, your own game flies your body from the
-  launch the server picked (2026-10-21, "sure", after a 300-ping throw was "super studdery"; GameConfig.Throw.SelfFly):
-  the server still decides every throw, and a self-flown body knocks people only on a path a throw could take.
+  launch the server picked (2026-10-21, "sure"; GameConfig.Throw.SelfFly, OFF since the same day: the bodies he threw
+  looked worse; smooth on-screen copies instead, GameConfig.Smooth): the server still decides every throw, and a
+  self-flown body knocks people only on a path a throw could take.
 - Every action works on touch, keyboard/mouse and gamepad.
 - Building (Brice, 2026-10-12, "a rule to follow making this game"): walls and floors are 1 stud thick. Walls stand
   alongside a floor's edge, outside it, never on top: keep the floor its full size, put each wall's inner face on the

@@ -794,6 +794,15 @@ local function smoothCamera(player: Player)
 		local torso = character and (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso"))
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")
+		-- a smooth stand-in your game draws for the body (an ObjectValue "SmoothTorso" in the character: the game's own
+		-- copy of a body it doesn't simulate) is followed like a body you simulate yourself
+		local pointer = character and character:FindFirstChild("SmoothTorso")
+		local stand = if pointer and pointer:IsA("ObjectValue") and pointer.Value and pointer.Value:IsA("BasePart")
+			then pointer.Value :: BasePart
+			else nil
+		if stand then
+			torso = stand
+		end
 		if character and torso and torso:IsA("BasePart") and Ragdoll.isRagdolled(character) then
 			if not focus then
 				local part = Instance.new("Part")
@@ -820,7 +829,7 @@ local function smoothCamera(player: Player)
 					ahead -= vel / speed * past -- (not past the torso)
 				end
 			end
-			if character:GetAttribute("RagdollSelf") then
+			if character:GetAttribute("RagdollSelf") or stand then
 				locked = (locked or (pos - torso.Position)) * math.exp(-10 * step)
 				pos = torso.Position + (locked :: Vector3)
 			else
