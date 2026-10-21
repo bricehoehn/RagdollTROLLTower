@@ -1526,7 +1526,9 @@ local function addCounter(character: Instance)
 	gui.AlwaysOnTop = false
 	gui.LightInfluence = 0
 	gui.Size = UDim2.fromScale(4.4, 0.9)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.85, 0)
+	-- (StudsOffset: straight up on screen; the head's own up (StudsOffsetWorldSpace) slid the tags sideways while the
+	-- body lay limp)
+	gui.StudsOffset = Vector3.new(0, 2.85, 0)
 	gui.MaxDistance = 90
 	gui.ResetOnSpawn = false
 	local label = Instance.new("TextLabel")
@@ -1553,7 +1555,7 @@ local function addCounter(character: Instance)
 	wanted.Adornee = head
 	wanted.LightInfluence = 0
 	wanted.Size = UDim2.fromScale(4.4, 0.9)
-	wanted.StudsOffsetWorldSpace = Vector3.new(0, 3.75, 0)
+	wanted.StudsOffset = Vector3.new(0, 3.75, 0)
 	wanted.MaxDistance = 90
 	wanted.ResetOnSpawn = false
 	local price = Instance.new("TextLabel")
@@ -1571,7 +1573,7 @@ local function addCounter(character: Instance)
 	tag.Adornee = head
 	tag.LightInfluence = 0
 	tag.Size = UDim2.fromScale(3.4, 0.8)
-	tag.StudsOffsetWorldSpace = Vector3.new(0, 3.75, 0)
+	tag.StudsOffset = Vector3.new(0, 3.75, 0)
 	tag.MaxDistance = 90
 	tag.ResetOnSpawn = false
 	local word = Instance.new("TextLabel")
@@ -1605,7 +1607,7 @@ local function addCounter(character: Instance)
 		local units = owner:GetAttribute("Bounty") or 0
 		price.Text = "BOUNTY " .. Money.text(units)
 		wanted.Enabled = units > 0
-		tag.StudsOffsetWorldSpace = Vector3.new(0, if units > 0 then 4.65 else 3.75, 0)
+		tag.StudsOffset = Vector3.new(0, if units > 0 then 4.65 else 3.75, 0)
 	end
 	bounty()
 	local bountyConn = owner:GetAttributeChangedSignal("Bounty"):Connect(bounty)

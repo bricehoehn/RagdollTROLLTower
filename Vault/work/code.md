@@ -30,8 +30,6 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 (nothing queued)
 
 ## Later
-- Bug (old): the ADMIN tag / Trolls count use StudsOffsetWorldSpace and slide sideways while you lie limp (fix offered:
-  StudsOffset).
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
 
 ## Waiting on Brice
