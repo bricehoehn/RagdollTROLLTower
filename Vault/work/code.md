@@ -8,8 +8,11 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
   up (HandBack off) and every screen, the victim's too, shows a smooth copy of every limp body it doesn't simulate,
   played 0.1 s behind (docs/DEVELOPER_NOTES.md smooth copies). Studio 0.2 s lag: clean from both sides; a throw into a
   wall a few studs away snaps once at the hit.
+- Also not published: the player's name over a flying body rides the copy (his clip, 2026-10-21: the body flew
+  smooth, the name tag stayed at his arms, then hopped about it). Tested in Studio: name on the copy while it
+  flies, back on the body after.
 - After he publishes: throw real players down the arena walkway and get thrown: no second fling, no pop ~1 s after
-  landing, no jitter while flying or lying. Watch: a body lying on flat ground that keeps creeping and never freezes
+  landing, no jitter while flying or lying, the name stays on the flying body. Watch: a body lying on flat ground that keeps creeping and never freezes
   (seen once in Studio).
 
 ## Live checks owed (what shipped: docs/RELEASES.md)

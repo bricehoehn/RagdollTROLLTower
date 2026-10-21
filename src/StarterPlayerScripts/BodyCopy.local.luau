@@ -58,6 +58,9 @@ type Copy = {
 	endAt: number?, -- settling onto the frozen body since
 	tags: { [BillboardGui]: Instance }, -- tags moved onto the copy -> their real part
 	pointer: ObjectValue?, -- (your own body: the camera follows the copy)
+	shown: { humanoid: Humanoid, copy: Humanoid, name: Enum.HumanoidDisplayDistanceType,
+		health: Enum.HumanoidHealthDisplayType }?,
+	-- the real body's name and health bar, moved onto the copy (put back at the end)
 }
 local copies: { [Model]: Copy } = {}
 
@@ -140,12 +143,25 @@ local function start(character: Model, torso: BasePart): Copy?
 			end
 		end
 	end
+	-- Roblox's name and health bar over the head go on the copy: on the hidden body the name stayed at the thrower's
+	-- arms, then hopped about the flying copy in network steps (Brice's live clip, 2026-10-21: "a flicker as u throw
+	-- them"). Never your own (Roblox doesn't show it to you; on the copy it would)
+	local realHumanoid = character:FindFirstChildOfClass("Humanoid")
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local shown = nil
 	if humanoid then
 		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 		humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 		humanoid.BreakJointsOnDeath = false
 		humanoid.EvaluateStateMachine = false
+		if realHumanoid and character ~= player.Character then
+			shown = { humanoid = realHumanoid, copy = humanoid, name = realHumanoid.DisplayDistanceType,
+				health = realHumanoid.HealthDisplayType }
+			humanoid.DisplayDistanceType = realHumanoid.DisplayDistanceType
+			humanoid.HealthDisplayType = realHumanoid.HealthDisplayType
+			realHumanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			realHumanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		end
 	end
 	local pieces: { Piece } = {}
 	local copyTorso: BasePart? = nil
@@ -193,6 +209,7 @@ local function start(character: Model, torso: BasePart): Copy?
 		endAt = nil,
 		tags = {},
 		pointer = nil,
+		shown = shown,
 	}
 	if character == player.Character then
 		local pointer = Instance.new("ObjectValue")
@@ -212,6 +229,11 @@ local function finish(copy: Copy)
 	end
 	for _, decal in copy.decals do
 		decal.LocalTransparencyModifier = 0
+	end
+	local shown = copy.shown
+	if shown and shown.humanoid.Parent then
+		shown.humanoid.DisplayDistanceType = shown.name
+		shown.humanoid.HealthDisplayType = shown.health
 	end
 	for gui, real in copy.tags do
 		if gui.Adornee and gui.Adornee:IsDescendantOf(copy.model) then
@@ -489,6 +511,11 @@ RunService:BindToRenderStep("BodyCopyHide", Enum.RenderPriority.Camera.Value + 1
 		end
 		for _, decal in copy.decals do
 			decal.LocalTransparencyModifier = 1
+		end
+		local shown = copy.shown
+		if shown then
+			shown.copy.MaxHealth = shown.humanoid.MaxHealth -- (its health bar, lava and all)
+			shown.copy.Health = shown.humanoid.Health
 		end
 	end
 end)

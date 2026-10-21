@@ -530,8 +530,10 @@
   past walls the timeline stopped at, then pulled it back) and eases onto its place (Follow 25/s fast, FollowSlow 8
   /s slow, by speed up to FastSpeed 20; limbs Pose 20/s); frozen at rest, it settles onto the body over Blend 0.25 s
   and the real one shows. Over MaxGap 15 studs off it jumps (a teleport). Head tags, stars and pop-ups (PlayerGui
-  BillboardGuis on the body's parts) move onto it; for your own body an ObjectValue "SmoothTorso" points Ragdoll's
-  camera at it. Throws: Server/Throw fires remote Launch(character, torso CFrame, velocity, spin) to every screen; the
+  BillboardGuis on the body's parts) move onto it, and so do Roblox's name and health bar over another player's head
+  (the real Humanoid's DisplayDistanceType / HealthDisplayType go to the copy's, the real one's are off until the
+  copy ends; Brice's live clip, 2026-10-21: the name stayed at the thrower's arms, then hopped about the flying copy);
+  for your own body an ObjectValue "SmoothTorso" points Ragdoll's camera at it. Throws: Server/Throw fires remote Launch(character, torso CFrame, velocity, spin) to every screen; the
   timeline restarts at once on that exact arc (LaunchAhead 1.5 s; not Delay behind: it sat still in the thrower's arms
   that long) and ignores updates until the body has left the launch spot on that screen by LaunchWait 2 studs (or
   LaunchHold 1 s). Studio: workspace attribute DevSmooth = false / true. Probe: tools/studio/body_copy_probe.luau.
