@@ -43,6 +43,8 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
 
 ## Waiting on Brice
+- Falling look: Wind (air drag, arms trail up, head stays up) vs Pose (default) vs Loose; his pick sets
+  GameConfig.Flail.Style (Studio: workspace attribute DevFlail in Play to compare).
 - A 2-player test (the 2-player checks above); rewarded ads (turn on Rewarded Video in Creator
   Hub once eligible).
 

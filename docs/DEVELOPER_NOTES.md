@@ -469,6 +469,14 @@
   upgrade keep spin waves. Tested in Play (a 200-stud own fall): limbs moved 15-22 degrees per 0.1 s (8-15 at Torque
   400 / Response 25), switched off on landing; a picture frozen mid-air (gravity off on my screen) showed arms up,
   legs apart. Not tested: a server-simulated body (a throw) flailing, a 2-player view.
+  Looks to compare (Brice, 2026-10-21: "more ragdoll-y as it falls"): GameConfig.Flail.Style "Pose" (the above, still
+  the default), "Loose" (the same pose pulled softly: LooseSpeed 5, LooseTorque 500, LooseResponse 12) or "Wind" (no
+  pose: each limb gets air drag against its own motion, Drag 0.0045 x speed squared x mass, hands / feet 1, lower
+  limbs 0.8, upper 0.6, head 0.3, plus a sideways Wobble 0.25; the torso takes the total back at the drag's weighted
+  centre, so the fall keeps its speed and the drag can't flip the body head first). Studio: workspace attribute
+  DevFlail = "Pose" / "Loose" / "Wind" switches live. Tested 2026-10-21 own spawn drop: all land in 2.0 s; Wind keeps
+  the head up (0.4-1.0; before the centre fix it went head first, -1.0), hands rise above the shoulders. Not tested: a
+  thrown (server-simulated) body with Wind, 2 players.
 - Smoothness (measured frame by frame with the noob in Play, 2026-10-13): flying ragdolls move their limbs smoothly
   (now the flailing pull above; before it, eased spin waves: the old random 22 rad/s kicks every 0.12 s doubled the
   limb twitch). Your camera follows a smoothed point while you're limp
