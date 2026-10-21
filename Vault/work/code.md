@@ -15,6 +15,11 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
   (133,133,140), OutdoorAmbient (148,148,156), Brightness 1.6, ColorCorrection brightness -0.08 / contrast 0.28 /
   saturation 0.5 / tint (255,245,230), Bloom 0.1; shadows still off. The old look (to undo): docs/DEVELOPER_NOTES.md
   "Lighting + sky". Once he keeps it (Ctrl+S): rewrite that entry.
+- Map colors shifted 2 levels in Studio, not saved, waiting on his yes (2026-10-21, his ask: "the bottom 2 colors are
+  put on top and the bottoms start with light blue"): each part's hue moved to the level two above's (same saturation /
+  brightness: every level shares them), in Base, Obby (TopRoom too), Level02-10, and the lobby-green parts of Arena /
+  CoilCourse; lobby now light blue, then blue, purple ... green, aqua at the top. Undo = the same hue step back 2
+  (match each part's hue to the nearest Level wall hue, s >= 0.25, v >= 0.7). Kept: update DEVELOPER_NOTES' color lines.
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
 - b4a4f58: grabbing / hitting a player while they drop in or lie there after spawning (should fail; bubble invisible).
