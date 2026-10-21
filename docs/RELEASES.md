@@ -3,6 +3,11 @@
 History only, newest first. Current state: docs/DEVELOPER_NOTES.md. Live checks still owed and work not yet
 published: Vault/work/code.md. Entries up to 2026-10-19 moved here from the code note on 2026-10-20, as written then.
 
+## a4ddc3f (Brice published 2026-10-21, second publish that day)
+- Throws: the thrown player's own game flies their body from the server's launch (smooth at any ping; his 300-ping
+  test was "super studdery"). Knocks from a self-flown body only on a path a throw could take; no answer in 1.5 s =
+  the server flies it.
+
 ## f51e0bc (Brice published 2026-10-21)
 - Trolls + Cash: $100 a Troll, the bottom-left Trolls / Cash pair (pictures), the "+$100" pop flying into it with
   sounds; the top $Trolls bar gone. PC: Admin + Animations in the bottom quarter.

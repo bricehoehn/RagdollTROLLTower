@@ -2,7 +2,8 @@
 What's live + game-wide warnings only (under ~40 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
-- LIVE = master up to f51e0bc (Brice published 2026-10-21: "published"; nothing uncommitted). New live: Trolls + Cash
+- LIVE = master up to a4ddc3f (Brice published 2026-10-21 again: "published"; nothing uncommitted). New live: a thrown
+  player's own game flies their body (smooth at any ping). Before (f51e0bc, same day): Trolls + Cash
   HUD pair, coils / swatter / pan for Cash until death, bounty tag + pop-ups, PAYBACK marker, the Natural fall, camera
   locked while you fall, the darker warm lighting and the colours shifted two levels (the place's own state).
   Before (b4a4f58): spawn drop, death fade, far blur. What each shipped: docs/RELEASES.md. Watch: Vault/work/code.md
