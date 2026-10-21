@@ -11,6 +11,11 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Live check owed once published: the "$1,000 / UNTIL DEATH" button readable on a phone; with 3+ players: the bounty
   claim pop-up, the PAYBACK marker on whoever trolled you and "Payback! +$100".
 
+- Lighting trial in Studio, not saved, waiting on his yes (2026-10-21, his pick "B" + "a little" warmth): Ambient
+  (133,133,140), OutdoorAmbient (148,148,156), Brightness 1.6, ColorCorrection brightness -0.08 / contrast 0.28 /
+  saturation 0.5 / tint (255,245,230), Bloom 0.1; shadows still off. The old look (to undo): docs/DEVELOPER_NOTES.md
+  "Lighting + sky". Once he keeps it (Ctrl+S): rewrite that entry.
+
 ## Live checks owed (what shipped: docs/RELEASES.md)
 - b4a4f58: grabbing / hitting a player while they drop in or lie there after spawning (should fail; bubble invisible).
 - b4a4f58: "Lifetime Trolls" header shows in full.
