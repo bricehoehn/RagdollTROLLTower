@@ -1,4 +1,4 @@
-# Code: b632ff3 live; hand-back fix for "fling again" committed, not published (2026-10-21)
+# Code: hand-back guard stops the second fling; smooth-ragdoll plan waiting on Brice (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
@@ -29,9 +29,12 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Frying Pan: tested on the noob only, not with 2 players.
 
 ## Next
-- After he publishes: throw real players down the arena walkway (his pick: the long straight past the lobby) a few
-  times; a landed body should stay down. Still flinging = the cause is
-  something else (next suspect: getting up with a jump).
+- 6010143 live test (Brice, 2026-10-21, clip on the arena walkway): no second fling, "a little jitter": the body lay
+  ~1 s, popped up briefly ~1 s after landing and dropped back (the guard taking it back): the hand-back's owner switch
+  is the cause (the pose sync alone doesn't stop it). Also "when im flung ... it jittery a little".
+- Proposed, waiting on his OK: no owner switches while limp (server keeps thrown / knocked bodies until they get up,
+  HandBack off) + every screen, the victim's too, shows a smooth copy of every server-owned limp body, played ~0.1 s
+  behind from the server's updates (in between, not guessed ahead), until it freezes.
 
 ## Later
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
