@@ -469,8 +469,8 @@
   upgrade keep spin waves. Tested in Play (a 200-stud own fall): limbs moved 15-22 degrees per 0.1 s (8-15 at Torque
   400 / Response 25), switched off on landing; a picture frozen mid-air (gravity off on my screen) showed arms up,
   legs apart. Not tested: a server-simulated body (a throw) flailing, a 2-player view.
-  Looks to compare (Brice, 2026-10-21: "more ragdoll-y as it falls"): GameConfig.Flail.Style "Pose" (the above, still
-  the default), "Loose" (the same pose pulled softly: LooseSpeed 5, LooseTorque 500, LooseResponse 12) or "Wind" (no
+  Looks to compare (Brice, 2026-10-21: "more ragdoll-y as it falls"): GameConfig.Flail.Style "Pose" (the above, until
+  2026-10-21 the default; now "Natural", below), "Loose" (the same pose pulled softly: LooseSpeed 5, LooseTorque 500, LooseResponse 12) or "Wind" (no
   pose: each limb gets air drag against its own motion, Drag 0.0045 x speed squared x mass, hands / feet 1, lower
   limbs 0.8, upper 0.6, head 0.3, plus a sideways Wobble 0.25; the torso takes the total back at the drag's weighted
   centre, so the fall keeps its speed and the drag can't flip the body head first). Studio: workspace attribute

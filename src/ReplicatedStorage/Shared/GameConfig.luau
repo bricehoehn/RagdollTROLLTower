@@ -122,7 +122,7 @@ GameConfig.Flail = { -- limp bodies flying through the air flail like they're sc
 	Spin = 12, -- rad/s: rigs without the joint upgrade wave their limbs' spin instead
 	-- (Brice, 2026-10-21: "more ragdoll-y as it falls": two looks to compare; Studio: workspace attribute DevFlail =
 	-- "Pose" / "Loose" / "Wind" picks one live)
-	Style = "Pose", -- "Pose" (above), "Loose" (the same pose, pulled softly), "Wind" (no pose: air drag) or "Natural"
+	Style = "Natural", -- "Pose" (above), "Loose" (the same pose, pulled softly), "Wind" (no pose: air drag) or "Natural"
 	-- (Brice, 2026-10-21: "i want it to ragdoll as it falls and look natural": no pose; loose joints, a slow tumble, the
 	-- air drag below)
 	LooseSpeed = 5, -- Loose: slower waves...

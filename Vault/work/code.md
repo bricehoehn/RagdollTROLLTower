@@ -43,9 +43,8 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
 
 ## Waiting on Brice
-- Falling look: Natural (loose ragdoll, slow tumble, arms trail up) is the one he asked for; vs Pose (default) /
-  Loose / Wind; his pick sets
-  GameConfig.Flail.Style (Studio: workspace attribute DevFlail in Play to compare).
+- Falling look: Natural is now the default (2026-10-21), his test owed; Pose / Loose / Wind stay in Studio
+  (workspace attribute DevFlail in Play) to compare.
 - A 2-player test (the 2-player checks above); rewarded ads (turn on Rewarded Video in Creator
   Hub once eligible).
 
