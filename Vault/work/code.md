@@ -1,14 +1,15 @@
-# Code: smooth copies of flying bodies, waiting on his Studio look (2026-10-21)
+# Code: b632ff3 live (smooth copies of flying bodies); his live check owed (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
 
 ## Now
 - Committed, not published: SelfFly off + smooth copies of flying bodies (BodyCopy.local; his pick "3" after thrown
-  bodies looked "suuuper jitery" live) went live 2026-10-21 (ad135a8: "looks better"). Committed, not published:
-  slides shown (the copy slid nowhere, then jumped) and throws start on the exact launch (no "double throw").
+  bodies looked "suuuper jitery" live): live since b632ff3 (2026-10-21), with slides and the exact launch.
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
+- b632ff3: throw someone: one smooth flight, the slide shown, no fling after landing; being thrown (camera); head tags
+  on the flying body; a slap / admin power with fire (the fire stays on the hidden real body).
 - f51e0bc: the Natural fall (spawn drop, falls, throws) and its landing; the "$1,000 / UNTIL DEATH" button on a phone;
   with 3+ players: bounty claim pop-up, PAYBACK marker, "Payback! +$100"; Cash buy events in Analytics (~24 h).
 - f51e0bc: the new lighting and colours on a phone (darker: readable signs, lava still bright).

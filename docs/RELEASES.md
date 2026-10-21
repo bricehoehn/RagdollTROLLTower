@@ -3,6 +3,11 @@
 History only, newest first. Current state: docs/DEVELOPER_NOTES.md. Live checks still owed and work not yet
 published: Vault/work/code.md. Entries up to 2026-10-19 moved here from the code note on 2026-10-20, as written then.
 
+## b632ff3 (Brice published 2026-10-21, third publish that day; ad135a8 between, the first copy version)
+- Thrown bodies: each screen draws a smooth copy of a flying limp body it doesn't simulate (no network steps), slides
+  shown, a throw's exact launch sent to every screen (no stall then fling). Self-flown throws off again (the bodies
+  he threw looked "suuuper jitery" with them).
+
 ## a4ddc3f (Brice published 2026-10-21, second publish that day)
 - Throws: the thrown player's own game flies their body from the server's launch (smooth at any ping; his 300-ping
   test was "super studdery"). Knocks from a self-flown body only on a path a throw could take; no answer in 1.5 s =
