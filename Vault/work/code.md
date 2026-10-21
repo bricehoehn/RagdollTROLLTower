@@ -1,4 +1,4 @@
-# Code: b632ff3 live, smooth throws confirmed (2026-10-21)
+# Code: b632ff3 live; thrown players "fling again" after landing, open (2026-10-21)
 Detail: docs/DEVELOPER_NOTES.md (code map, every part's size and place), docs/GAME_DESIGN.md (decisions), CLAUDE.md
 building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for other games: Documents/RBLX_Creations
 (RBLX_Ragdoll, RBLX_UI; master Memory-Rules).
@@ -28,7 +28,12 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Frying Pan: tested on the noob only, not with 2 players.
 
 ## Next
-(nothing queued)
+- Open bug (Brice, 2026-10-21, live, his ping 150): a body he throws lands, then "a second" later flings again,
+  "usually larger", "they skip kinda", only real players. Not reproduced in Studio (0.2 s fake lag): the noob thrown
+  (copy lands in step), you thrown (hand-back at ~0.5 s, frozen ~1.4 s later, no move). Suspects, unconfirmed: the
+  hand-back's owner switch (stall then jump on other screens) or getting up (jump). HandBack = false tried and
+  dropped: your own resting body then shook ~10 deg a frame on your screen for 4 s+ (on: under 1, frozen ~1 s).
+  Waiting on his screen recording.
 
 ## Later
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
