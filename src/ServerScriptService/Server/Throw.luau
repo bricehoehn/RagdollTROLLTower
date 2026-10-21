@@ -19,6 +19,7 @@ local Throw = {}
 
 local fx = Remotes.event("Fx")
 local selfRemote = Remotes.event("ThrowSelf")
+local launchRemote = Remotes.event("Launch") -- (every screen: the launch, so its smooth copy flies it at once)
 local rng = Random.new()
 
 -- a thrown player's own game flies their body (T.SelfFly; Brice OK'd it, 2026-10-21: in the server's network steps
@@ -195,6 +196,7 @@ function Throw.fly(target: Model, velocity: Vector3, by: Model?, opts: { [string
 		end
 	end)
 	fx:FireAllClients(o.Fx or "Throw", target, o.Text)
+	launchRemote:FireAllClients(target, torso.CFrame, velocity, spin)
 	if o.Fire then
 		local fire = Instance.new("Fire")
 		fire.Name = "SlapFire"

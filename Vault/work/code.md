@@ -5,7 +5,8 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 
 ## Now
 - Committed, not published: SelfFly off + smooth copies of flying bodies (BodyCopy.local; his pick "3" after thrown
-  bodies looked "suuuper jitery" live). He's publishing it to judge it live (2026-10-21); Studio lag back at 0.
+  bodies looked "suuuper jitery" live) went live 2026-10-21 (ad135a8: "looks better"). Committed, not published:
+  slides shown (the copy slid nowhere, then jumped) and throws start on the exact launch (no "double throw").
 
 ## Live checks owed (what shipped: docs/RELEASES.md)
 - f51e0bc: the Natural fall (spawn drop, falls, throws) and its landing; the "$1,000 / UNTIL DEATH" button on a phone;

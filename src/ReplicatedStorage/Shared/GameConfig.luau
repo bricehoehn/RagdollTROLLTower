@@ -237,7 +237,11 @@ GameConfig.Smooth = { -- flying bodies your game doesn't simulate: a smooth copy
 	Blend = 0.25, -- ...then the copy settles onto it over this long (s) and the real body shows again
 	Follow = 10, -- 1/s: how fast the copy eases onto where the body should be after each network update
 	Pose = 15, -- 1/s: how fast arms and legs ease onto the body's pose
-	Ahead = 0.25, -- s: at most this long carried on along the arc without a new update
+	Ahead = 0.25, -- s: at most this long carried on along the arc without a new update...
+	LaunchAhead = 1.5, -- ...from a throw's launch (remote Launch: exact), this long
+	LaunchWait = 2, -- studs: after a launch, updates count only once the body has left the launch spot this far on
+	-- your screen (before, it still showed it held in the thrower's arms: the copy stalled, then flung after it)
+	LaunchHold = 1, -- s: ...or after this long
 	Clearance = 1, -- studs: the copy stops this far short of a wall or floor in its way
 	MaxGap = 15, -- studs: farther off than this (a teleport): it jumps there
 }

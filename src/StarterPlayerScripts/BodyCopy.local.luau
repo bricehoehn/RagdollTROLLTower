@@ -3,10 +3,16 @@
 -- stands still for a few frames, then jumps (measured in Studio with the noob: ~0.25 s still, a 4.8-stud jump, then
 -- ~16 Hz pulses). While one flies faster than GameConfig.Smooth.StartSpeed your game hides it and shows a look-alike
 -- copy (anchored, collides with nothing, only on your screen) that moves every frame: between updates it carries on
--- along the body's arc (its last speed and spin, plus gravity; never through a wall or the floor), and each update
+-- along the body's arc (its last speed and spin, plus gravity; meeting a wall or the floor it slides along it, never
+-- through: stopping there instead, a body sliding along the ground stood still and then jumped, Brice), and each update
 -- only eases it over (Follow). Arms and legs take the body's pose, eased (Pose). Head tags, stars and pop-ups move
 -- onto it, and your camera follows it while it's your own body. Once the body is all but still (EndSpeed for
--- EndHold) the copy settles onto it over Blend and the real body shows again. The server still decides everything:
+-- EndHold) the copy settles onto it over Blend and the real body shows again. A throw (remote Launch: the torso's
+-- place, velocity and spin as the server launched it) starts the copy at once on that exact arc, and updates are
+-- ignored until the body has left the launch spot on your screen (Brice, 2026-10-21: "they get thrown, fall, then
+-- randomly fling again": the body still sat in the thrower's arms here, the copy stalled there, then caught up).
+-- Updates from your own game's physics (torso ReceiveAge 0: the thrower's game still moving a body it just let go
+-- of) never count. The server still decides everything:
 -- the copy is only a picture. GameConfig.Smooth.On; Studio: workspace attribute DevSmooth = false shows the real ones.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -35,7 +41,8 @@ type Copy = {
 	cf: CFrame, -- the copy torso's place...
 	vel: Vector3, -- ...and how it moves
 	spin: Vector3,
-	sample: { cf: CFrame, vel: Vector3, spin: Vector3, at: number },
+	sample: { cf: CFrame, vel: Vector3, spin: Vector3, at: number, ahead: number },
+	launch: { at: number, from: Vector3 }?, -- (waiting for the body to leave the launch spot on this screen)
 	slow: number, -- seconds all but still
 	endAt: number?, -- settling onto the body since
 	tags: { [BillboardGui]: Instance }, -- tags moved onto the copy -> their real part
@@ -153,7 +160,8 @@ local function start(character: Model, torso: BasePart): Copy?
 		cf = torso.CFrame,
 		vel = torso.AssemblyLinearVelocity,
 		spin = torso.AssemblyAngularVelocity,
-		sample = { cf = torso.CFrame, vel = torso.AssemblyLinearVelocity, spin = torso.AssemblyAngularVelocity, at = now },
+		sample = { cf = torso.CFrame, vel = torso.AssemblyLinearVelocity, spin = torso.AssemblyAngularVelocity, at = now, ahead = S.Ahead },
+		launch = nil,
 		slow = 0,
 		endAt = nil,
 		tags = {},
@@ -193,35 +201,58 @@ local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 rayParams.IgnoreWater = true
 
--- where the body should be now: the last update carried on along its arc, stopped short of anything solid
+-- where the body should be now: the last update carried on along its arc; meeting something solid it slides along it
+-- (as far from it as the body was, at most Clearance), and stops moving into it
 local function predicted(copy: Copy, now: number): (Vector3, CFrame, Vector3)
 	local sample = copy.sample
-	local age = math.min(now - sample.at, S.Ahead)
+	local age = math.min(now - sample.at, sample.ahead)
 	local gravity = Vector3.new(0, -workspace.Gravity, 0)
 	local from = sample.cf.Position
 	local to = from + sample.vel * age + gravity * (0.5 * age * age)
+	local vel = sample.vel + gravity * age
 	local move = to - from
 	if move.Magnitude > 0.05 then
 		rayParams.FilterDescendantsInstances = { copy.character, folder }
 		local hit = workspace:Raycast(from, move, rayParams)
 		if hit then
-			to = hit.Position + hit.Normal * S.Clearance
+			local normal = hit.Normal
+			local gap = math.clamp((from - hit.Position):Dot(normal), 0, S.Clearance)
+			local rest = to - hit.Position
+			local along = rest - normal * rest:Dot(normal)
+			local slideFrom = hit.Position + normal * gap
+			to = slideFrom + along
+			if along.Magnitude > 0.05 then
+				local wall = workspace:Raycast(slideFrom, along, rayParams)
+				if wall then
+					to = wall.Position + wall.Normal * math.min(S.Clearance, 0.5)
+				end
+			end
+			local into = vel:Dot(normal)
+			if into < 0 then
+				vel -= normal * into
+			end
 		end
 	end
 	local spin = sample.spin
 	local turn = if spin.Magnitude > 1e-3 then CFrame.fromAxisAngle(spin.Unit, spin.Magnitude * age) else CFrame.identity
 	local rotation = turn * sample.cf.Rotation
-	return to, rotation, sample.vel + gravity * age
+	return to, rotation, vel
 end
 
 local function step(copy: Copy, dt: number, now: number)
 	local torso = copy.torso
-	-- a new update from the network: the body moved on this screen
 	local real = torso.CFrame
-	if (real.Position - copy.sample.cf.Position).Magnitude > 1e-4 or not real.Rotation:FuzzyEq(copy.sample.cf.Rotation, 1e-5) then
-		copy.sample = { cf = real, vel = torso.AssemblyLinearVelocity, spin = torso.AssemblyAngularVelocity, at = now }
+	local launch = copy.launch
+	if launch and ((real.Position - launch.from).Magnitude > S.LaunchWait or now - launch.at > S.LaunchHold) then
+		copy.launch = nil -- (the body has left the thrower's arms on this screen: its updates count again)
+		launch = nil
 	end
-	local speed = torso.AssemblyLinearVelocity.Magnitude
+	-- a new update from the network: the body moved on this screen
+	if not launch and torso.ReceiveAge > 0 and ((real.Position - copy.sample.cf.Position).Magnitude > 1e-4
+		or not real.Rotation:FuzzyEq(copy.sample.cf.Rotation, 1e-5)) then
+		copy.sample = { cf = real, vel = torso.AssemblyLinearVelocity, spin = torso.AssemblyAngularVelocity, at = now, ahead = S.Ahead }
+	end
+	local speed = if launch then copy.sample.vel.Magnitude else torso.AssemblyLinearVelocity.Magnitude
 	copy.slow = if speed < S.EndSpeed then copy.slow + dt else 0
 	if not copy.endAt and copy.slow >= S.EndHold then
 		copy.endAt = now
@@ -292,6 +323,28 @@ local function moveTags()
 		end
 	end
 end
+
+-- a throw: fly its exact arc at once (a new copy, or the one already flying)
+ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Launch").OnClientEvent:Connect(function(character, cf, velocity, spin)
+	if typeof(character) ~= "Instance" or not character:IsA("Model") or typeof(cf) ~= "CFrame"
+		or typeof(velocity) ~= "Vector3" or typeof(spin) ~= "Vector3" or not on() or mine(character) then
+		return
+	end
+	local copy = copies[character]
+	if not copy then
+		local torso = torsoOf(character)
+		copy = torso and start(character, torso) or nil
+		if not copy then
+			return
+		end
+		copies[character] = copy
+	end
+	local now = os.clock()
+	copy.sample = { cf = cf, vel = velocity, spin = spin, at = now, ahead = S.LaunchAhead }
+	copy.launch = { at = now, from = copy.torso.Position }
+	copy.endAt = nil
+	copy.slow = 0
+end)
 
 RunService:BindToRenderStep("BodyCopy", Enum.RenderPriority.Camera.Value - 2, function(dt: number)
 	local now = os.clock()

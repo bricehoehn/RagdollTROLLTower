@@ -518,7 +518,9 @@
   pick "3", 2026-10-21): every screen hides a limp body it doesn't simulate while it flies faster than StartSpeed 20
   and draws a local look-alike (the character cloned, scripts / sounds / joints / effects / tags stripped, anchored,
   no collisions, in Workspace.BodyCopies) moved every frame: it carries on along the last network update's arc
-  (velocity, spin, gravity, at most Ahead 0.25 s, a raycast stops it Clearance 1 short of anything solid) and eases
+  (velocity, spin, gravity, at most Ahead 0.25 s; meeting a wall or floor it slides along it as far off as the body
+  was, at most Clearance 1: stopping there, a sliding body stood still then "telepot to where they slid", Brice
+  2026-10-21) and eases
   onto it (Follow 10/s; limbs take the body's own pose around the torso, Pose 15/s); slower than EndSpeed 4 for
   EndHold 0.3 s it lands on the real body over Blend 0.25 s and the real one shows again. Head tags, stars and
   pop-ups (PlayerGui BillboardGuis on the body's parts) move onto it; for your own body an ObjectValue
@@ -526,7 +528,14 @@
   false / true. Tested 2026-10-21 Studio, 0.2 s lag: thrown by the noob, the real body on my screen sat still 30
   frames then jumped 12.9 studs; the copy moved from the first frame, at most 0.8 a frame, the camera with it;
   throwing the noob: real 14.8 + 3.1-stud jumps, copy at most 0.9; my copy had my shirt, pants, accessory and the
-  four head tags, the real parts all hidden. Not tested: 2 real players, real 300-ping bursts, fire / smoke on the
+  four head tags, the real parts all hidden. Throws (Brice, same day, live: "they get thrown, fall, then randomly
+  fling again": the body still sat in the thrower's arms on his screen, the copy stalled there, then caught up):
+  Server/Throw fires remote Launch(character, torso CFrame, velocity, spin) to every screen; the copy starts at once
+  on that exact arc (LaunchAhead 1.5 s) and ignores updates until the body has left the launch spot on that screen by
+  LaunchWait 2 studs (or LaunchHold 1 s); updates from your own game's physics (torso ReceiveAge 0: the thrower's
+  game still moving the body it let go of) never count. Tested 0.2 s lag: thrown, copy at most 0.54 a frame (was
+  1.14), no stall, ends 0.04 off the body; throwing the noob, real jumps up to 7.1, copy at most 0.6, ends on it.
+  Not tested: 2 real players, real 300-ping bursts, fire / smoke on the
   real torso (it stays on the hidden body: a little off the copy).
   Hand-back (Ragdoll Settings.HandBack; Brice OK'd the rule change): once the body has landed and
   is under HandBackBelow 2 studs/s for two checks in a row (0.2 s), its own player simulates it (RagdollSelf), so it
