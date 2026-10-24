@@ -44,7 +44,7 @@ Ragdoll Troll Tower only.
 | Any code change | docs/DEVELOPER_NOTES.md: the living code map. Update it in place (replace stale lines) when code changes |
 | Testing in Studio | studio-testing skill + docs/STUDIO_TESTING.md |
 | Gameplay (tower, grab and throw, falling, ragdoll) | docs/GAME_DESIGN.md |
-| Blender models | docs/BLENDER.md |
+| Blender models | blender skill + docs/BLENDER.md (this game's card) |
 | Marketing (thumbnails, icon, badges, store text) | marketing/ |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
 | What an older publish shipped (history; live checks owed stay in Vault/work/code.md) | docs/RELEASES.md |

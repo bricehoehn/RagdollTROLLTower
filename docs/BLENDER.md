@@ -2,6 +2,24 @@
 
 Started 2026-10-12 (Brice: "open blender and get ready to make some models"; he sends photo references per model).
 Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how it was used there).
+How every model is made, checked (3 gates) and brought into Roblox: the blender skill. This file: this game's card,
+its own scripts (still working, used until its next Blender job) and its models.
+
+## Standard (blender skill)
+- Level: Low (Brice 2026-10-24: "ragdoll is def low poly"): up to 10k per item, every mesh under 20k. Exceptions,
+  live, kept as they are: nuke 11.9k, carpet 14.7k (Mid).
+- Look: smooth, rounded models (Brice 10-12: "high poly but not like crazy triangles"), each built from his photo of
+  the item (Rules below). References: his photos, one per model.
+- Palette and materials: each model's colours (Models table); SmoothPlastic with a little Reflectance, the carpet
+  Fabric, *Glow* pieces Neon (studio_setup.py STYLE).
+- Scale: next to the stand-in character (kit.robloxian, 5.2 tall); held items ~3.5 long.
+- Front and origin: held items: origin = the grip (Models table says which way each points); others: ground centre.
+- Names: <Model>_<Piece> (FryingPan_Body ...), one colour each; the game reads ServerStorage.Art.<Name>.
+- Where: tools/blender/models/<name>.py (build(kit, coll, ghosts), this game's own _kit.py); into
+  ServerStorage.Art.<Name>; collisions off except ground props (studio_setup.py SOLID).
+- Lessons: thin round bits with a bulbous end (tassels, antennas) merged into a bigger mesh (moderation); the pan's
+  FryingPan_Inside sat ~0.01 over the body's inner floor and flickered live (fixed in the place only on 10-16; the
+  blender skill's gate 1 still finds it in fryingpan.py: move it there too before any re-export).
 
 ## Pipeline
 - Blender 5.1: `C:\Program Files\Blender Foundation\Blender 5.1\blender.exe`. Start it for Brice with the live link:
@@ -26,7 +44,8 @@ Same pipeline as Blocky Wheels (its docs/BLENDER.md has the full history of how 
 - Our own designs: photo references guide shapes, never copy another game's art (project hard rule).
 - Roblox moderation: no stand-alone elongated round mesh with a bulbous end; merge such parts into the main mesh.
 - Style (Brice, 2026-10-12): "high poly but not like crazy triangles": smooth, rounded models, about 10-13k
-  triangles per model, every mesh under Roblox's 20k import limit. Sized against a Roblox character
+  triangles per model, every mesh under Roblox's 20k import limit. Since 2026-10-24 the budget is Low, up to 10k
+  per item (card above). Sized against a Roblox character
   (`kit.robloxian`, standing or `sitting=True`).
 - Moderation: thin round bits with a bulbous end (tassels, antennas) are merged into a bigger mesh of their colour.
 

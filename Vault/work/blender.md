@@ -17,6 +17,9 @@ How-to, style, model list, import state: docs/BLENDER.md.
 - Boulder trap idea from 2026-10-13 is superseded: the troll course has its boulder ramp (built in Studio).
 
 ## Watch out
+- Every Blender job (2026-10-24): the blender skill (this game's card at the top of docs/BLENDER.md, 3 gates). The
+  live_link.py lines below still work until the next Blender job switches. fryingpan.py still has the Inside
+  flicker the place fix solved (card Lessons): fix the script before any re-export.
 - If Blender was closed, start it again with the live link (command in docs/BLENDER.md); Brice can't run scripts.
 - Editing live_link.py needs a reload in Blender (a cmd script that runs it again from a timer).
 - Objects in the Blender window are moved into their slots (collection property trt_offset): subtract it when
