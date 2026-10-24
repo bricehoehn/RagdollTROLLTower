@@ -3,13 +3,13 @@
 - [Emulator off after tests](emulator-off-after-tests.md) — StopSimulationAsync right after any device-emulator test; never leave it on his screen
 - [Stop his Play to test](stop-his-play-to-test.md) — a Play session left running may be stopped / restarted for your own tests
 - [Blender from his references](blender-from-his-references.md) — new models wait for his reference photos; his Blender chat makes them
-- [Study his reference photos](study-his-reference-photos.md) — list every element a photo shows (ramps, turns, studs, sizes) before building from it
-- [Studded buttons](studded-buttons.md) — UI buttons chunky with square Roblox-style studs, 3D emoji pictures (0.8), no HUD words, two-tone + shine + soft dome; Shared/StudUI
+- [Study his reference photos](study-his-reference-photos.md) — list everything a photo shows (ramps, turns, studs, sizes) before building from it
+- [Studded buttons](studded-buttons.md) — chunky buttons, square Roblox studs, 3D emoji pictures, no HUD words, two-tone + shine; Shared/StudUI
 - [No screen takeover](no-screen-takeover.md) — never drive his mouse/screen for Studio (even Ctrl+S); tell him the key
 - [Bacon = Man, girls = Woman body](bacon-man-woman-bodies.md) — thumbnail characters: Man / Woman bundle bodies, never plain R15 or R6
 - [Queue his messages](queue-his-messages.md) — mid-task messages: finish the current one, then each in order
 - [Don't moderate the catalog](dont-moderate-catalog.md) — pick catalog items by popularity, not by how revealing; Roblox moderates them
-- [Outfit room preferences](outfit-room-preferences.md) — doll-body women with cute faces, trendy R15 guys, white skin, alternate, swap the least used
+- [Outfit room preferences](outfit-room-preferences.md) — doll-body women, cute faces, trendy R15 guys, white skin, alternate, swap the least used
 - [Thumbnail staging split](thumbnail-staging-split.md) — I stage the scene in his thumbnail place; he moves the camera and screenshots
 - [Placement: just do it](placement-just-do-it.md) — where-to-put-it asks: place it by his words fast, screenshot, let him adjust
 - [Noob isn't a real player](noob-not-a-real-player.md) — test ragdoll/throw on your own character with 0.2 s lag; say what needs a live test

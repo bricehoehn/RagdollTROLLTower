@@ -46,7 +46,7 @@ Ragdoll Troll Tower only.
 | Gameplay (tower, grab and throw, falling, ragdoll) | docs/GAME_DESIGN.md |
 | Blender models | blender skill + docs/BLENDER.md (this game's card) |
 | Marketing (thumbnails, icon, badges, store text) | thumbnails-ads skill + marketing/ |
-| Any screen, button, HUD or tutorial | roblox-building skill |
+| Any screen, button, HUD or tutorial | roblox-building skill + memory studded-buttons + docs/UI_PICKS.md (Brice's picks) |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
 | What an older publish shipped (history; live checks owed stay in Vault/work/code.md) | docs/RELEASES.md |
 | Ideas for later, new features | game-design skill + docs/TODO.md |
