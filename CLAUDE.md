@@ -41,14 +41,15 @@ Ragdoll Troll Tower only.
 ## Read before...
 | Task | Read first |
 |---|---|
-| Any code change | docs/DEVELOPER_NOTES.md: the living code map. Update it in place (replace stale lines) when code changes |
+| Any code change | roblox-code + roblox-gotchas skills + docs/DEVELOPER_NOTES.md: the living code map. Update it in place (replace stale lines) when code changes |
 | Testing in Studio | studio-testing skill + docs/STUDIO_TESTING.md |
 | Gameplay (tower, grab and throw, falling, ragdoll) | docs/GAME_DESIGN.md |
 | Blender models | blender skill + docs/BLENDER.md (this game's card) |
-| Marketing (thumbnails, icon, badges, store text) | marketing/ |
+| Marketing (thumbnails, icon, badges, store text) | thumbnails-ads skill + marketing/ |
+| Any screen, button, HUD or tutorial | roblox-building skill |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
 | What an older publish shipped (history; live checks owed stay in Vault/work/code.md) | docs/RELEASES.md |
-| Ideas for later | docs/TODO.md |
+| Ideas for later, new features | game-design skill + docs/TODO.md |
 | Sounds and music (options, Brice's picks) | docs/SOUNDS.md |
 | Daily Rewards wheel, Admin panel | docs/DAILY_WHEEL_PROMPT.md (the work order + Brice's open picks) |
 | Bringing back a part of the scrapped v1 (ragdoll, grab, throw, items, store, HUD...) | archive/game-v1/README.md |
