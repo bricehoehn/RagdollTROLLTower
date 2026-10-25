@@ -14,4 +14,3 @@
 - [Placement: just do it](placement-just-do-it.md) — where-to-put-it asks: place it by his words fast, screenshot, let him adjust
 - [Noob isn't a real player](noob-not-a-real-player.md) — test ragdoll/throw on your own character with 0.2 s lag; say what needs a live test
 - [Ideas: talk first, one each](ideas-talk-first-one-each.md) — several ideas pitched: discuss, note in TODO, build each in its own prompt
-- [No time estimates](no-time-estimates.md) — never say how long work will take; in-game timings are fine
