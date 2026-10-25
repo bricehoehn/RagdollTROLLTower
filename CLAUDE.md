@@ -41,7 +41,7 @@ Ragdoll Troll Tower only.
 ## Read before...
 | Task | Read first |
 |---|---|
-| Any code change | roblox-code + roblox-gotchas skills + docs/DEVELOPER_NOTES.md: the living code map. Update it in place (replace stale lines) when code changes |
+| Any code change | roblox-code + roblox-gotchas skills + docs/DEVELOPER_NOTES.md: the index of the living code map; read only the docs/dev/ page for your area, and update that page in place (replace stale lines) when code changes |
 | Testing in Studio | studio-testing skill + docs/STUDIO_TESTING.md |
 | Gameplay (tower, grab and throw, falling, ragdoll) | docs/GAME_DESIGN.md |
 | Blender models | blender skill + docs/BLENDER.md (this game's card) |
