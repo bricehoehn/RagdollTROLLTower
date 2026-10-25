@@ -1,4 +1,4 @@
-# Blender: frying pan done (imported, in the game); seven models in Studio (2026-10-15)
+# Blender: every model live in the game; nothing queued (2026-10-25)
 How-to, style, model list, import state: docs/BLENDER.md.
 
 ## Now
@@ -13,8 +13,7 @@ How-to, style, model list, import state: docs/BLENDER.md.
 - Nothing queued. A new model waits for Brice's reference photos ([[blender-from-his-references]]).
 
 ## Waiting on Brice
-- Ctrl+S in Studio (Art.FryingPan and room 3's pedestal live only in the open place until he saves).
-- Boulder trap idea from 2026-10-13 is superseded: the troll course has its boulder ramp (built in Studio).
+- Reference photos for the next model, when he wants one.
 
 ## Watch out
 - Every Blender job (2026-10-24): the blender skill (this game's card at the top of docs/BLENDER.md, 3 gates). The

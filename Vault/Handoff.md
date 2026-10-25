@@ -3,7 +3,7 @@ What's live + game-wide warnings only (under ~40 lines). Each topic's status: Va
 
 ## Live
 - LIVE = master up to 626a6c8 (Brice published 2026-10-21: "ok published"; nothing uncommitted). New live: spawn
-  drop OFF (spawns stand on the pad; check session time ~Oct 23-24). Before (2d3a547, same day): the server
+  drop OFF (spawns stand on the pad; session-time check owed: Vault/work/code.md). Before (2d3a547, same day): the server
   keeps thrown / knocked bodies until they get up (HandBack off), every screen (the victim's too) shows every limp
   body through a smooth copy played 0.1 s behind, and the name over a flying body rides the copy. Before (b632ff3,
   same day): smooth copies of flying bodies with slides and the exact launch; throws server-flown again (SelfFly
@@ -18,7 +18,7 @@ What's live + game-wide warnings only (under ~40 lines). Each topic's status: Va
 
 ## Watch out
 - The new map is built in the place itself (Workspace.Base, a green 80 x 80 box, its rooms, pedestals, outfit
-  podiums; Workspace.Lava; the Lighting), not from code: it lives only in Studio until Brice saves (Ctrl+S). Spawn: Base.SpawnLocation (its own
+  podiums; Workspace.Lava; the Lighting), not from code: it lives only in the place (saved with each publish), not in git. Spawn: Base.SpawnLocation (its own
   bubble is turned off by code; once published, every spawn drops in limp from the top: docs/DEVELOPER_NOTES.md "Spawn drop").
 - Saves: DataStore PlayerData_v1 (Studio: PlayerData_Studio_v1), key u<UserId> = { Playtime, Escapes, StarterGiven, Spins, DailyAt, Streak, Won, Trolls, Settings, Cash } (Cash = $Trolls, 2026-10-19)
   (docs/DEVELOPER_NOTES.md "Saves"): add fields, never rename or drop them.
