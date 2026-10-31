@@ -2,6 +2,7 @@
 What's live + game-wide warnings only (under ~40 lines). Each topic's status: Vault/work/<topic>.md.
 
 ## Live
+- DONE (Brice, 2026-10-30: "im done making this game"): no more production work; the game stays live as is.
 - LIVE = master up to 626a6c8 (Brice published 2026-10-21: "ok published"; nothing uncommitted). New live: spawn
   drop OFF (spawns stand on the pad; session-time check owed: Vault/work/code.md). Before (2d3a547, same day): the server
   keeps thrown / knocked bodies until they get up (HandBack off), every screen (the victim's too) shows every limp
