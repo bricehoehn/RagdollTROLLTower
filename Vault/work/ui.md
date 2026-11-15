@@ -24,6 +24,7 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
   updated 2026-10-15 to master 4749cb6): a UI fix here may belong there too.
 
 ## Next
+- Done when: the Animations window has Brice's design and a real test buy on the live game is checked.
 - The Animations window still says COMING SOON: needs Brice's design. Hotbar icons (a Fluent emoji +
   outline_emoji.py).
 - A real test buy on the live game (published 2026-10-15; Studio: he owns every pass, so cards say OWNED;

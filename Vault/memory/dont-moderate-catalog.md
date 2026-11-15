@@ -3,7 +3,7 @@ name: dont-moderate-catalog
 description: Don't filter Marketplace items for being revealing or edgy when picking outfits; the game isn't for little kids and Roblox moderates the catalog
 metadata:
   type: feedback
-  verified: 2026-10-14
+  verified: 2026-11-15
 ---
 
 When choosing catalog items (outfit room looks, mannequins, thumbnails), don't leave items out for being revealing,

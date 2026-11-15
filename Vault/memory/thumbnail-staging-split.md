@@ -3,7 +3,7 @@ name: thumbnail-staging-split
 description: Thumbnails - the agent stages the scene in Studio, Brice frames the shot by moving the camera himself
 metadata:
   type: feedback
-  verified: 2026-10-14
+  verified: 2026-11-15
 ---
 
 Brice, 2026-10-14, after the staged yeet-drop shot: "i think u setting up the scene is good and i move the camera prob

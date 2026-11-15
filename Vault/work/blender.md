@@ -10,6 +10,7 @@ How-to, style, model list, import state: docs/BLENDER.md.
 - Blender 5.1 with the live link shows every model side by side, each with a stand-in character.
 
 ## Next
+- Done when: nothing left: the game is done (Brice 10-30); a new model only once he sends reference photos.
 - Nothing queued. A new model waits for Brice's reference photos ([[blender-from-his-references]]).
 
 ## Waiting on Brice

@@ -3,7 +3,7 @@ name: emulator-off-after-tests
 description: Turn Studio's device emulator off (StopSimulationAsync) as soon as a phone / device test is done; Brice doesn't want it left on his screen
 metadata:
   type: feedback
-  verified: 2026-10-12
+  verified: 2026-11-15
 ---
 
 When a test used Studio's device emulator (StudioDeviceSimulatorService: phone sizes, "HD 1080"...), turn it off

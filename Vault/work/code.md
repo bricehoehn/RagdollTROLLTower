@@ -33,6 +33,7 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - Frying Pan: tested on the noob only, not with 2 players.
 
 ## Next
+- Done when: the live checks above are done with real players (the 2-player test) and the owed session-time read is in.
 
 ## Later
 - His list: controls hints for new players, badges, arena reward; sounds still open (docs/SOUNDS.md).
