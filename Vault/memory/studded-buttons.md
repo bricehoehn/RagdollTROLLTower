@@ -1,9 +1,9 @@
 ---
 name: studded-buttons
-description: Brice wants game buttons chunky and studded with square Roblox-style studs (not circles), polished 3D emoji pictures, no words on the HUD
+description: Brice wants game buttons chunky and studded with square Roblox-style studs (not circles), classic-noob pictures (his pick over emoji), no words on the HUD
 metadata:
   type: feedback
-  verified: 2026-10-24
+  verified: 2026-12-06
 ---
 
 Buttons are chunky and studded (Brice 2026-10-13 to 10-15; each pick with his words: docs/UI_PICKS.md):

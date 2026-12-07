@@ -4,7 +4,7 @@ description: "When Brice pitches several ideas at once, talk them through first;
 metadata:
   node_type: memory
   type: feedback
-  verified: 2026-10-19
+  verified: 2026-12-06
   originSessionId: 79f3c519-d17a-4e5e-9412-d88826c320d6
   modified: 2026-10-20T02:09:19.319Z
 ---
