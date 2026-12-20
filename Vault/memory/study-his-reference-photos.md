@@ -3,7 +3,7 @@ name: study-his-reference-photos
 description: When Brice sends reference photos to build from, list every element they show (ramps, turns, sizes, colors, studs) before building
 metadata:
   type: feedback
-  verified: 2026-11-15
+  verified: 2026-12-20
 ---
 
 Before building from Brice's reference photos, go through each photo element by element (shapes, slopes, which way

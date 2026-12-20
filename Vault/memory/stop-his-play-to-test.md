@@ -3,7 +3,7 @@ name: stop-his-play-to-test
 description: If Studio is in a Play session when you need to test, you may stop or restart it yourself
 metadata:
   type: feedback
-  verified: 2026-11-15
+  verified: 2026-12-20
 ---
 
 When Studio is in a Play session you didn't start and you need it for a test, stop it (or restart it) and test.
