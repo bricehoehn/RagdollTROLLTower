@@ -23,7 +23,7 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 - b4a4f58: the death fade feels smooth for lava, nuke and thrown deaths; the far blur doesn't hide far players.
 - 6c3c4f1: Troll course funnel step 6 completion (Swings -> Plank bridge lost 53% before the bigger, calmer swings).
 - 6c3c4f1: the player list ranks by Playtime (IsPrimary), Brice at the top.
-- 6c3c4f1: the HUD's left button column on a real phone: the camera notch, the joystick (Vault/work/ui.md).
+- 6c3c4f1: the HUD's left button column on a real phone: the camera notch, the joystick (Vault/work/archive/ui.md).
 - 290be20: throwing while walking + jumping no longer lifts the thrower (cause suspected, not reproduced in Studio).
 - 290be20: a landed body freezes without shaking ~1 s first (hold 0.5 s, backup 1.5 s).
 - 84892d6: resting-body freeze (RestFreeze): watch a grapple on a lying body, walking into one, bodies on moving
@@ -45,9 +45,9 @@ building rules. What each publish shipped: docs/RELEASES.md. Reusable kits for o
 ## Watch out
 - Hard rule: copy the trend, never the games. Study his photos element by element first. No obby bot tests.
 - Studio's ids change per session (list_roblox_studios); Script Sync can lag: check a script's Source before Play.
-  A running Play of his may be stopped for tests (Vault/memory/stop-his-play-to-test.md); say so.
+  A running Play of his may be stopped for tests (master rules); say so.
 - execute_luau's require is its own copy: use BindableEvents (ItemTake / ItemGranted / ShopUse) or real clicks.
   Studio Play blocks loadstring: paste module code into the call as functions to test unsynced code.
 - Back up his Studio save before tests that write it; test save-on-leave with a Kick, not Stop.
 - SurfaceGui ViewportFrames draw nothing on a part: show them from PlayerGui (FloorSigns.local); text caps at 100 px.
-- UI (HUD, windows, StudUI look) belongs to Vault/work/ui.md.
+- UI (HUD, windows, StudUI look) belongs to Vault/work/archive/ui.md.

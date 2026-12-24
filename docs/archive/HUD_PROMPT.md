@@ -42,7 +42,7 @@ baseline going and we can later add iterations to the ui and stuff inside it lik
 4. Sounds: Brice's RBLX_UI kit ids for hover / click / open / close (src/ReplicatedStorage/RBLX_UI/AudioConfig.luau);
    find Creator Store alternatives (Roblox-licensed libraries) for him to pick by ear.
 5. Test in Play: screenshots of the HUD at 1920 x 1080 and on a phone (emulator off right after), hover / press /
-   open / close probes; then commit, docs/DEVELOPER_NOTES.md, Vault/work/ui.md.
+   open / close probes; then commit, docs/DEVELOPER_NOTES.md, Vault/work/archive/ui.md.
 
 ## Not in this pass
 Window contents (shop items, daily rewards, settings toggles, poses, admin commands), music button, hotbar icons,

@@ -9,9 +9,8 @@ metadata:
   modified: 2026-10-20T02:09:19.319Z
 ---
 
-Brice (2026-10-19, pitching Trolls currency, bounty, head-first throws): "this will be something we do alone in its own
-simple prompt. We're not going to do this all in one prompt ... We're going to talk about things."
-
-**Why:** he wants to shape each feature in conversation before any code, and keep builds small and separate.
-**How to apply:** note the ideas (docs/TODO.md), give thoughts and choices, no code until he picks one and says go;
-then build only that one.
+Brice (2026-10-19): "this will be something we do alone in its own simple prompt. We're not going to do this all in one
+prompt ... We're going to talk about things."
+**Why:** he shapes each feature in conversation and keeps builds small.
+**How to apply:** several ideas at once: note them (docs/TODO.md), give thoughts and choices, no code until he picks one
+and says go; build only that one.

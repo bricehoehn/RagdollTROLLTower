@@ -48,10 +48,10 @@ Ragdoll Troll Tower only.
 | Marketing (thumbnails, icon, badges, store text) | thumbnails-ads skill + marketing/ |
 | Any screen, button, HUD or tutorial | roblox-building skill + memory studded-buttons + docs/UI_PICKS.md (Brice's picks) |
 | Roadmap (build order, store plan) | docs/ROADMAP.md |
-| What an older publish shipped (history; live checks owed stay in Vault/work/code.md) | docs/RELEASES.md |
+| What an older publish shipped (history; live checks owed: Vault/work/archive/code.md) | docs/RELEASES.md |
 | Ideas for later, new features | game-design skill + docs/TODO.md |
 | Sounds and music (options, Brice's picks) | docs/SOUNDS.md |
-| Daily Rewards wheel, Admin panel | built (Vault/work/ui.md); the old work order: docs/archive/DAILY_WHEEL_PROMPT_2026-10-14.md |
+| Daily Rewards wheel, Admin panel | built (Vault/work/archive/ui.md); the old work order: docs/archive/DAILY_WHEEL_PROMPT_2026-10-14.md |
 | Bringing back a part of the scrapped v1 (ragdoll, grab, throw, items, store, HUD...) | archive/game-v1/README.md |
 
 docs/archive/ holds old handoffs and one-off prompts: frozen history. Open one only when pointed there.

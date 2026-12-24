@@ -9,13 +9,8 @@ metadata:
   verified: 2026-12-20
 ---
 
-Brice (2026-10-14, angry, for the Hug Tower style thumbnails): "i said no r6 or r15 they should use the man and
-women body!!!!" The bacon (his own avatar: Man body, Pal Hair, motorcycle shirt) uses the Roblox **Man** body
-(bundle 238); the girls (the redhead in the denim jacket, the platinum girl) use the **Woman** body (bundle 239).
-Not the plain R15 default body, not R6 / blocky classic. Same rule he gave in Grow a Limited.
-
-**Why:** wrong body types made him angry repeatedly (Grow a Limited too); the trend look is Man / Woman bodies.
-
-**How to apply:** every staged character for thumbnails, ads and icons: R15 rig with the Man / Woman bundle body
-parts (BodyTypeScale 0, ProportionScale 0); the classic noob stays the noob. When a reference shows other bodies,
-still ask before building. Kit: tools/studio/thumb_kit.luau.
+Brice (2026-10-14): "i said no r6 or r15 they should use the man and women body!!!!"
+**Why:** wrong body types made him angry more than once; the trend look is the Man / Woman bodies.
+**How to apply:** staged characters for thumbnails, ads and icons: the bacon uses the Man body (bundle 238), the girls
+the Woman body (239), BodyTypeScale 0 and ProportionScale 0; the classic noob stays the noob. A reference that shows
+other bodies: ask first. Kit: tools/studio/thumb_kit.luau.

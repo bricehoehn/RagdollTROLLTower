@@ -2,7 +2,7 @@
 
 One step per prompt, in this order: the map first, then the screens, then the hard gameplay (ragdoll, grab, throw),
 then items and money. Each step is play-tested (walking, not teleporting) before the next starts; code starts after
-Brice's OK. Gameplay choices are his (docs/GAME_DESIGN.md). Current step: Vault/work/code.md.
+Brice's OK. Gameplay choices are his (docs/GAME_DESIGN.md). Current step: Vault/work/archive/code.md.
 Status (2026-10-12 evening): Brice scrapped game v1 (steps 1-18, built overnight) to start over; parts come back
 one at a time when he asks ("ragdoll, grab etc."), from `archive/game-v1/` (README lists each part and its files).
 The steps below are v1's order; the new order is Brice's call.

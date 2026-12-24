@@ -3,7 +3,7 @@
 ## The staged shots (the method we use now; master thumbnails-ads skill)
 Each scene is staged for real in the thumbnail copy, Brice frames the camera and screenshots, and the prompt only
 enhances that one screenshot. Make 4 versions; fix a single spot with select / edit; text goes on afterwards in
-Canva / Photopea. Sets and cameras: Vault/work/thumbnails.md.
+Canva / Photopea. Sets and cameras: Vault/work/archive/thumbnails.md.
 Studs (Brice, 2026-10-20): every prompt says the studs stay correct, clean and true to how they look in the
 screenshot on Roblox (same size, spacing, count and shape on every surface; no melted, blurry, warped or invented
 studs). Line to use: "Every stud stays exactly as in the screenshot: same size, spacing, count and square shape on

@@ -6,14 +6,7 @@ metadata:
   verified: 2026-12-20
 ---
 
-Map / obby changes: show screenshots and stop. No jump bots or climb runs, and no new test scripts. When a check is
-really needed, use what already exists (the Studio MCP tools; v1's scripts are in archive/game-v1/tools/studio/).
-Brice, 2026-10-12, during the tower redo: "it looks fine u dont have to test it", then "u dont have to build the
-tools ther are preset" (after an earlier "no need to bot-test the obby").
-
-**Why:** he judges the obby by eye and plays it himself; bot runs cost time and tokens without telling him anything
-he needs.
-
-**How to apply:** after a map change, take screenshots from his angles, fix what looks wrong, commit. Only math the
-gaps against default movement (16 speed, 7.2 jump: about 8 studs at +2) when choosing numbers. Related:
-[[overnight-finish-standard]].
+Brice (2026-10-12): "it looks fine u dont have to test it" and "u dont have to build the tools ther are preset".
+**Why:** he judges the obby by eye and plays it himself; bot runs cost tokens and tell him nothing.
+**How to apply:** map / obby changes: screenshots from his angles and spot checks. No jump bots, climb runs or new test
+scripts. Gap numbers: default movement (16 speed, 7.2 jump, about 8 studs at +2).

@@ -1,16 +1,10 @@
-- [Overnight finish standard](overnight-finish-standard.md) — finish the whole game to AAA polish without asking; list the calls made for him
-- [No obby bot tests](no-obby-bot-tests.md) — map changes: screenshots + spot checks only, no bots, no new test tools (preset ones exist)
-- [Emulator off after tests](emulator-off-after-tests.md) — StopSimulationAsync right after any device-emulator test; never leave it on his screen
-- [Stop his Play to test](stop-his-play-to-test.md) — a Play session left running may be stopped / restarted for your own tests
-- [Blender from his references](blender-from-his-references.md) — new models wait for his reference photos; his Blender chat makes them
-- [Study his reference photos](study-his-reference-photos.md) — list everything a photo shows (ramps, turns, studs, sizes) before building from it
-- [Studded buttons](studded-buttons.md) — chunky buttons, square Roblox studs, classic-noob pictures, no HUD words, two-tone + shine; Shared/StudUI
-- [No screen takeover](no-screen-takeover.md) — never drive his mouse/screen for Studio (even Ctrl+S); tell him the key
-- [Bacon = Man, girls = Woman body](bacon-man-woman-bodies.md) — thumbnail characters: Man / Woman bundle bodies, never plain R15 or R6
-- [Queue his messages](queue-his-messages.md) — mid-task messages: finish the current one, then each in order
-- [Don't moderate the catalog](dont-moderate-catalog.md) — pick catalog items by popularity, not by how revealing; Roblox moderates them
-- [Outfit room preferences](outfit-room-preferences.md) — doll-body women, cute faces, trendy R15 guys, white skin, alternate, swap the least used
-- [Thumbnail staging split](thumbnail-staging-split.md) — I stage the scene in his thumbnail place; he moves the camera and screenshots
-- [Placement: just do it](placement-just-do-it.md) — where-to-put-it asks: place it by his words fast, screenshot, let him adjust
-- [Noob isn't a real player](noob-not-a-real-player.md) — test ragdoll/throw on your own character with 0.2 s lag; say what needs a live test
-- [Ideas: talk first, one each](ideas-talk-first-one-each.md) — several ideas pitched: discuss, note in TODO, build each in its own prompt
+- [No obby bot tests](no-obby-bot-tests.md) - map changes: screenshots + spot checks only, no bots, no new test tools
+- [Blender from his references](blender-from-his-references.md) - new models wait for his reference photos
+- [Study his reference photos](study-his-reference-photos.md) - list everything a photo shows before building from it
+- [Studded buttons](studded-buttons.md) - chunky, square Roblox studs, classic-noob pictures, no HUD words; Shared/StudUI
+- [Bacon = Man, girls = Woman body](bacon-man-woman-bodies.md) - thumbnail characters: bundle bodies, never plain R15 or R6
+- [Don't moderate the catalog](dont-moderate-catalog.md) - pick items by popularity, not by how revealing
+- [Outfit room preferences](outfit-room-preferences.md) - doll-body women, trendy R15 guys, white skin, alternate, swap least used
+- [Thumbnail staging split](thumbnail-staging-split.md) - I stage the scene; he moves the camera and screenshots
+- [Placement: just do it](placement-just-do-it.md) - place it by his words fast, screenshot, let him adjust
+- [Ideas: talk first, one each](ideas-talk-first-one-each.md) - discuss, note in TODO, build each in its own prompt

@@ -1,7 +1,7 @@
 # UI picks: studded buttons (Brice, 2026-10-13 to 10-15)
 
 Moved from memory studded-buttons on 2026-10-24 (the memory keeps the short version): every pick with his words.
-The code: Shared/StudUI (docs/DEVELOPER_NOTES.md). Where the UI work stands: Vault/work/ui.md.
+The code: Shared/StudUI (docs/DEVELOPER_NOTES.md). Where the UI work stands: Vault/work/archive/ui.md.
 
 Buttons in the game's UI are chunky and studded: a rounded face covered in raised studs, a darker lip under it, white
 text with a dark outline (Roblox-classic look). The studs are rounded squares like Roblox's stud texture (a raised

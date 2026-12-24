@@ -34,5 +34,5 @@ icon prompts): marketing/store-items.md. Figma mockup (outdated): figma.com/desi
 - Button click sounds: Roblox's Small Click / Bright Click / Cute Pop / Paper Swipe unless he picks others.
 
 ## Watch out
-- Never drive his mouse / screen (Vault/memory/no-screen-takeover.md); Figma Starter plan: ~20 read calls a month.
+- Never drive his mouse / screen (master rules); Figma Starter plan: ~20 read calls a month.
 - Not tested: gamepad, a real phone, a full server's chat / player list, real Robux buys of the new products.

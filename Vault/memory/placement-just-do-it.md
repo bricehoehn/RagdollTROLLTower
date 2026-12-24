@@ -9,11 +9,8 @@ metadata:
   verified: 2026-12-20
 ---
 
-Brice, 2026-10-15, after I spent a while measuring his leaderboard screenshot (camera height, which wall his outline
-covered): "why are u focusing on it so much?? just put the board there centeed iun between the levels below and above
-it and centered to the middle".
-
-**Why:** placement is quick to adjust; long analysis just delays him. He'd rather see a first try and correct it.
-**How to apply:** for where-to-put-it requests, one quick check of what's there (sizes, what's in the way), place it
-by his words, screenshot it, and let him move it. Still list a photo's elements when building *from* it
-([[study-his-reference-photos]]); this is about placement only.
+Brice (2026-10-15): "why are u focusing on it so much?? just put the board there centeed iun between the levels below
+and above it and centered to the middle".
+**Why:** placement is quick to adjust; long analysis delays him.
+**How to apply:** "put it there" asks: one quick check of sizes and what is in the way, place it by his words,
+screenshot, let him move it. Building from a photo is different (study-his-reference-photos).

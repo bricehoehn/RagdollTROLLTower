@@ -1,7 +1,7 @@
 # Ragdoll Troll Tower: what each publish shipped
 
 History only, newest first. Current state: docs/DEVELOPER_NOTES.md. Live checks still owed and work not yet
-published: Vault/work/code.md. Entries up to 2026-10-19 moved here from the code note on 2026-10-20, as written then.
+published: Vault/work/archive/code.md. Entries up to 2026-10-19 moved here from the code note on 2026-10-20, as written then.
 
 ## 626a6c8 (Brice published 2026-10-21, after 2d3a547)
 - Spawn drop off (GameConfig.Spawn.Drop = false): spawns stand on the SpawnLocation with the 5 s invisible bubble;
@@ -53,7 +53,7 @@ published: Vault/work/code.md. Entries up to 2026-10-19 moved here from the code
   7 degrees (his pick "bigger + calmer").
 - Player list: Playtime has an IsPrimary BoolValue (Roblox's documented switch); order alone left Trolls first live.
 - HUD buttons a quarter smaller in one left column (phones: centred a little high, at the screen side; PC: under the
-  chat box), Admin / Animations level on the right (Vault/work/ui.md).
+  chat box), Admin / Animations level on the right (Vault/work/archive/ui.md).
 
 ## 83602d3 (live since 2026-10-16)
 - Swatter hit sound from 0.32 s (a4e1388). Auto stand up 7.5 s (e20d76c, tested 7.59 s).

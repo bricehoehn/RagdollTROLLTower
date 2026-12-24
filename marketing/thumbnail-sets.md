@@ -1,7 +1,7 @@
 # Thumbnail sets: Ragdoll Troll Tower (staged scenes, camera spots, ad results)
 
 Reference for re-shooting: each set's pose and camera, how to rebuild deleted ones, what past ads scored. Status and
-open items: Vault/work/thumbnails.md. Prompts: marketing/thumbnail-prompts.md. Kits: tools/studio/thumb_kit.luau,
+open items: Vault/work/archive/thumbnails.md. Prompts: marketing/thumbnail-prompts.md. Kits: tools/studio/thumb_kit.luau,
 tools/studio/girl_kit.luau. Moved here from the thumbnails note on 2026-10-20, as written then.
 
 ## The bacon (the troll) and the top peg

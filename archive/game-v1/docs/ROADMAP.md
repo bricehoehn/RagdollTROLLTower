@@ -2,7 +2,7 @@
 
 One step per prompt, in this order: the map first, then the screens, then the hard gameplay (ragdoll, grab, throw),
 then items and money. Each step is play-tested (walking, not teleporting) before the next starts; code starts after
-Brice's OK. Gameplay choices are his (docs/GAME_DESIGN.md). Current step: Vault/work/code.md.
+Brice's OK. Gameplay choices are his (docs/GAME_DESIGN.md). Current step: Vault/work/archive/code.md.
 Status (2026-10-12, overnight): steps 1-18 built and tested in Studio; step 19 = Brice's steps in
 docs/LAUNCH_CHECKLIST.md (create passes / products / badges, 2-player test, icon + thumbnails, publish).
 

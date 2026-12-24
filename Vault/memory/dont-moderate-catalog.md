@@ -6,12 +6,8 @@ metadata:
   verified: 2026-12-20
 ---
 
-When choosing catalog items (outfit room looks, mannequins, thumbnails), don't leave items out for being revealing,
-edgy or "not for kids": pick by what's popular and looks good.
-
-**Why:** Brice, 2026-10-14, after I skipped "too revealing" tops: "this game isnt for kids so too revealing isnt bad,
-also, roblox has its own moderation for a reason dont moderate for roblox".
-
-**How to apply:** anything for sale on the Marketplace is fair to use; Roblox's own moderation already decides what's
-allowed. The game's own hard rule still stands: copy the trend, never other troll-tower games
-([[study-his-reference-photos]] for picking by his photos).
+Brice (2026-10-14): "this game isnt for kids so too revealing isnt bad, also, roblox has its own moderation for a
+reason dont moderate for roblox".
+**Why:** Roblox already decides what is allowed on the Marketplace.
+**How to apply:** pick catalog items by popularity and looks, not by how revealing or edgy. "Copy the trend, never
+other troll-tower games" still holds.

@@ -49,4 +49,4 @@ PreSimulation after Roblox's Animator; the aim arc; the THROW button on the RBLX
 - Test in Studio Play with the test noob (E, hold / release Q, DevDummyGrab to be carried); record frames to check the
   twitch is gone; screenshots for Brice (he's often on Chrome Remote: send them with SendUserFile). No bot obby runs.
 - Numbers in GameConfig (charge time, min strength, line look). Update docs/DEVELOPER_NOTES.md, docs/GAME_DESIGN.md
-  (his decisions above), Vault/work/code.md; commit as Brice; move this prompt to docs/archive/ when done.
+  (his decisions above), Vault/work/archive/code.md; commit as Brice; move this prompt to docs/archive/ when done.

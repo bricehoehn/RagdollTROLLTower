@@ -32,6 +32,6 @@ trigger), Shared/GameConfig.luau Falls.
 - Re-center the two pedestals left by the spawn (Magic Carpet x 0, KILL EVERYONE x 10, z -17).
 
 ## Rules
-- Brice's Play session left running may be stopped for tests (Vault/memory/stop-his-play-to-test.md).
+- Brice's Play session left running may be stopped for tests (the master rules).
 - Never publish, never push; no AI attribution; test-only switches Studio-gated; numbers in GameConfig.
 - Report to Brice short and plain: what changed, what was tested, what he should test.
